@@ -284,6 +284,8 @@ function fitStage(){
   const st = $('stage'); if (!st || !document.documentElement.classList.contains('stplay')) return;
   if (st.dataset.fill){ st.style.zoom = ''; return; }
   st.style.zoom = '';
+  /* the Moderator page can be very long (Mahjong club's every game): it scrolls at full size instead */
+  if (st.querySelector('#adm')) return;
   const room = st.clientHeight, need = st.scrollHeight;
   if (room && need > room + 1) st.style.zoom = Math.max(.4, room / need);
 }
@@ -2294,7 +2296,7 @@ let roomsLoad = null;
 function loadRooms(){
   if (window.Rooms) return Promise.resolve(window.Rooms);
   return roomsLoad || (roomsLoad = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'rooms.js?v=20261215b';
+    const s = document.createElement('script'); s.src = 'rooms.js?v=20261215c';
     s.onload = () => window.Rooms ? res(window.Rooms) : rej(new Error('Couldn’t load the online rooms.'));
     s.onerror = () => { roomsLoad = null; rej(new Error('Couldn’t load the online rooms.')); };
     document.head.appendChild(s);

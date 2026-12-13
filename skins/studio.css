@@ -789,3 +789,4 @@ html.stplay[data-skin="studio"] .wrap>:not(#gamestage){flex:none}
 html.stplay[data-skin="studio"] #gamestage{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
 html.stplay[data-skin="studio"] #gamestage>#back{flex:none;align-self:flex-start}
 html.stplay[data-skin="studio"] #stage{flex:1 1 0;min-height:0;overflow:hidden}
+html.stplay[data-skin="studio"] #stage:has(#adm){overflow-y:auto;overscroll-behavior:contain}
