@@ -10,7 +10,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const MJ_START = 4096, MJ_RECENT = 5;
 /* one colour each: the first ten as they always were, then ten more unlike them; past twenty, hues spread by the golden angle */
-const MJ_COLORS = ['#0A84FF','#FF375F','#30C05A','#FF9F0A','#AF52DE','#32ADE6','#FFB800','#8E8E93','#AC8E68','#5E5CE6',
+const MJ_COLORS = ['#0A84FF','#FF3B30','#30C05A','#FF9F0A','#AF52DE','#32ADE6','#FFB800','#8E8E93','#AC8E68','#5E5CE6',
                    '#00A39A','#E0389E','#8CC63F','#C8553D','#2B4FA8','#9A8F1E','#FF7F66','#7B3FE4','#3DD6A8','#A0284A'];
 const mjFetch = () => TT.api('/api/gamestate', { params:{ mode:'mahjong' } });
 const mjSend = body => TT.api('/api/gamestate', { method:'PUT', body:Object.assign({ mode:'mahjong' }, body) });
@@ -43,14 +43,21 @@ function mount(host){
   const signIn = msg => { box.innerHTML = '<p class="how">' + esc(msg) + '</p><p class="how"><a class="btn primary" href="./?signin">Sign in</a></p>'; };
   if (!TT.signedIn()){ signIn('Sign in to see the scores and record games.'); return; }
   let state = null, busy = false;
-  const color = id => id <= MJ_COLORS.length ? MJ_COLORS[id - 1] : 'hsl(' + Math.round(id * 137.508 % 360) + ' 62% 52%)';
+  const base = id => id <= MJ_COLORS.length ? MJ_COLORS[id - 1] : 'hsl(' + Math.round(id * 137.508 % 360) + ' 62% 52%)';
+  /* Andre Kwok is always red (the owner's wish): he takes the red, and whoever had red takes his colour */
+  const MJ_RED = MJ_COLORS[1], isAndre = p => /^andre( kwok)?$/i.test(String(p.name).trim());
+  const color = id => { const a = state && (state.players || []).find(isAndre);
+    if (!a) return base(id);
+    return id === a.id ? MJ_RED : base(id) === MJ_RED ? base(a.id) : base(id); };
   const fmt = v => v.toLocaleString();
   const signed = v => (v > 0 ? '+' : v < 0 ? '−' : '') + fmt(Math.abs(v));
   /* Studio draws the sheet as the beta (/beta/) does: standings as bars on the left, the
      awards and graph on the right; the graph's hover replaces the History list */
-  const studio = () => ['studio','apple'].includes(document.documentElement.getAttribute('data-skin'));
+  const skin = () => document.documentElement.getAttribute('data-skin');
+  const studio = () => ['studio','apple','plain'].includes(skin());
+  const plain = () => skin() === 'plain';
   /* Studio itself (not Apple, which shares its layout): no hint line over Undo and Save, and a History list below the window */
-  const plainStudio = () => document.documentElement.getAttribute('data-skin') === 'studio';
+  const plainStudio = () => ['studio','plain'].includes(skin());   /* Studio, and Plain since it took Studio's layout */
 
 
   /* Studio's scale, the same in every view: distance from the start in doublings. 4,096 ± 16, 32, 64 …
@@ -68,7 +75,8 @@ function mount(host){
      double-click (or Show all) to see everything again. The points scale fits
      whatever games are in view. view is { a, b } in games, or null for all. */
   let view = null, tipAt = null;
-  let hiAt = null;          /* Studio: the game picked in History (or clicked on the graph), marked on the graph */
+  let hiAt = null, hiSoft = false;   /* Studio: the game picked in History (soft: clicked on the graph, so dots only) */
+  let hiPlayer = null;               /* Studio: the player clicked in the standings, their line picked out */
   let GW = 640, GH = 240; const GL = 52, GR = 12, GT = 10, GB = 24;   /* drawn at the page's own size, so the text stays small */
   function graph(){
     if (!state.rounds.length) return '<h3 class="mjh">Points over time</h3><p class="how">The graph starts after the first game.</p>';
@@ -103,19 +111,22 @@ function mount(host){
     const xs = Math.max(1, niceStep((b - a) / 6)), xt = []; for (let i = Math.ceil(a / xs) * xs; i <= b + 1e-9; i += xs) xt.push(Math.round(i));
     const from = Math.max(0, i0 - 1), to = Math.min(n, i1 + 1), dots = b - a <= 24;
     if (hiAt != null && hiAt > n) hiAt = null;
-    const tAt = tipAt != null ? tipAt : hiAt, pick = hiAt && state.rounds[hiAt - 1] ? state.rounds[hiAt - 1].d : null;
+    if (hiPlayer != null && !state.players.some(p => p.id === hiPlayer)) hiPlayer = null;
+    const tAt = tipAt != null ? tipAt : hiAt, game = hiAt && state.rounds[hiAt - 1] ? state.rounds[hiAt - 1].d : null;
+    /* who stands out: the player picked in the standings, else the players of a game picked in History */
+    const pick = hiPlayer != null ? { [hiPlayer]: 1 } : game && !hiSoft ? game : null;
     let s = '<defs><clipPath id="mjgclip"><rect x="'+GL+'" y="0" width="'+(GW - GL - GR)+'" height="'+(GH - GB + 4)+'"/></clipPath></defs>' +
       yt.map(v => '<line x1="'+GL+'" x2="'+(GW-GR)+'" y1="'+y(v).toFixed(1)+'" y2="'+y(v).toFixed(1)+'" class="mjgrid"/><text x="'+(GL-6)+'" y="'+(y(v)+4).toFixed(1)+'" text-anchor="end">'+fmt(v)+'</text>').join('') +
       (at(MJ_START) > lo && at(MJ_START) < hi ? '<line x1="'+GL+'" x2="'+(GW-GR)+'" y1="'+y(MJ_START).toFixed(1)+'" y2="'+y(MJ_START).toFixed(1)+'" class="mjstart"/>' : '') +
       xt.map((i, k) => '<text x="'+x(i).toFixed(1)+'" y="'+(GH-6)+'" text-anchor="'+(x(i) < GL + 20 ? 'start' : x(i) > GW - GR - 20 ? 'end' : 'middle')+'">'+
         (i === 0 ? 'Start' : (k === 0 || xt[0] === 0 && k === 1 ? 'Game ' : '') + i)+'</text>').join('') +
       '<g clip-path="url(#mjgclip)">' +
-      (pick ? '<rect class="mjgpin" x="'+(x(hiAt - .5)).toFixed(1)+'" width="'+(x(hiAt + .5) - x(hiAt - .5)).toFixed(1)+'" y="'+GT+'" height="'+(GH-GB-GT)+'"/>' : '') +
+      (game && !hiSoft ? '<rect class="mjgpin" x="'+(x(hiAt - .5)).toFixed(1)+'" width="'+(x(hiAt + .5) - x(hiAt - .5)).toFixed(1)+'" y="'+GT+'" height="'+(GH-GB-GT)+'"/>' : '') +
       (tAt != null ? '<line class="mjghov" x1="'+x(tAt).toFixed(1)+'" x2="'+x(tAt).toFixed(1)+'" y1="'+GT+'" y2="'+(GH-GB)+'"/>' : '') +
       state.players.slice().sort((p, q) => (pick && p.id in pick) - (pick && q.id in pick)).map(p => { const c = color(p.id), seg = [], dim = pick && !(p.id in pick);
         for (let i = from; i <= to; i++) seg.push(x(i).toFixed(1)+','+y(pts[i][p.id]).toFixed(1));
         let g = '<polyline fill="none" stroke="'+c+'" stroke-width="'+(pick && !dim ? 3.5 : 2.5)+'"'+(dim ? ' opacity=".22"' : '')+' stroke-linejoin="round" stroke-linecap="round" points="'+seg.join(' ')+'"/>';
-        if (pick && !dim && hiAt >= i0 && hiAt <= i1) g += '<circle cx="'+x(hiAt).toFixed(1)+'" cy="'+y(pts[hiAt][p.id]).toFixed(1)+'" r="5" fill="'+c+'" stroke="var(--st-paper,#fff)" stroke-width="2"/>';
+        if (game && p.id in game && hiAt >= i0 && hiAt <= i1) g += '<circle cx="'+x(hiAt).toFixed(1)+'" cy="'+y(pts[hiAt][p.id]).toFixed(1)+'" r="5" fill="'+c+'" stroke="var(--st-paper,#fff)" stroke-width="2"/>';
         if (dots && !dim) for (let i = i0; i <= i1; i++) g += '<circle class="mjgpt" cx="'+x(i).toFixed(1)+'" cy="'+y(pts[i][p.id]).toFixed(1)+'" r="3.5" fill="'+c+'"/>';
         return g; }).join('') + '</g>';
     svg.innerHTML = s;
@@ -188,7 +199,7 @@ function mount(host){
       if (e.type !== 'pointerup' || moved > 4) return;
       const was = tipAt; if (e.pointerType !== 'mouse') showTip(e.clientX);
       /* a click (or a second tap on the same game) goes to that game in History */
-      if ($('mjshist') && tipAt > 0 && (e.pointerType === 'mouse' || was === tipAt)) pickGame(tipAt, 'history'); };
+      if ($('mjshist') && tipAt > 0 && (e.pointerType === 'mouse' || was === tipAt)) pickGame(tipAt, 'history', true); };
     svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
     svg.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !ptr.size){ tipAt = null; redraw(); } });
     svg.addEventListener('dblclick', () => { view = null; redraw(); });
@@ -197,7 +208,7 @@ function mount(host){
       if (e.key === '+' || e.key === '=') zoomAt(mid, 1 / 1.5); else if (e.key === '-') zoomAt(mid, 1.5);
       else if (e.key === 'ArrowLeft') panBy(-w / 5); else if (e.key === 'ArrowRight') panBy(w / 5);
       else if (e.key === '0'){ view = null; redraw(); }
-      else if (e.key === 'Escape'){ if (hiAt != null) pickGame(null); else { view = null; redraw(); } } else return;
+      else if (e.key === 'Escape'){ if (hiAt != null || hiPlayer != null){ hiPlayer = null; document.querySelectorAll('.mjsrow.on').forEach(q => q.classList.remove('on')); pickGame(null); } else { view = null; redraw(); } } else return;
       e.preventDefault(); });
     const mid = () => (view ? view.a : 0) + span() / 2;
     $('mjgin').onclick = () => zoomAt(mid(), 1 / 1.5);
@@ -277,7 +288,7 @@ function mount(host){
         '<div class="fcrow mjcfoot"><span class="how" id="mjccount">'+(counted == null ? 'Tick what the hand has.' : 'Adds up to '+counted+' faan'+(calc.from === 'self' && !FAAN[4][1].some(([k]) => calc.ticks[k]) ? ', with 1 for self-drawn' : '')+(counted > 13 ? ' (13 is the most that counts)' : '')+'.')+'</span>' +
         '<button class="btn" id="mjcclear" type="button">Clear</button></div></details>' +
       '<div class="mjcout" id="mjcout"></div>' +
-      '<div class="fcrow"><button class="btn" id="mjcfill" type="button">Fill in the game below</button></div></div></details>';
+      '<div class="fcrow"><button class="btn" id="mjcfill" type="button">'+(studio() ? 'Fill in everyone’s points' : 'Fill in the game below')+'</button></div></div></details>';
   }
   function showCalc(){
     const out = $('mjcout'); if (!out) return;
@@ -339,12 +350,13 @@ function mount(host){
   }
   /* Studio's sheet: the beta's two columns */
   function studioHTML(err){
-    const st = mjStandings(state), n = st.length;
+    const st = mjStandings(state), n = st.length, last = state.rounds[state.rounds.length - 1];
     const at = mjScale, hi = n ? at(st[0].pts) : 0, lo = n ? at(st[n - 1].pts) : 0;
     const fill = v => hi === lo ? 100 : 12 + 88 * (at(v) - lo) / (hi - lo);       /* the lowest still shows some colour */
     const rows = st.map(p => { const rank = 1 + st.filter(q => q.pts > p.pts).length;
       return '<div class="mjsrow" data-id="'+p.id+'" style="--c:'+color(p.id)+'"><i class="mjfill" style="width:'+fill(p.pts).toFixed(1)+'%"></i>' +
-        '<span class="mjrk">'+rank+'</span><span class="mjnm">'+esc(p.name)+'</span><b class="mjpts">'+fmt(p.pts)+'</b>' +
+        '<span class="mjrk">'+rank+'</span><span class="mjnm">'+esc(p.name)+'</span>' +
+        '<b class="mjpts">'+(plain() && last && last.d[p.id] ? '<small class="mjlast '+(last.d[p.id] > 0 ? 'mjup' : 'mjdown')+'">'+signed(last.d[p.id])+'</small> ' : '')+fmt(p.pts)+'</b>' +
         '<span class="mjbox"><input type="number" step="1" data-id="'+p.id+'" placeholder="+ / −" aria-label="'+esc(p.name)+'’s points this game"></span></div>'; }).join('');
     return (err ? '<p class="how mjerr">' + esc(err) + '</p>' : '') + '<div class="mjs' + (plainStudio() ? ' mjs2' : '') + '">' +
       '<section class="mjscol">' + (plainStudio() ? '' : '<h3 class="mjsh">Standings</h3>') +
@@ -352,7 +364,8 @@ function mount(host){
         (n > 1 ? '<div class="mjsblk mjssave">' + (plainStudio() ? '' : '<span class="mjsum how" id="mjsum">+ for winners, − for whoever paid</span>') + '<div class="mjsbtns">' +
           (state.rounds.length ? '<button class="btn" id="mjundo" type="button">Undo</button>' : '') + '<button class="btn primary" id="mjsave" type="button">Save</button></div></div>' : '') +
         '<div class="mjsblk mjsadd"><input id="mjname" placeholder="'+(n ? 'Add a player' : 'Add everyone at the table')+'" maxlength="30" autocomplete="off"><button class="btn" id="mjaddp" type="button">Add</button></div>' +
-      '</section>' +          /* (no score calculator in Studio, at the user's request) */
+      (plain() && n > 1 ? calcHTML() : '') +
+      '</section>' +          /* (no score calculator in Studio, at the user's request; Plain keeps it) */
       '<section class="mjscol mjsgcol">' + (plainStudio() ? '' : '<h3 class="mjsh">Over time</h3>') +
         '<div class="mjsblk mjschart">' + (state.rounds.length ? graph() : '<p class="how mjnone">Nothing here until the first game.</p>') + '</div>' +
       '</section>' +
@@ -376,8 +389,9 @@ function mount(host){
   }
   /* mark game g on the graph and in History (null: neither), then show the graph or that row */
   let reveal = () => {};
-  function pickGame(g, go){
-    hiAt = g;
+  function pickGame(g, go, soft){
+    hiAt = g; hiSoft = !!soft;
+    if (g != null && !soft){ hiPlayer = null; document.querySelectorAll('.mjsrow.on').forEach(q => q.classList.remove('on')); }   /* a game from History: its players, not one person */
     document.querySelectorAll('.mjshrow').forEach(r => { const on = +r.dataset.g === g; r.classList.toggle('on', on); r.setAttribute('aria-pressed', on); });
     reveal(g);
     const smooth = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
@@ -432,6 +446,11 @@ function mount(host){
       if ($('mjsum')) $('mjsum').textContent = t ? 'Adds up to ' + signed(t) + ' (usually 0)' : studio() ? '+ for winners, − for whoever paid' : '';
       else if ($('mjsave')){ $('mjsave').textContent = t ? 'Save (adds up to ' + signed(t) + ')' : 'Save'; } };
     inputs.forEach(i => i.oninput = sum);
+    /* Studio: a player's bar picks out their line on the graph (again: everyone) */
+    box.querySelectorAll('.mjsrow').forEach(r => r.onclick = e => { if (e.target.closest('.mjbox')) return;
+      hiPlayer = hiPlayer === +r.dataset.id ? null : +r.dataset.id;
+      box.querySelectorAll('.mjsrow').forEach(q => q.classList.toggle('on', +q.dataset.id === hiPlayer)); drawGraph(); });
+    if (hiPlayer != null) box.querySelectorAll('.mjsrow').forEach(q => q.classList.toggle('on', +q.dataset.id === hiPlayer));
     /* Studio: Enter in a box saves the game */
     box.querySelectorAll('.mjsrow input').forEach(i => i.onkeydown = e => { if (e.key === 'Enter' && $('mjsave')) $('mjsave').click(); });
     if ($('mjsave')) $('mjsave').onclick = () => { const d = {}; inputs.forEach(i => { const v = Math.round(+i.value); if (v) d[i.dataset.id] = v; });
