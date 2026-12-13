@@ -58,6 +58,23 @@ function mount(host){
     return x => Math.asinh((x - mid) / size);
   }
 
+  /* Studio's scale, as clear as it can be: each stretch of points gets height by how many of the
+     graph's points are in it (quantiles of everything in view, joined by straight lines), so a
+     crowd of close scores spreads out and a few runaway scores don't squash everyone else.
+     A little of the smooth asinh scale (sp) is mixed in so gaps between the crowd and the
+     outliers still look like gaps. Always rising, so lines never cross where they shouldn't. */
+  function evenOut(vals, sp){
+    const v = [...new Set(vals)].sort((a, b) => a - b);
+    if (v.length < 3) return sp;
+    const K = Math.min(32, v.length - 1), knots = [];
+    for (let k = 0; k <= K; k++){ const q = v[Math.round(k * (v.length - 1) / K)]; if (!knots.length || q > knots[knots.length - 1]) knots.push(q); }
+    const m = knots.length - 1, s0 = sp(knots[0]), s1 = sp(knots[m]) - s0 || 1;
+    const eq = x => { if (x <= knots[0]) return (x - knots[0]) / (knots[1] - knots[0]) / m;
+      if (x >= knots[m]) return 1 + (x - knots[m]) / (knots[m] - knots[m - 1]) / m;
+      let lo = 0, hi = m; while (hi - lo > 1){ const md = (lo + hi) >> 1; if (knots[md] <= x) lo = md; else hi = md; }
+      return (lo + (x - knots[lo]) / (knots[hi] - knots[lo])) / m; };
+    return x => 0.75 * eq(x) + 0.25 * (sp(x) - s0) / s1;
+  }
   /* every player's points after each game, for the graph: [game][player] */
   function series(){
     const cur = {}; state.players.forEach(p => cur[p.id] = MJ_START);
@@ -91,7 +108,7 @@ function mount(host){
     const a = view ? view.a : 0, b = view ? view.b : n;
     const i0 = Math.max(0, Math.floor(a)), i1 = Math.min(n, Math.ceil(b));
     const vis = []; for (let i = i0; i <= i1; i++) state.players.forEach(p => vis.push(pts[i][p.id]));
-    const at = studio() ? spread(state.players.map(p => pts[n][p.id])) : v => v;
+    const at = studio() ? evenOut(vis, spread(state.players.map(p => pts[n][p.id]))) : v => v;
     let lo = Math.min(...vis.map(at)), hi = Math.max(...vis.map(at)); if (lo === hi){ lo -= studio() ? 1 : 100; hi += studio() ? 1 : 100; }
     const pad = (hi - lo) * 0.06; lo -= pad; hi += pad;
     const x = i => GL + (GW - GL - GR) * (i - a) / (b - a), y = v => GT + (GH - GT - GB) * (hi - at(v)) / (hi - lo);
