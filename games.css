@@ -2066,11 +2066,16 @@ html[data-motion="reduced"] .jtlive i,html[data-motion="reduced"] .jtled.flash .
 
 /* Mahjong (computer): nothing to scroll to, until there's a History below the window */
 @media (min-width:861px){ html:is([data-skin="studio"],[data-skin="plain"])[data-pg="mahjong"]:not(.mjhashist),html:is([data-skin="studio"],[data-skin="plain"])[data-pg="mahjong"]:not(.mjhashist) body{overflow:hidden} }
-/* Plain on a computer: the score calculator opens as a panel beside the standings, over the
-   graph, so twenty bars keep their height */
-@media (min-width:861px){
-  [data-skin="plain"][data-pg="mahjong"] .mjs>.mjscol:first-child{position:relative}
-  [data-skin="plain"] .mjs .mjcalc[open]{max-height:none;overflow:visible}
-  [data-skin="plain"] .mjs .mjcalc[open]>.mjcbody{position:absolute;z-index:6;left:calc(100% + 14px);bottom:0;width:min(380px,40vw);max-height:calc(100vh - 120px);overflow:auto;
-    box-sizing:border-box;padding:12px 14px;border-radius:10px;background:var(--panel);box-shadow:0 0 0 1px var(--line),var(--st-pop)}
-}
+/* under the window: the awards, with Add a player and the calculator's button beside them;
+   the calculator opens under that row (mahjong.js studioHistory) */
+:is([data-skin="studio"],[data-skin="plain"]) .mjsbar{display:flex;gap:8px;align-items:stretch;margin:0 0 22px}
+:is([data-skin="studio"],[data-skin="plain"]) .mjsbar>.mjawards.mjawards{flex:1 1 0;min-width:0;margin:0}
+:is([data-skin="studio"],[data-skin="plain"]) .mjstools{flex:0 0 260px;display:flex;flex-direction:column;gap:8px}
+:is([data-skin="studio"],[data-skin="plain"]) .mjstools .mjsadd{margin:0}
+:is([data-skin="studio"],[data-skin="plain"]) .mjstools .mjcalcbtn{flex:1 1 auto;justify-content:center;min-height:40px;border-radius:10px}
+:is([data-skin="studio"],[data-skin="plain"]) .mjstools .mjcalcbtn.on{background:var(--st-violet);border-color:var(--st-violet);color:#fff}
+:is([data-skin="studio"],[data-skin="plain"]) .mjscalc{margin:0 0 22px}
+:is([data-skin="studio"],[data-skin="plain"]) .mjscalc .mjcalc{margin:0;padding:12px 14px;border-radius:10px;background:var(--st-fill)}
+:is([data-skin="studio"],[data-skin="plain"]) .mjscalc .mjcalc>summary{display:none}
+[data-skin="plain"] .mjscalc .mjcalc{box-shadow:inset 0 0 0 1px var(--line)}
+@media (max-width:860px){ :is([data-skin="studio"],[data-skin="plain"]) .mjsbar{flex-direction:column} :is([data-skin="studio"],[data-skin="plain"]) .mjstools{flex:none} }

@@ -363,9 +363,8 @@ function mount(host){
         (n ? '<div class="mjround mjslist">' + rows + '</div>' : '<p class="how">No players yet. Add everyone at the table.</p>') +
         (n > 1 ? '<div class="mjsblk mjssave">' + (plainStudio() ? '' : '<span class="mjsum how" id="mjsum">+ for winners, − for whoever paid</span>') + '<div class="mjsbtns">' +
           (state.rounds.length ? '<button class="btn" id="mjundo" type="button">Undo</button>' : '') + '<button class="btn primary" id="mjsave" type="button">Save</button></div></div>' : '') +
-        '<div class="mjsblk mjsadd"><input id="mjname" placeholder="'+(n ? 'Add a player' : 'Add everyone at the table')+'" maxlength="30" autocomplete="off"><button class="btn" id="mjaddp" type="button">Add</button></div>' +
-      (plain() && n > 1 ? calcHTML() : '') +
-      '</section>' +          /* (no score calculator in Studio, at the user's request; Plain keeps it) */
+        (n && plainStudio() ? '' : '<div class="mjsblk mjsadd"><input id="mjname" placeholder="'+(n ? 'Add a player' : 'Add everyone at the table')+'" maxlength="30" autocomplete="off"><button class="btn" id="mjaddp" type="button">Add</button></div>') +
+      '</section>' +          /* (the score calculator is a button under the window: studioHistory) */
       '<section class="mjscol mjsgcol">' + (plainStudio() ? '' : '<h3 class="mjsh">Over time</h3>') +
         '<div class="mjsblk mjschart">' + (state.rounds.length ? graph() : '<p class="how mjnone">Nothing here until the first game.</p>') + '</div>' +
       '</section>' +
@@ -375,12 +374,19 @@ function mount(host){
      so the sheet is standings and graph at the top and scrolling down shows the rest. */
   function studioHistory(){
     const w = host.closest('.wrap'); let out = $('mjshist');
-    if (!plainStudio() || !w || !state.rounds.length || document.documentElement.classList.contains('embedded')){ if (out) out.remove(); document.documentElement.classList.remove('mjhashist'); return; }
+    if (!plainStudio() || !w || !state.players.length || document.documentElement.classList.contains('embedded')){ if (out) out.remove(); document.documentElement.classList.remove('mjhashist'); return; }
     if (!out){ out = document.createElement('section'); out.id = 'mjshist'; out.className = 'mjshist'; out.setAttribute('aria-label', 'Awards and history'); w.after(out); }
     document.documentElement.classList.add('mjhashist');
     const day = t => new Date(t).toLocaleDateString([], { weekday:'short', day:'numeric', month:'short' });
     /* the awards first (Studio has them here, so the graph gets their column), then History */
-    out.innerHTML = awards() + '<div class="mjshlist">' + state.rounds.map((r, i) => ({ r, i })).reverse().map(({ r, i }) =>
+    /* the row under the window: the awards, then adding a player and the score calculator's button;
+       the calculator opens under that row, above History */
+    const n = state.players.length;
+    out.innerHTML = '<div class="mjsbar">' + (state.rounds.length ? awards() : '') +
+      '<div class="mjstools"><div class="mjsblk mjsadd"><input id="mjname" placeholder="Add a player" maxlength="30" autocomplete="off"><button class="btn" id="mjaddp" type="button">Add</button></div>' +
+      (n > 1 ? '<button class="btn mjcalcbtn' + (calc.open ? ' on' : '') + '" id="mjcalcbtn" type="button" aria-expanded="' + !!calc.open + '">Score calculator</button>' : '') + '</div></div>' +
+      (n > 1 && calc.open ? '<div class="mjscalc">' + calcHTML() + '</div>' : '') +
+      '<div class="mjshlist">' + state.rounds.map((r, i) => ({ r, i })).reverse().map(({ r, i }) =>
       '<button type="button" class="mjshrow' + (hiAt === i + 1 ? ' on' : '') + '" data-g="' + (i + 1) + '" aria-pressed="' + (hiAt === i + 1) + '"><span class="mjshn">Game ' + (i + 1) + '</span><span class="mjshd">' + day(r.t) + '</span><span class="mjshp">' +
       Object.keys(r.d).sort((a, b) => r.d[b] - r.d[a]).map(id => { const p = state.players.find(q => q.id === +id);
         return p ? '<span class="mjshc ' + (r.d[id] > 0 ? 'mjup' : 'mjdown') + '" style="--c:' + color(p.id) + '">' + esc(p.name) + ' <b>' + signed(r.d[id]) + '</b></span>' : ''; }).join('') +
@@ -457,6 +463,16 @@ function mount(host){
       if (Object.keys(d).length) act({ action:'round', d }); };
     if ($('mjundo')) $('mjundo').onclick = () => { if (confirm('Undo the last game?')) act({ action:'undo' }); };
     wireCalc(); wireGraph();
+    if ($('mjcalcbtn')) wireCalcHere();
+  }
+  /* the calculator under the window, open with no summary of its own (the button is its summary) */
+  function wireCalcHere(){
+    const d = $('mjcalc'); if (d && d.closest('.mjscalc')) d.open = true;
+    wireCalc();
+    if ($('mjcalcbtn')) $('mjcalcbtn').onclick = () => { calc.open = !calc.open; studioHistory(); wireCalcHere();
+      if (calc.open && $('mjcalc')) $('mjcalc').scrollIntoView({ behavior:'smooth', block:'nearest' }); };
+    const addP = () => { const v = $('mjname').value.trim(); if (v) act({ action:'player', name:v }); };
+    if ($('mjaddp')){ $('mjaddp').onclick = addP; $('mjname').onkeydown = e => { if (e.key === 'Enter') addP(); }; }
   }
   async function act(body){
     if (busy) return; busy = true;
