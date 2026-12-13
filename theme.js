@@ -30,7 +30,7 @@ const set = (k, v) => {
 
 /* the version on the shared files this script loads itself (each theme's
    stylesheet in /skins, fx.js and its scenes); the pages carry the same one */
-const ASSET_V = '20261214f';
+const ASSET_V = '20261214g';
 
 /* Every theme, in the picker's order; `custom` last so it lands bottom-right.
    css:  its stylesheet, /skins/<css>.css (Plain, Classic and Glass are in theme.css)
@@ -71,7 +71,7 @@ const SKINS = [
   { id:'blueprint', name:'Blueprint', both:false, ic:'accent', is:'icons', css:'blueprint', font:'family=Space+Mono:wght@400;700' },
   { id:'dorfic',    name:'DORFic',    both:true, ic:'tile', is:'icons', css:'dorfic', font:'family=Nunito:ital,wght@0,400;0,600;0,800;0,900;1,800' },
   { id:'eco',       name:'Frutiger Eco', both:true, ic:'tile', is:'icons', css:'eco', font:'family=Cabin:wght@400;500;600;700' },
-  { id:'xp',        name:'Windows XP', mod:true, both:true, ic:'tile', is:'icons', css:'xp', js:'xp' },
+  { id:'xp',        name:'Windows XP', both:true, ic:'tile', is:'icons', css:'xp', js:'xp' },
   { id:'bauhaus',   name:'Bauhaus',   both:true, ic:'tile', is:'icons', css:'bauhaus', font:'family=Jost:wght@400;500;600;700;800' },
   { id:'destijl',   name:'De Stijl',  both:true, ic:'tile', is:'icons', css:'destijl', font:'family=Work+Sans:wght@400;500;600;800' },
   { id:'decon',     name:'Deconstructivism', both:true, ic:'accent', is:'icons', css:'decon', font:'family=Syne:wght@400;500;700;800' },
@@ -82,8 +82,8 @@ const SKINS = [
   { id:'surreal',   name:'Surrealism', mod:true, both:true, only:'light', ic:'accent', is:'icons', css:'surreal', js:'surreal', font:'family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;1,9..144,300&family=IBM+Plex+Mono:wght@400;500' },
   /* Acid Graphix: the rave flyer revived in 3D, one rendered chrome object a page on a smeared, grained field (skins/acid.css, tools/acid/) */
   { id:'acid',      name:'Acid Graphix', mod:true, both:true, ic:'accent', is:'icons', css:'acid', font:'family=Anybody:wdth,wght@50..150,400..900' },
-  /* Cybergrunge: the grungier counterpart to Cyberpunk, a ministry poster on a concrete wall: one pale ink and one red on a near-black sheet that scrolls
-     as one piece, a halftone plate across each page with its name cut into it in giant rounded capitals (skins/grunge.css; Home's plate is a picture, the
+  /* Cybergrunge: the grungier counterpart to Cyberpunk, a ministry poster on a concrete wall: one pale ink and one red (by day, black and pink-violet) on a near-black sheet that scrolls
+     as one piece, a halftone plate across each page with its name cut into it in giant rounded capitals (skins/grunge.css; Home's, Revision's, Resources' and Games' plates are pictures, the
      others are placeholders until theirs are made; skins/grunge.js only fills in the date and Home's data block: no requests, no motion) */
   { id:'grunge',    name:'Cybergrunge', mod:true, both:true, ic:'accent', is:'icons', css:'grunge', js:'grunge', font:'family=Anton&family=Big+Shoulders+Stencil:wght@500;700&family=Sofia+Sans+Semi+Condensed:wght@400..800' },
   /* Cities Collection: a digital postcard of one city each, all drawn by skins/cities.css (html[data-city]).
@@ -827,7 +827,7 @@ function paint(state){
   else root.classList.remove('xpmaxed');
   root.setAttribute('data-fx', fxOn() ? 'on' : 'off');
   /* (Windows XP: always, Animation on or off: its page change is an instant swap that only keeps the desktop from blinking) */
-  vtOptIn(((st.skin === 'y2k' || st.skin === 'aero' || st.skin === 'softclub' || st.skin === 'paper' || st.skin === 'synth' || st.skin === 'vector') && fxOn()) || st.skin === 'xp');      /* (paper: Notebook's page turns over, fx.js ppTurn; synth: one scene dissolves into the next, fx.js pagereveal; vector: the page slides along the margins' bars, fx.js vhReveal) */
+  vtOptIn(((st.skin === 'y2k' || st.skin === 'aero' || st.skin === 'softclub' || st.skin === 'paper' || st.skin === 'synth' || st.skin === 'vector' || st.skin === 'acid' || st.skin === 'grunge') && fxOn()) || st.skin === 'xp');      /* (paper: Notebook's page turns over, fx.js ppTurn; synth: one scene dissolves into the next, fx.js pagereveal; vector: the page slides along the margins' bars, fx.js vhReveal) */
   const ic = iconsFor(st);
   root.setAttribute('data-tileicons', ic.colour);   // icons: a colour each (tile) or the theme's (accent)
   root.setAttribute('data-gameicons', ic.style);    // icons or emoji

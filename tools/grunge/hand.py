@@ -165,6 +165,13 @@ POSES['photo']['thumb'] = (41.12, 4.0, 9.0, 14.0)
 # the Revision photo's pointer, fitted to the photo's own finger (tools/grunge/hand_photo.py): the last joint a touch over-straight, pressing
 POSES['photo2'] = dict(POSES['photo']); POSES['photo2']['index'] = (22.23, 39.54, -3.46)
 
+# Games' plate: the hand hanging, as Adam's does in the fresco: the arm comes in from the upper left, the wrist lets the hand
+# drop, the index trails a little straighter than the rest. Nothing is held and nothing is under it ('bare': no pen, no
+# paper, and the forearm in its own shells instead of the jumper's sleeve). HAND_POSE (json) changes any of its angles
+POSES['hang'] = {'index': (0.0, 15.0, 9.0), 'middle': (17.0, 29.0, 16.0), 'ring': (29.0, 35.0, 18.0), 'little': (31.0, 34.0, 18.0),
+                 'thumb': (35.0, 12.0, 14.0, 20.0), 'palm': (180.0, -35.0, -4.0, 0.0, 0.0, 0.0), 'wrist': (-26.0, 0.0), 'roll': 0.0, 'bare': True}
+if os.environ.get('HAND_POSE'): POSES['hang'].update(json.loads(os.environ['HAND_POSE']))
+
 # ── the pen and the paper (world: z up, the desk at z = 0, millimetres) ──
 Z_PAPER = 1.6                                              # the pad of paper is this thick
 PEN_F = 7.5                                                # the barrel: a hexagon, this much across its flats
@@ -2230,7 +2237,8 @@ def build_wrist(F):
     cut(core, cs)
     bevel(core, 0.3)
 
-    build_jumper(Ff)
+    if POSE.get('bare'): build_forearm(Ff)
+    else: build_jumper(Ff)
 
     # the sleeve: ribbed rubber, from its socket in the palm through the cross to its socket in the forearm
     # straight through the cross, on the palm's own line; then round to the forearm's, and straight into its socket
@@ -2254,7 +2262,7 @@ def build_wrist(F):
     sl = loft('sleeve', rings(SLEEVE_A, SLEEVE_B, True), MAT['rubber'], W(E4), group='sleeve', sharp=60)
     inner = rings(SLEEVE_A - 0.8, SLEEVE_B - 0.8, False)
     inner = [inner[0] + unit(line[0] - line[1])[None] * 3] + inner + [inner[-1] + unit(line[-1] - line[-2])[None] * 3]
-    cut(sl, [loft('in', inner, MAT['void'], W(E4), clash=False)], 60)
+    if not POSE.get('bare'): cut(sl, [loft('in', inner, MAT['void'], W(E4), clash=False)], 60)      # (bent the other way it folds on itself inside: left solid, both its ends are hidden)
 
 
 
@@ -2264,6 +2272,73 @@ JUMP_Y = (-13.0, -330.0)                                   # from its cuff's edg
 CUFF = 40.0                                                # the ribbed cuff's length
 NJ = 288                                                   # points round it (four to each of the cuff's ribs)
 FOLDS = ((-62.0, 2.6, 0.9, 0.4), (-79.0, 3.1, -0.7, 1.9), (-101.0, 2.4, 1.2, 3.3), (-127.0, 1.9, -0.4, 5.0))   # y, height, slant, where round it peaks
+
+
+def fb_sec(y):
+    """the bare forearm's section at y: the same wrist, then an arm's own swell towards the elbow"""
+    xs = (-330.0, -250.0, -170.0, -110.0, -60.0, -12.0)
+    return float(np.interp(y, xs, (33.0, 35.0, 32.5, 28.0, 23.8, 21.0))), float(np.interp(y, xs, (27.0, 27.5, 25.0, 20.5, 16.6, 14.0))), \
+        float(np.interp(y, xs, (-9.0, -8.0, -6.5, -5.0, -4.2, -3.5)))
+
+
+def build_forearm(Ff):
+    """the forearm with nothing over it: two pressed shells round the core, above and below one seam along each flank; a
+    machined collar at the wrist end, screwed through the shells into the core; down the back a slot over the channel the
+    four fingers' tendons run in, two steel straps across it; on the thumb's side a hatch in a groove of its own with a
+    screw at each corner (it opens on the tendons' adjusters); and a joint right round where the elbow's shells begin"""
+    Wf = W(Ff); CUR[0] = Wf; p_ = 2.6; n_ = 112; JT = -196.0
+
+    def rings(y0, y1, off, step=4.0):
+        out = []
+        for y in np.linspace(y0, y1, max(2, int(abs(y1 - y0) / step) + 1)):
+            a, b, zc = fb_sec(y); r2 = superellipse(a + off, b + off, n_, p_, (0.0, zc)); out.append(np.c_[r2[:, 0], np.full(n_, y), r2[:, 1]])
+        return out
+
+    def top(x, y, off=0.0):
+        a, b, zc = fb_sec(y); return zc + (b + off) * max(0.0, 1 - (abs(x) / (a + off)) ** p_) ** (1 / p_)
+
+    def flank(y, z, off=0.0):
+        """the outside on the thumb's flank at height z over the section's middle: the point and the way out of it"""
+        a, b, zc = fb_sec(y); a += off; b += off; x = a * (1 - (abs(z) / b) ** p_) ** (1 / p_)
+        return np.array([x, y, zc + z]), unit(np.array([(x / a) ** (p_ - 1) / a, 0.0, math.copysign((abs(z) / b) ** (p_ - 1) / b, z)]))
+
+    inner = loft('forearm-inner', rings(-172.0, -330.0, -3.2), MAT['frame'], Wf, group='forearm-core')          # the core, on to the elbow (its wrist end is the fork's)
+    hull = loft('forearm-shell', rings(-12.0, -330.0, 0.0), MAT['cover'], Wf, group='forearm-shell')
+    cbs = []
+    for i_, y in enumerate((-40.0, -112.0, -182.0)):                                                            # low on the flank, under the seam
+        q, n = flank(y, -7.5); surf_screw('fa-screw-%d' % i_, Ff, q, n, SCREW_HR * 1.15, 0.8 * i_, cbs)
+    hy0, hy1, hz0, hz1 = -152.0, -66.0, 2.6, 11.2                                                               # the hatch
+    for i_, (y, z) in enumerate(((hy0 + 4.2, hz0 + 2.4), (hy1 - 4.2, hz0 + 2.4), (hy0 + 4.2, hz1 - 2.0), (hy1 - 4.2, hz1 - 2.0))):
+        q, n = flank(y, z); surf_screw('hatch-screw-%d' % i_, Ff, q, n, SCREW_HR * 0.95, 0.5 + 1.1 * i_, cbs)
+    cut(hull, [loft('in', rings(-4.0, -340.0, -1.3), MAT['void'], Wf, clash=False), fa_slant(Wf)])
+    ys = np.linspace(-345.0, 5.0, 60)
+    mid = np.array([fb_sec(y)[2] for y in ys])
+    seam = np.concatenate([np.c_[ys, mid - 0.45], np.c_[ys[::-1], mid[::-1] + 0.45]])
+    cut(hull, [side('seam', seam, -60.0, 60.0, MAT['void'], Wf, clash=False)])
+    cut(hull, [across('joint', round_poly([(-60, -60), (60, -60), (60, 60), (-60, 60)], 4.0), JT - 0.5, JT + 0.5, MAT['void'], Wf, clash=False)])
+    zc = lambda y: fb_sec(y)[2]
+    def rr(g):
+        q = round_poly([(hy0 - g, hz0 - g), (hy1 + g, hz0 - g), (hy1 + g, hz1 + g), (hy0 - g, hz1 + g)], 3.0 + g, 8)
+        return [(y, z + zc(y)) for y, z in q]
+    groove = side('hatch', rr(0.35), 8.0, 60.0, MAT['void'], Wf, clash=False)
+    cut(groove, [side('hatch-in', rr(-0.35), 6.0, 62.0, MAT['void'], Wf, clash=False)])
+    cut(hull, [groove])
+    ol, on = stadium(-176.0, -34.0, 8.6, 14)
+    cut(hull, [chamfer_slot(Wf, ol, on, lambda x, y: top(x, y), bot=top(0.0, -100.0) - 9.0)] + cbs)
+    # the channel under the slot, and the tendons in it: a pair to a finger
+    for q in range(8):
+        x = (-5.95 + 1.7 * q); line = [(x * (0.86 if y > -40 else 1.0), y, top(x, y, -2.35)) for y in np.linspace(-180.0, -28.0, 60)]
+        sweep('fa-tendon-%d' % q, line, 0.62, MAT['cable'] if 'cable' in MAT else MAT['steel'], group='fa-tendons', world=Wf, clash=False)
+    for i_, y in enumerate((-82.0, -129.0)):                                                                    # the straps
+        st = loft('fa-strap-%d' % i_, [np.array([(x, y + dy, top(x, y + dy, 0.0) - d_) for x, d_ in
+              [(x, 0.15) for x in np.linspace(-11.5, 11.5, 15)] + [(x, 1.05) for x in np.linspace(11.5, -11.5, 15)]]) for dy in (-2.6, 2.6)], MAT['steel'], Wf, group='fa-strap', clash=False)
+        bevel(st, 0.15)
+    # the collar
+    col = loft('fa-collar', rings(-15.5, -27.5, 1.05, 1.5), MAT['frame'], Wf, group='forearm-shell')
+    cut(col, [loft('in', rings(-12.0, -31.0, 0.05, 1.5), MAT['void'], Wf, clash=False), fa_slant(Wf, 1.6)])
+    bevel(col, 0.3)
+    for i_, (y, z) in enumerate(((-23.6, -5.0), (-23.6, 6.0))):
+        q, n = flank(y, z, 1.05); screw_at('collar-screw-%d' % i_, Ff, q + n * HAIR, n, SCREW_HR * 0.9, spin=0.4 * i_, group='forearm-shell')
 
 
 def jumper_floor(p):
@@ -2518,6 +2593,13 @@ def build_stage():
     if MODE == 'clay':
         area('key', c - right * 500 + back * 250 + upz * 800, c, 600.0, 520.0)
         area('fill', c + right * 600 - back * 600 + upz * 300, c, 900.0, 160.0)
+    elif POSE.get('bare'):
+        # Games' plate: lit as the photographed hand beside it is (hard from below and in front, a soft grey from above), and
+        # a big dim panel behind the camera's shoulder for the satin shells to mirror
+        area('under', c + right * 300 - back * 360 - upz * 640, c + right * 40, 220.0, 300.0, spread=70.0)
+        area('over', c - right * 120 + back * 420 + upz * 860, c, 620.0, 150.0, spread=100.0)
+        area('face', c - right * 700 - back * 800 + upz * 300, c, 700.0, 16.0, spread=110.0)
+        area('edge', c + right * 620 + back * 620 + upz * 300, c + right * 60, 260.0, 130.0, spread=60.0, size_y=700.0)
     else:
         area('key', c - right * 520 + back * 420 + upz * 760, c + right * 10, 420.0, 300.0, spread=70.0)
         area('fill', c + right * 300 - back * 800 + upz * 260, c, 900.0, 26.0, spread=110.0)
@@ -2626,8 +2708,9 @@ if not ONLY or 'palm' in ONLY or 'thumb' in ONLY:
     build_mound(FK)
     build_web(FK)
 if not ONLY or 'wrist' in ONLY: build_wrist(FK)
-if not ONLY or 'pen' in ONLY: build_pen(POSE['roll'])
-build_paper()
+if not POSE.get('bare'):
+    if not ONLY or 'pen' in ONLY: build_pen(POSE['roll'])
+    build_paper()
 
 # where things are in the picture (for the crops)
 Pm = FK['palm']; om = rad(POSE['roll']); C_ = clouds()

@@ -182,15 +182,16 @@ html[data-contrast="high"][data-skin="synth"] :is(.brand h1,.hubid h1,.pagehead 
 [data-skin="synth"] :is(.weeklabel,.tmark){color:var(--text)}
 [data-skin="synth"] .lesson.current{outline-color:#ffab6b}
 
-/* ── changing page: the page sets a few pixels; the next rises into place out of a warm haze ── */
-html.fx-out[data-skin="synth"] .wrap{opacity:0;transform:translateY(8px);transition:opacity .13s ease-in,transform .13s ease-in}
+/* ── changing page: an equaliser's bars jump up over the page and play until the next page's scene is there, then drop (fx.js
+   TR.synth, eqEngine; .sy-hold while it waits). Under them the next page rises into place out of a warm haze ── */
+.sy-eq.full{background:#09060f}
+html.sy-hold[data-skin="synth"] .wrap{opacity:0;animation:none}
+html.sy-hold[data-skin="synth"] .fx-bg{transition:none}
 html.fx-enter[data-skin="synth"] .wrap{animation:syin .42s cubic-bezier(.2,.75,.25,1) both}
 @keyframes syin{from{opacity:0;transform:translateY(12px);filter:brightness(1.35) saturate(1.15)}to{opacity:1;transform:none;filter:none}}
 html[data-motion="reduced"].fx-enter[data-skin="synth"] .wrap{animation:fxfade .2s ease both}
-html[data-motion="reduced"].fx-out[data-skin="synth"] .wrap{transform:none}
 @media (prefers-reduced-motion:reduce){
   html.fx-enter[data-skin="synth"] .wrap{animation:fxfade .2s ease both}
-  html.fx-out[data-skin="synth"] .wrap{transform:none}
   html[data-skin="synth"] .fx-bg{transition:none}
 }
 /* (Home's page used to move a little to the left, to clear the road behind it. The road is behind Games now (2026-11-23), whose

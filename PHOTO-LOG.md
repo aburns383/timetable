@@ -351,3 +351,16 @@ thumb to be made mechanical. Saved to the session scratchpad in its own folder (
 
 - An earlier pick (Pexels 37627847, a student writing) was downloaded to `dl-hand/` and **not used**: the owner turned it down.
 - Credit for About when the theme is released: Poppy Thomas Hill (Pexels), for the writing hand.
+
+## Cybergrunge: Resources and Games (2026-12-12 and 13)
+
+The owner asked for "some kind of brutalist scene" on Resources ("just take a real photo and touch it up a bit") and for the
+Creation of Adam on Games. The hand was shown to them in a draft and downloaded after their yes. Both were saved to the session
+scratchpad in their own folders and opened with `python -I`.
+
+| Date | What | Source | Licence | Downloaded | Used |
+|---|---|---|---|---|---|
+| 2026-12-12 | Trellick Tower, London, from below, 3840 x 2560, by ThePerfidiousAlbion | https://commons.wikimedia.org/wiki/File:Greater_London_-_Trellick_Tower_-_2025-09-21_23-50-45_001.jpg | CC BY-SA 4.0 (credited in About) | jpg | `images/grunge/resources[-s][-p].webp`, by `tools/grunge/tower.py`: cut out and printed in one ink |
+| 2026-12-13 | "Human hand reaching out", 3000 x 4500, by Jeff Hardi | https://unsplash.com/photos/human-hand-reaching-out-LkPTJo7u6O8 | Unsplash License (credited in About) | 1.4 MB | `images/grunge/hands[-s][-p].webp`, by `tools/grunge/hands.py`: cut out, set with the mechanical hand, printed in one ink |
+
+- About now also credits Poppy Thomas Hill (Pexels), for Revision's writing hand.

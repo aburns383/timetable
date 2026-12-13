@@ -7402,4 +7402,37 @@ What was left over from this is done in 8.259.
 
 **"Try again" card** (8.257) now also shows when the link is only on this device.
 
-- Next free stamp: `20261214g` / v166.
+## 8.260 Page changes for Acid Graphix, Cybergrunge and Synthwave (version `20261214g`, `CACHE_VERSION` v166)
+
+All three are in `fx.js` (`TR.acid`, `TR.grunge`, `TR.synth`); Acid and Cybergrunge join `vtOptIn` in `theme.js`.
+
+- **Acid Graphix:** the new page pours in. Without view transitions the mask is on `.wrap`, not `body`, so the lilac field stays.
+- **Cybergrunge:** the whole sheet scrolls up and the next one follows it; going back rolls the other way. Without view transitions the sheet's colour runs on above and below (box-shadow), so there is no gap.
+- **Synthwave:** an equaliser plays over the change and drops once the 3D scene is up (`html.synth-live`), the scene has given up (`FX.why`), or a time limit passes. Its canvas is capped at about 4 million pixels.
+- Animation off and Reduce motion: the page changes at once in all three (checked). Y2K, Aero, Soft Club, Notebook, Vectorheart and Vaporwave were gone through forward and back with no errors; XP behaves as it did before.
+- Not tried: Safari, Firefox, a real phone.
+
+## 8.261 Cybergrunge: the day sheet's second ink, and Resources' tower (same version)
+
+- **By day the second ink is a light pink-violet** (the owner: "probably the more stereotypical cyberpunk colour"): `--gr-red:#d470ef`, with black on it (`--gr-on-red`). By night it is still the red. The name `--gr-red` was kept.
+- The finished plates have a day print, `*-p.webp`, from `tools/grunge/inks.py`. **Remake a plate and its `-p` together.**
+- **Resources** is Trellick Tower from below (a photograph, cut out by `tools/grunge/tower.py`), in front of the name's last letter, its head breaking out of the plate's top. The plate behind is flat ink with a dot screen drawn in CSS.
+- The building is placed from the end of the name, and its height limited by `37vw`, or it covers the name on narrow windows.
+
+## 8.262 Cybergrunge: Games' two hands (same version)
+
+After the Creation of Adam: the mechanical hand hangs in from the left at its ease, a real one strains up to it from the lower right, with GAMES behind its arm.
+
+- The mechanical hand is a new pose in `tools/grunge/hand.py` (`hang`: bare, with a forearm). The command is at the top of `tools/grunge/hands.py`, which sets both hands together and prints them.
+- **The thin black line round both hands stays** (the owner: "I actually quite like the little scrapbook like black border"). The photograph brings its own; `EDGE` gives the render one to match.
+- With a game open, Games keeps the ordinary slim strip (`:has(#gamestage:not([hidden]))`), without the "plate pending" stamp.
+- Photographed at 1440, 1366, 1920, 2560, 1024, 820, 390 and 360. The clash check of `hand.py` was not run for this pose.
+- Still placeholders: the timetable, Calendar, Free periods, Notes, the finders, Mahjong, TAS. Cybergrunge is still for moderators only. About has the three photo credits.
+
+## 8.263 Windows XP released (same version)
+
+The owner (2026-12-13): "also release windows XP so its no longer moderator only". `mod:true` is gone from `theme.js`; `ADDED.xp` in `themes.html` is the release date, so "New" in the Theme finder has it first. Nothing else in XP depended on being a moderator.
+
+Gone through as an ordinary student (nothing forced, the moderator answer blocked): Home, seven pages opened as windows, the timetable with lessons in it, dark, 390 px, and the finder, which still hides the other moderator-only themes (Vectorheart, Surrealism, Acid Graphix, Cybergrunge). No page errors. The finder warns that every open window is a whole page running at once. The What's new entry and `ABOUT.xp` are the owner's to write.
+
+- Next free stamp: `20261214h` / v167.

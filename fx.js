@@ -228,8 +228,6 @@ TR.studio = fade(80, 160);                       // a short cross-fade, nothing 
 TR.terminal = fade(60, 360);                     // the screen clears, then the page is printed from the top (terminal.css)
 TR.brutal = fade(120, 470);                      // the blocks are pressed flat; the next page's are stamped down in turn (brutal.css)
 TR.blueprint = fade(120, 440);                   // the sheet is plotted again, left to right (blueprint.css)
-TR.synth = fade(130, 420);                       // the page sets a few pixels like the sun; the next one rises into place out of a warm haze (synth.css). Only the page moves; the 3D scene behind is its own
-TR.acid = fade(110, 300);                        // the page fades out and back; the field and the object behind it stay put (acid.css)
 /* Vectorheart: the page rides its margins' bars: up and out along them, and the next one comes up from below along its own
    (vector.css --vh-ux/--vh-uy, the way up the left side's bars, each page's own). It goes and comes in its parts (the head,
    each panel, each tile), the ones furthest along the bars first, so the angle shows in the order as well as in the travel
@@ -841,6 +839,232 @@ TR.aero = {
 };
 if (skin() === 'aero') TR.aero.pics();
 
+/* ═══ drawn changes: Synthwave's equaliser and Acid Graphix's pour ═══
+   As with Frutiger Aero's wall, each is drawn frame by frame by a self-contained engine (everything it needs is passed
+   in), in a worker where the browser can hand it the canvas, so a page busy loading can't make it stutter; elsewhere on
+   the page. engine(G): G is the global scope (self, or window); → { init(canvas, cfg), go(what, epoch), image(name, bitmap), stop() }. */
+const DRAWN = new Map();
+const drawnUrl = eng => DRAWN.get(eng) || (DRAWN.set(eng, URL.createObjectURL(new Blob(['"use strict";const E=(' + eng.toString() + ')(self);' +
+  'self.onmessage=e=>{const d=e.data;if(d.init)E.init(d.canvas,d.cfg);' +
+  'if(d.pic)fetch(d.pic).then(r=>r.blob()).then(b=>createImageBitmap(b)).then(b=>E.image("pic",b)).catch(()=>{});' +
+  'if(d.go)E.go(d.go,d.at);if(d.stop){E.stop();close();}};'], { type:'text/javascript' }))), DRAWN.get(eng));
+const epoch = t => (performance.timeOrigin || (Date.now() - performance.now())) + (t == null ? performance.now() : t);
+function drawn(engine, c, cfg, pic, here){
+  if (AE_OFF && !here) try {
+    const w = new Worker(drawnUrl(engine)), off = c.transferControlToOffscreen();
+    w.postMessage({ init:1, canvas:off, cfg }, [off]);
+    if (pic) w.postMessage({ pic:new URL(pic, location.href).href });
+    return { go:(what, at) => w.postMessage({ go:what, at:at == null ? epoch() : at }), stop:() => { try { w.postMessage({ stop:1 }); } catch {} setTimeout(() => { try { w.terminate(); } catch {} }, 100); } };
+  } catch {}
+  const E = engine(window); E.init(c, cfg);
+  if (pic){ const i = new Image(); i.onload = () => E.image('pic', i); i.src = pic; }
+  return { go:(what, at) => E.go(what, at == null ? epoch() : at), stop:E.stop };
+}
+const fullCanvas = (L, k) => { const c = document.createElement('canvas'); c.width = Math.max(2, Math.round(innerWidth * k)); c.height = Math.max(2, Math.round(innerHeight * k));
+  c.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%'; L.appendChild(c); return c; };
+
+/* Synthwave: the equaliser (the owner, 13 December 2026, with two pictures of LED spectrum bars: "a transition to give the
+   3D scene time to load. Maybe something using the typical synth music motif"). Bars of LED segments jump up over the page
+   being left, the unlit rest of each column climbs past them and the screen is an analyser's panel. The pages change behind
+   it; it plays on while the next page's scene is built, and when the scene is there (html.synth-live) the columns drop like
+   meters when the music stops, and the page is in front of its finished scene. It never waits longer than EQ_CAP (a device
+   that ran out of that once waits less from then on), and not at all where no scene is coming. The way out ends and the way in
+   starts on the same bars (the note's seed), so nothing jumps between the pages. */
+function eqEngine(G){
+  const hash = (a, b) => { let h = Math.imul((a | 0) + 1013, 374761393) ^ Math.imul((b | 0) + 7, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+  const ss = p => { p = Math.min(1, Math.max(0, p)); return p * p * (3 - 2 * p); };
+  const now = () => (G.performance.timeOrigin || 0) + G.performance.now();
+  const next = G.requestAnimationFrame ? f => G.requestAnimationFrame(f) : f => G.setTimeout(f, 16);
+  let cv, X, C, LIT, DIM, N, ROWS, A, lev, mode = '', t0 = 0, last = 0, going = false, stopped = false;
+  function picture(lit){
+    const c = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(cv.width, cv.height) : Object.assign(G.document.createElement('canvas'), { width:cv.width, height:cv.height });
+    const x = c.getContext('2d'), W = cv.width, H = cv.height, p = H / ROWS, gy = Math.max(1, Math.round(p * .3)), gx = Math.max(1, Math.round(W / N * .06));
+    const at = [[0, 74, 34, 160], [.28, 150, 34, 160], [.5, 214, 44, 132], [.72, 246, 84, 92], [1, 255, 150, 66]], base = [9, 6, 15];
+    const col = (f, k) => { let i = 0; while (i < at.length - 2 && f > at[i + 1][0]) i++; const a = at[i], b = at[i + 1], u = Math.min(1, (f - a[0]) / (b[0] - a[0]));
+      return 'rgb(' + [1, 2, 3].map(j => Math.round(base[j - 1] + (a[j] + (b[j] - a[j]) * u - base[j - 1]) * k)).join(',') + ')'; };
+    for (let r = 0; r < ROWS; r++){
+      const y1 = Math.round(H - r * p), y0 = Math.round(H - (r + 1) * p), f = r / (ROWS * .86);
+      x.fillStyle = col(Math.min(1, f), lit ? .2 : 0); x.fillRect(0, y0, W, y1 - y0);              // the gaps between lit segments glow a little
+      x.fillStyle = col(Math.min(1, f), lit ? 1 : .085);
+      for (let i = 0; i < N; i++){ const a = Math.round(i * W / N), b = Math.round((i + 1) * W / N); x.fillRect(a + gx, y0 + gy, b - a - gx * 2, y1 - y0 - gy); }
+    }
+    x.fillStyle = 'rgb(' + base + ')'; for (let i = 0; i <= N; i++) x.fillRect(Math.round(i * W / N) - gx, 0, gx * 2, H);
+    return c;
+  }
+  const env = i => .34 + .46 * hash(C.seed, i * 3 + 1);                                               // how loud each column tends to be
+  const tgt = (i, s) => Math.max(1, Math.round(ROWS * Math.min(.94, env(i) * (.2 + 1.05 * hash(C.seed + s * 31, i)) * (s % 4 ? .9 : 1.2))));
+  function paint(P, L){
+    const W = cv.width, H = cv.height; X.clearRect(0, 0, W, H);
+    const y = r => Math.round(H - r * H / ROWS);
+    for (let i = 0; i < N; i++){
+      const a = Math.round(i * W / N), w = Math.round((i + 1) * W / N) - a, p = Math.round(P(i)), l = Math.min(p, Math.round(L(i)));
+      if (p > l) X.drawImage(DIM, a, y(p), w, y(l) - y(p), a, y(p), w, y(l) - y(p));
+      if (l > 0) X.drawImage(LIT, a, y(l), w, H - y(l), a, y(l), w, H - y(l));
+    }
+  }
+  function frame(){
+    if (stopped) return;
+    const T = now(), t = T - t0, dt = Math.min(.05, Math.max(0, (T - last) / 1000)); last = T;
+    if (mode === 'out'){                                  // up to the bars, then the rest of the panel climbs past them
+      paint(i => { const d = t - 80 * hash(C.seed, i + 500); return A[i] * ss(d / 130) + (ROWS - A[i]) * ss((d - 140) / 170); }, i => A[i]);
+      if (t > 420) going = false;
+    } else {
+      const s = Math.floor(t / 150) + 1;
+      for (let i = 0; i < N; i++){ const g = mode === 'drop' ? 0 : tgt(i, s); lev[i] = g > lev[i] ? Math.min(g, lev[i] + (g - lev[i]) * Math.min(1, dt * 24) + dt * 8) : Math.max(g, lev[i] - dt * ROWS * (mode === 'drop' ? 1.5 : 1.15)); }
+      if (mode === 'drop'){                               // the columns fall away, each in its own time, gathering speed
+        paint(i => { const d = Math.max(0, Math.min(1, (t - 130 * hash(C.seed, i + 900)) / 370)); return ROWS * (1 - d * d * (1.6 - .6 * d)); }, i => lev[i]);
+        if (t > 520) going = false;
+      } else paint(() => ROWS, i => lev[i]);
+    }
+    if (going) next(frame);
+  }
+  return {
+    init(canvas, cfg){ cv = canvas; C = cfg; X = cv.getContext('2d'); N = C.n; ROWS = C.rows; LIT = picture(true); DIM = picture(false); A = Array.from({ length:N }, (_, i) => tgt(i, 0)); lev = A.slice();
+      if (C.full) paint(() => ROWS, i => A[i]); },
+    go(what, at){ mode = what; t0 = at; last = at; if (!going && !stopped){ going = true; frame(); } },
+    image(){}, stop(){ stopped = true; }
+  };
+}
+const EQ_CAP = 2200;
+function eqLayer(seed, full){
+  const L = layer('sy-eq' + (full ? ' full' : '')), w = innerWidth, h = innerHeight, k = Math.min(devicePixelRatio || 1, 1.5, Math.max(1, Math.sqrt(4e6 / (w * h))));
+  const cfg = { seed:seed || 7, n:Math.max(9, Math.min(48, Math.round(w / 54))), rows:Math.max(30, Math.min(46, Math.round(h / 20))), full };
+  const own = fullCanvas(L, k); L.eq = drawn(eqEngine, own, cfg, null, true);          // on the page: the way out; and the way in's first picture, there from the first paint
+  if (full && AE_OFF){ const c = fullCanvas(L, k), wk = drawn(eqEngine, c, cfg); wk.go('play'); L.eq.stop(); L.eq = wk; L.first = own; }
+  else if (full) L.eq.go('play');
+  return L;
+}
+TR.synth = {
+  outMs:430, inMs:EQ_CAP + 900,
+  out(n, done){
+    if (BG.raf){ cancelAnimationFrame(BG.raf); BG.raf = 0; setTimeout(kick, 5200); }          // the scene being left rests under the bars (and goes on if the page turns out to stay)
+    eqLayer(n.seed, false).eq.go('out'); after(430, done);
+  },
+  cover(n){ this.L = eqLayer(n.seed, true); root.classList.add('sy-hold'); setTimeout(() => root.classList.remove('sy-hold'), EQ_CAP + 2400); },
+  in(n, done){
+    const L = this.L, t0 = performance.now(); if (!L){ root.classList.remove('sy-hold'); return done(); }
+    let slow = false; try { slow = sessionStorage.getItem('msc.syslow') === '1'; } catch {}
+    const none = PG === 'hkmahjong' || root.classList.contains('zen'), cap = slow ? 900 : EQ_CAP;
+    let was = 0, calm = 0;                                  // drawing the scene for the first time can hold the machine up for a moment: the bars drop after that, not during it
+    const look = () => {
+      const T = performance.now(), t = T - t0, live = root.classList.contains('synth-live');
+      calm = was && T - was < 60 ? calm + 1 : 0; was = T;
+      if (t < 260 || !(live || none || FX.why || t > cap) || (calm < 3 && t < cap + 400)) return void setTimeout(look, 30);
+      try { if (live && t < EQ_CAP * .6) sessionStorage.removeItem('msc.syslow'); else if (!live && t > cap) sessionStorage.setItem('msc.syslow', '1'); } catch {}
+      if (L.first) L.first.remove();
+      L.classList.remove('full'); L.eq.go('drop'); root.classList.remove('sy-hold');
+      after(540, () => { L.eq.stop(); done(); });
+    };
+    look();
+  }
+};
+
+/* Acid Graphix: the next page is poured (the owner, 13 December 2026: "needs some kind of page transition, I'm not really
+   sure what"). The timetable's own liquid (images/acid/liquid-*) runs down the screen in long drips, each at its own speed,
+   stretching as it goes; the page being left is still there below it, and the next one is above, uncovered behind the
+   liquid's thick middle by a mask on the same curve and clock. Flat and outlined, like everything printed in this theme. With
+   a view transition both pages are there throughout; without one the page fades as it is left. */
+function acEngine(G){
+  const rnd = seed => { let s = (seed >>> 0) || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; };
+  const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const bez = (a, b, c, d) => { const X = t => ((1 - 3 * c + 3 * a) * t + (3 * c - 6 * a)) * t * t + 3 * a * t, Y = t => ((1 - 3 * d + 3 * b) * t + (3 * d - 6 * b)) * t * t + 3 * b * t;
+    return p => { if (p <= 0) return 0; if (p >= 1) return 1; let lo = 0, hi = 1; for (let i = 0; i < 24; i++){ const m = (lo + hi) / 2; if (X(m) < p) lo = m; else hi = m; } return Y((lo + hi) / 2); }; };
+  const now = () => (G.performance.timeOrigin || 0) + G.performance.now();
+  const next = G.requestAnimationFrame ? f => G.requestAnimationFrame(f) : f => G.setTimeout(f, 16);
+  let cv, X, C, ease, DN, UP, DR, PIC = null, t0 = 0, stopped = false;
+  const wave = (x, t, o) => (Math.sin(x / (97 * C.s) + t * 2.1 + o) * .6 + Math.sin(x / (41 * C.s) - t * 1.3 + o * 2) * .4) * 11 * C.s;
+  /* one drip (dir 1: down from the liquid's lower edge; -1: a strand left behind above it): a soft shoulder, a neck, a heavier round end */
+  function drip(P, x, y, w, len, dir){                       // (drawn the same way round as the liquid itself, so where they overlap they join)
+    if (len < w) return;
+    const m = -dir, n = m * w * .6, o = m * w, sh = Math.min(len * .4, w * 1.7), e = y + dir * len, q = v => y + dir * v, bulb = Math.min(len - sh * .6, w * 2.6);
+    P.moveTo(x - o * 2.5, q(-w * .7)); P.lineTo(x - o * 2.5, q(0));
+    P.bezierCurveTo(x - o * 1.2, q(0), x - n, q(sh * .35), x - n, q(sh));
+    P.lineTo(x - n, e - dir * (bulb + w * .2)); P.bezierCurveTo(x - n, e - dir * bulb * .7, x - o, e - dir * w * 1.7, x - o, e - dir * w);
+    P.bezierCurveTo(x - o, e - dir * w * .42, x - o * .56, e, x, e); P.bezierCurveTo(x + o * .56, e, x + o, e - dir * w * .42, x + o, e - dir * w);
+    P.bezierCurveTo(x + o, e - dir * w * 1.7, x + n, e - dir * bulb * .7, x + n, e - dir * (bulb + w * .2)); P.lineTo(x + n, q(sh));
+    P.bezierCurveTo(x + n, q(sh * .35), x + o * 1.2, q(0), x + o * 2.5, q(0)); P.lineTo(x + o * 2.5, q(-w * .7)); P.closePath();
+  }
+  function frame(){
+    if (stopped) return;
+    const t = now() - t0, p = Math.min(1, Math.max(0, t / C.ms)), e = ease(p), u = t / 1000, { w, h, k, T, s } = C, mid = C.y0 + (C.y1 - C.y0) * e;
+    X.setTransform(1, 0, 0, 1, 0, 0); X.clearRect(0, 0, cv.width, cv.height); X.setTransform(k, 0, 0, k, 0, 0);
+    const lo = x => mid + T / 2 + wave(x, u, 1), hi = x => mid - T / 2 + wave(x, u, 4), P = new Path2D();
+    P.moveTo(-20, hi(-20)); for (let x = -20; x <= w + 20; x += 8) P.lineTo(x, hi(x)); for (let x = w + 20; x >= -20; x -= 8) P.lineTo(x, lo(x)); P.closePath();
+    for (const d of DN) drip(P, d.x, lo(d.x) - 2 * s, d.w, d.len * ss(d.a, d.b, p), 1);
+    for (const d of UP) drip(P, d.x, hi(d.x) + 2 * s, d.w, d.len * ss(d.a, d.b, p), -1);
+    for (const d of DR){ const y = mid + T / 2 + d.y * ss(0, .7, p) * (1 + .25 * p), r = d.r; P.moveTo(d.x + r, y); P.ellipse(d.x, y, r, r * 1.22, 0, 0, 7); }
+    X.lineJoin = 'round'; X.lineWidth = C.line * 2; X.strokeStyle = C.edge; X.stroke(P);
+    X.save(); X.clip(P); X.fillStyle = C.flat; X.fillRect(0, 0, w, h);
+    if (PIC){                                             // the liquid's picture runs down with it, a little slower, turned over each time it repeats
+      const iw = Math.max(w, h * .9), ih = iw * PIC.height / PIC.width, off = mid * .55; let i = Math.floor((0 - off) / ih);
+      for (let y = off + i * ih; y < h; y += ih, i++){ X.save(); if (i & 1){ X.translate(0, 2 * y + ih); X.scale(1, -1); } X.drawImage(PIC, (w - iw) / 2, y - .5, iw, ih + 1); X.restore(); }
+    }
+    X.restore();
+    if (p < 1) next(frame); else X.clearRect(0, 0, w, h);
+  }
+  return {
+    init(canvas, cfg){
+      cv = canvas; C = cfg; X = cv.getContext('2d'); ease = bez.apply(null, C.ease);
+      const r = rnd(C.seed * 7 + 5), lay = (gap, a, b, len) => { const L = []; let x = -gap * .3 * r(); while (x < C.w + gap * .4){ const w = C.s * (a + (b - a) * r() * r()); L.push({ x, w, len:len * (.28 + .72 * r()), a:.1 * r(), b:.45 + .4 * r() }); x += w * 2.6 + gap * (.35 + r()); } return L; };
+      DN = lay(74 * C.s, 11, 34, C.down); UP = lay(150 * C.s, 8, 20, C.up).map(d => Object.assign(d, { a:.25 + .1 * r(), b:.8 + .2 * r() }));
+      DR = DN.filter(() => r() < .4).map(d => ({ x:d.x + (r() - .5) * 8 * C.s, y:d.len * 1.12 + (20 + 60 * r()) * C.s, r:d.w * (.4 + .35 * r()) }));
+    },
+    go(what, at){ t0 = at; frame(); },
+    image(n, im){ PIC = im; }, stop(){ stopped = true; }
+  };
+}
+const acPic = () => '/images/acid/liquid-' + (dark() ? 'd' : 'l') + (innerHeight > innerWidth * 1.25 ? '-p' : '') + '.webp';
+const AC_EASE = [.42, .06, .42, 1];
+function acLayer(seed, vt){
+  const w = innerWidth, h = innerHeight, s = Math.max(.6, Math.min(1.5, Math.min(w, h) / 800)), T = Math.round(h * .5), down = h * .42, up = h * .2, dk = dark(), k = Math.min(devicePixelRatio || 1, 1.5);
+  const L = layer('ac-pour'); if (vt) L.style.viewTransitionName = 'ac-pour';
+  const g = { w, h, k, s, T, down, up, seed:seed || 7, ms:1000, ease:AC_EASE, y0:-(T / 2 + down * .4), y1:h + T / 2 + up + 20, line:dk ? 1.6 : 2.4, edge:dk ? '#c4b3f7' : '#0e0b14', flat:dk ? '#3a1e9c' : '#c3f53c' };
+  return Object.assign(L, { g, eng:drawn(acEngine, fullCanvas(L, k), g, acPic()) });
+}
+/* the next page (target: the view transition's new page; without one, the page's own column, over a ground that is there
+   already: a mask on the body turned the grain grey) is shown above the liquid's middle */
+function acRun(L, target, pseudo, done){
+  const { g } = L, o = { duration:g.ms, easing:'cubic-bezier(' + AC_EASE.join(',') + ')', fill:'both' };
+  let z = 1; if (!pseudo) try { z = parseFloat(getComputedStyle(target).zoom) || 1; } catch {}
+  const off = pseudo ? 0 : target.getBoundingClientRect().top, q = v => (v / z).toFixed(1) + 'px', H = g.h * 3, img = 'linear-gradient(to bottom,#000 0,#000 ' + q(H) + ',transparent ' + q(H + 2) + ',transparent 100%)';
+  const mk = y => ({ [AE_MASK + 'Image']:img, [AE_MASK + 'Size']:'100% ' + q(2 * H), [AE_MASK + 'Repeat']:'no-repeat', [AE_MASK + 'Position']:'0 ' + q(y - H - off) });
+  const fin = () => { L.eng.stop(); if (done) done(); };
+  let A; try { A = target.animate([mk(g.y0), mk(g.y1)], pseudo ? Object.assign({ pseudoElement:pseudo }, o) : o); } catch { fin(); return null; }
+  const st = document.timeline && document.timeline.currentTime; if (st != null) try { A.startTime = st; } catch {}
+  L.eng.go('pour', epoch(st != null ? +st : null));
+  A.finished.then(() => { if (!pseudo) A.cancel(); fin(); }, fin);
+  return A;
+}
+TR.acid = {
+  outMs:140, inMs:1040,
+  out(n, done){ try { new Image().src = acPic(); } catch {} if (vtArmed()){ n.vt = 1; done(); return; } root.classList.add('fx-out'); after(120, done); },
+  cover(n){ this.L = acLayer(n.seed, false); },
+  in(n, done){ const L = this.L || acLayer(n.seed, false); if (!acRun(L, document.querySelector('.wrap') || document.body, null, done)) done(); }
+};
+
+/* Cybergrunge: the whole page scrolls up (the owner, 13 December 2026), the next sheet right behind it, as if they were
+   printed on one roll; going back, it scrolls down again. With a view transition the browser moves its pictures of the two
+   pages; without one the page leaves upward and the next comes up after it (grunge.css). */
+const GR_MS = 620;
+TR.grunge = {
+  outMs:270, inMs:440,
+  out(n, done){ if (vtArmed()){ n.vt = 1; done(); return; } root.classList.add('fx-out'); after(260, done); },
+  in(n, done){ after(430, done); }
+};
+function grReveal(vt){
+  let back = false; try { const a = navigation.activation; back = a.navigationType === 'traverse' && a.from && a.entry && a.from.index > a.entry.index; } catch {}
+  root.classList.add('gr-vt'); vt.finished.finally(() => root.classList.remove('gr-vt'));
+  vt.ready.then(() => {
+    const d = back ? -1 : 1, o = { duration:GR_MS, easing:'cubic-bezier(.6,.02,.2,1)', fill:'both' };
+    const A = [['old', 0, -100 * d], ['new', 100 * d, 0]].map(([n, a, b]) => { const x = root.animate([{ transform:'translateY(' + a + '%)' }, { transform:'translateY(' + b + '%)' }], Object.assign({ pseudoElement:'::view-transition-' + n + '(root)' }, o)); x.pause(); return x; });
+    let gone = false; const go = () => { if (gone) return; gone = true; A.forEach(x => x.play()); };
+    setTimeout(go, 450);                                  // the sheet's photograph first, if it's nearly here: it used to turn up half way
+    const m = getComputedStyle(root).getPropertyValue('--gr-plate').match(/url\(\s*["']?([^"')]+)/);
+    if (!m) return go();
+    const i = new Image(); i.src = m[1]; i.decode().then(go, go);
+  }, () => {});
+}
+
 /* Gen X Soft Club */
 /* Soft Club's photographs, one per kind of page (skins/softclub.css), so the next one can be fetched while this page
    leaves and decoded before the next one smears in (a photograph still arriving was the stutter). The others are
@@ -1183,7 +1407,18 @@ addEventListener('pagereveal', e => {
   if (skin() === 'paper' && on()){ ppTurn(vt); return; }
   /* Synthwave: the page goes and comes as before (TR.synth, synth.css); behind it the last page's scene dissolves into this
      one's still (synth.css sy-vt). Without it the scene was cut, and for a frame the screen went dark while the still was decoded */
-  if (skin() === 'synth' && on()){ root.classList.add('sy-vt'); vt.finished.finally(() => root.classList.remove('sy-vt')); return; }
+  if (skin() === 'synth' && on()){
+    if (root.querySelector('.sy-eq')){ vt.ready.catch(() => {}); try { vt.skipTransition(); } catch {} return; }          /* (by a link: the equaliser covers the change; this is for going back) */
+    root.classList.add('sy-vt'); vt.finished.finally(() => root.classList.remove('sy-vt')); return;
+  }
+  if (skin() === 'grunge' && on()){ grReveal(vt); return; }
+  if (skin() === 'acid' && on()){                    /* Acid Graphix: the liquid runs down over both pages; the next one is uncovered behind it */
+    root.classList.add('ac-vt');
+    const L = acLayer((nav && nav.seed) || (Date.now() % 100000) + 1, true);
+    vt.ready.then(() => { if (!acRun(L, root, '::view-transition-new(root)')) try { vt.skipTransition(); } catch {} }, () => {});
+    vt.finished.finally(() => { L.remove(); root.classList.remove('ac-vt'); });
+    return;
+  }
   if (skin() === 'vector' && on()){ vhReveal(vt); return; }
   if ((skin() !== 'y2k' && skin() !== 'aero' && skin() !== 'softclub') || !on()){ try { vt.skipTransition(); } catch {} return; }
   if (skin() === 'softclub'){                        /* Gen X Soft Club: both pages wash out and back, the light running past over them */

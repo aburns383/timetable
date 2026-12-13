@@ -44,7 +44,8 @@
      and bobs, the vine twists about its own stem), the name in the left
      margin dribbles, and the two things in the margins lean a few pixels
      toward the mouse. All of it slow. With Animation off, all of it
-     stands still. Changing page, the page only fades.
+     stands still. Changing page, the next one is poured over it (fx.js
+     TR.acid).
    ══════════════════════════════════════════════════════════════════ */
 :root[data-skin="acid"]{
   --ac-ink:#0e0b14; --ac-paper:#f8f6fd; --ac-lilac:#c4b3f7; --ac-acid:#c3f53c;
@@ -481,8 +482,10 @@ html[data-fx="on"][data-skin="acid"] :is(.btn,.arrowbtn,.arrowbtn2):not(.gateski
 
 /* ── changing page: the page fades out and back; the ground never moves (fx.js TR.acid) ── */
 html[data-skin="acid"].fx-out .wrap{opacity:0;transition:opacity .11s ease}
-html[data-skin="acid"].fx-enter .wrap{animation:acin .3s ease-out backwards}
-@keyframes acin{from{opacity:0}}
+html[data-skin="acid"].fx-enter .wrap{animation:none}      /* (the pour uncovers it: fx.js TR.acid) */
+html.ac-vt::view-transition-old(root),html.ac-vt::view-transition-new(root){animation:none;mix-blend-mode:normal}
+html.ac-vt::view-transition-image-pair(root){isolation:auto}
+html.ac-vt::view-transition-group(ac-pour),html.ac-vt::view-transition-new(ac-pour),html.ac-vt::view-transition-old(ac-pour){animation:none}
 
 /* ══ the animation block (fx/acid.js) ═══════════════════════════════════════════════════════════════════════════════════
    With Animation on, fx/acid.js draws the field (on the timetable, the liquid) flowing slowly on fx.js's canvas, the

@@ -2925,10 +2925,12 @@ alter table doodle_voter  enable row level security;
 alter table doodle_report enable row level security;
 alter table bracket_tally enable row level security;
 alter table bracket_voter enable row level security;
+grant select, insert, update, delete on table
+  weekly_extra, doodle, doodle_voter, doodle_report, bracket_tally, bracket_voter to service_role;
 
 -- judging pairs: first how many this person has judged (capped), then, separately and with no name, the counts
 create or replace function doodle_count(p_week date, p_email text, p_n int, p_max int)
-returns int language plpgsql security definer set search_path = public as $
+returns int language plpgsql security definer set search_path = public as $$
 declare had int; ok int;
 begin
   insert into doodle_voter (week, email, votes) values (p_week, p_email, 0) on conflict (week, email) do nothing;
@@ -2936,20 +2938,20 @@ begin
   ok := case when p_n < 0 then greatest(p_n, -had) else greatest(0, least(p_n, p_max - had)) end;
   update doodle_voter set votes = votes + ok where week = p_week and email = p_email;
   return ok;
-end $;
+end $$;
 create or replace function doodle_bump(p_win text[], p_lose text[])
-returns void language sql security definer set search_path = public as $
+returns void language sql security definer set search_path = public as $$
   update doodle d set wins = d.wins + x.w, games = d.games + x.g
   from (select id, sum(w)::int as w, count(*)::int as g
           from (select unnest(p_win) as id, 1 as w union all select unnest(p_lose), 0) t
          group by id) x
   where d.id = x.id;
-$;
+$$;
 create or replace function bracket_bump(p_week date, p_audience text, p_match int, p_side int)
-returns void language sql security definer set search_path = public as $
+returns void language sql security definer set search_path = public as $$
   insert into bracket_tally (week, audience, match_no, side, votes) values (p_week, p_audience, p_match, p_side, 1)
   on conflict (week, audience, match_no, side) do update set votes = bracket_tally.votes + 1;
-$;
+$$;
 revoke execute on function doodle_count(date, text, int, int) from public, anon, authenticated;
 revoke execute on function doodle_bump(text[], text[]) from public, anon, authenticated;
 revoke execute on function bracket_bump(date, text, int, int) from public, anon, authenticated;
