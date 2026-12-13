@@ -1,4 +1,4 @@
-/* Cybergrunge, the Student finder: STUDENT and FINDER set round the chip, each letter turned to the curve (Anybody, narrow and
+/* Cyberpunk, the Student finder: STUDENT and FINDER set round the chip, each letter turned to the curve (Anybody, narrow and
    heaviest, the sheet's yellow with a black edge; one file for night and day). Drawn by headless Chrome, which fetches the typeface
    as the site does.  usage: node tools/grunge/arc.mjs <folder>   → arc.png (1280 x 700 at 1.5x: the chip's middle is at 640,340)
    and arc-s.png (390 x 560 at 3x: 195,270)     then tools/grunge/props2.py arc */

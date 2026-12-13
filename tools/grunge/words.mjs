@@ -1,4 +1,4 @@
-/* Cybergrunge: each page's name, set for the cut in its plate. Step one of two: the raw setting.
+/* Cyberpunk: each page's name, set for the cut in its plate. Step one of two: the raw setting.
    The names are set in Anybody at its narrowest and heaviest (wdth 50, wght 900), squeezed to SQUEEZE of its width so they
    stand as tall and tight as a poster's title, white on black, one PNG a name. Drawn by headless Chrome, which fetches the
    typeface from Google Fonts as the site does, so no font file is downloaded or kept (tools/acid/words.mjs does the same).

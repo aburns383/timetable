@@ -1,4 +1,4 @@
-"""Cybergrunge, Home: the eyeball on the bench. One rendered picture, built as a real scene in a headless Blender.
+"""Cyberpunk, Home: the eyeball on the bench. One rendered picture, built as a real scene in a headless Blender.
 
   "C:/Program Files/Blender Foundation/Blender 4.2/blender.exe" -b --factory-startup -P tools/grunge/eyeball.py -- <out folder> [samples] [size %] [mode]
 

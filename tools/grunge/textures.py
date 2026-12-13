@@ -1,4 +1,4 @@
-"""Cybergrunge: the two printed textures that are not pictures of anything, made here from noise (nothing downloaded):
+"""Cyberpunk: the two printed textures that are not pictures of anything, made here from noise (nothing downloaded):
 
   images/grunge/card.webp     the ground of Home's Now card: a marbled field through the plates' dot screen, kept between
                               the plate's dark ground and its red, never lighter, so the card's near-white words clear

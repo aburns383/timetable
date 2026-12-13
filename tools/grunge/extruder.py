@@ -1,4 +1,4 @@
-"""Cybergrunge, Revision: the machine the hand writes with, our own render: a heated nozzle, cooling fins, a window with a feed
+"""Cyberpunk, Revision: the machine the hand writes with, our own render: a heated nozzle, cooling fins, a window with a feed
 screw turning in it, a cable that goes into a plate set level in the skin of the wrist. Seen in the photo's own perspective (the nozzle end about
 half as wide as the cable end): the owner had the first one off for looking square to the camera. 100 view px to a unit.
 

@@ -1,4 +1,4 @@
-"""Cybergrunge: Revision's plate (the slab; it moves on when a better picture for Revision comes). A photograph of a hand writing in pencil, with its two front digits (the one hooked
+"""Cyberpunk: Revision's plate (the slab; it moves on when a better picture for Revision comes). A photograph of a hand writing in pencil, with its two front digits (the one hooked
 over the pencil and the long one under it, which a viewer reads as the pointer and the thumb) taken out and the
 mechanical hand's index and thumb (tools/grunge/hand.py, pose 'photo') set in their place. Everything else stays the
 photograph: the pencil, the curled finger with its ring, the back of the hand, the paper.

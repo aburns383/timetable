@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════
-   Cyberpunk's backgrounds and instruments (fx.js loads this for that
+   Techwear's backgrounds and instruments (fx.js loads this for that
    theme only).
 
    A different wireframe study behind each page, all drawn the same way

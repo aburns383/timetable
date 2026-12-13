@@ -7506,4 +7506,53 @@ Vectorheart and Acid Graphix (both still moderators only): an audit found the ar
 - Not rebuilt yet, so still the old margins art: Vectorheart's Games, Revision, Resources, Student finder, Mahjong, Notes, Theme finder; Acid's Timetable, Free periods, Revision, Resources, Student finder, Mahjong, Notes, Theme finder. Known there: Acid's "FINDER" reads "FINPER"; Hong Kong Mahjong's lobby lies over the art in both.
 - Checked in Chrome with made-up lessons, events and players: 390 to 2560 wide, 1366 x 650, day and night, zoom 125%, signed out, hidden links, another month, switching to Plain. Not checked: Safari, Firefox, a real phone.
 
-- Next free stamp: `20261214m` / v172.
+### 8.270 Vectorheart and Acid Graphix: the rest of the pages as posters (13 December 2026)
+
+Every page of both themes is now one composition, in the way of 8.269 (one thing on each page IS the page; it scrolls with the
+sheet). Sources are `tools/vector/pages.css` and `tools/acid/pages.css`, written into the skins by `tools/vector/pages.py [acid]`.
+All its rules now leave `.zen`, `.embedded` and `.beta` pages alone.
+
+- **Vectorheart.** Games: a D-pad, a list on each arm. Revision: a bar a subject, as long as this week's time. Resources: books on a
+  shelf (lying flat below 860 px). Finder: a target, the search box the dart in it. Mahjong: the one-circle tile, standings as
+  bars. Notes: a pencil whose point is on the first ruled line. Theme finder: the name cut from nine colours, the strip slanted.
+  Drawings: `tools/vector/pieces.mjs` -> `images/vh/tile-<l|d>.svg`, `pencil-<l|d>.svg`.
+- **Acid Graphix.** Timetable: the name across the liquid, mercury through recess and lunch. Free: a broken chain. Revision: a
+  thorny stem a subject, as long as its time. Resources: books melting. Finder: a magnifying glass that really magnifies the name
+  (`h1::after`, the same text scaled about the ring's middle). Mahjong: a chrome tile. Notes: mercury under the name. Theme
+  finder: the strip through rings of poured chrome. Renders: `tools/acid/pages3d.py` (Blender 4.2, headless; the room they reflect
+  is made in the scene, no photograph) -> `pack3d.py` -> `images/acid/p-*.webp`.
+- **`skins/posters.js`** replaces `skins/vector.js` and `skins/acid.js` (theme.js loads it once for either). It sets `--w` on a
+  subject or a standing (0 to 1), `--nl`/`--nw` (the length of the name on Acid's timetable), Mahjong's two columns, and the
+  Calendar's month and star, and takes all of it away when the theme is left.
+- A game or a practice open: the name steps back and the page goes to the width the games are drawn for.
+- Not used by any page now, left in place: `images/acid/word-*.webp` and the older margin art in `images/vh`.
+- Checked in Chrome with made-up data at 2560, 1440, 1366x650, 820 and 390 wide, light and dark, 125% page zoom, signed out,
+  switching theme, the page change, and text contrast against the real pixels. Not checked: Safari, Firefox, a real phone.
+
+### 8.271 Two themes renamed: Cybergrunge is Cyberpunk, the old Cyberpunk is Techwear (13 December 2026)
+
+Names only (theme.js `SKINS`, the Cyberpunk finder's own list in skins/grunge.js, and comments). The ids stay as they were, so
+saved choices, shared codes, ratings and counts carry on: **`grunge` is now shown as "Cyberpunk"** (the red halftone posters,
+still `mod:true`) and **`scifi` as "Techwear"** (black and acid yellow, for everyone). Sections before this one, and PHOTO-LOG.md,
+use the old names. The What's new entry of 14 November ("Sci-fi is now Cyberpunk") is history and is left as written.
+
+### 8.272 Cyberpunk, Vectorheart and Acid Graphix released, with New tags (13 December 2026, stamp `20261214m`, v172)
+
+The owner: "Push and release all three, giving them a "new" tag. Windows xp also gets the new tag."
+
+- **Released:** `mod:true` is gone from `grunge`, `vector` and `acid` in theme.js, and their `ADDED` date in themes.html is the
+  release day. **Surrealism is the only theme still moderators-only.**
+- **New tags on themes** are a new kind of key, `theme:<id>`, in theme.js `TAGS`. They follow the same rules as the games' (nothing
+  for a first-timer, only what came since your last visit, none at all past four, gone once opened). The tag is on the theme's card in
+  the finder and goes when its preview is opened. Home's Theme finder tile has one too (`TT.themesNew`), which goes once you've been to
+  the finder (`TT.themesSeen`, kept as `themes` in `tt.news_seen`). Each of the four has two entries, the 13th and the 14th: a tag
+  only shows for what came after your last visit's day, so someone who had already been on the 13th would never have seen it.
+- **Cyberpunk's last two placeholders.** Notes has a plate: the writing hand that used to be Revision's (`revision*.webp`, already
+  credited in About), its pencil coming down on ruled lines in place of a box. TAS has the Now card's texture in its slim band. No page
+  says "Plate pending" any more. Both are in tools/grunge/posters-3.css (token `NT`).
+- **Thumbnails** of Vectorheart and Acid Graphix redrawn after their new Home pages.
+- Checked as an ordinary user, a first-timer, someone already here today, someone away since November, and with Surrealism saved
+  (reads as Plain). Not checked: Safari, Firefox, real phones.
+- The owner's to write: What's new, and the four `ABOUT` lines in themes.html.
+
+- Next free stamp: `20261214n` / v173.

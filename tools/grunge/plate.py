@@ -1,4 +1,4 @@
-"""Cybergrunge: a plate's print step. A greyscale picture in, the web picture out: a one-ink halftone on the plate's red,
+"""Cyberpunk: a plate's print step. A greyscale picture in, the web picture out: a one-ink halftone on the plate's red,
 the way the sheet's pictures are printed (a 45 degree dot screen over a little continuous tone, a hard poster curve, faint
 scan lines; the screen tools/dystopia's art is made for). The same file serves the night and the day sheet: the plate is
 its own ink on its own ground, whatever the paper.

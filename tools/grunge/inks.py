@@ -1,4 +1,4 @@
-"""Cybergrunge: the day sheet's ink. The plates are printed once, in red (plate.py, textures.py); this reprints each finished
+"""Cyberpunk: the day sheet's ink. The plates are printed once, in red (plate.py, textures.py); this reprints each finished
 one in the day sheet's pink-violet, dot for dot: every pixel is found on the red ramp it was printed with and set to the same
 place on the other one. Run it again whenever a plate changes.
 

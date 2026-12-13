@@ -1,4 +1,4 @@
-"""Cybergrunge: the writing hand's framings, its crops and its one-ink previews, from hand.py's render.
+"""Cyberpunk: the writing hand's framings, its crops and its one-ink previews, from hand.py's render.
 
   py -I tools/grunge/hand_print.py <render folder> <out folder> [render's name]
 

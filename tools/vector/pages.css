@@ -234,3 +234,213 @@ H .qtiles:not(:has(>:nth-child(8 of :not([hidden])))){--last:6}
 H .qtiles:not(:has(>:nth-child(7 of :not([hidden])))){--last:5}
 
 H .hubnow .btn{--vh-bd:var(--on)!important;background-color:var(--on)!important;color:var(--bar)!important}
+
+/* ── the other seven share a frame: the whole window, the name top left, nothing drawn in the margins ── */
+ALL{--vh-ux:1;--vh-uy:0;--ts:min(calc(var(--vp-vw) * .12),calc(var(--vp-vh) * .2),190px)}
+ALL body::before,ALL body::after{display:none!important}
+ALL .wrap{overflow:clip;max-width:none;min-height:var(--vp-vh);padding:0 max(var(--vp-g),env(safe-area-inset-right,0px)) 50px max(var(--vp-g),env(safe-area-inset-left,0px))}
+ALL .pagehead{position:relative;z-index:2;background:none!important;box-shadow:none!important;margin:0!important;padding:16px 0 0!important;align-items:flex-start}
+ALL .pagehead::before,ALL .pagehead::after{content:none!important}
+ALL .crumbs{position:absolute;z-index:3;right:0;top:16px;flex-direction:row}
+ALL .phtitle{flex:1 0 100%;max-width:none}
+ALL .pagehead h1{margin:clamp(14px,calc(var(--vp-vh) * .022),24px) 0 0 -.035em;font-size:var(--ts);font-weight:900;line-height:.84;letter-spacing:-.02em;white-space:normal;overflow:visible;max-width:none}
+ALL [hidden]{display:none!important}
+RV .pagehead{margin-bottom:26px!important}
+
+/* Games: the page is a D-pad. Its four arms run to the window's edges; the three lists lie on it. */
+G{--ts:min(calc(var(--vp-vw) * .092),calc(var(--vp-vh) * .17),230px);--arm:calc(var(--vp-vw) * .335);--row:clamp(38px,calc((var(--vp-vh) - var(--up) - 170px) / 9),76px);--up:calc(var(--ts) + 92px)}
+G .gsec{margin:0;padding:0;border:0;min-height:0;background:none} G :is(.gsec,.cathd)::before,G :is(.gsec,.cathd)::after{content:none!important}
+G .gsec .cathd{margin:0;padding:0;background:none!important;clip-path:none;box-shadow:none;font:900 1.375rem/1.1 var(--font-display);letter-spacing:0;text-transform:uppercase;color:var(--pad-on)}
+G{--pad:var(--vh-ink);--pad-on:var(--vh-on-ink)}
+G .gamegrid{display:block;counter-reset:vg;border-top:3px solid var(--pad-on)}
+G .gamegrid .gamecard{counter-increment:vg;position:relative;display:flex;flex-direction:row;align-items:center;gap:12px;width:100%;min-height:0;height:var(--row,48px);margin:0;padding:0 10px 0 0;border:0;border-bottom:1px solid color-mix(in srgb,var(--pad-on) 34%,transparent);border-radius:0;background:none;box-shadow:none!important;clip-path:none;transform:none!important;color:var(--pad-on);text-align:left}
+G .gamegrid .gamecard::before{content:counter(vg,decimal-leading-zero)!important;display:block!important;position:static!important;flex:none;width:1.6em;height:auto;font:700 .9375rem/1 var(--font-display);color:inherit;opacity:.72;background:none}
+G .gamegrid .gamecard::after{content:none!important}
+G .gamegrid .gamecard h2{margin:0;font:800 clamp(1rem,calc(var(--vp-vw) * .0105),1.25rem)/1.1 var(--font-display);text-transform:uppercase;letter-spacing:0;color:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+G .gamegrid .gamecard .ico{order:4;margin:0 0 0 auto;font-size:1.25rem;width:1em;height:1em;color:inherit!important;transform:none!important} G .gamegrid .gamecard .ico svg{width:100%;height:100%}
+G .gamegrid .gamecard :is(p,.go,.sum){display:none}
+G .gamegrid .gamecard .newbanner{position:static;order:3;flex:none}
+G .gamegrid .gamecard:is(:hover,:focus-visible){background:var(--vh-red);color:var(--vh-on-red);border-color:var(--vh-red);padding-left:12px}
+G .lbboards{--pad-on:var(--text);margin-top:30px}
+@media (max-width:999px){
+  G{--row:50px} G .gsec{margin:22px 0 0;padding:16px 16px 10px;background:var(--pad);clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,0 100%)}
+  G .gamegrid{padding:0 16px 20px;background:var(--pad);border:0;clip-path:polygon(0 0,100% 0,100% 100%,22px 100%,0 calc(100% - 22px))}
+}
+@media (min-width:1000px){
+  G #gamegrid:has([data-cat="Timetable"]):has([data-cat="Arcade"]){position:relative;display:grid;grid-template-columns:1fr calc(var(--arm) - 56px) 1fr;grid-template-rows:var(--up) auto auto 88px auto;column-gap:56px;align-items:start;margin-top:calc(var(--up) * -1 + 40px)}
+  G .pagehead{height:calc(var(--up) - 40px);box-sizing:border-box;pointer-events:none} G .pagehead>*{pointer-events:auto}
+  G .pagehead h1{white-space:nowrap}
+  G #gamegrid:has([data-cat="Arcade"])::before{content:"";grid-area:2/1/4/4;align-self:stretch;margin:-26px 0 -26px;background:conic-gradient(from 45deg at 0 50%,var(--vh-red) 90deg,transparent 0) 16px 50%/22px 44px no-repeat,conic-gradient(from 225deg at 100% 50%,var(--vh-red) 90deg,transparent 0) calc(100% - 16px) 50%/22px 44px no-repeat,var(--pad);clip-path:polygon(34px 0,calc(100% - 34px) 0,100% 34px,100% calc(100% - 34px),calc(100% - 34px) 100%,34px 100%,0 calc(100% - 34px),0 34px)}
+  G #gamegrid:has([data-cat="Arcade"])::after{content:"";grid-area:1/2/5/3;align-self:stretch;margin:-40px -28px 0;background:conic-gradient(from 135deg at 50% 0,var(--vh-red) 90deg,transparent 0) 50% 60px/64px 32px no-repeat,conic-gradient(from -45deg at 50% 100%,var(--vh-red) 90deg,transparent 0) 50% calc(100% - 18px)/64px 32px no-repeat,var(--pad);clip-path:polygon(0 0,100% 0,100% calc(100% - 34px),calc(100% - 34px) 100%,34px 100%,0 calc(100% - 34px))}
+  G #gamegrid>*{position:relative;z-index:1;min-width:0}
+  G .gsec:has(+[data-cat="Timetable"]){grid-area:2/1} G [data-cat="Timetable"]{grid-area:3/1}
+  G .gsec:has(+[data-cat="Multiplayer"]){grid-area:2/2} G [data-cat="Multiplayer"]{grid-area:3/2}
+  G .gsec:has(+[data-cat="Arcade"]){grid-area:2/3} G [data-cat="Arcade"]{grid-area:3/3}
+  G :is(.gsec:has(+[data-cat="Timetable"]),[data-cat="Timetable"]){margin-left:62px} G :is(.gsec:has(+[data-cat="Arcade"]),[data-cat="Arcade"]){margin-right:62px}
+  G .gsec{padding-bottom:10px}
+  G #gamegrid>:not(.gsec,.gamegrid){grid-column:1/-1}
+}
+
+/* a game (or a subject's practice) open: the name steps back and the page is the width the games are drawn for */
+G:has(#gamestage:not([hidden])),RV:has(#gamestage:not([hidden])){--ts:clamp(40px,calc(var(--vp-vh) * .075),72px)}
+G:has(#gamestage:not([hidden])) .wrap,RV:has(#gamestage:not([hidden])) .wrap{max-width:calc(960px + var(--vp-g) * 2)}
+G:has(#gamestage:not([hidden])) .pagehead{height:auto;margin-bottom:16px!important}
+
+/* Revision: every subject is a bar from the window's edge, as long as its time this week. */
+RV{--ts:min(calc(var(--vp-vw) * .125),calc(var(--vp-vh) * .2),260px)}
+RV .rvhead{display:none}
+RV .studypanel.rvstudy.studyarea{display:grid;grid-template-columns:minmax(0,1fr);gap:30px clamp(24px,calc(var(--vp-vw) * .04),70px);margin:26px 0 34px;padding:0;border:0;background:none;box-shadow:none;clip-path:none}
+RV .studyarea>.sp-side{margin:0;padding:0;border:0;display:grid;gap:26px;align-content:start}
+RV .studyarea .sp-side>*{margin:0;padding:0;border:0;background:none}
+RV :is(.trk-head h3,.sp-plan h3,.sp-cd .cdlbl,.focusstart span){margin:0;font:900 1.375rem/1.1 var(--font-display);text-transform:uppercase;letter-spacing:0;color:var(--text)}
+RV :is(.sp-plan h3,.sp-cd .cdlbl,.focusstart span){display:block;padding:0 0 8px;border-bottom:4px solid var(--vh-ink)}
+RV .trk-tot{color:var(--text);font-weight:600}
+RV .trk-subs{display:grid;gap:8px;border:0;margin:0 0 0 calc(var(--vp-g) * -1)}
+RV .trk-sub{--bar:var(--vh-ink);--on:var(--vh-on-ink);--h:clamp(54px,calc(var(--vp-vh) * .072),78px);border:0;padding:0 0 0 var(--vp-g)}
+RV .trk-sub:nth-child(5n+2){--bar:var(--vh-paper);--on:var(--text)} RV .trk-sub:nth-child(5n+3){--bar:var(--vh-red);--on:var(--vh-on-red)} RV .trk-sub:nth-child(5n+4){--bar:var(--vh-grey);--on:var(--text)}
+RV .trk-sh{position:relative;isolation:isolate;height:var(--h);color:var(--on)}
+RV .trk-sh::before{content:"";position:absolute;z-index:-1;left:calc(var(--vp-g) * -1);top:0;height:100%;width:calc(var(--vp-g) + 330px + (100% - 330px - 64px) * var(--w,0));background:var(--bar);clip-path:polygon(0 0,calc(100% - var(--h)) 0,100% 100%,0 100%)}
+RV .trk-st{height:100%;color:inherit;background:none!important}
+RV .trk-st :is(svg,span[data-icon],i){color:inherit}
+RV .trk-sn{font:800 clamp(1rem,calc(var(--vp-vh) * .022),1.375rem)/1.1 var(--font-display);text-transform:uppercase;white-space:nowrap}
+RV .trk-sm{color:inherit;font-weight:600}
+RV .trk-sh>.btn,RV .trk-sh>button:not(.trk-st){flex:none}
+RV .sp-cd{display:block} RV .sp-cd .cdbig{font:900 clamp(4rem,calc(var(--vp-vw) * .075),8rem)/.9 var(--font-display);letter-spacing:-.03em;color:var(--accent);margin-top:12px}
+RV .sp-cd :is(.cdsub,.cdnext),RV .sp-hint{color:var(--text);margin-top:10px;font-size:.875rem}
+RV .planlist{gap:0} RV .planitem{border:0;border-bottom:2px solid var(--vh-ink);border-radius:0;background:none;box-shadow:none;clip-path:none;padding:11px 0}
+RV .planitem .plantopic{font:800 1.0625rem/1.2 var(--font-display)} RV :is(.plansubj,.planwhy){color:var(--text)} RV .planitem:hover{background:none;border-color:var(--vh-red)} RV .planitem:hover .plantopic{color:var(--accent)}
+RV #gamegrid>.gamegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:8px 0;margin:14px 0 0 calc(var(--vp-g) * -1)}
+RV #gamegrid>.gamegrid .gamecard{--bar:var(--vh-ink);--on:var(--vh-on-ink);display:flex;flex-direction:row;align-items:center;justify-content:flex-start;min-height:0;height:60px;margin-right:calc(60px * -.7);padding:0 56px 0 calc(60px + 8px);border:0;border-radius:0;box-shadow:none!important;transform:none!important;text-align:left;background:var(--bar);color:var(--on);clip-path:polygon(0 0,calc(100% - 60px) 0,100% 100%,60px 100%)}
+RV #gamegrid>.gamegrid .gamecard:nth-child(5n+2){--bar:var(--vh-paper);--on:var(--text)} RV #gamegrid>.gamegrid .gamecard:nth-child(5n+3){--bar:var(--vh-red);--on:var(--vh-on-red)} RV #gamegrid>.gamegrid .gamecard:nth-child(5n+4){--bar:var(--vh-grey);--on:var(--text)}
+RV #gamegrid>.gamegrid .gamecard:is(:hover,:focus-visible){--bar:var(--vh-red);--on:var(--vh-on-red)}
+RV #gamegrid>.gamegrid .gamecard:nth-child(5n+3):is(:hover,:focus-visible){--bar:var(--vh-ink);--on:var(--vh-on-ink)}
+RV .gamecard :is(.ico,.go,p){display:none} RV .gamecard::before,RV .gamecard::after{content:none!important}
+RV #gamegrid>.gamegrid .gamecard h2{margin:0;font:800 1rem/1.1 var(--font-display);text-transform:uppercase;color:inherit}
+@media (min-width:1000px){ RV .studypanel.rvstudy.studyarea{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)} }
+@media (max-width:560px){ RV .trk-sh::before{width:calc(var(--vp-g) + 250px + (100% - 250px - 44px) * var(--w,0))} RV .trk-sn{font-size:.875rem} }
+
+/* Resources: a shelf. Each subject is the spine of a book, with its name down it. */
+RS{--ts:min(calc(var(--vp-vw) * .125),calc(var(--vp-vh) * .19),250px)}
+RS .yeartabs{margin:18px 0 0} RS .reslede{color:var(--text);margin:12px 0 0}
+RS .subjgrid.classic{display:flex;align-items:flex-end;gap:4px;margin:20px calc(var(--vp-g) * -1) 0;padding:0 var(--vp-g);height:clamp(330px,calc(var(--vp-vh) - var(--ts) - 190px),720px);border-bottom:clamp(14px,calc(var(--vp-vh) * .024),26px) solid var(--vh-ink)}
+RS .subjcard{--bar:var(--vh-ink);--on:var(--vh-on-ink);--b2:var(--vh-red);position:relative;flex:1 1 0;min-width:0;height:84%!important;padding:44px 0 34px!important;display:flex;flex-direction:row;align-items:flex-end;justify-content:center;border:0!important;border-radius:0;background:linear-gradient(var(--b2),var(--b2)) 0 16px/100% 12px no-repeat,linear-gradient(var(--b2),var(--b2)) 0 calc(100% - 14px)/100% 6px no-repeat,var(--bar)!important;color:var(--on);box-shadow:none!important;clip-path:none;transform-origin:50% 100%;transition:none}
+RS .subjcard::before,RS .subjcard::after{content:none!important}
+RS .subjcard:nth-child(5n+2){--bar:var(--vh-paper);--on:var(--text);--b2:var(--vh-ink);flex-grow:.82;height:72%!important} RS .subjcard:nth-child(5n+3){--bar:var(--vh-red);--on:var(--vh-on-red);--b2:var(--vh-ink);flex-grow:1.2;height:93%!important} RS .subjcard:nth-child(5n+4){--bar:var(--vh-grey);--on:var(--text);--b2:var(--vh-red);flex-grow:.9;height:78%!important} RS .subjcard:nth-child(5n){--b2:var(--vh-paper);flex-grow:1.08;height:100%!important}
+RS .subjcard:nth-child(7n+3){height:88%!important} RS .subjcard:nth-child(4n+1){background-size:100% 34px,100% 6px,auto!important} RS .subjcard:nth-child(6n+2){background-position:0 0,0 calc(100% - 60px),0 0!important;background-size:100% 26px,100% 20px,auto!important;padding-bottom:88px!important}
+RS .subjcard :is(.ico,.go){display:none}
+RS .subjcard .nm{writing-mode:vertical-rl;rotate:180deg;margin:0;flex:none;max-height:100%;font:900 clamp(1.125rem,min(calc(var(--vp-vw) * .0195),calc(var(--vp-vh) * .042)),2.25rem)/1.02 var(--font-display);text-transform:uppercase;letter-spacing:-.005em;text-align:left;color:inherit;text-wrap:balance}
+RS .subjcard:is(:hover,:focus-visible){translate:0 -18px;transform:none!important}
+RSF .subjcard{transition:translate .22s ease}
+@media (max-height:760px) and (min-width:861px){ RS .subjgrid.classic .subjcard:nth-child(n){padding:38px 0 22px!important} RS .subjgrid.classic .subjcard:nth-child(5n+2){height:86%!important} RS .subjgrid.classic .subjcard:nth-child(5n+4){height:90%!important} RS .subjgrid.classic .subjcard:nth-child(6n+2){background-position:0 0,0 calc(100% - 10px),0 0!important;background-size:100% 26px,100% 6px,auto!important} RS .subjcard .nm{font-size:min(calc(var(--vp-vw) * .0145),1.25rem)} }
+@media (max-width:860px){
+  RS .subjgrid.classic{display:block;height:auto;padding:0 0 0;margin-top:18px}
+  RS .subjgrid.classic .subjcard:nth-child(n){height:54px!important;margin-top:0;margin-bottom:4px;padding:0 26px 0 max(var(--vp-g),44px)!important;align-items:center;justify-content:flex-start;background:linear-gradient(var(--b2),var(--b2)) 14px 0/10px 100% no-repeat,linear-gradient(var(--b2),var(--b2)) calc(100% - 12px) 0/6px 100% no-repeat,var(--bar)!important}
+  RS .subjcard{width:88%}
+  RS .subjcard:nth-child(5n+2){width:79%} RS .subjcard:nth-child(5n+3){width:94%} RS .subjcard:nth-child(5n+4){width:84%;margin-left:3%} RS .subjcard:nth-child(5n){width:90%;margin-left:5%}
+  RS .subjcard .nm{writing-mode:horizontal-tb;rotate:none;font-size:1.0625rem}
+  RS .subjcard:is(:hover,:focus-visible){translate:8px 0}
+}
+
+/* Student finder: a target, and the search is the dart. */
+FI{--ts:min(calc(var(--vp-vw) * .105),calc(var(--vp-vh) * .16),210px);--R:min(calc(var(--vp-vh) * .62),calc(var(--vp-vw) * .34));--fh:clamp(68px,calc(var(--vp-vh) * .11),104px)}
+FI .pagehead h1{max-width:7em;text-wrap:balance}
+FI .fsearch{position:relative;isolation:isolate;z-index:1;margin:clamp(24px,calc(var(--vp-vh) * .05),56px) 0 16px calc(var(--vp-g) * -1);width:calc(var(--vp-vw) * .74);height:var(--fh);padding:0;background:var(--vh-red);clip-path:none;filter:none}
+FI .fsearch{background:none}
+FI .fsearch::after{content:"";position:absolute;z-index:-1;inset:0;background:var(--vh-red);clip-path:polygon(0 0,calc(100% - var(--fh) / 2) 0,100% 50%,calc(100% - var(--fh) / 2) 100%,0 100%)}
+FI .fsearch::before{content:"";position:absolute;z-index:-2;width:calc(var(--R) * 2);height:calc(var(--R) * 2);left:calc(100% - var(--R));top:calc(50% - var(--R));border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle closest-side,var(--vh-ink) 0 13%,transparent 0 17%,var(--vh-ink) 0 21%,var(--vh-paper) 0 35%,var(--vh-ink) 0 50%,transparent 0 52%,var(--vh-grey) 0 66%,var(--vh-ink) 0 69%,var(--vh-paper) 0 80%,var(--vh-ink) 0 98.4%,transparent 98.9%)}
+FI .fsearch input#q{position:relative;flex:1;height:100%;width:100%;padding:0 calc(var(--fh) * .8) 0 var(--vp-g)!important;border:0!important;background:none!important;color:var(--vh-on-red)!important;box-shadow:none!important;outline-offset:-8px;font:800 clamp(1.25rem,calc(var(--vp-vw) * .028),2.75rem)/1 var(--font-display)}
+FI .fsearch input#q::placeholder{color:var(--vh-on-red);opacity:1}
+FI .fsearch input#q:focus{outline:3px solid var(--vh-on-red);outline-offset:-9px}
+FI :is(.fyears,.fmsg,.flist,.fnote){position:relative;z-index:2;max-width:calc(var(--vp-vw) * .42)}
+FI .fmsg{color:var(--text);font-weight:600} FI .fnote{color:var(--text)}
+FI .flist{gap:0;border-top:4px solid var(--vh-ink)} FI .flist:empty{display:none}
+FI .frow{background:none;border:0;border-bottom:2px solid var(--vh-ink);border-radius:0;box-shadow:none;clip-path:none;padding:12px 0}
+FI .fname{font:800 1.25rem/1.15 var(--font-display)} FI :is(.fyear,.fmail){color:var(--text)}
+@media (max-width:900px){
+  FI{--R:min(calc(var(--vp-vw) * .62),calc(var(--vp-vh) * .34))}
+  FI .fsearch{width:calc(var(--vp-vw) * .86);margin-top:calc(var(--R) * .62)} FI :is(.fyears,.fmsg,.fnote){max-width:none} FI .flist{max-width:none}
+  FI .fyears{margin-top:calc(var(--R) - var(--fh) / 2 + 14px)} FI .fsearch input#q{font-size:1.0625rem}
+}
+
+/* Mahjong: the standings are bars, the one circle is the tile beside them. */
+MJ{--ts:min(calc(var(--vp-vw) * .094),calc(var(--vp-vh) * .17),210px);--mg:clamp(24px,calc(var(--vp-vw) * .04),70px)}
+MJ .pagehead h1{max-width:5.4em}
+MJ #stage{margin:26px 0 0;padding:0;border:0;background:none;box-shadow:none;clip-path:none;overflow:visible;min-height:0}
+MJ #stage::before,MJ #stage::after{content:none!important}
+MJ #stage>.row{margin:0 0 12px;align-items:baseline} MJ #stage>.row h2{display:none} MJ #stage>.row .how{color:var(--text);margin:0} MJ #stage .score{background:none;border:0;padding:0;color:var(--text);font-weight:700;clip-path:none;box-shadow:none}
+MJ #mj .mjh{margin:30px 0 0;padding:0 0 8px;border-bottom:4px solid var(--vh-ink);font:900 1.375rem/1.1 var(--font-display);text-transform:uppercase;letter-spacing:0;color:var(--text)}
+MJ .grl>:first-child>.mjh:first-child{margin-top:0}
+MJ #mj .mjh+.how{margin:10px 0}
+MJ .grstand{--h:clamp(44px,calc(var(--vp-vh) * .06),64px)}
+MJ .grstand>.tlbrow{display:flex;align-items:center;border:0;background:none;border-radius:0;box-shadow:none;margin:0;padding:0}
+MJ .grstand>.tlbhd{padding:8px 0 6px;font-weight:600} MJ .grstand>.tlbhd :is(.rk,.nm,.tm){color:var(--text);font-size:.8125rem;text-transform:none;letter-spacing:0} MJ .grstand>.tlbhd .nm{flex:1}
+MJ .grstand>.tlbrow:not(.tlbhd){--bar:var(--vh-ink);--on:var(--vh-on-ink);position:relative;isolation:isolate;height:var(--h);margin:0 0 6px}
+MJ .grstand>.tlbrow:not(.tlbhd):nth-child(5n+2){--bar:var(--vh-paper);--on:var(--text)} MJ .grstand>.tlbrow:not(.tlbhd):nth-child(5n+4){--bar:var(--vh-grey);--on:var(--text)}
+MJ .grstand>.tlbhd+.tlbrow:not(.tlbhd){--bar:var(--vh-red);--on:var(--vh-on-red)}
+MJ .grstand>.tlbrow:not(.tlbhd)::before{content:"";position:absolute;z-index:-1;left:calc(var(--vp-g) * -1);top:0;bottom:0;width:calc(var(--vp-g) + 210px + (100% - 210px - 170px) * var(--w,0));background:var(--bar);clip-path:polygon(0 0,calc(100% - var(--h)) 0,100% 100%,0 100%)}
+MJ .grstand>.tlbrow:not(.tlbhd) .rk{color:var(--on);font:800 1rem/1 var(--font-display);width:2em;flex:none}
+MJ .grstand>.tlbrow:not(.tlbhd) .nm{flex:1;color:var(--on);font:800 clamp(1.125rem,calc(var(--vp-vh) * .026),1.5rem)/1.1 var(--font-display);text-transform:uppercase;min-width:0}
+MJ .grstand>.tlbrow:not(.tlbhd) .tm b{font:900 clamp(1.5rem,calc(var(--vp-vh) * .036),2.25rem)/1 var(--font-display);letter-spacing:-.01em}
+MJ .mjadd{margin:16px 0 0}
+MJ .grr::before{content:"";display:block;width:min(100%,calc(var(--vp-vh) * .62));aspect-ratio:3/4;margin:0 0 22px;background:url("/images/vh/tile-l.svg?v=1") 50% 50%/100% 100% no-repeat}
+MJD .grr::before{background-image:url("/images/vh/tile-d.svg?v=1")}
+MJ .mjawards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;margin:0;border-top:4px solid var(--vh-ink)}
+MJ .mjaward{display:grid;grid-template:auto 1fr auto/1fr;gap:0;align-items:start;min-height:128px;margin:0;padding:11px 12px 12px 0;border:0;border-bottom:2px solid var(--vh-ink);border-radius:0;background:none!important;color:var(--text);box-shadow:none;clip-path:none}
+MJ .mjaward+.mjaward{border-left:2px solid var(--vh-ink);padding-left:12px}
+MJ .mjaward i{display:none} MJ .mjaward small{grid-area:2/1;align-self:end;margin-top:10px;font-size:.8125rem;font-weight:600;color:var(--text);text-transform:none;letter-spacing:0}
+MJ .mjaward>b{grid-area:3/1;font:800 1.25rem/1.15 var(--font-display);text-transform:uppercase;white-space:normal;overflow:visible}
+MJ .mjaward small:last-child{grid-area:1/1;align-self:start;margin:0;display:block} MJ .mjaward .grfig{display:block;font:900 2.25rem/1 var(--font-display);color:var(--accent)} MJ .mjaward .grunit{display:block;margin-top:3px}
+MJ .mjhist{columns:auto;max-height:min(68vh,620px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--vh-ink) transparent} MJ .mjhist .tlbrow{border-radius:0;background:none;border:0;border-bottom:1px solid var(--line)} MJ .mjhist .nm span{white-space:nowrap}
+@media (min-width:1000px){
+  MJ #mj{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);column-gap:var(--mg);align-items:start}
+  MJ .grr{display:flex;flex-direction:column;min-width:0;margin-top:calc((var(--ts) * 1.7 + 26px) * -1)} MJ .grr::before{align-self:flex-end;margin-right:calc(var(--vp-g) * -.2)}
+  MJ .crumbs{z-index:5} MJ #stage>.row{width:calc((100% - var(--mg)) * .608)}
+}
+@media (max-width:999px){ MJ #stage>.row .how{max-width:min(52vw,30em)} MJ #mj{display:flex;flex-direction:column} MJ .grl,MJ .grr{display:contents} MJ .grhist{order:2} MJ .grr::before{order:-1;width:min(62vw,340px);align-self:flex-end;margin-top:-10vw} }
+
+/* Notes: the pencil comes down from the corner and its point is on the first line. */
+NT{--ts:min(calc(var(--vp-vw) * .17),calc(var(--vp-vh) * .27),340px);--pw:clamp(64px,calc(var(--vp-vw) * .085),200px);--ln:2.25rem}
+NT .wrap{display:flex;flex-direction:column;padding-bottom:20px}
+NT .notebar{position:relative;z-index:1;margin:clamp(14px,calc(var(--vp-vh) * .03),34px) 0 0;min-height:44px}
+NT .notebar::after{content:"";position:absolute;z-index:-1;left:calc(var(--vp-vw) * .6);top:calc(100% + 12px);height:var(--pw);width:calc(var(--pw) * 13.333);margin-top:calc(var(--pw) / -2);background:url("/images/vh/pencil-l.svg?v=1") 0 0/100% 100% no-repeat;transform-origin:0 50%;transform:rotate(-45deg);pointer-events:none}
+NTD .notebar::after{background-image:url("/images/vh/pencil-d.svg?v=1")}
+NT .notesel{font-weight:700;color:var(--text);font-size:.875rem;text-transform:none;letter-spacing:0} NT .notehint{color:var(--text)}
+NT textarea.pad{flex:1 0 auto;min-height:max(340px,calc(var(--vp-vh) - var(--ts) - 250px));width:auto;margin:12px calc(var(--vp-g) * -1) 0;padding:0 var(--vp-g)!important;border:0!important;border-top:5px solid var(--vh-ink)!important;background:repeating-linear-gradient(transparent 0 calc(var(--ln) - 2px),color-mix(in srgb,var(--vh-ink) 38%,transparent) 0 var(--ln)) local!important;box-shadow:none!important;font-size:1.0625rem;line-height:var(--ln);clip-path:none}
+NT textarea.pad:focus{outline:0;border-top-color:var(--vh-red)!important}
+NT textarea.pad::placeholder{color:var(--text);opacity:.72}
+NT .padbar{color:var(--text);margin-top:14px}
+
+/* Theme finder: the name is cut from nine themes' colours, and the four on top stand in slanted bands. */
+TF{--ts:min(calc(var(--vp-vw) * .128),calc(var(--vp-vh) * .26),320px);--k:calc(var(--bh) * .5774);--bh:clamp(150px,calc(var(--vp-vh) * .3),420px)}
+TF .pagehead h1{white-space:nowrap;color:transparent;background:linear-gradient(135deg,#e62b2f 0 11%,#f59ac0 0 22%,#f3b51b 0 33%,#1f8a5b 0 44%,#1fa3c4 0 55%,#2755d8 0 66%,#7a4ff0 0 77%,#141414 0 88%,#ff6b1a 0);-webkit-background-clip:text;background-clip:text;width:fit-content;padding:.02em .06em .1em .04em}
+TFD .pagehead h1{background-image:linear-gradient(135deg,#ff6b1a 0 11%,#f59ac0 0 22%,#f3c11b 0 33%,#3fc486 0 44%,#35c2e4 0 55%,#f2ecdc 0 66%,#a98cf5 0 77%,#ff4a4e 0 88%,#8fd3ff 0)}
+TF .tfsort{background-color:transparent!important;color:inherit!important} TF .tfsort option{color:#141414;background:#fbfaf6}
+TF .tflede{color:var(--text);margin:10px 0 12px} TF .tflook{max-width:none}
+TF .tfcard{border:0;border-radius:0;background:none;box-shadow:none!important;transform:none!important;clip-path:none;outline-offset:3px}
+TF .tfcard .tfsw{box-shadow:none!important} TF .tfnm{padding:8px 0 10px;font:800 1rem/1.2 var(--font-display);text-transform:uppercase}
+TF .tfcard:hover .tfnm{color:var(--accent)}
+TF .tfcard[aria-current="true"] .tfsw{box-shadow:inset 0 0 0 6px var(--vh-red)!important}
+TF .tfgrid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px 10px}
+@media (min-width:821px){
+  TF .tfstrip{gap:0;margin:0 calc(var(--vp-g) * -1)}
+  TF .tfstrip .tfcard{margin:0 calc(var(--k) / -2 + 4px)} TF .tfstrip .tfcard:first-child{margin-left:0} TF .tfstrip .tfcard:last-child{margin-right:0}
+  TF .tfstrip .tfsw{height:var(--bh);aspect-ratio:auto;clip-path:polygon(var(--k) 0,100% 0,calc(100% - var(--k)) 100%,0 100%)}
+  TF .tfstrip .tfcard:first-child .tfsw{clip-path:polygon(0 0,100% 0,calc(100% - var(--k)) 100%,0 100%)} TF .tfstrip .tfcard:last-child .tfsw{clip-path:polygon(var(--k) 0,100% 0,100% 100%,0 100%)}
+  TF .tfstrip .tfcard:first-child .tfnm{padding-left:var(--vp-g)} TF .tfstrip .tfcard:last-child .tfnm{padding-right:var(--vp-g)} TF .tfstrip .tfnm{font-size:1.25rem}
+}
+@media (max-width:820px){ TF .pagehead h1{white-space:normal;max-width:5.5em} TF .tfgrid{grid-template-columns:repeat(2,minmax(0,1fr))} }
+
+/* a phone: each name as wide as the window lets it be, under the buttons */
+@media (max-width:700px){
+  ALL .pagehead h1{margin-top:32px}
+  G{--ts:calc(var(--vp-vw) * .25)} RV{--ts:calc(var(--vp-vw) * .158)} RS{--ts:calc(var(--vp-vw) * .142)} FI{--ts:calc(var(--vp-vw) * .178)} MJ{--ts:calc(var(--vp-vw) * .178)} NT{--ts:calc(var(--vp-vw) * .245)} TF{--ts:calc(var(--vp-vw) * .212)}
+  NT .notebar::after{left:calc(var(--vp-vw) * .7)}
+}
+/* an event's label: ink on its colour */
+CA .chip{color:#141414}
+FI .fnote{opacity:1}
+/* points won and lost, dark enough (or light enough) to read on this page's ground */
+MJ .mjup{color:#12652e} MJ .mjdown{color:#b3131d} MJD .mjup{color:#8fe3ad} MJD .mjdown{color:#ffaf9e}
+RV .trk-sub .trk-sn{color:inherit!important}
+@media (min-width:821px){ FI :is(.fmsg,.fnote){max-width:calc(var(--vp-vw) * .36)} }

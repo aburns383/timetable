@@ -1,4 +1,4 @@
-"""Cybergrunge: the hand that writes. One rendered picture, built as a real scene in a headless Blender: a left hand,
+"""Cyberpunk: the hand that writes. One rendered picture, built as a real scene in a headless Blender: a left hand,
 mechanical throughout, resting on a ruled page and writing with a stick ballpoint.
 
   "C:/Program Files/Blender Foundation/Blender 4.2/blender.exe" -b --factory-startup -P tools/grunge/hand.py -- <out folder> [samples] [size %] [mode] [pose]

@@ -11,7 +11,7 @@ css=''.join(open('tools/grunge/'+f,encoding='utf-8').read() for f in ('posters.c
 PL='''linear-gradient(#000,#000) 0 100%/100% calc(100% - var(--ca-py) - 20px) no-repeat,linear-gradient(#000,#000) 50% var(--ca-py)/calc(100% - 40px) 21px no-repeat,radial-gradient(circle at 20px 20px,#000 19.5px,#0000 20px) 0 var(--ca-py)/20px 20px no-repeat,radial-gradient(circle at 0 20px,#000 19.5px,#0000 20px) 100% var(--ca-py)/20px 20px no-repeat'''
 css=css.replace('%PL%',PL).replace('%SCREEN%',SCREEN).replace('%TM%',TM)
 css=re.sub(r'(?m)(^|[\s,}])RL(?=[ {])',lambda m:m[1]+R.replace(SK,SK+L),css); css=re.sub(r'(?m)(^|[\s,}])GL(?=[ {])',lambda m:m[1]+G.replace(SK,SK+L),css)
-for t,pg in (('CA','calendar'),('FP','free'),('TI','timetable'),('TF','themes'),('RV','revision'),('FI','finder'),('MJ','mahjong')):
+for t,pg in (('CA','calendar'),('FP','free'),('TI','timetable'),('TF','themes'),('RV','revision'),('FI','finder'),('MJ','mahjong'),('NT','notes')):
     X=f'{SK}[data-pg="{pg}"]:not({NOT}'+(',:has(#gamestage:not([hidden]))' if t=='RV' else '')+')'
     css=re.sub(r'(?m)(^|[\s,}])'+t+r' :is\(([^()]*::[^()]*)\)\{',lambda m:m[1]+','.join(X+' '+q for q in m[2].split(','))+'{',css)      # (:is() takes no pseudo-elements)
     css=re.sub(r'(?m)(^|[\s,}])'+t+r'L(?=[ {])',lambda m:m[1]+X.replace(SK,SK+L),css); css=re.sub(r'(?m)(^|[\s,}])'+t+r'(?=[ {])',lambda m:m[1]+X,css)

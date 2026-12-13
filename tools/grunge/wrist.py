@@ -1,4 +1,4 @@
-"""Cybergrunge, the calendar: a real arm, palm up, with a small screen set level into the skin of the wrist and a few small ports
+"""Cyberpunk, the calendar: a real arm, palm up, with a small screen set level into the skin of the wrist and a few small ports
 round it (the owner's idea: the arm organic, the fittings discreet). The arm is the photograph
 https://www.pexels.com/photo/raised-arm-of-woman-20805383/ by Vera Emilie (Pexels licence; credited in About).
 

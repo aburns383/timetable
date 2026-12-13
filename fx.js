@@ -1042,7 +1042,7 @@ TR.acid = {
   in(n, done){ const L = this.L || acLayer(n.seed, false); if (!acRun(L, document.querySelector('.wrap') || document.body, null, done)) done(); }
 };
 
-/* Cybergrunge: the whole page scrolls up (the owner, 13 December 2026), the next sheet right behind it, as if they were
+/* Cyberpunk: the whole page scrolls up (the owner, 13 December 2026), the next sheet right behind it, as if they were
    printed on one roll; going back, it scrolls down again. With a view transition the browser moves its pictures of the two
    pages; without one the page leaves upward and the next comes up after it (grunge.css). */
 const GR_MS = 620;
@@ -1152,7 +1152,7 @@ TR.softclub = {
   in(n, done){ const L = this.L || scStreaks(n.seed, false); scStreakRun(L, .4, 1, 440); after(460, done); }
 };
 
-/* Cyberpunk: the panels shift off behind their angles, the signal breaks up for a moment, the next ones shift in */
+/* Techwear: the panels shift off behind their angles, the signal breaks up for a moment, the next ones shift in */
 function bars(L, n){
   let html = '';
   for (let i = 0; i < n; i++){ const hgt = Math.random() < .3 ? 14 + Math.random() * 60 : 1 + Math.random() * 7;

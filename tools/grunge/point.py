@@ -1,4 +1,4 @@
-"""Cybergrunge, Free periods: the hand that points at the period. Two pictures of one model, seen square from above: the
+"""Cyberpunk, Free periods: the hand that points at the period. Two pictures of one model, seen square from above: the
 forearm, which stays put, and the hand, which the page turns about the wrist's pin.
 
   HAND_SAVE=1 HAND_POSE='{"index":[2,4,3],"middle":[78,96,48],"ring":[82,98,50],"little":[80,96,50],"thumb":[48,22,38,42],

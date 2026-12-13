@@ -1,4 +1,4 @@
-"""Cybergrunge, the Theme finder: nine of Home's mechanical eyes hung up for sale, each from a hook on a rail by its own cables,
+"""Cyberpunk, the Theme finder: nine of Home's mechanical eyes hung up for sale, each from a hook on a rail by its own cables,
 each looking its own way. No two are the same make (the owner: "not an obvious copy and paste"): the shell's finish, the iris,
 the size, the cables and the hook all differ: see MAKES. One picture, nine cells wide; tools/grunge/eyes_print.py prints each cell in a theme's ink.
 

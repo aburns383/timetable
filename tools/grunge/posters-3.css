@@ -220,3 +220,21 @@ MJ .mjaward .grunit{flex:1;text-align:right;text-wrap:balance}
   MJ .grhist{order:2}
   MJ .grhist .mjhist{columns:auto;max-height:min(68vh,560px);overflow-y:auto}
 }
+
+/* Notes: the hand that writes (tools/grunge/hand_photo.py's plate, once Revision's), its pencil coming down onto the first line
+   of the page. No box round the page: ruled lines from edge to edge of the sheet. */
+[data-skin="grunge"][data-pg="notes"]{--gr-plate:url("/images/grunge/revision.webp");--gr-plate-pos:100% 92%;--gr-stamp:none;--gr-col:1480px;--gr-gut:clamp(16px,2.7vw,39px);--gr-pad:var(--gr-gut);--gr-H:clamp(250px,min(calc(var(--gr-vh) * .54),calc(var(--gr-sw) * .36)),620px);--gr-gap:14px;--gr-cap:min(calc(var(--gr-H) - 60px),calc(var(--gr-sw) * .36 / var(--gr-ar)));--nt-ln:2.125rem}
+[data-skin="grunge"][data-mode="light"][data-pg="notes"]{--gr-plate:url("/images/grunge/revision-p.webp")}
+NT .wrap{max-width:var(--gr-col);padding-left:var(--gr-pl);padding-right:var(--gr-pr)}
+NT .notebar{margin:0 0 10px}
+NT textarea.pad{border:0;border-top:3px solid var(--text);padding:0 2px;background:repeating-linear-gradient(transparent 0 calc(var(--nt-ln) - 1px),color-mix(in srgb,var(--text) 34%,transparent) 0 var(--nt-ln)) local;font-size:1.0625rem;line-height:var(--nt-ln);min-height:max(280px,calc(var(--gr-vh) * .5 - 190px))}
+NT textarea.pad:focus{box-shadow:none;border-top-color:var(--gr-red)}
+NT textarea.pad::placeholder{color:var(--text);opacity:.8}
+@media (max-width:699px){
+  [data-skin="grunge"][data-pg="notes"]{--gr-plate:url("/images/grunge/revision-s.webp");--gr-plate-pos:62% 100%;--gr-H:clamp(220px,34vh,300px);--gr-cap:calc(var(--gr-sw) * .46 / var(--gr-ar))}
+  [data-skin="grunge"][data-mode="light"][data-pg="notes"]{--gr-plate:url("/images/grunge/revision-s-p.webp")}
+}
+
+/* TAS: a slim band, printed with the Now card's texture */
+[data-skin="grunge"][data-pg="tas"]{--gr-plate:url("/images/grunge/card.webp");--gr-plate-pos:50% 60%;--gr-stamp:none}
+[data-skin="grunge"][data-mode="light"][data-pg="tas"]{--gr-plate:url("/images/grunge/card-p.webp")}

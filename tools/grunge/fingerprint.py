@@ -1,4 +1,4 @@
-"""Cybergrunge, the Student finder: a fingertip's ridges, grown round a chip set flush in the skin. Nobody's print: noise,
+"""Cyberpunk, the Student finder: a fingertip's ridges, grown round a chip set flush in the skin. Nobody's print: noise,
 filtered again and again along a field of directions until it runs in ridges.
   big     a sheet's width (2100 x 1300; the chip 700 x 250, its middle at 1050,455)  → finger.png
   small   a phone's (1000 x 1500; the chip 716 x 470, its middle at 500,560)         → finger-s.png

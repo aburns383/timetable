@@ -1,4 +1,4 @@
-"""Cybergrunge, Revision: the writing hand cut out of its photo, the pencil gone, our own machine in its place, with its shadow
+"""Cyberpunk, Revision: the writing hand cut out of its photo, the pencil gone, our own machine in its place, with its shadow
 on the skin and the thumb in front of it. The photo is "Person Writing On White Paper" by Diana, @didsss
 (https://www.pexels.com/photo/person-writing-on-white-paper-1367233/, Pexels licence; credited in About), saved as write.jpg.
 

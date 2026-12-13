@@ -1,4 +1,4 @@
-"""Cybergrunge, Mahjong club: a real mouth with mahjong tiles for teeth. The photo's lips are kept, its teeth replaced with our
+"""Cyberpunk, Mahjong club: a real mouth with mahjong tiles for teeth. The photo's lips are kept, its teeth replaced with our
 own rendered tiles under the upper lip's shadow. The photo is "A Close-Up Shot of a Person's Teeth" by Towfiqu barbhuiya
 (https://www.pexels.com/photo/a-close-up-shot-of-a-person-s-teeth-12474261/, Pexels licence; credited in About), saved as mouth.jpg.
 

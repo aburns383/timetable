@@ -1,4 +1,4 @@
-"""Cybergrunge, Home: the eyeball's framings, its crops and its one-ink previews, from eyeball.py's render.
+"""Cyberpunk, Home: the eyeball's framings, its crops and its one-ink previews, from eyeball.py's render.
 
   py -I tools/grunge/eyeball_print.py <render folder> <out folder>
 

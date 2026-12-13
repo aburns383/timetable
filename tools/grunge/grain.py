@@ -1,4 +1,4 @@
-"""Cybergrunge (skins/grunge.css): the sheet's grain, made from noise.
+"""Cyberpunk (skins/grunge.css): the sheet's grain, made from noise.
 
   py -I tools/grunge/grain.py [out folder: images/grunge]
 

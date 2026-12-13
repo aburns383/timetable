@@ -10,11 +10,11 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/images/favicon-192.png">
 <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
-<link rel="stylesheet" href="theme.css?v=20261214l">
-<script src="theme.js?v=20261214l"></script>
-<script src="icons.js?v=20261214l"></script>
-<link rel="stylesheet" href="site.css?v=20261214l">
-<link rel="stylesheet" href="settings.css?v=20261214l">
+<link rel="stylesheet" href="theme.css?v=20261214m">
+<script src="theme.js?v=20261214m"></script>
+<script src="icons.js?v=20261214m"></script>
+<link rel="stylesheet" href="site.css?v=20261214m">
+<link rel="stylesheet" href="settings.css?v=20261214m">
 <style>
 /* ── the Theme finder: every theme, grouped, with a preview before you pick ── */
 .tflede{color:var(--muted);font-size:0.875rem;margin:0 0 14px;max-width:62ch}
@@ -33,7 +33,7 @@
 .tfnm{display:flex;align-items:center;gap:8px;padding:9px 12px 10px;font-weight:700;font-size:0.875rem;min-width:0}
 .tfnm span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tftag{flex:none;margin-left:auto;padding:0 7px;border-radius:999px;font-size:0.6875rem;font-weight:700;line-height:1.6;border:1px solid var(--line);color:var(--muted)}
-.tftag.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.tftag.on,.tftag.new{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 /* Popular: one strip that scrolls sideways */
 /* Popular: the four most used, a little bigger, wrapping onto rows like the groups (never sideways) */
 .tfstrip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;transition:opacity .4s ease}
@@ -202,7 +202,7 @@ const ADDED = { blueprint:'2026-11-14', brutal:'2026-11-14', deco:'2026-11-14', 
   scifi:'2026-11-14', skeuo:'2026-11-14', swiss:'2026-11-14', terminal:'2026-11-14', y2k:'2026-11-14', studio:'2026-11-17', aero:'2026-11-18',
   coquette:'2026-11-18', softclub:'2026-11-18', bauhaus:'2026-11-20', decon:'2026-11-20', destijl:'2026-11-20', dorfic:'2026-11-20', eco:'2026-11-20',
   xp:'2026-12-13', sydney:'2026-11-21', tokyo:'2026-11-21', hongkong:'2026-11-21', chongqing:'2026-11-21', vapor:'2026-11-23', synth:'2026-11-23',
-  losangeles:'2026-11-24', edinburgh:'2026-11-24', surreal:'2026-11-24', acid:'2026-12-05', vector:'2026-12-05', grunge:'2026-12-06' };
+  losangeles:'2026-11-24', edinburgh:'2026-11-24', surreal:'2026-11-24', acid:'2026-12-13', vector:'2026-12-13', grunge:'2026-12-13' };
 let liked = [], sortBy = 'pop';                   // (it cycles on its own now, so the last pick isn't kept: see below)
 const pos = id => ALL.findIndex(s => s.id === id);
 const stripOrder = () => sortBy === 'new'
@@ -234,7 +234,7 @@ const ABOUT = {
   deco:       'Sleek and glamorous post WWI optimism.',   // Art Deco
   brutal:     'Direct rebuttal to traditional design convention.',   // Neo Brutalism
   maximal:    'More is more',   // Maximalism
-  scifi:      '',   // Cyberpunk
+  scifi:      '',   // Techwear
   terminal:   '',   // Terminal
   blueprint:  '',   // Blueprint
   dorfic:     'Daylight Orange Red Futurism Graphic',   // DORFic
@@ -245,7 +245,7 @@ const ABOUT = {
   surreal:    'An alien collection of surreal scenes',   // Surrealism
   acid:       '',   // Acid Graphix
   vector:     '',   // Vectorheart
-  grunge:     '',   // Cybergrunge
+  grunge:     '',   // Cyberpunk
   sydney:     '',   // Sydney
   tokyo:      '',   // Tokyo
   hongkong:   '',   // Hong Kong
@@ -282,11 +282,12 @@ function paintVote(){
 const card = (id, list) => {
   const s = byId(id); if (!s) return '';
   const on = id === current();
+  const fresh = !!(TT.newsActive && TT.newsActive('theme:' + id));   // came since your last visit, and not opened yet (theme.js TAGS)
   const thumbed = votes()[id] === 1;               // a theme you gave a thumbs up: a small thumb in the card's corner
   return '<button type="button" class="tfcard" data-id="' + id + '" data-list="' + list + '"' + (on ? ' aria-current="true"' : '') + '>' +
     '<span class="tfsw" style="background:' + s.swatch + (s.border ? ';box-shadow:inset 0 0 0 1px ' + s.border : '') + '"></span>' +
     (thumbed ? '<span class="tfliked" role="img" aria-label="Liked" title="You liked this theme"><svg viewBox="0 0 24 24" aria-hidden="true">' + THUMB + '</svg></span>' : '') +
-    '<span class="tfnm"><span>' + esc(nameOf(s)) + '</span>' + (on ? '<b class="tftag on">On</b>' : s.only === 'light' ? '<b class="tftag">Light only</b>' : s.both === false && !s.custom ? '<b class="tftag">Dark only</b>' : '') + '</span></button>';
+    '<span class="tfnm"><span>' + esc(nameOf(s)) + '</span>' + (on ? '<b class="tftag on">On</b>' : fresh ? '<b class="tftag new">New</b>' : s.only === 'light' ? '<b class="tftag">Light only</b>' : s.both === false && !s.custom ? '<b class="tftag">Dark only</b>' : '') + '</span></button>';
 };
 const LISTS = {};
 function renderStrip(){
@@ -309,6 +310,7 @@ function render(){
   paintVote();
 }
 render();
+if (TT.themesSeen && !TT.preview) TT.themesSeen();      // you've been here: Home's tile loses its tag
 /* (The owner, 27 November 2026: "Popular" read too much like "Most liked", so the most-used order is called Trending.)
    The strip cycles on its own (the owner, 27 November 2026): Trending, Most liked (once there are any thumbs), New, a step
    every 8 seconds with a soft fade (a plain swap with motion reduced). It waits while the pointer or the keyboard is on
@@ -393,6 +395,10 @@ function load(){
 }
 ifr.addEventListener('load', () => { if (ifr.src && ifr.src !== 'about:blank'){ pv.loaded = true; $('tfpvwait').hidden = true; } });
 function paint(){
+  if (TT.newsSeen && !TT.preview){                  // opened: its New tag goes, on its cards too
+    TT.newsSeen('theme:' + pv.id);
+    document.querySelectorAll('.tfcard[data-id="' + pv.id + '"] .tftag.new').forEach(t => t.remove());
+  }
   const s = byId(pv.id), list = LISTS[pv.list] || [pv.id], i = list.indexOf(pv.id);
   $('tfpvname').textContent = nameOf(s);
   const about = String(ABOUT[pv.id] || '').trim();
@@ -430,7 +436,7 @@ function openPreview(id, list){
   if (TT.solidBg) TT.solidBg(dlg);
   fit(); load();
 }
-TT.themePreview = (id, ids) => { LISTS.own = ids; openPreview(id, 'own'); };      /* a theme's own script may open it too (Cybergrunge's rail of eyes, skins/grunge.js) */
+TT.themePreview = (id, ids) => { LISTS.own = ids; openPreview(id, 'own'); };      /* a theme's own script may open it too (Cyberpunk's rail of eyes, skins/grunge.js) */
 const step = d => { const list = LISTS[pv.list] || []; if (list.length < 2) return; const i = list.indexOf(pv.id); pv.id = list[(i + d + list.length) % list.length]; show(); };
 $('tfpvprev').onclick = () => step(-1);
 $('tfpvnext').onclick = () => step(1);
@@ -452,6 +458,6 @@ $('tfpvuse').onclick = () => {
 };
 })();
 </script>
-<script src="settings.js?v=20261214l"></script>
+<script src="settings.js?v=20261214m"></script>
 </body>
 </html>

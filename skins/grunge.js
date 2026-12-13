@@ -1,4 +1,4 @@
-/* Cybergrunge: its own script (theme.js skinJs), loaded the first time the theme is on. The sheet is printed by
+/* Cyberpunk: its own script (theme.js skinJs), loaded the first time the theme is on. The sheet is printed by
    skins/grunge.css; this only fills in the figures a stylesheet cannot know, as custom properties on <html> that the
    stylesheet prints (in pseudo-elements, so none of it is the page's content):
      --gr-dl   the date under each plate's label                      06.12.26
@@ -105,7 +105,7 @@
   }
 
   /* ── the Theme finder ── */
-  const EYES = [['vapor', 'Vaporwave'], ['dorfic', 'DORFic'], ['aero', 'Frutiger Aero'], ['bauhaus', 'Bauhaus'], ['xp', 'Windows XP'], ['eco', 'Frutiger Eco'], ['grunge', 'Cybergrunge'], ['acid', 'Acid Graphix'], ['plain', 'Plain']];
+  const EYES = [['vapor', 'Vaporwave'], ['dorfic', 'DORFic'], ['aero', 'Frutiger Aero'], ['bauhaus', 'Bauhaus'], ['xp', 'Windows XP'], ['eco', 'Frutiger Eco'], ['grunge', 'Cyberpunk'], ['acid', 'Acid Graphix'], ['plain', 'Plain']];
   function eyes(){
     const head = document.querySelector('.wrap > .pagehead'); if (!head || document.querySelector('.greyes') || !(window.TT && TT.themePreview)) return;
     const e = add('div', 'greyes', head, false); e.setAttribute('role', 'group'); e.setAttribute('aria-label', 'Nine of the themes');

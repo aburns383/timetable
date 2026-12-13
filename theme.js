@@ -30,7 +30,7 @@ const set = (k, v) => {
 
 /* the version on the shared files this script loads itself (each theme's
    stylesheet in /skins, fx.js and its scenes); the pages carry the same one */
-const ASSET_V = '20261214l';
+const ASSET_V = '20261214m';
 
 /* Every theme, in the picker's order; `custom` last so it lands bottom-right.
    css:  its stylesheet, /skins/<css>.css (Plain, Classic and Glass are in theme.css)
@@ -63,7 +63,7 @@ const SKINS = [
   { id:'deco',      name:'Art Deco',  both:true, ic:'accent', is:'icons', css:'deco', font:'family=Big+Shoulders+Display:wght@500;700;900&family=Josefin+Sans:wght@400;600;700' },
   { id:'brutal',    name:'Neo Brutalism', both:true, ic:'tile', is:'icons', css:'brutal', font:'family=Archivo+Black&family=Space+Grotesk:wght@400;500;700' },
   { id:'maximal',   name:'Maximalism', both:true, ic:'tile', is:'icons', css:'maximal', font:'family=Archivo:wdth,wght@62..125,100..900&family=Instrument+Serif:ital@0;1' },
-  { id:'scifi',     name:'Cyberpunk', both:false, ic:'accent', is:'icons', css:'scifi', font:'family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700;800&family=Doto:wght@500;700;900&family=JetBrains+Mono:wght@400;700' },
+  { id:'scifi',     name:'Techwear', both:false, ic:'accent', is:'icons', css:'scifi', font:'family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700;800&family=Doto:wght@500;700;900&family=JetBrains+Mono:wght@400;700' },
   /* Synthwave: real-time 3D behind each page (fx/synth.js, Three.js), so a note says what it costs (lookRow). Released 2026-11-23. */
   { id:'synth',     name:'Synthwave', both:false, ic:'accent', is:'icons', css:'synth', font:'family=Syncopate:wght@700&family=Saira:wght@400;500;600;700',
     note:'Its 3D backgrounds use more battery than other themes. Animation off shows a still picture instead.' },
@@ -77,15 +77,15 @@ const SKINS = [
   { id:'decon',     name:'Deconstructivism', both:true, ic:'accent', is:'icons', css:'decon', font:'family=Syne:wght@400;500;700;800' },
   /* Vectorheart: late-90s techno flyers and game sleeves, flat: bundles of bars at 45/60 degrees, chevrons, rings, halftone,
      panels cut at a corner with an outline echo (skins/vector.css; the margins' pictures from tools/vector/gen.mjs) */
-  { id:'vector',    name:'Vectorheart', mod:true, both:true, ic:'accent', is:'icons', css:'vector', js:'vector', font:'family=Tektur:wdth,wght@75..100,400..900&family=Bai+Jamjuree:ital,wght@0,400;0,500;0,600;0,700;1,400' },
+  { id:'vector',    name:'Vectorheart', both:true, ic:'accent', is:'icons', css:'vector', js:'posters', font:'family=Tektur:wdth,wght@75..100,400..900&family=Bai+Jamjuree:ital,wght@0,400;0,500;0,600;0,700;1,400' },
   /* Surrealism: real landscapes with one unexplainable thing in each (skins/surreal.css, tools/surreal/render.py) */
   { id:'surreal',   name:'Surrealism', mod:true, both:true, only:'light', ic:'accent', is:'icons', css:'surreal', js:'surreal', font:'family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;1,9..144,300&family=IBM+Plex+Mono:wght@400;500' },
   /* Acid Graphix: the rave flyer revived in 3D, one rendered chrome object a page on a smeared, grained field (skins/acid.css, tools/acid/) */
-  { id:'acid',      name:'Acid Graphix', mod:true, both:true, ic:'accent', is:'icons', css:'acid', js:'acid', font:'family=Anybody:wdth,wght@50..150,400..900' },
-  /* Cybergrunge: the grungier counterpart to Cyberpunk, a ministry poster on a concrete wall: one pale ink and one red (by day, black and pink-violet) on a near-black sheet that scrolls
-     as one piece, a halftone plate across each page with its name cut into it in giant rounded capitals (skins/grunge.css; Home's, Revision's, Resources' and Games' plates are pictures, the
-     others are placeholders until theirs are made; skins/grunge.js only fills in the date and Home's data block: no requests, no motion) */
-  { id:'grunge',    name:'Cybergrunge', mod:true, both:true, ic:'accent', is:'icons', css:'grunge', js:'grunge', font:'family=Anton&family=Big+Shoulders+Stencil:wght@500;700&family=Sofia+Sans+Semi+Condensed:wght@400..800' },
+  { id:'acid',      name:'Acid Graphix', both:true, ic:'accent', is:'icons', css:'acid', js:'posters', font:'family=Anybody:wdth,wght@50..150,400..900' },
+  /* Cyberpunk: the grungier counterpart to Techwear, a ministry poster on a concrete wall: one pale ink and one red (by day, black and pink-violet) on a near-black sheet that scrolls
+     as one piece, a halftone plate across each page with its name cut into it in giant rounded capitals (skins/grunge.css; every page has a picture of its own;
+     skins/grunge.js only fills in the date, Home's data block and the like: no requests, no motion) */
+  { id:'grunge',    name:'Cyberpunk', both:true, ic:'accent', is:'icons', css:'grunge', js:'grunge', font:'family=Anton&family=Big+Shoulders+Stencil:wght@500;700&family=Sofia+Sans+Semi+Condensed:wght@400..800' },
   /* Cities Collection: a digital postcard of one city each, all drawn by skins/cities.css (html[data-city]).
      city: its time zone, the locale its clock speaks, and its name as the city writes it. */
   { id:'sydney',    name:'Sydney',    both:true, ic:'accent', is:'icons', css:'cities', js:'cities', font:'family=Unbounded:wght@600;800',
@@ -272,17 +272,19 @@ const THUMBS = (() => {
       '<rect x="13" y="10.2" width="30" height="3.6" rx=".8" fill="url(#c)"/>' +
       [8, 41].map(x => '<rect x="' + x + '" y="23" width="29" height="17" rx="3" fill="#160b26" fill-opacity=".84" stroke="#fff" stroke-opacity=".14" stroke-width=".6"/><rect x="' + (x + 5) + '" y="28" width="6" height="6" rx="1.4" fill="#ff5fae"/>').join('')],
     /* Acid Graphix: lilac with a band of acid green smeared down in streaks, a heart in black chrome with a wire round it
-       out to the right; rounded paper sheets outlined in ink, the head's sticker leading a rule to an arrowhead and its bottom edge dripping */
+       large at the right; the wavy chrome greeting, the black next-class bar and the list of pages on their rules at the left */
     acid: ['#c4b3f7', '<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bdf04a" stop-opacity="0"/><stop offset=".4" stop-color="#bdf04a"/><stop offset=".7" stop-color="#c8f27a" stop-opacity=".7"/><stop offset="1" stop-color="#bdf04a" stop-opacity="0"/></linearGradient>' +
       '<radialGradient id="h" cx=".34" cy=".3" r=".8"><stop offset="0" stop-color="#6b6478"/><stop offset=".35" stop-color="#211c2b"/><stop offset=".8" stop-color="#0b0910"/><stop offset="1" stop-color="#3b3150"/></radialGradient></defs>' +
       '<rect y="9" width="120" height="26" fill="url(#g)"/><g fill="#e9e3fd" fill-opacity=".45">' + [3, 11, 17, 28, 37, 49, 58, 66, 79, 86, 93, 104, 113].map((x, i) => '<rect x="' + x + '" y="' + (12 + i % 4 * 3) + '" width="' + (.5 + i % 3 * .4) + '" height="' + (22 + i % 5 * 4) + '"/>').join('') + '</g>' +
-      '<path d="M101 38.5C88.5 31 86.5 16.5 94.5 14.2C97.6 13.4 100.2 15.3 101 18.2C101.8 15.3 104.4 13.4 107.5 14.2C115.5 16.5 113.5 31 101 38.5Z" fill="url(#h)"/>' +
-      '<ellipse cx="94.6" cy="18.4" rx="2.6" ry="1.5" transform="rotate(-28 94.6 18.4)" fill="#fff" fill-opacity=".85"/><path d="M106.6 17.2Q109.6 19 109.7 23" fill="none" stroke="#c3f53c" stroke-width=".7" stroke-opacity=".8"/>' +
-      '<path d="M88 22.6L113.4 30.4M90.4 30.8L111.2 18.6" fill="none" stroke="#eceaf2" stroke-width=".55"/>' +
-      '<rect x="8" y="6" width="72" height="12" rx="2.6" fill="#f8f6fd" stroke="#0e0b14" stroke-width=".55"/><rect x="11" y="8.4" width="11" height="3" rx="1.5" fill="#c3f53c"/><path d="M24 9.9H66" stroke="#0e0b14" stroke-width=".4"/><path d="M66 8.9L68 9.9L66 10.9Z" fill="#0e0b14"/><rect x="11" y="12.6" width="42" height="3.2" fill="#0e0b14"/>' +
-      [[52, 1.6], [61, 2.6], [69, 1.2]].map(([x, l]) => '<path d="M' + (x - 1.6) + ' 18c.8 0 1 .4 1 1.2v' + l + 'a1.1 1.1 0 1 0 2.2 0v-' + l + 'c0-.8.2-1.2 1-1.2" fill="#f8f6fd" stroke="#0e0b14" stroke-width=".55"/>').join('') +
-      [8, 32.5, 57].map(x => '<rect x="' + x + '" y="24" width="21" height="16" rx="2.6" fill="#f8f6fd" stroke="#0e0b14" stroke-width=".55"/><rect x="' + (x + 3) + '" y="34.4" width="11" height="1.6" fill="#0e0b14"/>').join('')],
-    /* Cybergrunge: a near-black sheet; a rounded red halftone plate across the top with the page's name cut into its foot in giant condensed
+      '<g transform="translate(-58 -15.5) scale(1.5)">' +
+        '<path d="M101 38.5C88.5 31 86.5 16.5 94.5 14.2C97.6 13.4 100.2 15.3 101 18.2C101.8 15.3 104.4 13.4 107.5 14.2C115.5 16.5 113.5 31 101 38.5Z" fill="url(#h)"/>' +
+        '<ellipse cx="94.6" cy="18.4" rx="2.6" ry="1.5" transform="rotate(-28 94.6 18.4)" fill="#fff" fill-opacity=".85"/><path d="M106.6 17.2Q109.6 19 109.7 23" fill="none" stroke="#c3f53c" stroke-width=".7" stroke-opacity=".8"/>' +
+        '<path d="M88 22.6L113.4 30.4M90.4 30.8L111.2 18.6" fill="none" stroke="#eceaf2" stroke-width=".55"/>' +
+      '</g>' +
+      '<path d="M7 6.4Q12 3.4 18 5.6T31 5.4T45 5.6T58 5.2V10.4Q52 12.6 45 10.8T31 11T18 10.8T7 11.2Z" fill="#8b7cf0" stroke="#0e0b14" stroke-width=".7"/><path d="M9 8.6Q14 6.6 19 8.2T31 8T45 8.2T56.4 7.8" fill="none" stroke="#c3f53c" stroke-width="1.3"/>' +
+      '<rect x="7" y="14.4" width="48" height="6.4" rx="1.6" fill="#0e0b14"/><rect x="9.4" y="16.8" width="22" height="1.6" fill="#f8f6fd"/>' +
+      [24.4, 29.6, 34.8, 40].map((y, i) => '<rect x="7" y="' + y + '" width="' + [25, 19, 29, 22][i] + '" height="2.5" fill="#0e0b14"/><path d="M7 ' + (y + 3.9) + 'H55" stroke="#0e0b14" stroke-width=".45"/>').join('')],
+    /* Cyberpunk: a near-black sheet; a rounded red halftone plate across the top with the page's name cut into its foot in giant condensed
        pale-yellow capitals, its label chip at the right; beside the name a ruled box, a red Now plate and ruled rows; a registration cross in two corners */
     grunge: ['#0c0b0a', '<defs><pattern id="d" width="2.4" height="2.4" patternUnits="userSpaceOnUse"><circle cx=".6" cy=".6" r=".5" fill="#0c0b0a" fill-opacity=".5"/><circle cx="1.8" cy="1.8" r=".5" fill="#0c0b0a" fill-opacity=".5"/></pattern></defs>' +
       '<path d="M9.5 4H110.5A3.5 3.5 0 0 1 114 7.5V20.5A3.5 3.5 0 0 1 110.5 24H45A3 3 0 0 1 42 21V16A3 3 0 0 0 39 13H6V7.5A3.5 3.5 0 0 1 9.5 4Z" fill="#d21c36"/>' +
@@ -294,9 +296,15 @@ const THUMBS = (() => {
       '<rect x="46" y="36" width="34" height="7" rx="2.6" fill="#d21c36"/><rect x="49" y="38.8" width="16" height="1.5" fill="#fff3e6"/>' +
       '<path d="M84 37.2h30M84 40h30M84 42.8h30" stroke="#ecec9a" stroke-opacity=".45" stroke-width=".4"/>' +
       '<path d="M2.6 1.2v2.8M1.2 2.6h2.8M117.4 42v2.8M116 43.4h2.8" stroke="#ecec9a" stroke-width=".4"/>'],
-    /* Vectorheart: the head a block pushed back at 45 degrees with its label strip, a numbered tab with chevrons, three tiles as blocks cut at
-       a corner; in the margin a red band and an ink rail out of the top corner and a machine of flat-shaded blocks at the foot, a ring */
-    vector: ['#e4e0d6', '<path d="M108 0H120L95 25V13Z" fill="#c9c4b8"/><path d="M124 4L96 32" stroke="#e0262b" stroke-width="7" stroke-linecap="round"/><path d="M126 14L102 38" stroke="#141414" stroke-width="4.4" stroke-linecap="round"/><path d="M118 34L106 46" stroke="#fbfaf6" stroke-width="3.2" stroke-linecap="butt"/><path d="M122 22L98 46" stroke="#141414" stroke-width="0.7" stroke-linecap="butt"/><circle cx="112" cy="28" r="1.3" fill="#fbfaf6"/><circle cx="109" cy="31" r="1.3" fill="#e0262b"/><path d="M100 4L102 6L100 8M103 4L105 6L103 8M106 4L108 6L106 8" fill="none" stroke="#141414" stroke-width="1.1"/><path d="M-2 12L5 5" stroke="#e0262b" stroke-width="3.4" stroke-linecap="round"/><path d="M-1 20L6 13" stroke="#141414" stroke-width="0.7" stroke-linecap="butt"/><circle cx="2" cy="40" r="5.2" fill="none" stroke="#141414" stroke-width="1"/><circle cx="2" cy="40" r="2.6" fill="none" stroke="#141414" stroke-width="1"/><circle cx="2" cy="40" r="1" fill="#e0262b"/><rect x="9.6" y="7.6" width="84" height="14" fill="none" stroke="#141414" stroke-width=".5"/><rect x="8" y="6" width="84" height="14" fill="#fbfaf6"/><rect x="8" y="17.6" width="84" height="2.4" fill="#141414"/><path d="M9.4 18.2L10.4 18.8L9.4 19.4M11 18.2L12 18.8L11 19.4" fill="none" stroke="#e0262b" stroke-width=".5"/><rect x="14" y="18.5" width="14" height=".6" fill="#fbfaf6"/><rect x="84" y="18.2" width="6" height="1.2" fill="#fbfaf6"/><rect x="12" y="8.4" width="4" height="1.8" fill="#e0262b"/><rect x="12" y="11.4" width="24" height="3.6" fill="#141414"/><path d="M58 8.4H85.6L88 10.8V15.2H58Z" fill="#e0262b"/><rect x="61" y="10.4" width="14" height="1.6" fill="#fbfaf6"/><rect x="8" y="23.6" width="3.4" height="3.4" fill="#e0262b"/><path d="M11.4 23.6H29L27 27H11.4Z" fill="#141414"/><path d="M30.6 23.8L32.2 25.3L30.6 26.8M33 23.8L34.6 25.3L33 26.8M35.4 23.8L37 25.3L35.4 26.8M37.8 23.8L39.4 25.3L37.8 26.8" fill="none" stroke="#e0262b" stroke-width=".9"/><path d="M9.2 31.2H33.2V44.2H11.8L9.2 41.6Z" fill="none" stroke="#141414" stroke-width=".45"/><path d="M8 30H32V43H10.6L8 40.4Z" fill="#fbfaf6"/><rect x="11" y="32.4" width="4" height="4" fill="none" stroke="#e0262b" stroke-width="1"/><rect x="11" y="39" width="11" height="1.4" fill="#141414"/><path d="M37.2 31.2H61.2V44.2H39.8L37.2 41.6Z" fill="none" stroke="#141414" stroke-width=".45"/><path d="M36 30H60V43H38.6L36 40.4Z" fill="#fbfaf6"/><rect x="39" y="32.4" width="4" height="4" fill="none" stroke="#e0262b" stroke-width="1"/><rect x="39" y="39" width="11" height="1.4" fill="#141414"/><path d="M65.2 31.2H89.2V44.2H67.8L65.2 41.6Z" fill="none" stroke="#141414" stroke-width=".45"/><path d="M64 30H88V43H66.6L64 40.4Z" fill="#fbfaf6"/><rect x="67" y="32.4" width="4" height="4" fill="none" stroke="#e0262b" stroke-width="1"/><rect x="67" y="39" width="11" height="1.4" fill="#141414"/>'],
+    /* Vectorheart: Home's bars, the pages' names on them, bending off together at 45 degrees out of the top corner; chevrons in
+       the first one's bend, the greeting in two black blocks above */
+    vector: ['#e4e0d6', ['#e0262b', '#141414', '#fbfaf6', '#e0262b', '#141414', '#c9c4b8', '#141414'].map((c, i) =>
+        '<path d="M-4 ' + (20 + i * 4.2) + 'H' + (56 + i * 1.74).toFixed(2) + 'l70 -70" fill="none" stroke="' + c + '" stroke-width="' + (i ? 4.2 : 4.3) + '"/>').join('') +
+      '<path d="M-4 48.2H65.6l70 -70" fill="none" stroke="#141414" stroke-width=".7"/>' +
+      '<path d="M68.4 5.4H71.6V8.6M65.6 8.2H68.8V11.4M62.8 11H66V14.2" fill="none" stroke="#fbfaf6" stroke-width="1.1"/>' +
+      '<rect x="8" y="5" width="24" height="4.4" fill="#141414"/><rect x="8" y="10.6" width="33" height="4.4" fill="#141414"/>' +
+      [22, 15, 19, 17, 21, 13].map((w, i) => '<rect x="8" y="' + (23.4 + i * 4.2).toFixed(1) + '" width="' + w + '" height="1.7" fill="' + (i === 1 || i === 4 ? '#141414' : '#fbfaf6') + '"/>').join('') +
+      '<rect x="8" y="19.1" width="27" height="1.8" fill="#fbfaf6"/>'],
     custom: ['#7ee8fa', '<defs><linearGradient id="r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5f6d"/><stop offset=".35" stop-color="#ffc371"/><stop offset=".68" stop-color="#7ee8fa"/><stop offset="1" stop-color="#a06cd5"/></linearGradient></defs><rect width="120" height="46" fill="url(#r)"/>' +
       '<g stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M34 13h52M34 23h52M34 33h52"/></g><g fill="#fff" stroke="#14121a" stroke-opacity=".35"><circle cx="50" cy="13" r="4.2"/><circle cx="74" cy="23" r="4.2"/><circle cx="42" cy="33" r="4.2"/></g>']
   };
@@ -1888,7 +1896,10 @@ const NEWS = [
     text:'Play previous games through the archive and see how your year went.', href:'games.html?play=dailyguess' }
 ];
 /* NEW tags that have no What's-new entry (the owner writes those): key and the day it came. Newest first. */
+/* The four themes of 13 December 2026 are here twice: that day's entry is for whoever comes back that evening, the next
+   day's for whoever had already been that day before they were out (a tag only shows for what came after your last visit). */
 const TAGS = [
+  ...['grunge', 'vector', 'acid', 'xp'].flatMap(id => [{ key:'theme:' + id, date:'2026-12-14' }, { key:'theme:' + id, date:'2026-12-13' }]),
   { key:'game:fours', date:'2026-11-25' },            // Quartets again
   { key:'game:jimall', date:'2026-11-24' }            // Button Pushers
 ];
@@ -1936,12 +1947,21 @@ function newsSeen(key){
   const upto = NEWS.filter(n => n.key === key).concat(TAGS.filter(n => n.key === key)).reduce((d, n) => n.date > d ? n.date : d, ymd());
   const m = Object.assign({}, get('tt.news_seen', {}) || {}); m[key] = upto; set('tt.news_seen', m);
 }
+/* Home's Theme finder tile: a new theme since you were last in the finder. Going there clears the tile; each theme keeps
+   its own tag until it's opened. */
+const themeTags = () => { const seen = (get('tt.news_seen', {}) || {}).themes || ''; return liveTags().filter(n => /^theme:/.test(n.key) && n.date > seen); };
+const themesNew = () => themeTags().length > 0;
+function themesSeen(){
+  if (!themesNew()) return;
+  const upto = TAGS.filter(n => /^theme:/.test(n.key)).reduce((d, n) => n.date > d ? n.date : d, ymd());
+  set('tt.news_seen', Object.assign({}, get('tt.news_seen', {}) || {}, { themes:upto }));
+}
 /* the sheet: anything recent you haven't seen there yet */
 const newsUnread = () => { const r = get('tt.news_read', '') || ''; return NEWS.filter(n => recent(n) && n.date > r); };
 function newsRead(){ if (NEWS.length && newsUnread().length) set('tt.news_read', NEWS[0].date); }
 
 window.TT = { LS, get, set, SKINS, skinName, SKIN_IDS, QUICK_SKINS, ASSET_V, PG, nav, fxOn, warmSkins, fxButtons, lookRow, origBox, skinFold, skinPicker, schoolBreak, iconChoice, themeCode, parseThemeCode, useThemeCode, codeBox, iconButtons,
-              NEWS, newsActive, newsTag, newsSeen, tagKeys, newsUnread, newsRead, quickRow, preview: !!PREVIEW, SHOWCASE, setMod, isMod: isModHere,
+              NEWS, newsActive, newsTag, newsSeen, themesNew, themesSeen, tagKeys, newsUnread, newsRead, quickRow, preview: !!PREVIEW, SHOWCASE, setMod, isMod: isModHere,
               CUSTOM_FONTS, CUSTOM_DEFAULTS, inkFor, readState, apply,
               apiGet, api, siteCfg, forgetSite, who, solidBg, surScene, surShift, SU_SCENES, edinburgh, loader, myEmail, EMAIL_DOMAIN, syncPull, syncPush, layout,
               /* has a school login saved on this device. Note this is not the

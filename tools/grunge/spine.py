@@ -1,4 +1,4 @@
-"""Cybergrunge, the timetable: a human spine from the back and to one side, from the neck to the small of the back, rebuilt in
+"""Cyberpunk, the timetable: a human spine from the back and to one side, from the neck to the small of the back, rebuilt in
 places, with a nerve of cable coming out between each vertebra and the next.
 
   blender -b --factory-startup -P tools/grunge/spine.py -- <dir> [samples] [size %]

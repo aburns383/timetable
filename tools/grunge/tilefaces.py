@@ -1,4 +1,4 @@
-"""Cybergrunge, Mahjong club: the tiles' faces, drawn here: black paint on clear, 520 x 720 each (f-<tile>.png). No two alike
+"""Cyberpunk, Mahjong club: the tiles' faces, drawn here: black paint on clear, 520 x 720 each (f-<tile>.png). No two alike
 but the pair in the upper row.
 
   py -I tools/grunge/tilefaces.py <work folder>"""

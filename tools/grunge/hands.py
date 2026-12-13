@@ -1,4 +1,4 @@
-"""Cybergrunge: Games' plate, after the Creation of Adam: the mechanical hand hangs in from the left at its ease
+"""Cyberpunk: Games' plate, after the Creation of Adam: the mechanical hand hangs in from the left at its ease
 (tools/grunge/hand.py, pose 'hang'), a real one strains up to it from the lower right. The real hand is the photograph
 https://unsplash.com/photos/human-hand-reaching-out-LkPTJo7u6O8 by Jeff Hardi (Unsplash License; credited in About). Both are
 cut out and printed as the tower is (tower.py): nothing behind them, the plate's own flat ink shows between.

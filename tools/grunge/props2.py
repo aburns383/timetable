@@ -1,4 +1,4 @@
-"""Cybergrunge: the prints for Revision, the Student finder and Mahjong club (props.py has the others, and the inks).
+"""Cyberpunk: the prints for Revision, the Student finder and Mahjong club (props.py has the others, and the inks).
 
   tool     Revision: a real hand writing with a small extruding machine (writehand.py, extruder.py) → tool[-p].webp, cut out,
            and the machine alone along a strip, for the band while a subject is open → tool-s[-p].webp

@@ -1,4 +1,4 @@
-"""Cybergrunge: each page's name, cut into its plate. Step two of two: the corners and the masks.
+"""Cyberpunk: each page's name, cut into its plate. Step two of two: the corners and the masks.
 tools/grunge/words.mjs set the names (Anybody, wdth 50 / wght 900, squeezed) as white-on-black PNGs. Here every outer corner
 is rounded to OUTER and every inner one to INNER, so the letters go with the plate's rounded corner, and each name is traced
 and written as one small vector mask, images/grunge/w-<page>.svg, which skins/grunge.css colours with the sheet's ink (so one

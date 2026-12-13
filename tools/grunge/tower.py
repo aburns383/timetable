@@ -1,4 +1,4 @@
-"""Cybergrunge: Resources' plate, Trellick Tower (London) from below. The photograph is
+"""Cyberpunk: Resources' plate, Trellick Tower (London) from below. The photograph is
 https://commons.wikimedia.org/wiki/File:Greater_London_-_Trellick_Tower_-_2025-09-21_23-50-45_001.jpg by ThePerfidiousAlbion,
 CC BY-SA 4.0 (so these prints of it are too; credited in About). The sky is cut away and the building printed the way the
 other plates are (plate.py), with nothing behind it: the sky is the plate's own flat ink (skins/grunge.css), so it runs to

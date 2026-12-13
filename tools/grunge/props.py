@@ -1,4 +1,4 @@
-"""Cybergrunge: the prints of the props (three renders with no photograph in them, and one photograph with a render set into it), cut out with the thin black border of the Games
+"""Cyberpunk: the prints of the props (three renders with no photograph in them, and one photograph with a render set into it), cut out with the thin black border of the Games
 hands (hands.py: the owner likes it, keep it).
 
   spine     the timetable's (spine.py): one picture the height of the window → spine[-p].webp; and lying down, for a phone's

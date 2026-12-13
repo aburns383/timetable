@@ -1,4 +1,4 @@
-"""Cybergrunge: fits the mechanical index (its three joints) and the camera to the Revision photo's real pointer, by
+"""Cyberpunk: fits the mechanical index (its three joints) and the camera to the Revision photo's real pointer, by
 its outline, so the render can be set in by one uniform scale and turn (nothing stretched). The outline (TGT) is the
 same as IDX in hand_photo.py; the last joint, the tip and the middle knuckle (above the picture) are held near where
 the photo shows them, the camera on the finger's flank and its pad towards the pencil.

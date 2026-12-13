@@ -1,4 +1,4 @@
-"""Cybergrunge, Mahjong club: two rows of mahjong tiles standing in a mouth's two arches, seen as the photo sees the teeth
+"""Cyberpunk, Mahjong club: two rows of mahjong tiles standing in a mouth's two arches, seen as the photo sees the teeth
 (grin.py). The upper row is the hand called thirteen orphans. The faces are tilefaces.py's.
 
   blender -b --factory-startup -P tools/grunge/teeth.py -- <work folder> <samples>      → teeth.png"""

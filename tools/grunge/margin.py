@@ -1,4 +1,4 @@
-"""Cybergrunge: the wall behind the poster. Concrete tiles for the window's margins: images/grunge/margin-d.webp for the night
+"""Cyberpunk: the wall behind the poster. Concrete tiles for the window's margins: images/grunge/margin-d.webp for the night
 sheet, margin-l.webp for the day one (1024 px, laid at 1024 px), and margin-d-2.webp, margin-l-2.webp, the same at 2048 px for
 screens with more than one pixel to a CSS pixel (grunge.css: image-set).
 
