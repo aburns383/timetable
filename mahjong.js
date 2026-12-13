@@ -51,30 +51,12 @@ function mount(host){
   const studio = () => ['studio','apple'].includes(document.documentElement.getAttribute('data-skin'));
   /* Studio itself (not Apple, which shares its layout): no hint line over Undo and Save, and a History list below the window */
   const plainStudio = () => document.documentElement.getAttribute('data-skin') === 'studio';
-  /* the beta's scale: spread out around the middle, so a pack of close scores doesn't merge into one line */
-  function spread(now){
-    const v = [...now].sort((a, b) => a - b), gaps = v.slice(1).map((x, i) => x - v[i]).sort((a, b) => a - b);
-    const mid = v[v.length >> 1], size = Math.max(8, gaps[gaps.length >> 1] || 0);
-    return x => Math.asinh((x - mid) / size);
-  }
 
-  /* Studio's scale, as clear as it can be: each stretch of points gets height by how many of the
-     graph's points are in it (quantiles of everything in view, joined by straight lines), so a
-     crowd of close scores spreads out and a few runaway scores don't squash everyone else.
-     A little of the smooth asinh scale (sp) is mixed in so gaps between the crowd and the
-     outliers still look like gaps. Always rising, so lines never cross where they shouldn't. */
-  function evenOut(vals, sp){
-    const v = [...new Set(vals)].sort((a, b) => a - b);
-    if (v.length < 3) return sp;
-    const K = Math.min(32, v.length - 1), knots = [];
-    for (let k = 0; k <= K; k++){ const q = v[Math.round(k * (v.length - 1) / K)]; if (!knots.length || q > knots[knots.length - 1]) knots.push(q); }
-    const m = knots.length - 1, s0 = sp(knots[0]), s1 = sp(knots[m]) - s0 || 1;
-    const eq = x => { if (x <= knots[0]) return (x - knots[0]) / (knots[1] - knots[0]) / m;
-      if (x >= knots[m]) return 1 + (x - knots[m]) / (knots[m] - knots[m - 1]) / m;
-      let lo = 0, hi = m; while (hi - lo > 1){ const md = (lo + hi) >> 1; if (knots[md] <= x) lo = md; else hi = md; }
-      return (lo + (x - knots[lo]) / (knots[hi] - knots[lo])) / m; };
-    return x => 0.75 * eq(x) + 0.25 * (sp(x) - s0) / s1;
-  }
+
+  /* Studio's scale, the same in every view: distance from the start in doublings. 4,096 ± 16, 32, 64 …
+     32,768 are each one equal step apart, so close scores near the start spread out, runaway ones
+     still fit, and one step always means twice as far from 4,096. (asinh: straight through the start.) */
+  const MJ_UNIT = 16, mjScale = v => Math.asinh((v - MJ_START) / MJ_UNIT);
   /* every player's points after each game, for the graph: [game][player] */
   function series(){
     const cur = {}; state.players.forEach(p => cur[p.id] = MJ_START);
@@ -108,14 +90,15 @@ function mount(host){
     const a = view ? view.a : 0, b = view ? view.b : n;
     const i0 = Math.max(0, Math.floor(a)), i1 = Math.min(n, Math.ceil(b));
     const vis = []; for (let i = i0; i <= i1; i++) state.players.forEach(p => vis.push(pts[i][p.id]));
-    const at = studio() ? evenOut(vis, spread(state.players.map(p => pts[n][p.id]))) : v => v;
+    const at = studio() ? mjScale : v => v;
     let lo = Math.min(...vis.map(at)), hi = Math.max(...vis.map(at)); if (lo === hi){ lo -= studio() ? 1 : 100; hi += studio() ? 1 : 100; }
     const pad = (hi - lo) * 0.06; lo -= pad; hi += pad;
     const x = i => GL + (GW - GL - GR) * (i - a) / (b - a), y = v => GT + (GH - GT - GB) * (hi - at(v)) / (hi - lo);
     let yt = [];
-    if (studio()){      /* labels at the start ± powers of 2, nearest first, wherever there's room */
-      for (const v of [MJ_START, ...[...Array(18).keys()].slice(1).flatMap(k => [MJ_START + 2 ** k, MJ_START - 2 ** k])])     /* up to ±131,072 */
-        if (at(v) >= lo && at(v) <= hi && yt.every(u => Math.abs(y(u) - y(v)) >= 22)) yt.push(v);
+    if (studio()){      /* labels at the start ± 16, 32, 64 …: evenly spaced, every doubling or every few when tight */
+      const per = (GH - GT - GB) / (hi - lo) * Math.LN2, step = Math.max(1, Math.ceil(22 / per));
+      yt.push(MJ_START);
+      for (let k = 4; k <= 20; k += step) for (const v of [MJ_START + 2 ** k, MJ_START - 2 ** k]) if (at(v) >= lo && at(v) <= hi) yt.push(v);
     } else { const ys = niceStep((hi - lo) / 5); for (let v = Math.ceil(lo / ys) * ys; v <= hi; v += ys) yt.push(v); }
     const xs = Math.max(1, niceStep((b - a) / 6)), xt = []; for (let i = Math.ceil(a / xs) * xs; i <= b + 1e-9; i += xs) xt.push(Math.round(i));
     const from = Math.max(0, i0 - 1), to = Math.min(n, i1 + 1), dots = b - a <= 24;
@@ -357,7 +340,7 @@ function mount(host){
   /* Studio's sheet: the beta's two columns */
   function studioHTML(err){
     const st = mjStandings(state), n = st.length;
-    const at = spread(st.map(p => p.pts)), hi = n ? at(st[0].pts) : 0, lo = n ? at(st[n - 1].pts) : 0;
+    const at = mjScale, hi = n ? at(st[0].pts) : 0, lo = n ? at(st[n - 1].pts) : 0;
     const fill = v => hi === lo ? 100 : 12 + 88 * (at(v) - lo) / (hi - lo);       /* the lowest still shows some colour */
     const rows = st.map(p => { const rank = 1 + st.filter(q => q.pts > p.pts).length;
       return '<div class="mjsrow" data-id="'+p.id+'" style="--c:'+color(p.id)+'"><i class="mjfill" style="width:'+fill(p.pts).toFixed(1)+'%"></i>' +
