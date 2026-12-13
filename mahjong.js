@@ -363,27 +363,28 @@ function mount(host){
       return '<div class="mjsrow" data-id="'+p.id+'" style="--c:'+color(p.id)+'"><i class="mjfill" style="width:'+fill(p.pts).toFixed(1)+'%"></i>' +
         '<span class="mjrk">'+rank+'</span><span class="mjnm">'+esc(p.name)+'</span><b class="mjpts">'+fmt(p.pts)+'</b>' +
         '<span class="mjbox"><input type="number" step="1" data-id="'+p.id+'" placeholder="+ / −" aria-label="'+esc(p.name)+'’s points this game"></span></div>'; }).join('');
-    return (err ? '<p class="how mjerr">' + esc(err) + '</p>' : '') + '<div class="mjs">' +
-      '<section class="mjscol"><h3 class="mjsh">Standings</h3>' +
+    return (err ? '<p class="how mjerr">' + esc(err) + '</p>' : '') + '<div class="mjs' + (plainStudio() ? ' mjs2' : '') + '">' +
+      '<section class="mjscol">' + (plainStudio() ? '' : '<h3 class="mjsh">Standings</h3>') +
         (n ? '<div class="mjround mjslist">' + rows + '</div>' : '<p class="how">No players yet. Add everyone at the table.</p>') +
         (n > 1 ? '<div class="mjsblk mjssave">' + (plainStudio() ? '' : '<span class="mjsum how" id="mjsum">+ for winners, − for whoever paid</span>') + '<div class="mjsbtns">' +
           (state.rounds.length ? '<button class="btn" id="mjundo" type="button">Undo</button>' : '') + '<button class="btn primary" id="mjsave" type="button">Save</button></div></div>' : '') +
         '<div class="mjsblk mjsadd"><input id="mjname" placeholder="'+(n ? 'Add a player' : 'Add everyone at the table')+'" maxlength="30" autocomplete="off"><button class="btn" id="mjaddp" type="button">Add</button></div>' +
       '</section>' +          /* (no score calculator in Studio, at the user's request) */
-      '<section class="mjscol mjsgcol"><h3 class="mjsh">Over time</h3>' +
+      '<section class="mjscol mjsgcol">' + (plainStudio() ? '' : '<h3 class="mjsh">Over time</h3>') +
         '<div class="mjsblk mjschart">' + (state.rounds.length ? graph() : '<p class="how mjnone">Nothing here until the first game.</p>') + '</div>' +
       '</section>' +
-      (state.rounds.length ? '<section class="mjscol mjsacol"><h3 class="mjsh">Awards</h3>' + awards() + '</section>' : '') + '</div>';
+      (state.rounds.length && !plainStudio() ? '<section class="mjscol mjsacol"><h3 class="mjsh">Awards</h3>' + awards() + '</section>' : '') + '</div>';
   }
-  /* Studio: every game, newest first, in a section after the page's window (.wrap), so the
-     sheet looks the same at the top and scrolling down shows it. The graph's hover stays too. */
+  /* Studio: the awards and every game, newest first, in a section after the page's window (.wrap),
+     so the sheet is standings and graph at the top and scrolling down shows the rest. */
   function studioHistory(){
     const w = host.closest('.wrap'); let out = $('mjshist');
     if (!plainStudio() || !w || !state.rounds.length || document.documentElement.classList.contains('embedded')){ if (out) out.remove(); document.documentElement.classList.remove('mjhashist'); return; }
-    if (!out){ out = document.createElement('section'); out.id = 'mjshist'; out.className = 'mjshist'; w.after(out); }
+    if (!out){ out = document.createElement('section'); out.id = 'mjshist'; out.className = 'mjshist'; out.setAttribute('aria-label', 'Awards and history'); w.after(out); }
     document.documentElement.classList.add('mjhashist');
     const day = t => new Date(t).toLocaleDateString([], { weekday:'short', day:'numeric', month:'short' });
-    out.innerHTML = '<h3 class="mjsh">History</h3><div class="mjshlist">' + state.rounds.map((r, i) => ({ r, i })).reverse().map(({ r, i }) =>
+    /* the awards first (Studio has them here, so the graph gets their column), then History */
+    out.innerHTML = awards() + '<div class="mjshlist">' + state.rounds.map((r, i) => ({ r, i })).reverse().map(({ r, i }) =>
       '<button type="button" class="mjshrow' + (hiAt === i + 1 ? ' on' : '') + '" data-g="' + (i + 1) + '" aria-pressed="' + (hiAt === i + 1) + '"><span class="mjshn">Game ' + (i + 1) + '</span><span class="mjshd">' + day(r.t) + '</span><span class="mjshp">' +
       Object.keys(r.d).sort((a, b) => r.d[b] - r.d[a]).map(id => { const p = state.players.find(q => q.id === +id);
         return p ? '<span class="mjshc ' + (r.d[id] > 0 ? 'mjup' : 'mjdown') + '" style="--c:' + color(p.id) + '">' + esc(p.name) + ' <b>' + signed(r.d[id]) + '</b></span>' : ''; }).join('') +

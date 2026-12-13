@@ -618,6 +618,8 @@ html[data-skin="studio"][data-show="poll"] .wrap.hub:has(#poll[hidden])::after{c
 /* Mahjong's History: every game, newest first, below the one-window sheet (mahjong.js studioHistory) */
 [data-skin="studio"] .mjshist{box-sizing:border-box;padding:6px 24px 32px}
 [data-skin="studio"] .mjshist .mjsh{text-align:left;margin:0 0 10px}
+[data-skin="studio"] .mjshist .mjawards.mjawards{margin:0 0 22px}
+[data-skin="studio"] .mjshist{padding-top:14px}
 [data-skin="studio"] .mjshlist{display:flex;flex-direction:column;gap:6px}
 [data-skin="studio"] .mjshrow{display:grid;grid-template-columns:5.5em 7.5em minmax(0,1fr);align-items:center;gap:12px;padding:10px 14px;border-radius:10px;background:var(--st-fill)}
 [data-skin="studio"] .mjshrow{width:100%;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer;transition:background .15s,box-shadow .15s}
@@ -646,11 +648,11 @@ html[data-skin="studio"][data-show="poll"] .wrap.hub:has(#poll[hidden])::after{c
 [data-skin="studio"] .mjs .mjcalc{margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--st-fill)}
 [data-skin="studio"] .mjs .mjcalc>summary{cursor:pointer;font-size:.875rem;font-weight:600}
 /* the awards: a row of tinted cards, as the beta */
-[data-skin="studio"] .mjs .mjawards{margin:0 0 8px;gap:8px}
-[data-skin="studio"] .mjs .mjaward{border-radius:10px;padding:10px 12px;background:color-mix(in srgb,var(--c) 34%,var(--st-paper))}
-[data-skin="studio"][data-mode="dark"] .mjs .mjaward{background:color-mix(in srgb,var(--c) 24%,var(--st-paper))}
-[data-skin="studio"] .mjs .mjaward small{color:color-mix(in srgb,var(--c) 30%,var(--text))}
-[data-skin="studio"] .mjs .mjaward b{font-weight:700;color:var(--text)}
+[data-skin="studio"] :is(.mjs,.mjshist) .mjawards{margin:0 0 8px;gap:8px}
+[data-skin="studio"] :is(.mjs,.mjshist) .mjaward{border-radius:10px;padding:10px 12px;background:color-mix(in srgb,var(--c) 34%,var(--st-paper))}
+[data-skin="studio"][data-mode="dark"] :is(.mjs,.mjshist) .mjaward{background:color-mix(in srgb,var(--c) 24%,var(--st-paper))}
+[data-skin="studio"] :is(.mjs,.mjshist) .mjaward small{color:color-mix(in srgb,var(--c) 30%,var(--text))}
+[data-skin="studio"] :is(.mjs,.mjshist) .mjaward b{font-weight:700;color:var(--text)}
 /* the graph: tall, no key (hover names everyone), zoom buttons tucked top-right */
 [data-skin="studio"] .mjschart{padding:10px 12px 8px}
 [data-skin="studio"] .mjschart :is(.mjh,.mjkey){display:none}
@@ -685,10 +687,10 @@ html[data-skin="studio"][data-show="poll"] .wrap.hub:has(#poll[hidden])::after{c
 [data-skin="studio"] .mjschart .mjgtip[hidden]{display:none}
 /* the sheet sits on the page, not in a card; the awards stay one row, as the beta */
 [data-skin="studio"][data-pg="mahjong"] .stage{background:none;border:0;box-shadow:none;padding:0}
-[data-skin="studio"] .mjs .mjawards{flex-wrap:nowrap}
-[data-skin="studio"] .mjs .mjaward{flex:1 1 0}
-@media (max-width:1100px){ [data-skin="studio"] .mjs .mjawards{flex-wrap:wrap} [data-skin="studio"] .mjs .mjaward{flex:1 1 180px} }
-[data-skin="studio"] .mjs .mjaward{text-align:left;justify-items:start}
+[data-skin="studio"] :is(.mjs,.mjshist) .mjawards{flex-wrap:nowrap}
+[data-skin="studio"] :is(.mjs,.mjshist) .mjaward{flex:1 1 0}
+@media (max-width:1100px){ [data-skin="studio"] :is(.mjs,.mjshist) .mjawards{flex-wrap:wrap} [data-skin="studio"] :is(.mjs,.mjshist) .mjaward{flex:1 1 180px} }
+[data-skin="studio"] :is(.mjs,.mjshist) .mjaward{text-align:left;justify-items:start}
 
 /* ══ Mahjong club, one window high (mahjong.js fitPage sets .wrap's height): standings,
    then the graph taking all the room that's left, then the awards in a column of their own ══ */
@@ -699,6 +701,8 @@ html[data-skin="studio"][data-show="poll"] .wrap.hub:has(#poll[hidden])::after{c
   [data-skin="studio"][data-pg="mahjong"] #mj{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
   [data-skin="studio"] .mjs{flex:1 1 0;min-height:0;grid-template-columns:minmax(300px,26%) minmax(0,1fr) minmax(190px,15%);grid-template-rows:minmax(0,1fr);gap:0 14px;align-items:stretch}
   [data-skin="studio"] .mjscol{display:flex;flex-direction:column;min-height:0}
+  /* Studio: two columns, the awards gone below (mahjong.js studioHistory) */
+  [data-skin="studio"] .mjs.mjs2{grid-template-columns:minmax(300px,26%) minmax(0,1fr)}
   [data-skin="studio"] .mjsh{flex:none;margin:0 0 8px}
   /* the bars share whatever height the column has (never taller than the beta's 60px) */
   [data-skin="studio"] .mjslist{flex:1 1 0;min-height:0;gap:4px}
