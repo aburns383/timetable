@@ -1921,177 +1921,176 @@ html[data-motion="reduced"] .jtlive i,html[data-motion="reduced"] .jtled.flash .
 
 /* ══ Mahjong club, one layout for Studio and Plain (mahjong.js studioHTML; moved here from
    skins/studio.css so both use one copy). Plain brings its own colours below. ══ */
-[data-skin]:not([data-skin="studio"])[data-pg="mahjong"]{--st-wide:1200px;--st-paper:var(--panel);--st-fill:var(--panel-2);--st-sep:var(--line);--st-violet:var(--accent);
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]):not([data-skin="studio"])[data-pg="mahjong"]{--st-wide:1200px;--st-paper:var(--panel);--st-fill:var(--panel-2);--st-sep:var(--line);--st-violet:var(--accent);
   --st-green:#1f8a4c;--st-red:#d23b3b;--st-pop:0 1px 2px rgba(0,0,0,.06),0 8px 24px rgba(0,0,0,.1)}
-[data-skin]:not([data-skin="studio"])[data-mode="dark"][data-pg="mahjong"]{--st-green:#4fcf86;--st-red:#ff6b6b;--st-pop:0 8px 24px rgba(0,0,0,.5)}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]):not([data-skin="studio"])[data-mode="dark"][data-pg="mahjong"]{--st-green:#4fcf86;--st-red:#ff6b6b;--st-pop:0 8px 24px rgba(0,0,0,.5)}
 /* every theme but Studio: flat panels with a hairline edge in the theme's own line colour */
-[data-skin]:not([data-skin="studio"]) :is(.mjsblk,.mjshrow,.mjschart){box-shadow:inset 0 0 0 1px var(--line)}
-[data-skin]:not([data-skin="studio"]) .mjschart .mjgtip{box-shadow:0 0 0 1px var(--line),var(--st-pop)}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]):not([data-skin="studio"]) :is(.mjsblk,.mjshrow,.mjschart){box-shadow:inset 0 0 0 1px var(--line)}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]):not([data-skin="studio"]) .mjschart .mjgtip{box-shadow:0 0 0 1px var(--line),var(--st-pop)}
 /* ══ Mahjong club, as the beta draws it (mahjong.js studioHTML): standings as bars on the left,
    the awards and the graph on the right; hovering the graph tells each game's story ══ */
-[data-skin][data-pg="mahjong"] .wrap{max-width:var(--st-wide)}
-[data-skin][data-pg="mahjong"] .stage>.row{display:none}
-[data-skin] .mjs{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:0 12px;align-items:start}
-[data-skin] .mjsh{margin:4px 0 12px;text-align:center;font-family:var(--font-display);font-size:1.0625rem;font-weight:500;color:var(--text)}
-[data-skin] .mjslist{display:flex;flex-direction:column;gap:8px;margin:0}
-[data-skin] .mjsrow{--t:34%;position:relative;overflow:hidden;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:10px;
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"])[data-pg="mahjong"] .wrap{max-width:var(--st-wide)}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"])[data-pg="mahjong"] .stage>.row{display:none}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjs{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:0 12px;align-items:start}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjsh{margin:4px 0 12px;text-align:center;font-family:var(--font-display);font-size:1.0625rem;font-weight:500;color:var(--text)}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjslist{display:flex;flex-direction:column;gap:8px;margin:0}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjsrow{--t:34%;position:relative;overflow:hidden;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:10px;
   height:60px;padding:0 10px 0 14px;border-radius:10px;background:color-mix(in srgb,var(--c) calc(var(--t) * .35),var(--st-paper))}
-[data-skin][data-mode="dark"] .mjsrow{--t:24%}
-[data-skin] .mjsrow .mjfill{position:absolute;left:0;top:0;bottom:0;background:color-mix(in srgb,var(--c) var(--t),var(--st-paper))}
-[data-skin] .mjsrow>:not(.mjfill){position:relative}
-[data-skin] .mjsrow :is(.mjrk,.mjnm){color:color-mix(in srgb,var(--c) 40%,var(--text));font-weight:600}
-[data-skin] .mjsrow .mjrk{font-size:1.0625rem;font-variant-numeric:tabular-nums;min-width:1.2em}
-[data-skin] .mjsrow .mjnm{font-size:.9375rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-[data-skin] .mjsrow .mjpts{font-size:.9375rem;font-weight:700;font-variant-numeric:tabular-nums}
-[data-skin] .mjbox{display:flex;align-items:center;gap:4px}
-:root[data-skin] .mjbox input{width:84px;padding:7px 8px;border:0;border-radius:8px;text-align:right;font:inherit;font-size:.875rem;font-variant-numeric:tabular-nums;
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"])[data-mode="dark"] .mjsrow{--t:24%}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjsrow .mjfill{position:absolute;left:0;top:0;bottom:0;background:color-mix(in srgb,var(--c) var(--t),var(--st-paper))}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjsrow>:not(.mjfill){position:relative}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjsrow :is(.mjrk,.mjnm){color:color-mix(in srgb,var(--c) 40%,var(--text));font-weight:600}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjsrow .mjrk{font-size:1.0625rem;font-variant-numeric:tabular-nums;min-width:1.2em}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjsrow .mjnm{font-size:.9375rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjsrow .mjpts{font-size:.9375rem;font-weight:700;font-variant-numeric:tabular-nums}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjbox{display:flex;align-items:center;gap:4px}
+:root[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjbox input{width:84px;padding:7px 8px;border:0;border-radius:8px;text-align:right;font:inherit;font-size:.875rem;font-variant-numeric:tabular-nums;
   background:color-mix(in srgb,var(--st-paper) 72%,transparent);color:var(--text);appearance:textfield;-moz-appearance:textfield}
-[data-skin] .mjbox input::-webkit-inner-spin-button,[data-skin] .mjbox input::-webkit-outer-spin-button{appearance:none;margin:0}
-:root[data-skin] .mjbox input:focus{outline:none;background:var(--st-paper);box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 60%,transparent)}
-[data-skin] .mjsblk{margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--st-fill)}
-[data-skin] .mjssave{display:flex;flex-direction:column;gap:8px}
-[data-skin] .mjssave .mjsum{margin:0;font-size:.8125rem}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjbox input::-webkit-inner-spin-button,[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjbox input::-webkit-outer-spin-button{appearance:none;margin:0}
+:root[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjbox input:focus{outline:none;background:var(--st-paper);box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 60%,transparent)}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjsblk{margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--st-fill)}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjssave{display:flex;flex-direction:column;gap:8px}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjssave .mjsum{margin:0;font-size:.8125rem}
 /* Studio has no hint line over Undo and Save, so the box is just the buttons and the bars get the room */
-[data-skin] .mjssave:not(:has(.mjsum)){padding:8px}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjssave:not(:has(.mjsum)){padding:8px}
 /* Mahjong's History: every game, newest first, below the one-window sheet (mahjong.js studioHistory) */
-[data-skin] .mjshist{box-sizing:border-box;padding:6px 24px 32px}
-[data-skin] .mjshist .mjsh{text-align:left;margin:0 0 10px}
-[data-skin] .mjshist .mjawards.mjawards{margin:0 0 22px}
-[data-skin] .mjshist{padding-top:14px}
-[data-skin] .mjshlist{display:flex;flex-direction:column;gap:6px}
-[data-skin] .mjshrow{display:grid;grid-template-columns:5.5em 7.5em minmax(0,1fr);align-items:center;gap:12px;padding:10px 14px;border-radius:10px;background:var(--st-fill)}
-[data-skin] .mjshrow{width:100%;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer;transition:background .15s,box-shadow .15s}
-[data-skin] .mjshrow:hover{background:color-mix(in srgb,var(--text) 7%,var(--st-fill))}
-[data-skin] .mjshrow:focus-visible{outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--st-violet) 35%,transparent)}
-[data-skin] .mjshrow.on{background:var(--st-paper);box-shadow:0 0 0 2px var(--st-violet)}
-[data-skin] .mjshrow.flash{animation:mjshflash 1.2s ease-out}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjshist{box-sizing:border-box;padding:6px 24px 32px}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjshist .mjsh{text-align:left;margin:0 0 10px}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjshist .mjawards.mjawards{margin:0 0 22px}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjshist{padding-top:14px}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjshlist{display:flex;flex-direction:column;gap:6px}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjshrow{display:grid;grid-template-columns:5.5em 7.5em minmax(0,1fr);align-items:center;gap:12px;padding:10px 14px;border-radius:10px;background:var(--st-fill)}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjshrow{width:100%;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer;transition:background .15s,box-shadow .15s}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjshrow:hover{background:color-mix(in srgb,var(--text) 7%,var(--st-fill))}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjshrow:focus-visible{outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--st-violet) 35%,transparent)}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjshrow.on{background:var(--st-paper);box-shadow:0 0 0 2px var(--st-violet)}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjshrow.flash{animation:mjshflash 1.2s ease-out}
 @keyframes mjshflash{0%{box-shadow:0 0 0 6px color-mix(in srgb,var(--st-violet) 45%,transparent)}100%{box-shadow:0 0 0 2px var(--st-violet)}}
-[data-skin] .mjschart .mjgpin{fill:color-mix(in srgb,var(--st-violet) 12%,transparent)}
-[data-skin] .mjschart .mjgraph{cursor:pointer}
-[data-skin] .mjsrow{cursor:pointer}
-[data-skin] .mjsrow.on{box-shadow:inset 0 0 0 2px var(--c)}
-[data-skin] .mjshn{font-weight:600;font-variant-numeric:tabular-nums;color:var(--text)}
-[data-skin] .mjshd{font-size:.8125rem;color:var(--muted)}
-[data-skin] .mjshp{display:flex;flex-wrap:wrap;gap:6px}
-[data-skin] .mjshc{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:8px;font-size:.875rem;
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjschart .mjgpin{fill:color-mix(in srgb,var(--st-violet) 12%,transparent)}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjschart .mjgraph{cursor:pointer}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjsrow{cursor:pointer}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjsrow.on{box-shadow:inset 0 0 0 2px var(--c)}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjshn{font-weight:600;font-variant-numeric:tabular-nums;color:var(--text)}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjshd{font-size:.8125rem;color:var(--muted)}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjshp{display:flex;flex-wrap:wrap;gap:6px}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjshc{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:8px;font-size:.875rem;
   background:color-mix(in srgb,var(--c) 22%,var(--st-paper));color:color-mix(in srgb,var(--c) 40%,var(--text))}
-[data-skin][data-mode="dark"] .mjshc{background:color-mix(in srgb,var(--c) 18%,var(--st-paper))}
-[data-skin] .mjshc b{font-weight:700;font-variant-numeric:tabular-nums}
-[data-skin] .mjshc.mjup b{color:var(--st-green)}
-[data-skin] .mjshc.mjdown b{color:var(--st-red)}
-@media (max-width:860px){ [data-skin] .mjshist{padding:6px 16px 28px} [data-skin] .mjshrow{grid-template-columns:auto 1fr;gap:6px 12px} [data-skin] .mjshp{grid-column:1/-1} [data-skin] .mjshd{text-align:right} }
-[data-skin] .mjsbtns{display:flex;gap:6px}
-[data-skin] .mjsbtns .btn{flex:1;justify-content:center}
-[data-skin] .mjsadd{display:flex;align-items:center;gap:8px}
-:root[data-skin] .mjsadd input{flex:1;min-width:0;padding:8px 10px;border:0;border-radius:8px;background:color-mix(in srgb,var(--st-paper) 72%,transparent);font:inherit;font-size:.875rem;color:var(--text)}
-:root[data-skin] .mjsadd input:focus{outline:none;background:var(--st-paper);box-shadow:0 0 0 3px color-mix(in srgb,var(--st-violet) 22%,transparent)}
-[data-skin] .mjs .mjcalc{margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--st-fill)}
-[data-skin] .mjs .mjcalc>summary{cursor:pointer;font-size:.875rem;font-weight:600}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"])[data-mode="dark"] .mjshc{background:color-mix(in srgb,var(--c) 18%,var(--st-paper))}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjshc b{font-weight:700;font-variant-numeric:tabular-nums}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjshc.mjup b{color:var(--st-green)}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjshc.mjdown b{color:var(--st-red)}
+@media (max-width:860px){ [data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjshist{padding:6px 16px 28px} [data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjshrow{grid-template-columns:auto 1fr;gap:6px 12px} [data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjshp{grid-column:1/-1} [data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjshd{text-align:right} }
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjsbtns{display:flex;gap:6px}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjsbtns .btn{flex:1;justify-content:center}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjsadd{display:flex;align-items:center;gap:8px}
+:root[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjsadd input{flex:1;min-width:0;padding:8px 10px;border:0;border-radius:8px;background:color-mix(in srgb,var(--st-paper) 72%,transparent);font:inherit;font-size:.875rem;color:var(--text)}
+:root[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjsadd input:focus{outline:none;background:var(--st-paper);box-shadow:0 0 0 3px color-mix(in srgb,var(--st-violet) 22%,transparent)}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjs .mjcalc{margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--st-fill)}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjs .mjcalc>summary{cursor:pointer;font-size:.875rem;font-weight:600}
 /* the awards: a row of tinted cards, as the beta */
-[data-skin] :is(.mjs,.mjshist) .mjawards{margin:0 0 8px;gap:8px}
-[data-skin] :is(.mjs,.mjshist) .mjaward{border-radius:10px;padding:10px 12px;background:color-mix(in srgb,var(--c) 34%,var(--st-paper))}
-[data-skin][data-mode="dark"] :is(.mjs,.mjshist) .mjaward{background:color-mix(in srgb,var(--c) 24%,var(--st-paper))}
-[data-skin] :is(.mjs,.mjshist) .mjaward small{color:color-mix(in srgb,var(--c) 30%,var(--text))}
-[data-skin] :is(.mjs,.mjshist) .mjaward b{font-weight:700;color:var(--text)}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) :is(.mjs,.mjshist) .mjawards{margin:0 0 8px;gap:8px}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) :is(.mjs,.mjshist) .mjaward{border-radius:10px;padding:10px 12px;background:color-mix(in srgb,var(--c) 34%,var(--st-paper))}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"])[data-mode="dark"] :is(.mjs,.mjshist) .mjaward{background:color-mix(in srgb,var(--c) 24%,var(--st-paper))}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) :is(.mjs,.mjshist) .mjaward small{color:color-mix(in srgb,var(--c) 30%,var(--text))}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) :is(.mjs,.mjshist) .mjaward b{font-weight:700;color:var(--text)}
 /* the graph: tall, no key (hover names everyone), zoom buttons tucked top-right */
-[data-skin] .mjschart{padding:10px 12px 8px}
-[data-skin] .mjschart :is(.mjh,.mjkey){display:none}
-[data-skin] .mjschart .mjghead{justify-content:flex-end;margin-bottom:-34px;position:relative;z-index:2}
-[data-skin] .mjschart .mjgtools .btn{min-width:26px;height:26px;padding:0 8px;background:color-mix(in srgb,var(--st-paper) 80%,transparent)}
-[data-skin] .mjschart .mjgraph{height:clamp(320px,calc(100vh - 340px),640px)}
-[data-skin] .mjschart .mjgraph text{font-size:11px;fill:var(--muted)}
-[data-skin] .mjschart .mjgrid{stroke:var(--st-sep)}
-[data-skin] .mjschart .mjstart{stroke:color-mix(in srgb,var(--text) 22%,transparent);stroke-dasharray:4 4}
-[data-skin] .mjschart .mjghov{stroke:color-mix(in srgb,var(--text) 30%,transparent)}
-[data-skin] .mjnone{margin:60px 0;text-align:center}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjschart{padding:10px 12px 8px}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjschart :is(.mjh,.mjkey){display:none}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjschart .mjghead{justify-content:flex-end;margin-bottom:-34px;position:relative;z-index:2}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjschart .mjgtools .btn{min-width:26px;height:26px;padding:0 8px;background:color-mix(in srgb,var(--st-paper) 80%,transparent)}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjschart .mjgraph{height:clamp(320px,calc(100vh - 340px),640px)}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjschart .mjgraph text{font-size:11px;fill:var(--muted)}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjschart .mjgrid{stroke:var(--st-sep)}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjschart .mjstart{stroke:color-mix(in srgb,var(--text) 22%,transparent);stroke-dasharray:4 4}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjschart .mjghov{stroke:color-mix(in srgb,var(--text) 30%,transparent)}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjnone{margin:60px 0;text-align:center}
 /* the hover card: a game's date, who won or paid what, their new totals and places */
-[data-skin] .mjschart .mjgtip{min-width:230px;gap:3px;padding:9px 12px;border:0;border-radius:10px;background:var(--st-paper);box-shadow:var(--st-pop);color:var(--text);font-size:.8125rem}
-[data-skin] .mjschart .mjgtip>b{font-size:.875rem;font-weight:600;margin-bottom:3px}
-[data-skin] .mjschart .mjgtip>b small{font-weight:400;color:var(--muted);margin-left:4px}
-[data-skin] .mjtr{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center;gap:8px}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjschart .mjgtip{min-width:230px;gap:3px;padding:9px 12px;border:0;border-radius:10px;background:var(--st-paper);box-shadow:var(--st-pop);color:var(--text);font-size:.8125rem}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjschart .mjgtip>b{font-size:.875rem;font-weight:600;margin-bottom:3px}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjschart .mjgtip>b small{font-weight:400;color:var(--muted);margin-left:4px}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjtr{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center;gap:8px}
 /* each name in a box of the player's colour, as in History */
-[data-skin] .mjtr .mjtnm{justify-self:start;max-width:100%;box-sizing:border-box;padding:3px 9px;border-radius:7px;font-weight:600;
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjtr .mjtnm{justify-self:start;max-width:100%;box-sizing:border-box;padding:3px 9px;border-radius:7px;font-weight:600;
   background:color-mix(in srgb,var(--c) 22%,var(--st-paper));color:color-mix(in srgb,var(--c) 40%,var(--text))}
-[data-skin][data-mode="dark"] .mjtr .mjtnm{background:color-mix(in srgb,var(--c) 18%,var(--st-paper))}
-[data-skin] .mjtr .mjdot{margin:0}
-[data-skin] .mjtr .mjtnm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:5em}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"])[data-mode="dark"] .mjtr .mjtnm{background:color-mix(in srgb,var(--c) 18%,var(--st-paper))}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjtr .mjdot{margin:0}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjtr .mjtnm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:5em}
 /* the box grows to fit the names (big scores used to squeeze them to nothing) */
-[data-skin] .mjschart .mjgtip{width:max-content;max-width:min(440px,96%)}
-[data-skin] .mjtr em{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums}
-[data-skin] .mjtr .mjttot{font-variant-numeric:tabular-nums;color:var(--muted)}
-[data-skin] .mjtr small{font-size:.6875rem;color:var(--muted);font-variant-numeric:tabular-nums;min-width:3.2em;text-align:right}
-[data-skin] .mjtn{margin-top:4px;padding-top:5px;border-top:1px solid var(--st-sep);color:var(--muted);font-size:.75rem}
-[data-skin] .mjs .mjup{color:var(--st-green)}
-[data-skin] .mjs .mjdown{color:var(--st-red)}
-@media (max-width:860px){ [data-skin] .mjs{grid-template-columns:minmax(0,1fr)} [data-skin] .mjs .mjscol+.mjscol{margin-top:20px} }
-[data-skin] .mjschart .mjgtip[hidden]{display:none}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjschart .mjgtip{width:max-content;max-width:min(440px,96%)}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjtr em{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjtr .mjttot{font-variant-numeric:tabular-nums;color:var(--muted)}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjtr small{font-size:.6875rem;color:var(--muted);font-variant-numeric:tabular-nums;min-width:3.2em;text-align:right}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjtn{margin-top:4px;padding-top:5px;border-top:1px solid var(--st-sep);color:var(--muted);font-size:.75rem}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjs .mjup{color:var(--st-green)}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjs .mjdown{color:var(--st-red)}
+@media (max-width:860px){ [data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjs{grid-template-columns:minmax(0,1fr)} [data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjs .mjscol+.mjscol{margin-top:20px} }
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjschart .mjgtip[hidden]{display:none}
 /* the sheet sits on the page, not in a card; the awards stay one row, as the beta */
-[data-skin][data-pg="mahjong"] .stage{background:none;border:0;box-shadow:none;padding:0}
-[data-skin] :is(.mjs,.mjshist) .mjawards{flex-wrap:nowrap}
-[data-skin] :is(.mjs,.mjshist) .mjaward{flex:1 1 0}
-@media (max-width:1100px){ [data-skin] :is(.mjs,.mjshist) .mjawards{flex-wrap:wrap} [data-skin] :is(.mjs,.mjshist) .mjaward{flex:1 1 180px} }
-[data-skin] :is(.mjs,.mjshist) .mjaward{text-align:left;justify-items:start}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"])[data-pg="mahjong"] .stage{background:none;border:0;box-shadow:none;padding:0}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) :is(.mjs,.mjshist) .mjawards{flex-wrap:nowrap}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) :is(.mjs,.mjshist) .mjaward{flex:1 1 0}
+@media (max-width:1100px){ [data-skin]:not([data-skin="grunge"],[data-skin="vector"]) :is(.mjs,.mjshist) .mjawards{flex-wrap:wrap} [data-skin]:not([data-skin="grunge"],[data-skin="vector"]) :is(.mjs,.mjshist) .mjaward{flex:1 1 180px} }
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) :is(.mjs,.mjshist) .mjaward{text-align:left;justify-items:start}
 
 /* ══ Mahjong club, one window high (mahjong.js fitPage sets .wrap's height): standings,
    then the graph taking all the room that's left, then the awards in a column of their own ══ */
 @media (min-width:861px){
-  :root[data-skin][data-pg="mahjong"] .wrap{max-width:none;box-sizing:border-box;display:flex;flex-direction:column;padding:16px 24px 18px;overflow:hidden}
-  [data-skin][data-pg="mahjong"] .wrap>.pagehead{flex:none;margin-bottom:6px}
-  [data-skin][data-pg="mahjong"] .stage{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
-  [data-skin][data-pg="mahjong"] #mj{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
-  [data-skin] .mjs{flex:1 1 0;min-height:0;grid-template-columns:minmax(300px,26%) minmax(0,1fr) minmax(190px,15%);grid-template-rows:minmax(0,1fr);gap:0 14px;align-items:stretch}
-  [data-skin] .mjscol{display:flex;flex-direction:column;min-height:0}
+  :root[data-skin]:not([data-skin="grunge"],[data-skin="vector"])[data-pg="mahjong"] .wrap{max-width:none;box-sizing:border-box;display:flex;flex-direction:column;padding:16px 24px 18px;overflow:hidden}
+  [data-skin]:not([data-skin="grunge"],[data-skin="vector"])[data-pg="mahjong"] .wrap>.pagehead{flex:none;margin-bottom:6px}
+  [data-skin]:not([data-skin="grunge"],[data-skin="vector"])[data-pg="mahjong"] .stage{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+  [data-skin]:not([data-skin="grunge"],[data-skin="vector"])[data-pg="mahjong"] #mj{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+  [data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjs{flex:1 1 0;min-height:0;grid-template-columns:minmax(300px,26%) minmax(0,1fr) minmax(190px,15%);grid-template-rows:minmax(0,1fr);gap:0 14px;align-items:stretch}
+  [data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjscol{display:flex;flex-direction:column;min-height:0}
   /* Studio: two columns, the awards gone below (mahjong.js studioHistory) */
-  [data-skin] .mjs.mjs2{grid-template-columns:minmax(300px,26%) minmax(0,1fr)}
-  [data-skin] .mjsh{flex:none;margin:0 0 8px}
+  [data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjs.mjs2{grid-template-columns:minmax(300px,26%) minmax(0,1fr)}
+  [data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjsh{flex:none;margin:0 0 8px}
   /* the bars share whatever height the column has (never taller than the beta's 60px) */
-  [data-skin] .mjslist{flex:1 1 0;min-height:0;gap:4px}
-  [data-skin] .mjsrow{flex:1 1 0;min-height:0;height:auto;max-height:60px}
-  [data-skin] .mjsrow .mjbox input{padding:4px 8px}
-  [data-skin] .mjscol>:is(.mjsblk,.mjcalc){flex:none;margin-top:6px}
-  [data-skin] .mjs .mjcalc[open]{max-height:45vh;overflow:auto}
+  [data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjslist{flex:1 1 0;min-height:0;gap:4px}
+  [data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjsrow{flex:1 1 0;min-height:0;height:auto;max-height:60px}
+  [data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjsrow .mjbox input{padding:4px 8px}
+  [data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjscol>:is(.mjsblk,.mjcalc){flex:none;margin-top:6px}
+  [data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjs .mjcalc[open]{max-height:45vh;overflow:auto}
   /* the graph fills its column */
-  [data-skin] .mjscol>.mjschart{flex:1 1 0;min-height:0;margin:0;display:flex;flex-direction:column}
-  [data-skin] .mjschart .mjgwrap{flex:1 1 0;min-height:0}
-  [data-skin] .mjschart .mjgraph{height:100%}
+  [data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjscol>.mjschart{flex:1 1 0;min-height:0;margin:0;display:flex;flex-direction:column}
+  [data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjschart .mjgwrap{flex:1 1 0;min-height:0}
+  [data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjschart .mjgraph{height:100%}
   /* the awards: a column of cards, each with room for its words */
-  [data-skin] .mjsacol .mjawards{flex:1 1 0;min-height:0;flex-direction:column;flex-wrap:nowrap;gap:8px;margin:0}
-  [data-skin] .mjsacol .mjaward{flex:1 1 0;min-height:0;max-height:120px;align-content:center}
-  [data-skin] .mjsacol .mjaward b{white-space:normal;overflow-wrap:anywhere}
+  [data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjsacol .mjawards{flex:1 1 0;min-height:0;flex-direction:column;flex-wrap:nowrap;gap:8px;margin:0}
+  [data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjsacol .mjaward{flex:1 1 0;min-height:0;max-height:120px;align-content:center}
+  [data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjsacol .mjaward b{white-space:normal;overflow-wrap:anywhere}
 }
-@media (max-width:860px){ [data-skin] .mjsacol{margin-top:20px} [data-skin] .mjsacol .mjawards{flex-wrap:wrap} }
+@media (max-width:860px){ [data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjsacol{margin-top:20px} [data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjsacol .mjawards{flex-wrap:wrap} }
 
 /* Mahjong (computer): nothing to scroll to, until there's a History below the window */
-@media (min-width:861px){ html[data-skin][data-pg="mahjong"]:not(.mjhashist),html[data-skin][data-pg="mahjong"]:not(.mjhashist) body{overflow:hidden} }
+@media (min-width:861px){ html[data-skin]:not([data-skin="grunge"],[data-skin="vector"])[data-pg="mahjong"]:not(.mjhashist),html[data-skin]:not([data-skin="grunge"],[data-skin="vector"])[data-pg="mahjong"]:not(.mjhashist) body{overflow:hidden} }
 /* under the window: the awards, with Add a player and the calculator's button beside them;
    the calculator opens under that row (mahjong.js studioHistory) */
-[data-skin] .mjsbar{display:flex;gap:8px;align-items:stretch;margin:0 0 22px}
-[data-skin] .mjsbar>.mjawards.mjawards{flex:1 1 0;min-width:0;margin:0}
-[data-skin] .mjstools{flex:0 0 260px;display:flex;flex-direction:column;gap:8px}
-[data-skin] .mjstools .mjsadd{margin:0}
-[data-skin] .mjstools .mjcalcbtn{flex:1 1 auto;justify-content:center;min-height:40px;border-radius:10px}
-[data-skin] .mjstools .mjcalcbtn.on{background:var(--st-violet);border-color:var(--st-violet);color:#fff}
-[data-skin] .mjscalc{margin:0 0 22px}
-[data-skin] .mjscalc .mjcalc{margin:0;padding:12px 14px;border-radius:10px;background:var(--st-fill)}
-[data-skin] .mjscalc .mjcalc>summary{display:none}
-[data-skin]:not([data-skin="studio"]) .mjscalc .mjcalc{box-shadow:inset 0 0 0 1px var(--line)}
-@media (max-width:860px){ [data-skin] .mjsbar{flex-direction:column} [data-skin] .mjstools{flex:none} }
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjsbar{display:flex;gap:8px;align-items:stretch;margin:0 0 22px}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjsbar>.mjawards.mjawards{flex:1 1 0;min-width:0;margin:0}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjstools{flex:0 0 260px;display:flex;flex-direction:column;gap:8px}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjstools .mjsadd{margin:0}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjstools .mjcalcbtn{flex:1 1 auto;justify-content:center;min-height:40px;border-radius:10px}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjstools .mjcalcbtn.on{background:var(--st-violet);border-color:var(--st-violet);color:#fff}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjscalc{margin:0 0 22px}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjscalc .mjcalc{margin:0;padding:12px 14px;border-radius:10px;background:var(--st-fill)}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjscalc .mjcalc>summary{display:none}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]):not([data-skin="studio"]) .mjscalc .mjcalc{box-shadow:inset 0 0 0 1px var(--line)}
+@media (max-width:860px){ [data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjsbar{flex-direction:column} [data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjstools{flex:none} }
 /* award names wrap inside their card instead of running out of it */
-[data-skin] .mjsbar .mjaward{min-width:0}
-[data-skin] .mjsbar .mjaward :is(b,small){white-space:normal;overflow-wrap:anywhere;text-overflow:clip}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjsbar .mjaward{min-width:0}
+[data-skin]:not([data-skin="grunge"],[data-skin="vector"]) .mjsbar .mjaward :is(b,small){white-space:normal;overflow-wrap:anywhere;text-overflow:clip}
 /* one layout in every theme: some themes made the Mahjong page their own grid of columns
-   (Vector, Acid Graphix, Cybergrunge); the sheet's containers stay a single column here */
-:root[data-skin][data-pg="mahjong"] #mj:has(>.mjs){display:flex!important;flex-direction:column!important;grid-template-columns:none!important;gap:0!important}
-:root[data-skin][data-pg="mahjong"] #mj>.mjs{align-self:stretch!important;width:auto!important;max-width:none!important;margin:0!important}
+   (Acid Graphix); the sheet's containers stay a single column here */
+:root[data-skin]:not([data-skin="grunge"],[data-skin="vector"])[data-pg="mahjong"] #mj:has(>.mjs){display:flex!important;flex-direction:column!important;grid-template-columns:none!important;gap:0!important}
+:root[data-skin]:not([data-skin="grunge"],[data-skin="vector"])[data-pg="mahjong"] #mj>.mjs{align-self:stretch!important;width:auto!important;max-width:none!important;margin:0!important}
 @media (min-width:861px){
-  :root[data-skin][data-pg="mahjong"]:not(.embedded) .stage:has(.mjs){flex:1 1 0!important;min-height:0!important;display:flex!important;flex-direction:column!important}
+  :root[data-skin]:not([data-skin="grunge"],[data-skin="vector"])[data-pg="mahjong"]:not(.embedded) .stage:has(.mjs){flex:1 1 0!important;min-height:0!important;display:flex!important;flex-direction:column!important}
 }
 /* XP: Mahjong's window as wide as the timetable's */
 :root[data-skin="xp"][data-pg="mahjong"]{--xp-ww:1400px}
-/* Vector and Acid Graphix set Mahjong's page title as a poster two lines high, with a picture
+/* Acid Graphix sets Mahjong's page title as a poster two lines high, with a picture
    beside it; on a computer the sheet needs that height, so the title is one line here */
 @media (min-width:861px){
-  :root:root[data-skin="vector"][data-pg="mahjong"]:not(.zen,.embedded,.beta){--ts:min(calc(var(--vp-vh) * .085),92px)}
   :root:root[data-skin="acid"][data-pg="mahjong"]:not(.zen,.embedded,.beta){--ts:min(calc(var(--vp-vh) * .085),92px);--ac-obj:none}
-  :root:root:is([data-skin="vector"],[data-skin="acid"])[data-pg="mahjong"]:not(.zen,.embedded,.beta) .pagehead h1{width:auto;max-width:none;white-space:nowrap;margin-top:8px!important}
+  :root:root[data-skin="acid"][data-pg="mahjong"]:not(.zen,.embedded,.beta) .pagehead h1{width:auto;max-width:none;white-space:nowrap;margin-top:8px!important}
 }

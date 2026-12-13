@@ -54,10 +54,12 @@ function mount(host){
   /* Studio draws the sheet as the beta (/beta/) does: standings as bars on the left, the
      awards and graph on the right; the graph's hover replaces the History list */
   const skin = () => document.documentElement.getAttribute('data-skin');
-  /* every theme draws the same sheet (Studio's); each brings only its colours and type */
-  const studio = () => true;
+  /* every theme draws the same sheet (Studio's), with its own colours and type; Cyberpunk (grunge) and
+     Vectorheart (vector) keep their own arrangement of the page on purpose */
+  const OWN_LAYOUT = ['grunge','vector'];
+  const studio = () => !OWN_LAYOUT.includes(skin());
   /* Studio itself (not Apple, which shares its layout): no hint line over Undo and Save, and a History list below the window */
-  const plainStudio = () => true;
+  const plainStudio = () => studio();
 
 
   /* Studio's scale, the same in every view: distance from the start in doublings. 4,096 ± 16, 32, 64 …
