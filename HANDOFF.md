@@ -7598,4 +7598,16 @@ A lesson too short for its lines drops the last one whole instead of cutting it 
   lunch, the broken chain over Free periods, the thorny stems on Revision (now a heavy stretch of the subject's own rule). Their five
   pictures are deleted; `tools/acid/pages3d.py` can still make them.
 
-- Next free stamp: `20261214p` / v175.
+### 8.275 Acid Graphix: the heart bulges between the wire (13 December 2026, stamp `20261214p`, v175)
+
+The owner: "make the heart bulge between the thorns more so the scaling of the sprite is doing less work". Re-rendered: `SWELL` in
+tools/acid/render.py 0.028 to 0.13 (12 frames, was 8; heart-anim.bin 318 to 509 KB), and `MOVE.beat.grow` in fx/acid.js down from
+7.5% by 5% to 2% by 1.4%. The timing is the same.
+- How far a point swells now goes by the pull of the whole wire on it, not the distance to its nearest point: that has a ridge halfway
+  between two strands, and a swell this deep creased along it.
+- `clear_floor()` takes the cables off the floor of the studio HDRI (in memory, heart only): the new hollows magnified them.
+- Home's heart is a little smaller (`--ac-w`, .5 to .455 of the window) so that full swell stays inside the window.
+- anim.py no longer needs OpenCV. pack.py still does, and it isn't installed here now.
+- To look at one moment of the beat, serve fx/acid.js with `lub:[0,.01,1e9,<0 to 1>]` and a huge `period`.
+
+- Next free stamp: `20261214q` / v176.

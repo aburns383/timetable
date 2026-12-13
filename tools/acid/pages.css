@@ -10,7 +10,7 @@
 /* Home: the greeting across the window, the heart in front of it, everything else one column down the left (--col): the class,
    the poll, the links, today's games, all on the same two edges. Nothing crosses the heart. */
 H{overflow-x:clip;--col:min(calc(var(--vp-vw) * .46),900px);--pl:0px;--ac-word:none;--ac-obj:url(../images/acid/heart.webp);--ts:min(calc((var(--vp-vw) - var(--vp-g) * 2) / 14.1),calc(var(--vp-vh) * .16));--ty:calc(58px + var(--ts) * .98);
-  --ac-w:min(calc(var(--vp-vh) * .9),calc(var(--vp-vw) * .5));--ac-t:calc(var(--ty) - var(--ts) * .36);--ac-r:calc(var(--vp-vw) * .27 - var(--ac-w) / 2)}
+  --ac-w:min(calc(var(--vp-vh) * .9),calc(var(--vp-vw) * .455));--ac-t:calc(var(--ty) - var(--ts) * .36);--ac-r:calc(var(--vp-vw) * .267 - var(--ac-w) / 2)}
 H:has(#poll:not([hidden])){--pl:104px}
 H::before{content:none!important}
 H body::after{position:absolute!important}

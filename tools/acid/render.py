@@ -88,6 +88,25 @@ nt.links.new(co.outputs['Generated'], mp.inputs['Vector']); nt.links.new(mp.outp
 nt.links.new(tex.outputs['Color'], bg.inputs['Color']); nt.links.new(bg.outputs['Background'], outn.inputs['Surface'])
 bg.inputs['Strength'].default_value = 1.0
 
+def clear_floor(r=8):
+    """the studio's floor without the cables lying on it: the swollen heart's hollows magnify them into a scribble. Anything
+    dark and thinner than about 2r pixels is closed over (the widest, then the narrowest, of a square r about each pixel), in
+    the bottom of the picture only, eased in below the horizon. The file is not touched: a copy is made in memory"""
+    import numpy as np
+    im = tex.image; w, h = im.size; a = np.empty(w * h * 4, np.float32); im.pixels.foreach_get(a); a = a.reshape(h, w, 4)
+    n = int(h * 0.46); f = a[:n, :, :3].copy()                      # (the first row is the bottom one)
+    def spread(x, op):
+        for ax in (0, 1):
+            p = np.pad(x, [(r, r) if k == ax else (0, 0) for k in range(3)], mode='wrap' if ax else 'edge')
+            x = op.reduce([np.take(p, range(k, k + x.shape[ax]), ax) for k in range(2 * r + 1)])
+        return x
+    c = spread(spread(f, np.maximum), np.minimum)
+    t = np.clip((n - np.arange(n)) / (h * 0.06), 0, 1)[:, None, None]
+    a[:n, :, :3] = f * (1 - t) + c * t
+    new = bpy.data.images.new('studio, floor cleared', w, h, float_buffer=True, alpha=False)
+    new.colorspace_settings.name = im.colorspace_settings.name
+    new.pixels.foreach_set(a.ravel()); new.update(); new.pack(); tex.image = new
+
 def light(name, loc, size, color, energy, target=(0, 0, 0), shape='RECTANGLE'):
     """an area light aimed at the target: it lights the object and shows in the chrome as a long soft box"""
     L = bpy.data.lights.new(name, 'AREA'); L.shape = shape; L.size = size[0]; L.size_y = size[1]
@@ -224,6 +243,7 @@ rng = random.Random(7)
 
 # ═════════════════════ the heart ═════════════════════
 def heart():
+    clear_floor()
     mp.inputs['Rotation'].default_value = (0, 0, math.radians(200))
     camera(dist=10, lens=90)
     # the soft boxes: a big white one above left (the key), lilac along the left, acid green low on the right, a thin
@@ -302,13 +322,12 @@ def heart():
 
 # the beat: how far the cushion swells at the top of the lub (in the heart's own units; it is about 2.7 wide), how wide a
 # strip along the wire stays put, and how quickly the swell rises away from it
-SWELL, SWELL_HOLD, SWELL_RISE = 0.028, 0.03, 0.16
+SWELL, SWELL_HOLD, SWELL_RISE = 0.13, 0.02, 0.22
 
 def swelling(ho, mb, path, wire_r):
     """the heart as a mesh (the metaballs at the fineness they render at) with a shape key 'swell': every point pushed out
     along its normal by SWELL, except near the wire: within SWELL_HOLD of its middle not at all, rising to the full swell over
     about SWELL_RISE. So the wire stays where it is and the cushion bulges up between its turns, the wire biting in deeper."""
-    from mathutils.kdtree import KDTree
     mb.resolution = mb.render_resolution
     bpy.context.view_layer.update()
     dg = bpy.context.evaluated_depsgraph_get()
@@ -318,13 +337,6 @@ def swelling(ho, mb, path, wire_r):
     o.matrix_world = ho.matrix_world.copy()
     mat = ho.data.materials[0]; me.materials.clear(); me.materials.append(mat)
     bpy.data.objects.remove(ho)
-    # the wire's middle line, densely, to measure from
-    kd = KDTree(len(path) * 4)
-    n = 0
-    for i in range(len(path) - 1):
-        for k in range(4):
-            kd.insert(path[i].lerp(path[i + 1], k / 4), n); n += 1
-    kd.balance()
     import numpy as np
     M = o.matrix_world.to_3x3(); Mi = M.inverted(); MiT = Mi.transposed()
     nv = len(me.vertices)
@@ -340,7 +352,14 @@ def swelling(ho, mb, path, wire_r):
         grad += (e.stiffness * 3 * w * w * (-2 / R2) * (1 if not e.use_negative else -1))[:, None] * dv
     Nw = -grad @ MiTn.T; Nw /= np.maximum(np.linalg.norm(Nw, axis=1, keepdims=True), 1e-12)
     P = co @ Mn.T
-    d = np.array([kd.find(Vector(p))[2] for p in P])
+    # how far from the wire, smoothly. The distance to its nearest point has a ridge halfway between two turns, and the
+    # swollen chrome creased there; this adds up the pull of the whole wire (the sum of 1/r^4 along it, which by a straight
+    # wire is pi / 2d^3) and reads the distance back from that: the same close to, and round in between.
+    W = np.array([tuple(p) for p in path]); mid = (W[1:] + W[:-1]) / 2; ds = np.linalg.norm(W[1:] - W[:-1], axis=1)
+    d = np.empty(nv)
+    for a in range(0, nv, 4000):
+        r2 = ((P[a:a + 4000, None, :] - mid[None]) ** 2).sum(2)
+        d[a:a + 4000] = (2 / np.pi * (ds / np.maximum(r2, 1e-6) ** 2).sum(1)) ** (-1 / 3)
     g = 1 - np.exp(-(np.maximum(0.0, d - SWELL_HOLD) / SWELL_RISE) ** 2)
     D = Nw * g[:, None]
     o.shape_key_add(name='basis'); key = o.shape_key_add(name='swell'); key.slider_max = 1.0
@@ -350,7 +369,7 @@ def swelling(ho, mb, path, wire_r):
     return o
 
 def beat(ho, wo):
-    n = NFRAMES or 8
+    n = NFRAMES or 12
     key = ho.data.shape_keys.key_blocks['swell']
     def at(s): return lambda: setattr(key, 'value', s)
     frame_camera([wo, ho], poses=(at(0.0), at(1.0)))

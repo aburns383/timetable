@@ -3,7 +3,7 @@
   python tools/acid/anim.py <renders folder> <out folder: images/acid> [heart chain star thorns]
 
 The renders folder holds render.py's moving scenes (heart-beat/, chain-swing/, star-spin/, thorns-twist/: numbered PNGs and a
-meta.json each). Final settings used: render.py at 1600 px and 400 samples; heart 8 frames, chain 15, star 90, thorns 45 (its defaults).
+meta.json each). Final settings used: render.py at 1600 px and 400 samples; heart 12 frames, chain 15, star 90, thorns 45 (its defaults).
 The stills come from here now, not from pack.py: run pack.py's objects again and they no longer match the frames' first.
 
 writes, for each object
@@ -29,7 +29,6 @@ own would shimmer)."""
 import sys, os, json, struct, io, zlib
 import numpy as np
 from PIL import Image
-import cv2
 
 SRC, OUT = sys.argv[1], sys.argv[2]
 os.makedirs(OUT, exist_ok=True)
@@ -57,7 +56,8 @@ def unpremul(pm):
 
 def resize_pm(pm, k):
     h, w = pm.shape[:2]
-    return cv2.resize(pm, (max(1, round(w * k)), max(1, round(h * k))), interpolation=cv2.INTER_AREA)
+    size = (max(1, round(w * k)), max(1, round(h * k)))               # (each pixel the average of the ones it covers)
+    return np.stack([np.asarray(Image.fromarray(pm[..., c].astype(np.float32)).resize(size, Image.BOX)) for c in range(pm.shape[2])], -1)
 
 def grain(shape, seed, amt):
     return np.random.default_rng(seed).standard_normal(shape).astype(np.float32) * amt
