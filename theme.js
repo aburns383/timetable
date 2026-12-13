@@ -30,7 +30,7 @@ const set = (k, v) => {
 
 /* the version on the shared files this script loads itself (each theme's
    stylesheet in /skins, fx.js and its scenes); the pages carry the same one */
-const ASSET_V = '20261214k';
+const ASSET_V = '20261214l';
 
 /* Every theme, in the picker's order; `custom` last so it lands bottom-right.
    css:  its stylesheet, /skins/<css>.css (Plain, Classic and Glass are in theme.css)
@@ -77,11 +77,11 @@ const SKINS = [
   { id:'decon',     name:'Deconstructivism', both:true, ic:'accent', is:'icons', css:'decon', font:'family=Syne:wght@400;500;700;800' },
   /* Vectorheart: late-90s techno flyers and game sleeves, flat: bundles of bars at 45/60 degrees, chevrons, rings, halftone,
      panels cut at a corner with an outline echo (skins/vector.css; the margins' pictures from tools/vector/gen.mjs) */
-  { id:'vector',    name:'Vectorheart', mod:true, both:true, ic:'accent', is:'icons', css:'vector', font:'family=Tektur:wdth,wght@75..100,400..900&family=Bai+Jamjuree:ital,wght@0,400;0,500;0,600;0,700;1,400' },
+  { id:'vector',    name:'Vectorheart', mod:true, both:true, ic:'accent', is:'icons', css:'vector', js:'vector', font:'family=Tektur:wdth,wght@75..100,400..900&family=Bai+Jamjuree:ital,wght@0,400;0,500;0,600;0,700;1,400' },
   /* Surrealism: real landscapes with one unexplainable thing in each (skins/surreal.css, tools/surreal/render.py) */
   { id:'surreal',   name:'Surrealism', mod:true, both:true, only:'light', ic:'accent', is:'icons', css:'surreal', js:'surreal', font:'family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;1,9..144,300&family=IBM+Plex+Mono:wght@400;500' },
   /* Acid Graphix: the rave flyer revived in 3D, one rendered chrome object a page on a smeared, grained field (skins/acid.css, tools/acid/) */
-  { id:'acid',      name:'Acid Graphix', mod:true, both:true, ic:'accent', is:'icons', css:'acid', font:'family=Anybody:wdth,wght@50..150,400..900' },
+  { id:'acid',      name:'Acid Graphix', mod:true, both:true, ic:'accent', is:'icons', css:'acid', js:'acid', font:'family=Anybody:wdth,wght@50..150,400..900' },
   /* Cybergrunge: the grungier counterpart to Cyberpunk, a ministry poster on a concrete wall: one pale ink and one red (by day, black and pink-violet) on a near-black sheet that scrolls
      as one piece, a halftone plate across each page with its name cut into it in giant rounded capitals (skins/grunge.css; Home's, Revision's, Resources' and Games' plates are pictures, the
      others are placeholders until theirs are made; skins/grunge.js only fills in the date and Home's data block: no requests, no motion) */

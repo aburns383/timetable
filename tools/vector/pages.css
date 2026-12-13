@@ -1,0 +1,236 @@
+/* ══ the pages as posters: THE BARS ARE THE PAGE. A bundle of heavy flat bars crosses each page and becomes what the page
+   is for, so nothing is drawn beside the page for show. Everything here is part of the sheet and scrolls with it. ══ */
+[data-skin="vector"]{--vp-vw:calc(100vw / var(--ui-zoom,1));--vp-vh:calc(100vh / var(--ui-zoom,1));--vp-g:clamp(16px,calc(var(--vp-vw) * .026),48px)}
+@supports (height:100svh){ [data-skin="vector"]{--vp-vh:calc(100svh / var(--ui-zoom,1))} }
+
+/* Home: the links are the bars. Each comes in from the window's left edge with its name on it, turns 45 degrees and runs off
+   the top right with the rest; your class is the heavy red one on top. A bar is one shape, its turn included (::after, cut to
+   it), so the whole length lights up and can be pressed. --p: a bar and the gap under it. --b: where the first link's bar
+   turns (its lower edge); each one below turns .4142 of a pitch later, which keeps the gaps even round the bend. */
+H{--p:clamp(46px,calc(var(--vp-vh) * .0625),74px);--q:calc(var(--p) * .13);--t:calc(var(--p) - var(--q));--b:clamp(228px,calc(var(--vp-vw) * .47),1600px);--run:calc(var(--vp-vw) + 400px);--vh-ux:.7071;--vh-uy:-.7071}
+H body::before,H body::after{display:none!important}
+H .wrap.hub{overflow:clip;max-width:none;display:grid;grid-template-columns:minmax(0,1fr);min-height:var(--vp-vh);align-content:start;padding:0 max(var(--vp-g),env(safe-area-inset-right,0px)) 60px max(var(--vp-g),env(safe-area-inset-left,0px))}
+H .hubrest{display:contents}
+H .hubbar{position:relative;z-index:2;background:none!important;box-shadow:none!important;margin:0!important;padding:clamp(14px,calc(var(--vp-vh) * .026),30px) 0 0!important;pointer-events:none}
+H .hubbar>*>*{pointer-events:auto}
+H .hubbar::before,H .hubbar::after{content:none!important}
+H .hubin{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"id btn" "now now";gap:clamp(14px,calc(var(--vp-vh) * .028),34px) 16px;align-items:start}
+H .headbtns{flex-direction:row;align-self:start}
+H .hubid{width:calc(var(--b) - var(--vp-g))}
+H .hubid h1{margin:clamp(8px,calc(var(--vp-vh) * .014),16px) 0 clamp(6px,calc(var(--vp-vh) * .012),14px) -.03em;white-space:normal;overflow:visible;text-overflow:clip;text-wrap:balance;font-size:clamp(2.125rem,min(calc(var(--vp-vw) * .066),calc(var(--vp-vh) * .125)),8.5rem);font-weight:900;line-height:.84;letter-spacing:-.015em}
+H .hubsub{margin:0;font-weight:600;color:var(--text);white-space:normal;max-width:calc(100% - var(--p) * .5);text-wrap:balance}
+/* a bar: the shape, then what's on it */
+H .qtile,H .hubnow{position:relative;isolation:isolate;display:flex;align-items:center;margin:0 0 var(--q) calc(var(--vp-g) * -1);padding:0 0 0 var(--vp-g);width:calc(var(--xo) - var(--h) * .4142 + 0px);height:var(--h);min-height:0;background:none!important;color:var(--on);border:0;border-radius:0;box-shadow:none!important;clip-path:none!important;--h:var(--t);--xo:calc(var(--b) + var(--i) * var(--p) * .4142)}
+H .qtile::after,H .hubnow::after{content:"";position:absolute;z-index:-1;left:0;bottom:0;top:auto;right:auto;width:calc(var(--xo) + var(--run));height:var(--run);background:var(--bar);
+  clip-path:polygon(0 100%,var(--xo) 100%,100% 0,calc(100% - var(--h) * 1.4142) 0,calc(var(--xo) - var(--h) * .4142) calc(100% - var(--h)),0 calc(100% - var(--h)))}
+H .qtiles{display:block;margin:0}
+H .qtile:nth-child(1 of :not([hidden])){--i:0;--bar:var(--vh-ink);--on:var(--vh-on-ink)}
+H .qtile:nth-child(2 of :not([hidden])){--i:1;--bar:var(--vh-paper);--on:var(--text)}
+H .qtile:nth-child(3 of :not([hidden])){--i:2;--bar:var(--vh-red);--on:var(--vh-on-red)}
+H .qtile:nth-child(4 of :not([hidden])){--i:3;--bar:var(--vh-ink);--on:var(--vh-on-ink)}
+H .qtile:nth-child(5 of :not([hidden])){--i:4;--bar:var(--vh-grey);--on:var(--text)}
+H .qtile:nth-child(6 of :not([hidden])){--i:5;--bar:var(--vh-ink);--on:var(--vh-on-ink)}
+H .qtile:nth-child(7 of :not([hidden])){--i:6;--bar:var(--vh-red);--on:var(--vh-on-red)}
+H .qtile:nth-child(8 of :not([hidden])){--i:7;--bar:var(--vh-paper);--on:var(--text)}
+H .qtile{flex-direction:row;gap:clamp(12px,calc(var(--p) * .26),20px);justify-content:flex-start;text-align:left}
+H .qtile::before{content:none!important}
+H .qtile .ico{color:inherit!important;font-size:1rem}
+H .qtile .ico .ph{width:calc(var(--p) * .46);height:calc(var(--p) * .46)}
+H .qtile .tname{font:800 clamp(1.0625rem,calc(var(--p) * .47),2.125rem)/1 var(--font-display);letter-spacing:.005em;text-transform:uppercase;white-space:nowrap;color:inherit!important}
+H .qtile:hover{--bar:var(--vh-red);--on:var(--vh-on-red)}
+H .qtile:nth-child(3 of :not([hidden])):hover,H .qtile:nth-child(7 of :not([hidden])):hover{--bar:var(--vh-ink);--on:var(--vh-on-ink)}
+H .qtile:focus-visible{outline:3px solid var(--vh-red);outline-offset:-5px}
+H .tilepill{position:static;margin:0}
+/* your class: the heavy one */
+H .hubnow{--i:-1;--h:calc(var(--p) * 1.62);--bar:var(--vh-red);--on:var(--vh-on-red);grid-area:now;gap:0}
+H .hubnow .nowcard{background:none!important;color:var(--on)!important;clip-path:none;height:auto;flex:0 1 auto;min-width:0;padding:0 clamp(16px,2vw,34px) 0 0;box-shadow:none!important}
+H .hubnow .nowcard+.nowcard{border-left:3px solid var(--on);padding-left:clamp(14px,1.4vw,24px)}
+H .hubnow .nowcard :is(.lbl,.subj,.meta,.count){color:var(--on)!important}
+H .hubnow .subj{font-size:clamp(1.0625rem,calc(var(--p) * .42),1.875rem)!important;font-weight:800!important;line-height:1.05!important;text-transform:uppercase}
+H .hubnow .subj{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal!important}
+/* chevrons riding up the heavy bar, after its turn (their middle: 4.1 of its thicknesses along the slope) */
+H .hubnow::before{content:"";position:absolute;width:calc(var(--h) * 1.5);height:calc(var(--h) * .6);left:calc(var(--xo) - var(--h) * .2071 + var(--h) * 2.5 - var(--h) * .75);bottom:calc(var(--h) * .5 + var(--h) * 2.5 - var(--h) * .3);transform:rotate(-45deg);background:var(--on);-webkit-mask:var(--vh-chev) center/contain no-repeat;mask:var(--vh-chev) center/contain no-repeat;pointer-events:none}
+/* two thin rules follow the last bar round */
+H .qtiles::before,H .qtiles::after{content:"";position:absolute;left:calc(var(--vp-g) * -1);width:calc(var(--xo) + var(--run));height:var(--run);background:var(--vh-ink);pointer-events:none;
+  clip-path:polygon(0 100%,var(--xo) 100%,100% 0,calc(100% - var(--h) * 1.4142) 0,calc(var(--xo) - var(--h) * .4142) calc(100% - var(--h)),0 calc(100% - var(--h)))}
+H .qtiles{position:relative;counter-reset:none}
+H .qtiles::before{--h:8px;bottom:calc(var(--q) * -1 + 2px);--xo:calc(var(--b) + var(--last,7) * var(--p) * .4142 + var(--q) * .8284 + 3px)}
+H .qtiles::after{--h:3px;bottom:calc(var(--q) * -1 - 11px);--xo:calc(var(--b) + var(--last,7) * var(--p) * .4142 + var(--q) * .8284 + 14px)}
+/* today's games: in the corner the bars leave free; on a narrower window, a row under them */
+H .hubnav{position:relative;margin-bottom:22px}
+H .hubtoday:not([hidden]){margin:34px 0 0;gap:0 24px}
+H .hubtoday .tday{display:flex;align-items:center;gap:14px;min-height:calc(var(--p) * .84);padding:6px 0;background:none;color:var(--text);box-shadow:none;clip-path:none;border-top:3px solid var(--vh-ink)}
+H .hubtoday .tday .tdname{font-weight:800;font-size:1.0625rem;text-transform:uppercase}
+H .hubtoday .tday:hover{background:none;color:var(--accent);border-color:var(--vh-red)}
+H .hubtoday .tday:hover :is(.tdname,.tdstat,i){color:var(--accent)}
+H .hubnav{container:vhnav/inline-size}
+@container vhnav (min-width:1290px){
+  H .hubtoday:not([hidden]){position:absolute;right:0;bottom:0;width:calc(var(--vp-vw) * .22);display:block;margin:0}
+  H .hubtoday::before{content:"Today";display:block;margin-bottom:9px;font:900 1.5rem/1 var(--font-display);text-transform:uppercase}
+}
+/* the rest: the poll, then the forum, what you write on the left of what's been said */
+H .hubbar{order:-3} H .hubnav{order:-2} H .pollwrap{order:-1}
+H .pollwrap,H .forum{margin-top:30px}
+@media (min-width:1000px){
+  H .forum:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);column-gap:calc(var(--vp-vw) * .04);align-items:start;grid-auto-flow:row}
+  H .forum>:not(.fposts,.fmore){grid-column:1}
+  H .forum>.fposts{grid-column:2;grid-row:1/9;min-height:180px;border-top:3px solid var(--vh-ink);padding-top:14px}
+  H .forum>.fmore{grid-column:2;grid-row:9}
+}
+H .hubfoot{margin-top:40px}
+@media (max-width:640px){
+  H .hubnow{--h:calc(var(--p) * 1.95)}
+  H .hubnow .subj{font-size:.9375rem!important} H .hubnow .nowcard{padding-right:0} H .hubnow .lbl{white-space:nowrap;letter-spacing:.06em!important}
+}
+
+/* Timetable: five bars come down from the top right at 60 degrees, fold, and are the days. The lessons lie on them; where
+   there is none you see the bar. Who and when is a column beside them. --l: the height of the leaning part. */
+TI{--l:calc(var(--lp) * 1px);--lp:74;--vh-ux:-.5;--vh-uy:.866}
+TI body::before,TI body::after{display:none!important}
+TI .wrap{overflow:clip;max-width:none;min-height:var(--vp-vh);display:flex;flex-direction:column;padding:0 max(var(--vp-g),env(safe-area-inset-right,0px)) 26px max(var(--vp-g),env(safe-area-inset-left,0px))}
+TI .topbar{position:relative;z-index:2;background:none!important;box-shadow:none!important;padding:16px 0 0!important;margin:0 0 14px!important}
+TI .topbar::before,TI .topbar::after{content:none!important}
+TI .brand h1{font-weight:900;font-size:clamp(1.75rem,calc(var(--vp-vw) * .03),3.5rem);line-height:.92;letter-spacing:-.01em;text-wrap:balance;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word;display:block;-webkit-line-clamp:none}
+TI .linknote{background:none;border:0;border-top:3px solid var(--vh-ink);border-radius:0;box-shadow:none;padding:10px 0;margin:0 0 8px}
+TI .weekswitch::before,TI .weekswitch::after{content:none}
+TI .weeklabel{font-weight:900;font-size:1.5rem;letter-spacing:0}
+TI #grid{flex:1 0 auto;--cell-gap:6px;--tt-fill:146;column-gap:10px;position:relative;z-index:1}
+TI .dayhead{position:relative;height:126px;padding:0 0 10px;display:flex;flex-direction:column;justify-content:flex-end;box-sizing:border-box;background:none;--bar:var(--vh-ink);--on:var(--vh-on-ink)}
+TI .dayhead::before{content:"";position:absolute;z-index:-1;top:0;left:0;width:calc(100% + var(--l) * .5774);height:calc(max(var(--vp-vh),1400px) + 2000px);background:var(--bar);
+  clip-path:polygon(calc(var(--l) * .5774) 0,100% 0,calc(100% - var(--l) * .5774) var(--l),calc(100% - var(--l) * .5774) 100%,0 100%,0 var(--l));pointer-events:none}
+TI .dayhead:is(:nth-child(3),:nth-child(5)){--bar:var(--vh-grey);--on:var(--text)}
+TI .dayhead:is(.today,.focus){--bar:var(--vh-red);--on:var(--vh-on-red)}
+TI .dayhead .dow{padding:0 10px!important;background:none!important;color:var(--on)!important;font-weight:900;font-size:clamp(1.125rem,calc(var(--vp-vw) * .0155),2rem);line-height:1;letter-spacing:-.01em;overflow:hidden;text-overflow:clip}
+TI .dayhead .rule{display:none}
+TI .dayhead small{color:inherit}
+TI #grid>:nth-child(6n+8),TI #grid>:nth-child(6n+10),TI #grid>:nth-child(6n+12){--on:var(--vh-on-ink)}
+TI #grid>:nth-child(6n+9),TI #grid>:nth-child(6n+11){--on:var(--text)}
+TI #grid:has(.dayhead:nth-child(2):is(.today,.focus))>:nth-child(6n+8),TI #grid:has(.dayhead:nth-child(3):is(.today,.focus))>:nth-child(6n+9),TI #grid:has(.dayhead:nth-child(4):is(.today,.focus))>:nth-child(6n+10),
+TI #grid:has(.dayhead:nth-child(5):is(.today,.focus))>:nth-child(6n+11),TI #grid:has(.dayhead:nth-child(6):is(.today,.focus))>:nth-child(6n+12){--on:var(--vh-on-red)}
+TI .lesson{left:8px;right:8px;width:auto;background:var(--panel);border-left:0;padding:7px 9px 7px 19px}
+TI .lesson::before{content:"";position:absolute;left:0;top:0;bottom:0;width:10px;background:var(--c,var(--accent))}
+TI .lesson .s{font-size:calc(.875rem * min(1.3,.45 + .55 * var(--tt-k,1)));text-wrap:balance}
+TI .lesson :is(.r,.t,.tm){font-size:calc(.75rem * min(1.2,.6 + .4 * var(--tt-k,1)))}
+TI .lesson.current{box-shadow:0 0 0 4px var(--vh-red)}
+TI .breakbar{background:none;color:var(--on)}
+TI .breakbar span{color:inherit;font-weight:800;letter-spacing:.06em}
+TI .breakbar em{display:none}
+TI .tmark{right:4px;color:var(--text);opacity:1;font-weight:600}
+@media (min-width:1000px){
+  TI .wrap{display:grid;grid-template-columns:clamp(236px,calc(var(--vp-vw) * .2),390px) minmax(0,1fr);grid-template-rows:auto auto auto 1fr;column-gap:clamp(10px,calc(var(--vp-vw) * .02),40px);padding-bottom:0}
+  TI #grid{grid-area:1/2/6/3;align-self:stretch;padding-bottom:0}
+  TI .topbar{grid-area:1/1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 10px;align-items:start}
+  TI .brand{grid-area:2/1/3/3;min-width:0;max-width:none} TI .idrow{max-width:100%;overflow:hidden} TI .headbtns{grid-area:1/1/2/3;flex-direction:row;justify-self:start}
+  TI .now{grid-area:3/1/4/3;display:flex;flex-direction:column;gap:8px;margin-left:calc(var(--vp-g) * -1)}
+  TI .now .nowcard{flex:none;padding:16px 22px 16px var(--vp-g);clip-path:polygon(0 0,100% 0,calc(100% - 26px) 100%,0 100%)}
+  TI .now .nowcard .subj{font-weight:900;font-size:1.375rem;line-height:1.05;white-space:normal}
+  TI .now .nowcard .meta{white-space:normal}
+  TI #linknote{grid-area:2/1;flex-wrap:wrap} TI #weeknotes{grid-area:3/1}
+  TI .weekswitch{grid-area:4/1;align-self:end;justify-content:flex-start;margin:20px 0 26px;flex-wrap:wrap}
+  TI .weeklabel{order:-1;flex:1 0 100%;text-align:left;font-size:clamp(2rem,calc(var(--vp-vw) * .029),3.5rem);line-height:.92;text-wrap:balance}
+}
+@media (min-width:1000px) and (min-height:1000px){ TI{--lp:104} TI .dayhead{height:164px} TI #grid{--tt-fill:184} }
+@media (max-width:640px){ TI{--lp:40} TI .dayhead{height:78px} TI #grid{--tt-fill:0} TI .dayhead .dow{font-size:1.5rem} }
+
+/* Calendar: the month's number, as tall as the month, with the days ruled over it. */
+CA body::before,CA body::after{display:none!important}
+CA .wrap{overflow:clip;max-width:none;min-height:var(--vp-vh);padding:0 max(var(--vp-g),env(safe-area-inset-right,0px)) 50px max(var(--vp-g),env(safe-area-inset-left,0px))}
+CA{--nh:clamp(40px,min(calc(var(--vp-vw) * .078),calc(var(--vp-vh) * .15)),150px);--k:calc(var(--nh) * .5774)}
+CAD{--vh-num:var(--vh-grey)}
+CA .pagehead{position:relative;background:none!important;box-shadow:none!important;margin:0!important;padding:16px 0 0!important;align-items:flex-start}
+CA .pagehead::before,CA .pagehead::after{content:none!important}
+CA .crumbs{position:absolute;z-index:3;right:0;top:16px}
+CA .pagehead h1{font-size:calc(var(--nh) * 1.36);font-weight:900;line-height:calc(var(--nh) * 1);letter-spacing:-.025em;margin:18px 0 0 -.035em}
+CA .calbar{margin:16px 0 14px}
+CA .calbar h2{font-weight:900;font-size:clamp(1.375rem,calc(var(--vp-vw) * .024),2.875rem);line-height:1;letter-spacing:-.01em}
+@media (min-width:1100px){
+  CA{--barw:calc(100vw / var(--ui-zoom,1) - var(--nh) * 6.95 - var(--vp-g) * 2)}
+  CA .calbar{position:absolute;z-index:2;right:0;top:0;margin:0;width:var(--barw);height:calc(var(--nh) + 70px);display:block;padding:0}
+  CA .calbar::before{content:"";position:absolute;z-index:-1;inset:70px 0 0;background:var(--vh-red);clip-path:polygon(var(--k) 0,100% 0,100% 100%,0 100%)}
+  CA .calbar>*{position:absolute}
+  CA .calbar :is(#prev,#next,h2){top:calc(70px + var(--nh) / 2);translate:0 -50%}
+  CA .calbar #prev{left:calc(var(--k) + 20px)} CA .calbar #next{left:calc(var(--k) + 64px)}
+  CA .calbar h2{left:calc(var(--k) + 112px);color:var(--vh-on-red);white-space:nowrap;min-width:0;font-size:min(calc(var(--nh) * .46),calc((var(--barw) - var(--k) - var(--vp-g) - 124px) / 10.6))}
+  CA .calbar :is(#today,#viewsel,#add){top:14px} CA .calbar #add{right:calc(var(--vp-g) + 152px)} CA .calbar #viewsel{right:calc(var(--vp-g) + 284px)} CA .calbar #today{right:calc(var(--vp-g) + 404px)}
+  CA #viewhost{margin-top:22px}
+}
+CA #viewhost .grid{gap:0}
+CA #viewhost .grid + .grid{position:relative;margin-top:0!important;border:solid var(--vh-ink);border-width:4px 0 2px}
+CA #viewhost .grid + .grid::before{content:"";position:absolute;z-index:0;inset:14px 0 14px;background:var(--vh-num,var(--vh-red));-webkit-mask:var(--vh-m,linear-gradient(transparent,transparent)) 0 0/100% 100% no-repeat;mask:var(--vh-m,linear-gradient(transparent,transparent)) 0 0/100% 100% no-repeat}
+CA #viewhost .dow{text-align:left;padding:0 0 7px 10px;font-weight:800;font-size:.875rem;letter-spacing:.04em}
+CA #viewhost .day{position:relative;z-index:1;background:none;border:0;border-right:2px solid var(--vh-ink);border-bottom:2px solid var(--vh-ink);border-radius:0;height:clamp(64px,calc((var(--vp-vh) - var(--nh) - 142px) / 6),170px);padding:8px 10px}
+CA #viewhost .day:nth-child(7n+1){border-left:0} CA #viewhost .day:nth-child(7n){border-right:0} CA #viewhost .day:nth-child(n+36){border-bottom:0}
+CA #viewhost .day:hover{background:none;box-shadow:inset 0 0 0 4px var(--vh-ink)}
+CA #viewhost .day .dnum{font:900 1.5rem/1 var(--font-display);color:var(--text);background:none;padding:0}
+CA #viewhost .day.out{opacity:1} CA #viewhost .day.out .dnum{font-weight:500;opacity:.78}
+CA #viewhost .day.today{background:var(--vh-ink);box-shadow:none;color:var(--vh-on-ink)} CA #viewhost .day.today .dnum{color:var(--vh-on-ink);background:none;padding:0}
+/* the day and the weeks: the same ruled sheet, the same number behind the hours */
+CA .tgwrap{position:relative;background:none;border:solid var(--vh-ink);border-width:4px 0 2px;border-radius:0}
+CA .tgwrap::before{content:"";position:absolute;z-index:0;inset:14px 0;background:var(--vh-num,var(--vh-red));-webkit-mask:var(--vh-m,linear-gradient(transparent,transparent)) 0 0/100% 100% no-repeat;mask:var(--vh-m,linear-gradient(transparent,transparent)) 0 0/100% 100% no-repeat}
+CA .tgwrap{--vh-num:var(--vh-grey)} CA .tgwrap>*{position:relative;z-index:1}
+CA .tgwrap :is(.gut,.hrlabel){color:var(--text);font-weight:600}
+CA :is(.gutter,.tgday){border-color:var(--vh-ink)} CA .hrline{border-color:var(--vh-ink);opacity:.5} CA .hrline.half{opacity:.16}
+CA .chip:not(.more){box-shadow:0 0 0 2px var(--bg)}
+CA .chip{border-radius:0;font-weight:600;padding:3px 7px} CA .chip.more{color:inherit;font-weight:700} CA .tgev{border-radius:0;box-shadow:none;padding:5px 8px}
+CA :is(.tghead,.allday){background:none;border-color:var(--vh-ink);border-width:0 0 2px}
+CA .tgcol{text-align:left;padding:8px 10px;border-right:2px solid var(--vh-ink)} CA :is(.gut,.adcell){border-color:var(--vh-ink)!important}
+CA .tgcol .dw{color:var(--text);font-weight:800;font-size:.75rem} CA .tgcol .dd{font:900 1.75rem/1 var(--font-display)}
+CA .tgcol.now .dd{background:var(--vh-ink);color:var(--vh-on-ink);border-radius:0;padding:4px 8px}
+@media (max-width:700px){ CA{--nh:calc(var(--vp-vw) * .128)} CA .phtitle{flex:1 0 100%;max-width:none} CA .pagehead h1{white-space:nowrap;overflow:visible;margin-top:26px} }
+CA .side{margin-top:30px;gap:30px}
+CA .card{background:none;box-shadow:none;border-top:4px solid var(--vh-ink)!important;padding:12px 0 0}
+@media (min-width:900px){ CA .side{grid-template-columns:repeat(3,minmax(0,1fr))} }
+
+/* Free periods: each period is a heavy bar across the whole window, and where you are free it is missing. The name is made
+   the same way. --k: how far a 60 degree cut leans over the height of a row. */
+FP{--r:clamp(52px,calc((var(--vp-vh) - 420px) / 6),104px);--k:calc(var(--r) * .5774);--nh:min(calc(var(--vp-vw) * .114),calc(var(--vp-vh) * .2),190px);--vh-ux:1;--vh-uy:0}
+FP body::before,FP body::after{display:none!important}
+FP .wrap{overflow:clip;max-width:none;min-height:var(--vp-vh);padding:0 max(var(--vp-g),env(safe-area-inset-right,0px)) 50px max(var(--vp-g),env(safe-area-inset-left,0px))}
+FP .pagehead{position:relative;background:none!important;box-shadow:none!important;margin:0 0 18px!important;padding:16px 0 0!important;min-height:calc(var(--nh) + 76px);box-sizing:border-box}
+FP .pagehead h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+FP .pagehead::before,FP .pagehead::after{position:absolute!important;-webkit-mask:none!important;mask:none!important;display:flex!important;align-items:center;top:auto!important;bottom:0!important;height:var(--nh)!important;width:auto!important;box-sizing:border-box;font:900 calc(var(--nh) * .98)/1 var(--font-display)!important;letter-spacing:-.02em!important;text-transform:uppercase;white-space:nowrap;overflow:visible!important;padding:0!important;pointer-events:none}
+FP .pagehead::before{content:"Free"!important;left:calc(var(--nh) * .5774 + 4px)!important;right:auto!important;background:none!important;color:var(--text)}
+FP .pagehead::after{content:"Periods"!important;left:calc(var(--nh) * 2.98)!important;right:calc(var(--vp-g) * -1)!important;padding-left:calc(var(--nh) * .68)!important;background:var(--vh-red)!important;color:var(--vh-on-red)!important;clip-path:polygon(calc(var(--nh) * .5774) 0,100% 0,100% 100%,0 100%)}
+FP .pagehead{align-items:flex-start}
+FP .pagehead>*{z-index:2}
+FP .phtitle::before{content:"";position:absolute;left:calc(var(--vp-g) * -1);bottom:0;width:calc(var(--vp-g) + var(--nh) * .5774 - 6px);height:var(--nh);background:var(--vh-red);clip-path:polygon(0 0,100% 0,calc(100% - var(--nh) * .5774) 100%,0 100%)}
+FP .flede,FP .fstat{color:var(--text)}
+FP .fgrid{gap:8px 0;margin:0 calc(var(--vp-g) * -1);grid-template-columns:calc(var(--vp-g) + 78px) repeat(5,minmax(0,1fr)) var(--vp-g)}
+FP .fgrid>:nth-child(6n+1){grid-column:1}
+FP .flay:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"main" "group" "people";gap:30px 40px}
+@media (min-width:900px){ FP .flay:not([hidden]){grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);grid-template-areas:"main main" "group people"} }
+FP .fh{text-align:left;padding:0 0 4px var(--k);color:var(--text);font:900 1.25rem/1.1 var(--font-display);text-transform:uppercase}
+FP .fh small{font:600 .75rem/1.3 var(--font-ui);text-transform:none}
+FP .fh.today{color:var(--accent)}
+FP .fp{position:relative;height:var(--r);padding:0 0 0 var(--vp-g);margin-right:calc(var(--k) * -1);background:var(--vh-ink);color:var(--vh-on-ink);font:900 calc(var(--r) * .42)/1 var(--font-display);clip-path:polygon(0 0,100% 0,calc(100% - var(--k)) 100%,0 100%)}
+FP .fp small{font:600 .75rem/1.3 var(--font-ui);opacity:.85}
+FP .fc{height:var(--r);min-height:0;border:0;border-radius:0;margin:0 calc(var(--k) * -1) 0 -1px;padding:0 calc(var(--k) + 4px) 0 calc(var(--k) + 6px);justify-content:center;box-shadow:none;outline-offset:-4px;clip-path:polygon(var(--k) 0,100% 0,calc(100% - var(--k)) 100%,0 100%)}
+FP .fc.busy{background:var(--vh-ink);color:var(--vh-on-ink)}
+FP .fc .s{font-size:.9375rem;font-weight:600}
+FP .fc.none{background:var(--vh-ink);color:var(--vh-on-ink);align-items:flex-start}
+FP .fc:is(.free,.some){background:none;color:var(--text)}
+FP .fc.free b{font:900 calc(var(--r) * .4)/1 var(--font-display);text-transform:uppercase;color:var(--accent)}
+FP .fc.some b{font:800 calc(var(--r) * .28)/1.1 var(--font-display)}
+FP .fc .w{font-size:.8125rem;font-weight:600;opacity:1}
+FP .fc.all{background:var(--vh-red);color:var(--vh-on-red)} FP .fc.all b{font:900 calc(var(--r) * .4)/1 var(--font-display);text-transform:uppercase}
+FP .fc.now{box-shadow:inset 0 -7px 0 var(--vh-red)}
+FP button.fc:hover{background:var(--vh-red);color:var(--vh-on-red)} FP button.fc:hover b{color:inherit}
+/* a Friday that is not free runs on to the window's edge */
+FP .fgrid>.fc:nth-child(6n){grid-column:6/8;margin-right:0;padding-right:var(--vp-g);clip-path:polygon(var(--k) 0,100% 0,100% 100%,0 100%)}
+FP .fpanel{background:none;box-shadow:none;border-top:4px solid var(--vh-ink);padding:14px 0}
+@media (max-width:640px){
+  FP{--k:calc(var(--r) * .22)}
+  FP .fgrid{gap:6px 0;grid-template-columns:calc(var(--vp-g) + 34px) repeat(5,minmax(0,1fr)) 0}
+  FP .fp{font-size:1.0625rem} FP .fp small{font-size:.625rem}
+  FP .fc,FP .fgrid>.fc:nth-child(6n){padding:0 calc(var(--k) + 1px) 0 calc(var(--k) + 2px)} FP .fc .s{font-size:.6875rem}
+  FP .fc.free b,FP .fc.all b{font-size:1rem} FP .fc.some b{font-size:.875rem} FP .fc .w{font-size:.625rem;-webkit-line-clamp:1}
+  FP .fh{font-size:1rem} FP .fh small{font-size:.625rem;white-space:nowrap}
+  FP .fpanel input{max-width:100%}
+}
+
+/* (the rules above give things a display: what the page hides stays hidden) */
+H [hidden],TI [hidden],CA [hidden],FP [hidden]{display:none!important}
+H .qtiles:not(:has(>:nth-child(8 of :not([hidden])))){--last:6}
+H .qtiles:not(:has(>:nth-child(7 of :not([hidden])))){--last:5}
+
+H .hubnow .btn{--vh-bd:var(--on)!important;background-color:var(--on)!important;color:var(--bar)!important}

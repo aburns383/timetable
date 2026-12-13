@@ -7491,4 +7491,19 @@ The owner's six notes on 8.267. Other themes are unchanged: compared pixel by pi
 - Mahjong: names are "Alex B" in the standings, history and score boxes, unless two players would read the same, when both stay whole. The whole name is in the tooltip. Awards, the calculator and the graph keep whole names. Only the display changes, nothing saved.
 - Checked in Chrome with made-up lessons and players: 390 to 3440 wide, 1366 x 650, day and night, zoom 125%, 8 and 14 players, signed out, adding a player, typing a score, Full layout, Zen, a holiday week, switching to Plain and back, Calendar and Resources scrolled to the foot. Not checked: Safari, Firefox, a real phone.
 
-- Next free stamp: `20261214l` / v171.
+### 8.269 Cybergrunge's pictures belong to the sheet; Vectorheart and Acid Graphix start again as posters (13 December 2026, stamp `20261214l`, v171)
+
+Cybergrunge (the owner's notes on 8.268):
+- Calendar's arm and Resources' tower scroll away with the page. "Fixed" in the owner's notes means fixed to the poster, not to the window.
+- Mahjong: the awards are a ruled strip of tickets like the Games row (`figures()` in `skins/grunge.js` sets the figure large and puts the page's words back when the theme is left). The history scrolls down, never sideways (it was a CSS column with a limited height, which adds columns to the side).
+- The posters' source is in the repo now: `tools/grunge/posters.css`, `posters-2.css`, `posters-3.css`, written into `skins/grunge.css` by `py -I tools/grunge/posters.py`.
+
+Vectorheart and Acid Graphix (both still moderators only): an audit found the art sat in the margins and never touched the page, and every page was the same kit. They are being rebuilt so one thing on each page is the page. Source: `tools/vector/pages.css` and `tools/acid/pages.css`, written into the skins by `py -I tools/vector/pages.py [acid]`; the first word of a rule is its page.
+- Vectorheart, "the bars are the page". Home: the links are eight bars that turn 45 degrees together and run off the top right; the whole length of each is the link. Timetable: five bars come down, fold and are the days (today's is red), lessons lie on them, `--tt-fill` stretches the hours to the window. Calendar: the month's number as tall as the month behind the ruled grid (`skins/vector.js` picks `images/vh/m-<n>.svg`, from `tools/vector/months.mjs`). Free periods: a bar a period, missing where you are free.
+- Acid Graphix. Home: the greeting across the window, the heart nearly window-high, the links a list. Calendar: the month ruled onto the field, the chrome star behind today's square (`skins/acid.js` finds it, and tells `fx/acid.js` with `ac:place`). Games: the chain in front of the name, the games in three lists.
+- The object is part of the sheet on those pages (position:absolute; its canvas follows) and its canvas now follows the page zoom in Settings, which it never did.
+- Fixed in passing: Vectorheart's primary and chosen buttons had lost their red (a later rule outweighed them), and most of its fields had no edge; Acid's plus sign was a speck (a local font for that one character).
+- Not rebuilt yet, so still the old margins art: Vectorheart's Games, Revision, Resources, Student finder, Mahjong, Notes, Theme finder; Acid's Timetable, Free periods, Revision, Resources, Student finder, Mahjong, Notes, Theme finder. Known there: Acid's "FINDER" reads "FINPER"; Hong Kong Mahjong's lobby lies over the art in both.
+- Checked in Chrome with made-up lessons, events and players: 390 to 2560 wide, 1366 x 650, day and night, zoom 125%, signed out, hidden links, another month, switching to Plain. Not checked: Safari, Firefox, a real phone.
+
+- Next free stamp: `20261214m` / v172.

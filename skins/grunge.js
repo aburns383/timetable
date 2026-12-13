@@ -143,16 +143,23 @@
       else R.append(n); });
     if (at >= 0 && how){ const c = how.cloneNode(true); c.classList.add('grhow'); const a = stand.querySelector('.mjadd'); if (a) a.before(c); else stand.append(c); }
     L.append(stand); if (hist.childNodes.length){ hist.querySelector('.mjhist').tabIndex = 0; L.append(hist); }
-    mj.append(L, R); names(mj);
+    mj.append(L, R); names(mj); figures(mj);
   }
   function names(mj){                                                   // "Alex Burns" as "Alex B", unless two would read the same
     const full = [...new Set([...mj.querySelectorAll('.grstand .tlbrow:not(.tlbhd) .nm')].map(e => e.textContent.trim()))], cut = n => { const w = n.split(/\s+/); return w.length > 1 ? w[0] + ' ' + w[w.length - 1][0].toUpperCase() : n; };
     const m = full.map(n => [n, cut(n)]).filter(([n, s]) => s !== n && full.filter(o => cut(o) === s).length === 1).sort((a, b) => b[0].length - a[0].length); if (!m.length) return;
     mj.querySelectorAll('.grstand .nm,.mjhist .nm span,.mjround label span').forEach(e => [...e.childNodes].forEach(t => { if (t.nodeType !== 3) return;
       const h = m.find(([n]) => t.data === n || t.data.startsWith(n + ' ')); if (h){ t.grfull = t.data; t.data = h[1] + t.data.slice(h[0].length); e.title = h[0]; } }));
+    mj.querySelectorAll('.mjaward>b').forEach(e => { const t = e.firstChild; if (!t || t.nodeType !== 3) return; const s = m.reduce((a, [n, c]) => a.split(n).join(c), t.data); if (s !== t.data){ t.grfull = e.title = t.data; t.data = s; } });
+  }
+  /* an award as a ticket, as the games have: its figure large, what it counts beside it ("Up 17 places, last 5 games": 17, places up, last 5 games) */
+  function figures(mj){
+    mj.querySelectorAll('.mjaward>small:last-child').forEach(e => { const m = e.textContent.match(/^(Up )?([+\u2212-]?[\d,.]+) (.+)$/); if (!m) return;
+      const f = document.createElement('b'), u = document.createElement('span'); e.grfull = e.textContent; f.className = 'grfig'; f.textContent = m[2]; u.className = 'grunit'; u.textContent = m[1] ? m[3].replace(/^(\w+)/, '$1 up') : m[3]; e.replaceChildren(f, ' ', u); });
   }
   function uncolumns(){
     const mj = $('mj'); if (!mj || !mj.grorder || !mj.querySelector(':scope>.grl')) return;
+    mj.querySelectorAll('.mjaward>small:last-child').forEach(e => { if (e.grfull) e.textContent = e.grfull; });
     const w = document.createTreeWalker(mj, 4); while (w.nextNode()) if (w.currentNode.grfull){ w.currentNode.data = w.currentNode.grfull; w.currentNode.parentNode.removeAttribute('title'); }
     const h = mj.querySelector('.mjhist'); if (h) h.removeAttribute('tabindex');
     mj.replaceChildren(...mj.grorder); mj.grorder = null;

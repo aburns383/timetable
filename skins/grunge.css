@@ -205,8 +205,8 @@
 [data-skin="grunge"][data-pg="resources"]:not(.embedded,.beta,.zen) .reslede a{color:var(--text);text-decoration:underline;text-underline-offset:3px}
 @media (min-width:700px){
   [data-skin="grunge"][data-pg="resources"]:not(.embedded,.beta,.zen) .wrap{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,44%);grid-template-rows:auto auto 1fr;column-gap:22px}
-  [data-skin="grunge"][data-pg="resources"]:not(.embedded,.beta,.zen) .wrap::before{position:sticky;top:0;left:auto;width:auto;height:var(--gr-vh);grid-area:1/3/4/4;align-self:start;margin-left:-84px;z-index:2;pointer-events:none}
-  [data-skin="grunge"][data-pg="resources"]:not(.embedded,.beta,.zen) .wrap::after{position:sticky;top:calc(var(--gr-vh) - 66px);right:auto;left:auto;grid-area:1/3/4/4;align-self:start;justify-self:end;margin-right:22px;z-index:3}
+  [data-skin="grunge"][data-pg="resources"]:not(.embedded,.beta,.zen) .wrap::before{position:relative;top:auto;left:auto;width:auto;height:auto;min-height:var(--gr-vh);grid-area:1/3/4/4;align-self:stretch;margin-left:-84px;z-index:2;pointer-events:none}
+  [data-skin="grunge"][data-pg="resources"]:not(.embedded,.beta,.zen) .wrap::after{position:relative;top:auto;right:auto;left:auto;grid-area:1/3/4/4;align-self:end;justify-self:end;margin:0 22px 28px 0;z-index:3}
   [data-skin="grunge"][data-pg="resources"]:not(.embedded,.beta,.zen) .pagehead{grid-area:1/1/2/4}
   [data-skin="grunge"][data-pg="resources"]:not(.embedded,.beta,.zen) .yeartabs{grid-area:2/1/3/2}
   [data-skin="grunge"][data-pg="resources"]:not(.embedded,.beta,.zen) .reslede{grid-area:2/2/3/3;align-self:center}
@@ -363,14 +363,15 @@
 }
 
 /* The calendar: a real arm, palm up, with a small screen and a few ports set level into its wrist. It stands in a plate
-   down the left for the height of the window, its fingers up over the page's name; the date on the screen is text
+   down the left as tall as the month beside it, part of the sheet (it goes up with the page), its fingers up over the page's name; the date on the screen is text
    (.grdate, grunge.js). The arm and its plate are one box, .wrap::before, as Resources' tower is: the box's shape is the
    plate with its top corners rounded, and whatever the arm covers. */
 [data-skin="grunge"][data-pg="calendar"]{--gr-plate:url("/images/grunge/wrist.webp");--gr-lit:#ffdccb;--gr-col:1480px;--gr-gut:clamp(16px,2.7vw,39px);
   --ca-nh:calc((var(--gr-sw) - 2 * var(--gr-gut)) / 8.49);--ca-cw:clamp(300px,calc(var(--gr-sw) * .368),545px);
   --ca-t:calc(50px + var(--ca-nh) * .38);--ca-py:calc(var(--ca-nh) * .62 + 22px);                                     /* where the box starts, and the plate in it */
-  --ca-aw:min(calc(var(--ca-cw) * 1.075),calc((var(--gr-vh) - var(--ca-t)) * .72));--ca-ax:calc((var(--ca-cw) - var(--ca-aw)) * .5 + var(--ca-cw) * .115);
-  --ca-h:min(calc(var(--gr-vh) - var(--ca-t)),calc(var(--ca-aw) * 1.79))}                       /* (to the window's foot, and never past the arm's own) */
+  --ca-d:clamp(72px,calc((var(--gr-vh) - var(--ca-nh) - 190px) / 6),158px);--ca-hh:calc(var(--ca-py) + 6 * var(--ca-d) + 124px);      /* a day's height; the month's foot */
+  --ca-aw:max(min(calc(var(--ca-cw) * 1.075),calc((var(--gr-vh) - var(--ca-t)) * .72)),min(calc(var(--ca-hh) / 1.79),calc(var(--ca-cw) * 1.22)));--ca-ax:calc((var(--ca-cw) - var(--ca-aw)) * .5 + var(--ca-cw) * .115);
+  --ca-h:min(var(--ca-hh),calc(var(--ca-aw) * 1.79))}                /* (to the month's foot, and never past the arm's own) */
 [data-skin="grunge"][data-mode="light"][data-pg="calendar"]{--gr-plate:url("/images/grunge/wrist-p.webp");--gr-lit:#ffe3ff}
 [data-skin="grunge"][data-pg="calendar"]:not(.embedded,.beta,.zen) body::before{content:none}
 [data-skin="grunge"][data-pg="calendar"]:not(.embedded,.beta,.zen) .wrap{display:grid;max-width:none;min-height:var(--gr-vh);padding:0 max(var(--gr-gut),env(safe-area-inset-right,0px)) 60px max(var(--gr-gut),env(safe-area-inset-left,0px));grid-template-columns:minmax(0,1fr)}
@@ -391,7 +392,7 @@
 [data-skin="grunge"][data-pg="calendar"]:not(.embedded,.beta,.zen) #viewhost .grid{gap:0;padding:0 1px 1px 0}
 [data-skin="grunge"][data-pg="calendar"]:not(.embedded,.beta,.zen) #viewhost .grid + .grid{margin-top:0!important;border-top:2px solid var(--text)}
 [data-skin="grunge"][data-pg="calendar"]:not(.embedded,.beta,.zen) #viewhost .dow{text-align:left;padding:2px 0 5px 3px;font:400 1.0625rem/1.2 var(--font-display);letter-spacing:.03em;text-transform:none;color:var(--text)}
-[data-skin="grunge"][data-pg="calendar"]:not(.embedded,.beta,.zen) #viewhost .day{height:clamp(72px,calc((var(--gr-vh) - var(--ca-nh) - 190px) / 6),122px);margin:0 -1px -1px 0;padding:5px 8px}
+[data-skin="grunge"][data-pg="calendar"]:not(.embedded,.beta,.zen) #viewhost .day{height:var(--ca-d);margin:0 -1px -1px 0;padding:5px 8px}
 [data-skin="grunge"][data-pg="calendar"]:not(.embedded,.beta,.zen) #viewhost .day .dnum{font:400 1.375rem/1.25 var(--font-display);color:var(--text)}
 [data-skin="grunge"][data-pg="calendar"]:not(.embedded,.beta,.zen) #viewhost .day.today{position:relative;background:var(--gr-red);border-color:var(--text);box-shadow:inset 0 0 0 1px var(--text)}
 [data-skin="grunge"][data-pg="calendar"]:not(.embedded,.beta,.zen) #viewhost .day.today :is(.dnum,.chip.more){color:var(--gr-on-red)}
@@ -400,15 +401,15 @@
   [data-skin="grunge"][data-pg="calendar"]:not(.embedded,.beta,.zen) .wrap{grid-template-columns:var(--ca-cw) minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr;column-gap:30px}
   [data-skin="grunge"][data-pg="calendar"]:not(.embedded,.beta,.zen) .pagehead{grid-area:1/1/2/3;margin-bottom:22px}
   [data-skin="grunge"][data-pg="calendar"]:not(.embedded,.beta,.zen) .calbar{grid-area:2/2/3/3}
-  [data-skin="grunge"][data-pg="calendar"]:not(.embedded,.beta,.zen) #viewhost{grid-area:3/2/4/3}
-  [data-skin="grunge"][data-pg="calendar"]:not(.embedded,.beta,.zen) .side{grid-area:4/2/5/3}
-  [data-skin="grunge"][data-pg="calendar"]:not(.embedded,.beta,.zen) .wrap::before,[data-skin="grunge"][data-pg="calendar"]:not(.embedded,.beta,.zen) .grdate{grid-area:1/1/6/2;position:sticky;top:var(--ca-t);align-self:start;height:var(--ca-h);margin:var(--ca-t) 0 -60px}        /* (it stands still from the first line scrolled: the owner) */
+  [data-skin="grunge"][data-pg="calendar"]:not(.embedded,.beta,.zen) #viewhost{grid-area:3/2/4/3;min-height:calc(6 * var(--ca-d) + 44px)}
+  [data-skin="grunge"][data-pg="calendar"]:not(.embedded,.beta,.zen) .side{grid-area:4/1/5/3;margin-top:30px;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px}
+  [data-skin="grunge"][data-pg="calendar"]:not(.embedded,.beta,.zen) .wrap::before,[data-skin="grunge"][data-pg="calendar"]:not(.embedded,.beta,.zen) .grdate{grid-area:1/1/4/2;align-self:start;height:var(--ca-h);margin:var(--ca-t) 0 -60px}
   [data-skin="grunge"][data-pg="calendar"]:not(.embedded,.beta,.zen) .wrap::before{-webkit-mask:linear-gradient(#000,#000) 0 100%/100% calc(100% - var(--ca-py) - 20px) no-repeat,linear-gradient(#000,#000) 50% var(--ca-py)/calc(100% - 40px) 21px no-repeat,radial-gradient(circle at 20px 20px,#000 19.5px,#0000 20px) 0 var(--ca-py)/20px 20px no-repeat,radial-gradient(circle at 0 20px,#000 19.5px,#0000 20px) 100% var(--ca-py)/20px 20px no-repeat,var(--gr-plate) var(--ca-ax) 0/var(--ca-aw) auto no-repeat;mask:linear-gradient(#000,#000) 0 100%/100% calc(100% - var(--ca-py) - 20px) no-repeat,linear-gradient(#000,#000) 50% var(--ca-py)/calc(100% - 40px) 21px no-repeat,radial-gradient(circle at 20px 20px,#000 19.5px,#0000 20px) 0 var(--ca-py)/20px 20px no-repeat,radial-gradient(circle at 0 20px,#000 19.5px,#0000 20px) 100% var(--ca-py)/20px 20px no-repeat,var(--gr-plate) var(--ca-ax) 0/var(--ca-aw) auto no-repeat;
     background:var(--gr-plate) var(--ca-ax) 0/var(--ca-aw) auto no-repeat,linear-gradient(to top,var(--gr-red) 34%,transparent),radial-gradient(circle,color-mix(in srgb,var(--gr-deep) 62%,var(--gr-red)) 0 1.5px,transparent 2px) 0 0/6px 6px,
     radial-gradient(circle,color-mix(in srgb,var(--gr-deep) 62%,var(--gr-red)) 0 1.5px,transparent 2px) 3px 3px/6px 6px,
     linear-gradient(var(--gr-red),var(--gr-red))}
-  [data-skin="grunge"][data-pg="calendar"]:not(.embedded,.beta,.zen) .wrap::after{grid-area:1/1/6/2;position:sticky;left:auto;right:auto;top:calc(var(--ca-t) + var(--ca-h) - 74px);align-self:start;justify-self:start;margin:calc(var(--ca-t) + var(--ca-h) - 74px) 0 -60px 20px;z-index:3}
-  [data-skin="grunge"][data-pg="calendar"]:not(.embedded,.beta,.zen) .grday{grid-area:1/1/6/2;position:sticky;top:calc(var(--ca-t) + var(--ca-h) - 182px);align-self:start;justify-self:start;margin:calc(var(--ca-t) + var(--ca-h) - 182px) 0 -60px 21px}
+  [data-skin="grunge"][data-pg="calendar"]:not(.embedded,.beta,.zen) .wrap::after{grid-area:1/1/4/2;position:relative;left:auto;right:auto;top:auto;align-self:start;justify-self:start;margin:calc(var(--ca-t) + var(--ca-h) - 74px) 0 -60px 20px;z-index:3}
+  [data-skin="grunge"][data-pg="calendar"]:not(.embedded,.beta,.zen) .grday{grid-area:1/1/4/2;position:relative;align-self:start;justify-self:start;margin:calc(var(--ca-t) + var(--ca-h) - 182px) 0 -60px 21px}
 }
 @media (max-width:899px){
   [data-skin="grunge"][data-pg="calendar"]{--gr-H:clamp(196px,30vh,290px);--ca-aw:calc(var(--gr-H) * 1.24);--ca-ax:calc((var(--gr-sw) - 2 * var(--gr-gut)) * .62 - var(--ca-aw) * .5);--ca-ay:calc(var(--gr-H) * .58 - var(--ca-aw) * 1.06)}
@@ -697,7 +698,7 @@
 }
 
 /* Mahjong club: a real mouth with our own tiles for teeth, between the club's two words. Two columns (.grl, .grr: grunge.js):
-   the standings with the history under them, which takes whatever height is left and scrolls in it, and the picture with the
+   the standings with the history under them, which takes whatever height is left and scrolls in it (never in CSS columns: a short box would add them sideways), and the picture with the
    awards, a game's points and the graph. Neither column ends before the other, however many play. */
 [data-skin="grunge"][data-pg="mahjong"]{--gr-plate:url("/images/grunge/grin.webp")}
 [data-skin="grunge"][data-mode="light"][data-pg="mahjong"]{--gr-plate:url("/images/grunge/grin-p.webp")}
@@ -732,7 +733,16 @@
 [data-skin="grunge"][data-pg="mahjong"]:not(.embedded,.beta,.zen) .mjghead .mjh{margin:0;padding:0 0 6px;font:400 1.5rem/1.2 var(--font-display);letter-spacing:.005em;text-transform:none}
 [data-skin="grunge"][data-pg="mahjong"]:not(.embedded,.beta,.zen) .mjgwrap{margin-top:12px}
 [data-skin="grunge"][data-pg="mahjong"]:not(.embedded,.beta,.zen) .mjadd{margin:12px 0 0}
-[data-skin="grunge"][data-pg="mahjong"]:not(.embedded,.beta,.zen) .mjawards{margin-top:20px}
+/* the awards: one ruled strip of tickets, as the games' first row is */
+[data-skin="grunge"][data-pg="mahjong"]:not(.embedded,.beta,.zen) .mjhist .nm span{white-space:nowrap}
+[data-skin="grunge"][data-pg="mahjong"]:not(.embedded,.beta,.zen) .mjawards{margin:20px 1.5px 1.5px 0;gap:0}
+[data-skin="grunge"][data-pg="mahjong"]:not(.embedded,.beta,.zen) .mjaward{grid-template:auto 1fr auto/auto minmax(0,1fr);gap:0 12px;align-items:start;min-height:118px;margin:0 -1.5px -1.5px 0;padding:11px 12px 10px;border:1.5px solid var(--text);border-radius:0;background:none}
+[data-skin="grunge"][data-pg="mahjong"]:not(.embedded,.beta,.zen) .mjaward i{display:none}
+[data-skin="grunge"][data-pg="mahjong"]:not(.embedded,.beta,.zen) .mjaward small{grid-area:2/1/3/3;align-self:end;margin-top:10px;font:500 .8125rem/1.3 var(--font-ui);color:var(--text)}
+[data-skin="grunge"][data-pg="mahjong"]:not(.embedded,.beta,.zen) .mjaward>b{grid-area:3/1/4/3;font:400 1.3125rem/1.2 var(--font-display);white-space:normal;overflow:visible}
+[data-skin="grunge"][data-pg="mahjong"]:not(.embedded,.beta,.zen) .mjaward small:last-child{grid-area:1/1/2/3;align-self:start;margin:0;display:flex;align-items:flex-start;gap:12px}
+[data-skin="grunge"][data-pg="mahjong"]:not(.embedded,.beta,.zen) .mjaward .grfig{font:400 2.125rem/1 var(--font-display);color:var(--gr-num)}
+[data-skin="grunge"][data-pg="mahjong"]:not(.embedded,.beta,.zen) .mjaward .grunit{flex:1;text-align:right;text-wrap:balance}
 @media (min-width:900px){
   [data-skin="grunge"][data-pg="mahjong"]:not(.embedded,.beta,.zen) #stage{position:relative;display:block}
   [data-skin="grunge"][data-pg="mahjong"]:not(.embedded,.beta,.zen) #stage>.row{position:absolute;z-index:1;top:0;left:0;width:var(--mj-l);margin:0;justify-content:flex-end;padding-top:14px;pointer-events:none}
@@ -741,7 +751,7 @@
   [data-skin="grunge"][data-pg="mahjong"]:not(.embedded,.beta,.zen) .grr::after{position:absolute;right:calc(var(--mj-k) * -21);top:calc(var(--mj-k) * 154)}
   [data-skin="grunge"][data-pg="mahjong"]:not(.embedded,.beta,.zen) .grstand{flex:none}
   [data-skin="grunge"][data-pg="mahjong"]:not(.embedded,.beta,.zen) .grhist{flex:1 0 300px;display:flex;flex-direction:column;position:relative}
-  [data-skin="grunge"][data-pg="mahjong"]:not(.embedded,.beta,.zen) .grhist .mjhist{flex:1 1 0;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--text) transparent;columns:1}
+  [data-skin="grunge"][data-pg="mahjong"]:not(.embedded,.beta,.zen) .grhist .mjhist{flex:1 1 0;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--text) transparent;columns:auto}
   [data-skin="grunge"][data-pg="mahjong"]:not(.embedded,.beta,.zen) .grl:has(.grhist) .grhist{contain:size}
 }
 @media (max-width:899px){
@@ -755,6 +765,7 @@
   [data-skin="grunge"][data-pg="mahjong"]:not(.embedded,.beta,.zen) .grl{display:contents}
   [data-skin="grunge"][data-pg="mahjong"]:not(.embedded,.beta,.zen) .grstand{margin-top:20px}
   [data-skin="grunge"][data-pg="mahjong"]:not(.embedded,.beta,.zen) .grhist{order:2}
+  [data-skin="grunge"][data-pg="mahjong"]:not(.embedded,.beta,.zen) .grhist .mjhist{columns:auto;max-height:min(68vh,560px);overflow-y:auto}
 }
 /* ══ (the posters end) ══ */
 

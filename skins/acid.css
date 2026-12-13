@@ -510,3 +510,114 @@ html.ac-objlive[data-skin="acid"] body::after{visibility:hidden}
    the mouse), never redrawn for it. */
 html.ac-namelive[data-skin="acid"]::before{visibility:hidden}
 html.zen[data-skin="acid"] .ac-obj,[data-skin="acid"][data-pg="hkmahjong"] .ac-obj{display:none}
+
+/* ⟪ac-pages⟫ written by tools/vector/pages.py from tools/acid/pages.css: edit that, not this */
+/* ══ the pages as posters: one thing on each, as large as the window, and the page's own matter poured round it. The object
+   is part of the sheet and scrolls with it (position:absolute; fx/acid.js puts its canvas the same way). ══ */
+[data-skin="acid"]{--vp-vw:calc(100vw / var(--ui-zoom,1));--vp-vh:calc(100vh / var(--ui-zoom,1));--vp-g:clamp(16px,calc(var(--vp-vw) * .026),48px)}
+@supports (height:100svh){ [data-skin="acid"]{--vp-vh:calc(100svh / var(--ui-zoom,1))} }
+/* its plain + sign is a speck in this face: the next font's */
+@font-face{font-family:"AcPlus";src:local("Arial Black"),local("Arial Bold"),local("Roboto Bold"),local("Helvetica Bold");unicode-range:U+2B,U+2212}
+
+:root[data-skin="acid"]{--font-ui:"AcPlus","Anybody","DM Sans",system-ui,sans-serif;--font-display:"AcPlus","Anybody","DM Sans",system-ui,sans-serif;--font-num:"AcPlus","Anybody","DM Sans",system-ui,sans-serif}
+
+/* Home: the greeting across the window, the heart in front of it, the links a list down the left. */
+:root[data-skin="acid"][data-pg="home"]:not(.zen,:has(body.pollfocus)){overflow-x:clip;--ac-word:none;--ac-obj:url(../images/acid/heart.webp);--ts:min(calc((var(--vp-vw) - var(--vp-g) * 2) / 14.1),calc(var(--vp-vh) * .16));--ty:calc(58px + var(--ts) * .98);
+  --ac-w:min(calc(var(--vp-vh) * .9),calc(var(--vp-vw) * .5));--ac-t:calc(var(--ty) - var(--ts) * .36);--ac-r:calc(var(--vp-vw) * .27 - var(--ac-w) / 2)}
+:root[data-skin="acid"][data-pg="home"]:not(.zen,:has(body.pollfocus))::before{content:none!important}
+:root[data-skin="acid"][data-pg="home"]:not(.zen,:has(body.pollfocus)) body::after{position:absolute!important}
+:root[data-skin="acid"][data-pg="home"]:not(.zen,:has(body.pollfocus)) .wrap.hub{max-width:none;min-height:calc(var(--ac-t) + var(--ac-w) * .97 + 20px);padding:0 max(var(--vp-g),env(safe-area-inset-right,0px)) 50px max(var(--vp-g),env(safe-area-inset-left,0px))}
+:root[data-skin="acid"][data-pg="home"]:not(.zen,:has(body.pollfocus)) .hubbar{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0 0 14px!important;position:static!important}
+:root[data-skin="acid"][data-pg="home"]:not(.zen,:has(body.pollfocus)) .hubbar::before,:root[data-skin="acid"][data-pg="home"]:not(.zen,:has(body.pollfocus)) .hubbar::after{content:none!important}
+:root[data-skin="acid"][data-pg="home"]:not(.zen,:has(body.pollfocus)) .hubin{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"id id" "now now";gap:0}
+:root[data-skin="acid"][data-pg="home"]:not(.zen,:has(body.pollfocus)) .headbtns{position:absolute;z-index:3;top:14px;right:var(--vp-g);flex-direction:row}
+:root[data-skin="acid"][data-pg="home"]:not(.zen,:has(body.pollfocus)) .hubid{grid-area:id;padding-top:18px;background:none!important}
+:root[data-skin="acid"][data-pg="home"]:not(.zen,:has(body.pollfocus)) .hubid>.eyebrow{box-shadow:2px 2px 0 var(--ac-ink)!important}
+:root[data-skin="acid"][data-pg="home"]:not(.zen,:has(body.pollfocus)) .hubid h1{position:relative;z-index:-1;margin:6px 0 0 -.05em!important;font-size:var(--ts)!important;font-weight:900;line-height:1;letter-spacing:-.02em;white-space:nowrap;overflow:visible;text-overflow:clip;background-size:max(1200px,100vw) auto!important;background-position:0 40%!important;-webkit-text-stroke-width:.028em!important;filter:drop-shadow(.035em .035em 0 var(--ac-tslab))!important}
+:root[data-skin="acid"][data-pg="home"]:not(.zen,:has(body.pollfocus)) .hubsub{margin:8px 0 18px;color:var(--text);font-size:.9375rem}
+:root[data-skin="acid"][data-pg="home"]:not(.zen,:has(body.pollfocus)) .hubnow{grid-area:now}
+:root[data-skin="acid"][data-pg="home"]:not(.zen,:has(body.pollfocus)) .hubnow,:root[data-skin="acid"][data-pg="home"]:not(.zen,:has(body.pollfocus)) .hubnav{width:min(calc(var(--vp-vw) * .46),900px)}
+:root[data-skin="acid"][data-pg="home"]:not(.zen,:has(body.pollfocus)) .hubnow .nowcard{border-radius:var(--ac-rS)}
+:root[data-skin="acid"][data-pg="home"]:not(.zen,:has(body.pollfocus)) .qtiles{display:block;margin:0 0 20px}
+:root[data-skin="acid"][data-pg="home"]:not(.zen,:has(body.pollfocus)) .qtile{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:.55em;min-height:0;height:clamp(44px,calc((var(--vp-vh) - var(--ty) - 300px) / 8),76px);padding:0 14px 0 0;margin:0;background:none;border:0;border-bottom:2px solid var(--ac-edge2);border-radius:0;color:var(--text);transform:none!important;box-shadow:none!important;outline-offset:-3px!important;font-size:clamp(1.375rem,calc((var(--vp-vh) - var(--ty) - 300px) / 15),2.5rem)}
+:root[data-skin="acid"][data-pg="home"]:not(.zen,:has(body.pollfocus)) .qtile .ico{width:1em;height:1em;margin:0;flex:none;font-size:1em;color:var(--text)} :root[data-skin="acid"][data-pg="home"]:not(.zen,:has(body.pollfocus)) .qtile .ico svg{width:100%!important;height:100%!important}
+:root[data-skin="acid"][data-pg="home"]:not(.zen,:has(body.pollfocus)) .qtile:hover .ico{color:inherit}
+:root[data-skin="acid"][data-pg="home"]:not(.zen,:has(body.pollfocus)) .qtile .tname{font-size:1em;line-height:1;font-weight:900;font-stretch:150%;text-transform:uppercase;letter-spacing:-.02em;white-space:nowrap;text-align:left}
+:root[data-skin="acid"][data-pg="home"]:not(.zen,:has(body.pollfocus)) .qtile .newpill{position:static;margin-left:.2em}
+@media (hover:hover){ :root[data-skin="acid"][data-pg="home"]:not(.zen,:has(body.pollfocus)) .qtile:hover{background:var(--ac-acid);color:var(--ac-ink);border-color:var(--ac-acid);border-radius:999px;padding-left:.7em;outline:0} }
+:root[data-skin="acid"][data-pg="home"]:not(.zen,:has(body.pollfocus)) .hubtoday:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0}
+:root[data-skin="acid"][data-pg="home"]:not(.zen,:has(body.pollfocus)) .tday{border-radius:999px;padding:9px 16px}
+:root[data-skin="acid"][data-pg="home"]:not(.zen,:has(body.pollfocus)) .forum{margin-top:60px}
+@media (min-width:1000px){ :root[data-skin="acid"][data-pg="home"]:not(.zen,:has(body.pollfocus)) .forum:not([hidden]){width:auto} }
+@media (max-width:820px){
+  :root[data-skin="acid"][data-pg="home"]:not(.zen,:has(body.pollfocus)){--ts:min(calc((var(--vp-vw) - var(--vp-g) * 2) / 9.3),92px);--ty:calc(58px + var(--ts) * 1.9);--ac-w:min(calc(var(--vp-vw) * .72),560px);--ac-r:calc(var(--ac-w) * -.48);--ac-t:calc(var(--ty) + 130px)}
+  :root[data-skin="acid"][data-pg="home"]:not(.zen,:has(body.pollfocus)) .hubid h1{white-space:normal;line-height:.92}
+  :root[data-skin="acid"][data-pg="home"]:not(.zen,:has(body.pollfocus)) .hubnow{width:auto} :root[data-skin="acid"][data-pg="home"]:not(.zen,:has(body.pollfocus)) .hubnav{width:auto}
+  :root[data-skin="acid"][data-pg="home"]:not(.zen,:has(body.pollfocus)) .qtile{height:50px;font-size:1.375rem} :root[data-skin="acid"][data-pg="home"]:not(.zen,:has(body.pollfocus)) .qtile .tname{font-stretch:125%}
+  :root[data-skin="acid"][data-pg="home"]:not(.zen,:has(body.pollfocus)) .hubtoday:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))} :root[data-skin="acid"][data-pg="home"]:not(.zen,:has(body.pollfocus)) .tday{background:var(--panel)}
+}
+
+/* Calendar: the name across the window, the month ruled straight onto the field, and the chrome star standing behind today,
+   its points reaching out from under the square (skins/acid.js finds the square). */
+:root[data-skin="acid"][data-pg="calendar"]:not(.zen){overflow-x:clip;--ac-word:none;--ac-obj:url(../images/acid/star.webp);--ts:min(calc((var(--vp-vw) - var(--vp-g) * 2) / 8.35),calc(var(--vp-vh) * .19));--ty:calc(54px + var(--ts) * .95);
+  --ac-w:calc(var(--ts) * .78);--ac-t:calc(50px - var(--ts) * .04);--ac-r:calc(var(--vp-g) + var(--ts) * .1)}
+:root[data-skin="acid"][data-pg="calendar"]:not(.zen)::before{content:none!important}
+:root[data-skin="acid"][data-pg="calendar"]:not(.zen) body::after{position:absolute!important}
+:root[data-skin="acid"][data-pg="calendar"]:not(.zen) .wrap{max-width:none;z-index:auto;margin:0!important;background:none!important;border:0!important;outline:0!important;border-radius:0!important;min-height:var(--vp-vh);padding:0 max(var(--vp-g),env(safe-area-inset-right,0px)) 50px max(var(--vp-g),env(safe-area-inset-left,0px))!important}
+:root[data-skin="acid"][data-pg="calendar"]:not(.zen) .pagehead{display:block;container-type:normal!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0 0 12px!important}
+:root[data-skin="acid"][data-pg="calendar"]:not(.zen) .pagehead::before,:root[data-skin="acid"][data-pg="calendar"]:not(.zen) .pagehead::after{content:none!important}
+:root[data-skin="acid"][data-pg="calendar"]:not(.zen) .phtitle{padding-top:18px;background:none!important}
+:root[data-skin="acid"][data-pg="calendar"]:not(.zen) .phtitle>.eyebrow,:root[data-skin="acid"][data-pg="calendar"]:not(.zen) .phtitle>.sitename{box-shadow:2px 2px 0 var(--ac-ink)!important}
+:root[data-skin="acid"][data-pg="calendar"]:not(.zen) .crumbs{position:absolute;z-index:3;top:14px;right:0;flex-direction:row}
+:root[data-skin="acid"][data-pg="calendar"]:not(.zen) .pagehead h1{position:relative;z-index:-1;margin:4px 0 0 -.05em!important;font-size:var(--ts)!important;font-weight:900!important;line-height:.95;letter-spacing:-.02em;white-space:nowrap;background-size:max(1200px,100vw) auto!important;background-position:0 40%!important;-webkit-text-stroke-width:.026em!important;filter:drop-shadow(.03em .03em 0 var(--ac-tslab))!important}
+:root[data-skin="acid"][data-pg="calendar"]:not(.zen) .calbar{margin:0 0 10px}
+:root[data-skin="acid"][data-pg="calendar"]:not(.zen) .calbar h2{font-size:clamp(1.25rem,calc(var(--vp-vw) * .021),2.5rem);font-weight:900;font-stretch:150%;text-transform:uppercase;letter-spacing:-.02em;line-height:1;margin:0 .4em}
+:root[data-skin="acid"][data-pg="calendar"]:not(.zen) #viewhost .dow{color:var(--text);font-weight:800;text-align:left;padding:4px 10px;font-size:.8125rem;letter-spacing:.04em}
+:root[data-skin="acid"][data-pg="calendar"]:not(.zen){--ac-gl:var(--ac-edge2)}
+:root[data-skin="acid"][data-pg="calendar"]:not(.zen) #viewhost .day{height:clamp(60px,calc((var(--vp-vh) - var(--ty) - 168px) / 6),190px);padding:10px}
+:root[data-skin="acid"][data-pg="calendar"]:not(.zen) #viewhost .day:not(.today):hover{background-color:color-mix(in srgb,var(--ac-acid) 70%,transparent);color:var(--ac-ink)}
+:root[data-skin="acid"][data-pg="calendar"]:not(.zen) #viewhost .day:not(.today):hover .dnum{color:var(--ac-ink)}
+:root[data-skin="acid"][data-pg="calendar"]:not(.zen) #viewhost .day .dnum{font-size:1.375rem;font-weight:900;font-stretch:150%}
+:root[data-skin="acid"][data-pg="calendar"]:not(.zen) #viewhost .day.today{border-color:var(--ac-edge2);box-shadow:-1px -1px 0 var(--ac-edge2)} :root[data-skin="acid"][data-pg="calendar"]:not(.zen) #viewhost .day.today .dnum{font-size:clamp(1.5rem,calc(var(--vp-vh) * .042),3.5rem);line-height:.9}
+@media (max-height:760px){ :root[data-skin="acid"][data-pg="calendar"]:not(.zen) #viewhost .day{padding:5px 8px} }
+:root[data-skin="acid"][data-pg="calendar"]:not(.zen) #viewhost .day.ac-over .dnum{color:var(--ac-acid);-webkit-text-stroke:5px #0e0b14;paint-order:stroke fill}
+:root[data-skin="acid"][data-pg="calendar"]:not(.zen) #viewhost .day.out>*{opacity:.72} :root[data-skin="acid"][data-pg="calendar"]:not(.zen) #viewhost .day.out .dnum{font-weight:600}
+:root[data-skin="acid"][data-pg="calendar"]:not(.zen) .chip{font-weight:700;border-radius:999px;padding:3px 9px}
+:root[data-skin="acid"][data-pg="calendar"]:not(.zen) .side{margin-top:34px}
+@media (min-width:900px){ :root[data-skin="acid"][data-pg="calendar"]:not(.zen) .side{grid-template-columns:repeat(3,minmax(0,1fr))} }
+
+/* Games: the name across the window, the chain let down in front of its end, and every game a line in three lists. */
+:root[data-skin="acid"][data-pg="games"]:not(.zen){overflow-x:clip;--ac-word:none;--ts:min(calc((var(--vp-vw) - var(--vp-g) * 2) / 5.6),calc(var(--vp-vh) * .3));--ty:calc(50px + var(--ts) * .9);--ac-w:min(calc(var(--vp-vw) * .36),calc(var(--vp-vh) * .74));--ac-t:calc(var(--ac-w) * -.1);--ac-r:calc(var(--ac-w) * -.07)}
+:root[data-skin="acid"][data-pg="games"]:not(.zen)::before{content:none!important}
+:root[data-skin="acid"][data-pg="games"]:not(.zen) body::after{position:absolute!important}
+:root[data-skin="acid"][data-pg="games"]:not(.zen) .wrap{max-width:none;z-index:auto;min-height:var(--vp-vh);padding:0 max(var(--vp-g),env(safe-area-inset-right,0px)) 50px max(var(--vp-g),env(safe-area-inset-left,0px))}
+:root[data-skin="acid"][data-pg="games"]:not(.zen) .pagehead{display:block;position:static!important;container-type:normal!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0 0 20px!important}
+:root[data-skin="acid"][data-pg="games"]:not(.zen) .pagehead::before,:root[data-skin="acid"][data-pg="games"]:not(.zen) .pagehead::after{content:none!important}
+:root[data-skin="acid"][data-pg="games"]:not(.zen) .phtitle{padding-top:18px;background:none!important}
+:root[data-skin="acid"][data-pg="games"]:not(.zen) .phtitle>.eyebrow,:root[data-skin="acid"][data-pg="games"]:not(.zen) .phtitle>.sitename{box-shadow:2px 2px 0 var(--ac-ink)!important}
+:root[data-skin="acid"][data-pg="games"]:not(.zen) .crumbs{position:absolute;z-index:3;top:14px;right:var(--vp-g);flex-direction:row}
+:root[data-skin="acid"][data-pg="games"]:not(.zen) .pagehead h1{position:relative;z-index:-1;margin:0 0 0 -.05em!important;font-size:var(--ts)!important;font-weight:900!important;line-height:.92;letter-spacing:-.02em;white-space:nowrap;background-size:max(1200px,100vw) auto!important;background-position:0 40%!important;-webkit-text-stroke-width:.022em!important;filter:drop-shadow(.025em .025em 0 var(--ac-tslab))!important}
+:root[data-skin="acid"][data-pg="games"]:not(.zen) #gamegrid{display:grid;grid-template-columns:minmax(0,1fr);gap:0 clamp(20px,calc(var(--vp-vw) * .026),52px);align-items:start}
+:root[data-skin="acid"][data-pg="games"]:not(.zen) .gsec{margin:26px 0 0;min-height:0;padding:0;border:0;background:none}
+:root[data-skin="acid"][data-pg="games"]:not(.zen) .gsec .cathd{display:block;background:none!important;box-shadow:none!important;border:0!important;padding:0 0 8px!important;color:var(--text)!important;font-size:1rem!important;font-weight:600;font-stretch:75%;letter-spacing:.1em}
+:root[data-skin="acid"][data-pg="games"]:not(.zen) .gsec .cathd::before,:root[data-skin="acid"][data-pg="games"]:not(.zen) .gsec .cathd::after,:root[data-skin="acid"][data-pg="games"]:not(.zen) .gsec::after,:root[data-skin="acid"][data-pg="games"]:not(.zen) .gsec::before{content:none!important}
+:root[data-skin="acid"][data-pg="games"]:not(.zen) .gamegrid{display:block;border-top:2px solid var(--ac-edge2)}
+:root[data-skin="acid"][data-pg="games"]:not(.zen) .gamegrid .gamecard{position:relative;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:.7em;width:100%;min-height:0;height:clamp(44px,calc((var(--vp-vh) - var(--ty) - 110px) / 8),66px);padding:0 10px 0 0;margin:0;background:none;border:0;border-bottom:2px solid var(--ac-edge2);border-radius:0;box-shadow:none!important;transform:none!important;color:var(--text);outline-offset:-3px!important;font-size:clamp(.875rem,calc(var(--vp-vw) * .0097),1.375rem);text-align:left}
+:root[data-skin="acid"][data-pg="games"]:not(.zen) .gamegrid .gamecard :is(p,.go,.sum){display:none}
+:root[data-skin="acid"][data-pg="games"]:not(.zen) .gamegrid .gamecard .ico{margin:0;flex:none;width:1.15em;height:1.15em;font-size:1em;color:var(--text);transform:none!important} :root[data-skin="acid"][data-pg="games"]:not(.zen) .gamegrid .gamecard .ico svg{width:100%!important;height:100%!important}
+:root[data-skin="acid"][data-pg="games"]:not(.zen) .gamegrid .gamecard h2{margin:0;font-size:1em;line-height:1;font-weight:900;font-stretch:128%;letter-spacing:-.015em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:root[data-skin="acid"][data-pg="games"]:not(.zen) .gamegrid .gamecard .newbanner{position:static;flex:none;order:3}
+@media (hover:hover){ :root[data-skin="acid"][data-pg="games"]:not(.zen) .gamegrid .gamecard:hover{background:var(--ac-acid);color:var(--ac-ink);border-color:var(--ac-acid);border-radius:999px;padding-left:.8em;outline:0} :root[data-skin="acid"][data-pg="games"]:not(.zen) .gamegrid .gamecard:hover .ico{color:inherit} }
+@media (min-width:1000px){
+  :root[data-skin="acid"][data-pg="games"]:not(.zen) #gamegrid:has([data-cat="Timetable"]){grid-template-columns:repeat(3,minmax(0,1fr)) calc(var(--ac-w) * .78 - var(--vp-g));grid-auto-flow:row}
+  :root[data-skin="acid"][data-pg="games"]:not(.zen) .gsec{margin-top:0}
+  :root[data-skin="acid"][data-pg="games"]:not(.zen) .gsec:has(+[data-cat="Timetable"]){grid-area:1/1} :root[data-skin="acid"][data-pg="games"]:not(.zen) [data-cat="Timetable"]{grid-area:2/1}
+  :root[data-skin="acid"][data-pg="games"]:not(.zen) .gsec:has(+[data-cat="Multiplayer"]){grid-area:1/2} :root[data-skin="acid"][data-pg="games"]:not(.zen) [data-cat="Multiplayer"]{grid-area:2/2}
+  :root[data-skin="acid"][data-pg="games"]:not(.zen) .gsec:has(+[data-cat="Arcade"]){grid-area:1/3} :root[data-skin="acid"][data-pg="games"]:not(.zen) [data-cat="Arcade"]{grid-area:2/3}
+  :root[data-skin="acid"][data-pg="games"]:not(.zen) #gamegrid>:not(.gsec,.gamegrid){grid-column:1/-1;margin-top:34px}
+}
+@media (min-width:700px) and (max-width:999px){ :root[data-skin="acid"][data-pg="games"]:not(.zen) #gamegrid:has([data-cat="Timetable"]){grid-template-columns:repeat(2,minmax(0,1fr))} :root[data-skin="acid"][data-pg="games"]:not(.zen) .gsec:has(+[data-cat="Timetable"]),:root[data-skin="acid"][data-pg="games"]:not(.zen) [data-cat="Timetable"]{grid-column:1} :root[data-skin="acid"][data-pg="games"]:not(.zen) .gsec:has(+[data-cat="Multiplayer"]){grid-area:1/2} :root[data-skin="acid"][data-pg="games"]:not(.zen) [data-cat="Multiplayer"]{grid-area:2/2} :root[data-skin="acid"][data-pg="games"]:not(.zen) .gsec:has(+[data-cat="Timetable"]){grid-row:1} :root[data-skin="acid"][data-pg="games"]:not(.zen) [data-cat="Timetable"]{grid-row:2} :root[data-skin="acid"][data-pg="games"]:not(.zen) .gsec:has(+[data-cat="Arcade"]),:root[data-skin="acid"][data-pg="games"]:not(.zen) [data-cat="Arcade"]{grid-column:1/3} }
+
+/* (the rules above give things a display: what the page hides stays hidden) */
+:root[data-skin="acid"][data-pg="home"]:not(.zen,:has(body.pollfocus)) [hidden],:root[data-skin="acid"][data-pg="calendar"]:not(.zen) [hidden],:root[data-skin="acid"][data-pg="games"]:not(.zen) [hidden]{display:none!important}
+/* ⟪/ac-pages⟫ */

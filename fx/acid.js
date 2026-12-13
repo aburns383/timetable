@@ -331,8 +331,9 @@ function makeObject(){
   function layout(){
     const s = still(); if (!s || !pack || !cv) return false;
     const cs = s.cs, H = pack.head, vw = root.clientWidth || innerWidth;
-    const w = parseFloat(cs.width), h = parseFloat(cs.height), top = parseFloat(cs.top);
-    let left = parseFloat(cs.left); if (!isFinite(left)) left = vw - parseFloat(cs.right) - w;
+    const z = parseFloat((css(document.body) || {}).zoom) || 1;             // (the still is in <body>, which Settings' page zoom scales; the canvas is not)
+    const w = parseFloat(cs.width) * z, h = parseFloat(cs.height) * z, top = parseFloat(cs.top) * z;
+    let left = parseFloat(cs.left) * z; if (!isFinite(left)) left = vw - parseFloat(cs.right) * z - w;
     if (!(w > 0 && h > 0) || !isFinite(top) || !isFinite(left)) return false;
     /* the picture contained in the box, then its edges put on whole pixels (as Chrome paints it) */
     const ar = H.px ? H.px[0] / H.px[1] : H.still[2] / H.still[3], tw = Math.min(w, h * ar), th = tw / ar, tx = left + (w - tw) / 2, ty = top + (h - th) / 2;
@@ -345,6 +346,7 @@ function makeObject(){
     const L = Math.floor(r[0]), Tp = Math.floor(r[1]), cssW = Math.ceil(r[0] + r[2]) - L, cssH = Math.ceil(r[1] + r[3]) - Tp;
     const cw = Math.max(1, Math.round(cssW * sd)), ch = Math.max(1, Math.round(cssH * sd));
     if (cv.width !== cw || cv.height !== ch){ cv.width = cw; cv.height = ch; }
+    cv.style.position = cs.position === 'absolute' ? 'absolute' : '';      // (a page whose object is part of the sheet: it scrolls away with it)
     cv.style.left = L + 'px'; cv.style.top = Tp + 'px'; cv.style.width = cssW + 'px'; cv.style.height = cssH + 'px';
     cv.style.transformOrigin = (ix + iw / 2 - L).toFixed(1) + 'px ' + (iy + ih / 2 - Tp).toFixed(1) + 'px';      // (the float tips it about the still's middle)
     const sc = cw / cssW;
@@ -684,7 +686,7 @@ FX.scenes.acid = {
     const onResize = () => { clearTimeout(rz); rz = setTimeout(() => { if (on){ obj.resize(); name.resize(); } }, 160); };
     const listen = yes => {
       const f = yes ? 'addEventListener' : 'removeEventListener';
-      window[f]('resize', onResize); window[f]('pointermove', onMouse, { passive:true }); window[f]('blur', offMouse); root[f]('mouseleave', offMouse);
+      window[f]('resize', onResize); window[f]('ac:place', onResize); window[f]('pointermove', onMouse, { passive:true }); window[f]('blur', offMouse); root[f]('mouseleave', offMouse);
       if (!yes){ mouse.on = false; lean.x = lean.y = lean.x1 = lean.y1 = 0; }
     };
     const go = e => {
