@@ -10,11 +10,11 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/images/favicon-192.png">
 <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
-<link rel="stylesheet" href="theme.css?v=20261214h">
-<script src="theme.js?v=20261214h"></script>
-<script src="icons.js?v=20261214h"></script>
-<link rel="stylesheet" href="site.css?v=20261214h">
-<link rel="stylesheet" href="settings.css?v=20261214h">
+<link rel="stylesheet" href="theme.css?v=20261214i">
+<script src="theme.js?v=20261214i"></script>
+<script src="icons.js?v=20261214i"></script>
+<link rel="stylesheet" href="site.css?v=20261214i">
+<link rel="stylesheet" href="settings.css?v=20261214i">
 <style>
 /* ── the Theme finder: every theme, grouped, with a preview before you pick ── */
 .tflede{color:var(--muted);font-size:0.875rem;margin:0 0 14px;max-width:62ch}
@@ -430,6 +430,7 @@ function openPreview(id, list){
   if (TT.solidBg) TT.solidBg(dlg);
   fit(); load();
 }
+TT.themePreview = (id, ids) => { LISTS.own = ids; openPreview(id, 'own'); };      /* a theme's own script may open it too (Cybergrunge's rail of eyes, skins/grunge.js) */
 const step = d => { const list = LISTS[pv.list] || []; if (list.length < 2) return; const i = list.indexOf(pv.id); pv.id = list[(i + d + list.length) % list.length]; show(); };
 $('tfpvprev').onclick = () => step(-1);
 $('tfpvnext').onclick = () => step(1);
@@ -451,6 +452,6 @@ $('tfpvuse').onclick = () => {
 };
 })();
 </script>
-<script src="settings.js?v=20261214h"></script>
+<script src="settings.js?v=20261214i"></script>
 </body>
 </html>

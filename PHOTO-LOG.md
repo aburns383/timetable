@@ -362,6 +362,7 @@ scratchpad in their own folders and opened with `python -I`.
 |---|---|---|---|---|---|
 | 2026-12-12 | Trellick Tower, London, from below, 3840 x 2560, by ThePerfidiousAlbion | https://commons.wikimedia.org/wiki/File:Greater_London_-_Trellick_Tower_-_2025-09-21_23-50-45_001.jpg | CC BY-SA 4.0 (credited in About) | jpg | `images/grunge/resources[-s][-p].webp`, by `tools/grunge/tower.py`: cut out and printed in one ink |
 | 2026-12-13 | "Human hand reaching out", 3000 x 4500, by Jeff Hardi | https://unsplash.com/photos/human-hand-reaching-out-LkPTJo7u6O8 | Unsplash License (credited in About) | 1.4 MB | `images/grunge/hands[-s][-p].webp`, by `tools/grunge/hands.py`: cut out, set with the mechanical hand, printed in one ink |
+| 2026-12-13 | "Raised arm of woman", 4024 x 6048, by Vera Emilie (Pexels photo 20805383) | https://www.pexels.com/photo/raised-arm-of-woman-20805383/ | Pexels licence (credited in About) | 1.1 MB, after the owner's yes | Cybergrunge's Calendar (`images/grunge/wrist.webp`, `wrist-p.webp`): cut out, a small screen of our own (`tools/grunge/wrist.py`) set into the wrist, printed by `tools/grunge/props.py wrist` |
 
 - About now also credits Poppy Thomas Hill (Pexels), for Revision's writing hand.
 

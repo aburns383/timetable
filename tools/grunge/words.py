@@ -115,8 +115,9 @@ def main():
         for run in loops(b):
             run = sum(np.roll(run, k, 0) * wt for k, wt in zip((-2, -1, 0, 1, 2), (1, 4, 6, 4, 1))) / 16     # the pixels' stairs, smoothed off
             s = simplify(run, TOL); npts += len(s)
-            d.append('M' + ' '.join('%d %d' % (x, y) for x, y in s.round().astype(int).tolist()) + 'z')
-        svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d"><path fill-rule="evenodd" d="%s"/></svg>\n' % (W, H, ''.join(d))
+            d.append('M' + ' '.join('%d %d' % ((y, W - x) if pg.endswith('-v') else (x, y)) for x, y in s.round().astype(int).tolist()) + 'z')
+        up = pg.endswith('-v')                               # set up the page, reading from its foot, and free to stretch to the window's height
+        svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d"%s><path fill-rule="evenodd" d="%s"/></svg>\n' % (*((H, W) if up else (W, H)), ' preserveAspectRatio="none"' if up else '', ''.join(d))
         p = os.path.join(OUT, 'w-%s.svg' % pg); open(p, 'w', newline='\n').write(svg)
         lost = float((a[y0:y1, x0:x1] & ~b).sum()) / a.sum(); gained = float((b & ~a[y0:y1, x0:x1]).sum()) / a.sum()
         print('%-10s %-15s %4d x %4d  ar %.4f  %3d outlines %4d points %6d bytes   ink off %.2f%% on %.2f%%'

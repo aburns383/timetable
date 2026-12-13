@@ -7,11 +7,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Caveat:wght@500;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;700&family=Patrick+Hand&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261214h">
-<script src="theme.js?v=20261214h"></script>
-<script src="icons.js?v=20261214h"></script>
-<link rel="stylesheet" href="site.css?v=20261214h">
-<link rel="stylesheet" href="settings.css?v=20261214h">
+<link rel="stylesheet" href="theme.css?v=20261214i">
+<script src="theme.js?v=20261214i"></script>
+<script src="icons.js?v=20261214i"></script>
+<link rel="stylesheet" href="site.css?v=20261214i">
+<link rel="stylesheet" href="settings.css?v=20261214i">
 <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/images/favicon-192.png">
 <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
@@ -22,6 +22,7 @@
 .fbar{height:4px;border-radius:99px;background:var(--panel-2);overflow:hidden;margin:0 0 14px}
 .fbar span{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
 .flay{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);grid-template-areas:"group" "main" "people"}
+.flay[hidden]{display:none}                     /* (display:grid had shown its empty boxes to someone not signed in) */
 @media (min-width:900px){
   .flay{grid-template-columns:minmax(0,1fr) 300px;grid-template-areas:"main group" "main people" "main .";align-items:start}
 }
@@ -864,6 +865,6 @@ $('refresh').onclick = () => {
 };
 boot();
 </script>
-<script src="settings.js?v=20261214h"></script>
+<script src="settings.js?v=20261214i"></script>
 </body>
 </html>
