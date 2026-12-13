@@ -52,7 +52,8 @@ static pages and the `/api/*` function from the same origin.
 | `theme.js` | **shared** theme + settings + a small API helper; loaded by every page |
 | `theme.css` | shared design tokens + all skins |
 | `site.css` | shared furniture for the non-timetable pages |
-| `home.html` `notes.html` | hub, scratchpad |
+| `home.html` | hub |
+| `notes.html` | retired: nothing links to it (the owner, twice: "There is no notes page"). Do not design, test or report on it; left in place only because old notes may be saved under `tt.subjectnotes` |
 | `games.html` `revision.html` | two pages over the shared `games.css` + `games.js` (see 8.10) |
 | `calendar.html` | shared calendar (see 8.9) |
 | `tour.js` | first-run tutorials, loaded by every page that has one (see 8.11) |
@@ -7555,4 +7556,28 @@ The owner: "Push and release all three, giving them a "new" tag. Windows xp also
   (reads as Plain). Not checked: Safari, Firefox, real phones.
 - The owner's to write: What's new, and the four `ABOUT` lines in themes.html.
 
-- Next free stamp: `20261214n` / v173.
+### 8.273 Finder cards, the spine on the timetable, cut-off names on Home (13 December 2026, stamp `20261214n`, v173)
+
+**Cards.** The owner: "tweak them a bit to look less ai slop", then "Bring the others up to spec too. Im not keen on the cyberpunk card
+though, its too detailed compared to the rest", and "they dont all need to say good evening, they should still feel unique and it should
+encapsulate the feel of the theme". Seventeen cards are small pictures now, `images/th/card-<id>.webp` (690 x 264, about 200 KB
+together), named in `CARDS` in theme.js with the colour behind each while it loads; their old drawings are gone from `THUMBS`.
+One signature object a card, few parts, a word only where lettering is the theme.
+- Composed in `tools/cards/cards.html` (a sheet of 720 x 276 cards; photograph it and cut): Cyberpunk, Vectorheart, Acid Graphix,
+  Windows XP, Coquette, Neo Brutalism, Gen X Soft Club, Art Deco, De Stijl, Blueprint, and Y2K Futurism (the page's own chrome shader,
+  posed whole and still).
+- Close-ups of the real pages: Studio, Notebook, Skeuomorphism, Frutiger Aero, Frutiger Eco, Synthwave.
+- **Never touch, the owner likes them as they are:** Maximalism, Deconstructivism, Editorial, Surrealism, Bauhaus, Swiss, Terminal,
+  Vaporwave, Techwear, DORFic, Plain, Classic, Glass and the whole Cities Collection. Custom was left alone too.
+
+**Cyberpunk's timetable.** The owner: "the spine is also cropped off slightly". The render's frame cut the left side of it.
+`tools/grunge/spine.py` has a wider frame on that side (`WD`, `CX`), the four `images/grunge/spine*.webp` are re-printed, and
+`tools/grunge/posters-2.css` gives it the extra width (`--tt-e`) so the spine itself has not moved or changed size.
+
+**Home, in windows under about 800 px tall** (most laptops). `--tile-h` bottoms out at 6rem there, and in the themes with larger icons
+(Aero, Y2K, Eco, DORFic, Neo Brutalism, Bauhaus, Skeuomorphism) the name under the icon was squeezed and cut through the middle.
+`.qtile` has `min-height:min-content`, so a tile grows (by 3 to 11 px) only when its contents need it; the others measure the same as before.
+The greeting also lost the tail of its g in several themes: `.hubid h1` is now `overflow:clip visible` (sideways only, so a long
+greeting still ends in dots), with `overflow:hidden` before it for browsers that do not know it.
+
+- Next free stamp: `20261214o` / v174.

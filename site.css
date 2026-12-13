@@ -360,7 +360,7 @@ html[data-motion="reduced"] .sheet,html[data-motion="reduced"] .sheetback{transi
 
 /* ── Home: eight small tiles, four by two (phones too) ─────────── */
 .qtiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 4px}
-.qtile{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:8px;min-width:0;height:var(--tile-h);padding:14px 16px;border-radius:var(--radius);text-decoration:none;
+.qtile{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:8px;min-width:0;height:var(--tile-h);min-height:min-content;padding:14px 16px;border-radius:var(--radius);text-decoration:none;
   color:var(--text);background:var(--panel);border:var(--card-border);box-shadow:var(--shadow);
   transition:transform .14s,box-shadow .14s,border-color .14s,background .14s}
 .qtile:hover{transform:translateY(-2px);box-shadow:var(--shadow-hi);background:var(--panel-2)}
@@ -462,7 +462,7 @@ html[data-tileicons="accent"] .qtile .ico{color:var(--accent)}
 .hubid{grid-area:id}
 .hubnow{grid-area:now;min-height:5rem;align-self:stretch}         /* as tall as the Settings / Timetable pair beside it */
 .hubin>.headbtns{grid-area:btn}
-.hubid h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(1.375rem,5cqi,2.25rem)}
+.hubid h1{white-space:nowrap;overflow:hidden;overflow:clip visible;text-overflow:ellipsis;font-size:clamp(1.375rem,5cqi,2.25rem)}      /* cut off sideways only: the line box is shorter than the letters, and the tail of a g went */
 .hubsub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hubnow .nowcard{flex:1 1 0;height:100%;display:flex;flex-direction:column;justify-content:center;padding:.65rem .9rem}
 .hubnow .nowcard .meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

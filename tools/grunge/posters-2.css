@@ -20,8 +20,8 @@ TI body::before{background:var(--gr-plate) 30% 84%/cover no-repeat,var(--gr-dots
   TI .wrap>#grid{flex:1 0 auto;--tt-fill:58}
   TI .wrap::before{position:fixed;z-index:-1;left:calc(var(--gr-sl) + var(--gr-gut));top:36px;width:var(--tt-nw);height:calc(var(--gr-vh) - 72px);background:var(--text);clip-path:none;
     -webkit-mask:url("/images/grunge/w-tt-v.svg") 0 0/100% 100% no-repeat;mask:url("/images/grunge/w-tt-v.svg") 0 0/100% 100% no-repeat}
-  TI .wrap::after{content:"";position:fixed;z-index:-1;right:auto;left:calc(var(--gr-sl) + var(--tt-x));top:0;width:var(--tt-sw);max-width:none;height:var(--gr-vh);padding:0;border:0;background:var(--gr-plate) 0 0/auto 100% no-repeat;
-    -webkit-mask:linear-gradient(90deg,#000 84%,transparent 99%);mask:linear-gradient(90deg,#000 84%,transparent 99%)}
+  TI .wrap::after{content:"";position:fixed;z-index:-1;right:auto;left:calc(var(--gr-sl) + var(--tt-x) - var(--tt-e));top:0;width:calc(var(--tt-sw) + var(--tt-e));max-width:none;height:var(--gr-vh);padding:0;border:0;background:var(--gr-plate) 0 0/auto 100% no-repeat;
+    --tt-e:calc(var(--gr-vh) * .03);--tt-m:linear-gradient(90deg,#000 calc(var(--tt-e) + var(--tt-sw) * .84),transparent calc(var(--tt-e) + var(--tt-sw) * .99));-webkit-mask:var(--tt-m);mask:var(--tt-m)}                    /* (--tt-e: the room the picture has left of --tt-x, for the longest points) */
   TI .lesson{flex-flow:row wrap;align-content:flex-start;align-items:baseline;column-gap:.6em}                  /* the columns are narrower here: the room and the teacher share a line */
   TI .lesson :is(.s,.tm){width:100%;text-wrap:balance}
   TI .breakbar em{display:none}                                                                                            /* (the hours beside it say when) */

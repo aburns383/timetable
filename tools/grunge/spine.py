@@ -139,7 +139,7 @@ for i, s, p, q, A2, B2, pitch in roots:
         branch(e, np.array(q) + np.array([0, -.4, rng.uniform(-.2, .2)]), 1.5 * big + .25, 13, CAB[(i + 1) % 3], 1, np.array([0, -1.0, rng.uniform(-.2, .1)]))
 
 # ── the camera: from behind and to the left of the body, so that the back's points are on the left of the picture ──
-TH_ = rad(27); c = np.array([-math.cos(TH_), math.sin(TH_), 0]); r = np.array([-math.sin(TH_), -math.cos(TH_), 0]); HT = LEN; WD = .36 * HT; CX = 17.0
+TH_ = rad(27); c = np.array([-math.cos(TH_), math.sin(TH_), 0]); r = np.array([-math.sin(TH_), -math.cos(TH_), 0]); HT = LEN; WD = .39 * HT; CX = 9.2                  # (three hundredths wider on the left than it was: the longest points ran out of the frame)
 cam = bpy.data.cameras.new('c'); cam.type = 'ORTHO'; cam.sensor_fit = 'VERTICAL'; cam.ortho_scale = HT; cam.clip_end = 5000; co = bpy.data.objects.new('c', cam); sc.collection.objects.link(co); sc.camera = co
 mid = np.array([0, 0, -LEN / 2]) + r * CX; z = Vector(c); x = Vector(r); y = z.cross(x); m = Matrix((x, y, z)).transposed().to_4x4(); m.translation = Vector(mid + c * 900); co.matrix_world = m
 def area(pos, aim, sx, sy, power, spread=110):

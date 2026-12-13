@@ -1,0 +1,80 @@
+<!doctype html><meta charset="utf-8"><title>Theme finder cards</title>
+<!-- The Theme finder's newer cards (theme.js CARDS), 720 x 276, six times the cards' 120 x 46. One signature object a theme, few
+     parts, a word only where the lettering is the theme: no bars standing in for words, no busy photographs (the owner, 13 December
+     2026). Each .c here is one card, saved as images/th/card-<name>.webp. The other seven (studio, paper, skeuo, aero, eco, y2k, synth)
+     are close-ups of the theme's own Home or timetable with the rest hidden. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Archivo+Black&family=Space+Mono:wght@400;700&family=Archivo:ital,wdth,wght@1,125,800&family=Tektur:wdth,wght@75..100,400..900&family=Anybody:wdth,wght@50..150,400..900&display=block">
+<style>
+body{margin:0;background:#00a0ff;width:1460px;display:grid;grid-template-columns:720px 720px;gap:20px}
+.c{position:relative;width:720px;height:276px;overflow:hidden}
+#grunge{background:#0c0b0a}
+#grunge svg svg{position:absolute;inset:0}
+.w{position:absolute;left:24px;bottom:24px;width:204px;height:177px;background:#ecec9a;-webkit-mask:url(/images/grunge/w-home.svg) 0 100%/contain no-repeat}
+#vector{background:#e4e0d6}
+#vector svg{position:absolute;inset:0}
+#vector text{font:900 37px Tektur;font-stretch:100%;letter-spacing:.01em}
+#acid{background:url(/images/acid/field-heart-l.webp) 88% 30%/150% auto}
+#acid .h{position:absolute;left:50%;top:50%;width:430px;height:417px;margin:-205px 0 0 -190px;background:url(/images/acid/heart.webp) 0 0/contain no-repeat}
+#xp{background:url(/images/th/xp-hill.webp) 50% 78%/100% auto;font-family:Tahoma,sans-serif}
+#xp .win{position:absolute;width:330px;height:190px;border:5px solid #0855dd;border-top:0;border-radius:13px 13px 0 0;background:#ece9d8;box-sizing:border-box}
+#xp .tb{position:absolute;left:-5px;right:-5px;top:-4px;height:48px;border-radius:13px 13px 0 0;background:linear-gradient(#3a93ff,#0a5ff0 12%,#0553dd 45%,#0553dd 60%,#0660fa 88%,#0447c0);color:#fff;font:700 25px/47px "Trebuchet MS";text-indent:16px;text-shadow:2px 2px 2px #0f1089}
+#xp .x{position:absolute;right:9px;top:7px;width:34px;height:34px;box-sizing:border-box;border:2px solid #fff;border-radius:6px;background:radial-gradient(circle at 30% 25%,#f0a58c,#d8441c 55%,#b12e0c)}
+#xp .x::before,#xp .x::after{content:"";position:absolute;left:13px;top:4px;width:4px;height:22px;background:#fff;rotate:45deg}#xp .x::after{rotate:-45deg}
+#xp .bar{position:absolute;left:0;right:0;bottom:0;height:56px;background:linear-gradient(#5aa0f4,#2a66de 10%,#245edc 55%,#2158d6 88%,#1941a5)}
+#xp .tr{position:absolute;right:0;bottom:0;height:56px;width:128px;box-sizing:border-box;border-left:2px solid #0a3fa8;background:linear-gradient(#5cc4f8,#1996ea 12%,#1290e6 70%,#0f76c8);box-shadow:inset 3px 0 3px rgba(255,255,255,.35);color:#fff;font:25px/55px Tahoma;text-align:center}
+#xp .st{position:absolute;left:0;bottom:0;height:56px;width:164px;border-radius:0 20px 20px 0;background:linear-gradient(#8fd07f,#3f9c3c 14%,#388f35 60%,#2f7d2d);box-shadow:inset -6px 0 8px rgba(0,0,0,.25),3px 0 6px rgba(0,0,0,.4);font:italic 700 34px/52px "Franklin Gothic Medium","Trebuchet MS";color:#fff;text-align:center;text-shadow:2px 2px 3px rgba(0,0,0,.6)}
+#coquette{background:repeating-linear-gradient(90deg,#fbe4e8 0 44px,#fff7f4 44px 88px)}
+#coquette .card{position:absolute;left:0;right:0;top:44px;height:176px;background:#fffaf6;box-shadow:0 3px 10px rgba(150,60,90,.14)}
+#coquette .card::before,#coquette .card::after{content:"";position:absolute;left:0;right:0;height:18px;background:radial-gradient(circle at 18px 6px,#f3cdd5 3px,#0000 3.6px) 0 0/36px 18px,radial-gradient(circle at 18px 0,#fffaf6 17px,#0000 17.6px) 0 0/36px 18px}
+#coquette .card::after{bottom:-18px}#coquette .card::before{top:-18px;scale:1 -1}
+#coquette .rb{position:absolute;left:0;right:0;top:108px;height:46px;background:linear-gradient(#d7567f,#b8325a 40%,#a0284e 70%,#b8355d)}
+#coquette .rb::after{content:"";position:absolute;left:0;right:0;top:50px;height:9px;background:linear-gradient(#f1a9bd,#e58aa4)}
+#coquette .ov{position:absolute;left:50%;top:50%;width:176px;height:222px;translate:-50% -50%;border-radius:50%;box-sizing:border-box;background:radial-gradient(circle at 42% 30%,#fff,#fdeef0 70%,#f8d9df);border:4px solid #d98ba0;box-shadow:0 0 0 9px #fffaf6,0 0 0 11px #e3a3b4,0 8px 16px rgba(120,30,60,.28);display:grid;place-items:center;font:108px/1 "Pinyon Script";color:#8f2246;padding:4px 20px 0 0}
+#brutal{background:radial-gradient(circle,#d9b900 3px,#0000 3.4px) 0 0/36px 36px,#ffe83d}
+#brutal i{position:absolute;box-sizing:border-box;border:9px solid #000;box-shadow:15px 15px 0 #000}
+#brutal b{position:absolute;left:36px;top:56px;box-sizing:border-box;height:150px;padding:0 34px;border:9px solid #000;background:#ff8adf;box-shadow:15px 15px 0 #000;font:112px/128px "Archivo Black";color:#000}
+#softclub{background:linear-gradient(90deg,rgba(6,38,42,.2),rgba(6,38,42,0)),url(/images/th/sc-home.webp) 92% 32%/190% auto}
+#softclub b{position:absolute;left:34px;bottom:-22px;font:italic 800 220px/1 Archivo;font-stretch:125%;letter-spacing:-.03em;color:rgba(214,240,238,.82)}
+#softclub i{position:absolute;right:54px;top:38px;width:118px;height:74px;background:#1f49c9}
+#softclub u{position:absolute;right:34px;top:20px;width:156px;height:108px;border:3px solid rgba(255,255,255,.75)}
+#deco{background:#0d1013}#deco svg,#destijl svg,#blueprint svg{position:absolute;inset:0}
+#destijl{background:#fff}
+#blueprint{background:linear-gradient(rgba(130,180,230,.13) 2px,#0000 2px) 0 -1px/46px 46px,linear-gradient(90deg,rgba(130,180,230,.13) 2px,#0000 2px) -1px 0/46px 46px,#0b2c52}
+#blueprint text{font:700 25px "Space Mono";fill:#8fe3ff}
+</style>
+<div class="c" id="grunge"><svg width="720" height="276"><clipPath id="cp"><path d="M50 24H670A26 26 0 0 1 696 50V226A26 26 0 0 1 670 252H270A26 26 0 0 1 244 226V87A26 26 0 0 0 218 61H24V50A26 26 0 0 1 50 24Z"/></clipPath><path d="M50 24H670A26 26 0 0 1 696 50V226A26 26 0 0 1 670 252H270A26 26 0 0 1 244 226V87A26 26 0 0 0 218 61H24V50A26 26 0 0 1 50 24Z" fill="#d21c36"/><g clip-path="url(#cp)" fill="#0c0205" id="dots"></g></svg><div class="w"></div></div>
+<div class="c" id="vector"><svg viewBox="0 0 720 276" width="720" height="276"><g fill="none" stroke-width="54.6" id="bars"></g><path d="M0 -14" /><g fill="none" stroke="#fbfaf6" stroke-width="9"><path d="M497 34h24v24M471 60h24v24M445 86h24v24"/></g><g id="words"></g></svg></div>
+<div class="c" id="acid"><div class="h"></div></div>
+<div class="c" id="xp"><div class="win" style="left:118px;top:16px"><div class="tb">MSC Unofficial</div><div class="x"></div></div><div class="win" style="left:156px;top:35px"><div class="tb">MSC Unofficial</div><div class="x"></div></div><div class="win" style="left:194px;top:54px"><div class="tb">MSC Unofficial</div><div class="x"></div></div><div class="win" style="left:232px;top:73px"><div class="tb">MSC Unofficial</div><div class="x"></div></div><div class="win" style="left:270px;top:92px"><div class="tb">MSC Unofficial</div><div class="x"></div></div><div class="win" style="left:308px;top:111px"><div class="tb">MSC Unofficial</div><div class="x"></div></div><div class="win" style="left:346px;top:130px"><div class="tb">MSC Unofficial</div><div class="x"></div></div><div class="bar"></div><div class="tr">9:03</div><div class="st">start</div></div>
+<div class="c" id="coquette"><div class="card"></div><div class="rb"></div><div class="ov">M</div></div>
+<div class="c" id="brutal"><b>GAMES</b><i style="left:622px;top:30px;width:230px;height:92px;background:#4dffa6"></i><i style="left:622px;top:166px;width:230px;height:140px;background:#1f45ff"></i></div>
+<div class="c" id="softclub"><b>msc</b><u></u><i></i></div>
+<div class="c" id="deco"><svg width="720" height="276"><defs><linearGradient id="au" x1="0" y1="0" x2="0" y2="276" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#f6e09a"/><stop offset=".55" stop-color="#d0a53e"/><stop offset="1" stop-color="#a67c22"/></linearGradient></defs><g fill="none" stroke="url(#au)" stroke-width="5"><path d="M298 276A62 62 0 0 1 422 276"/><path d="M232 276A128 128 0 0 1 488 276"/><path d="M220 276A140 140 0 0 1 500 276"/><path d="M422.0 276.0L586.0 276.0"/><path d="M419.9 260.0L549.3 225.3"/><path d="M413.7 245.0L555.7 163.0"/><path d="M403.8 232.2L498.6 137.4"/><path d="M391.0 222.3L473.0 80.3"/><path d="M376.0 216.1L410.7 86.7"/><path d="M360.0 214.0L360.0 50.0"/><path d="M344.0 216.1L309.3 86.7"/><path d="M329.0 222.3L247.0 80.3"/><path d="M316.2 232.2L221.4 137.4"/><path d="M306.3 245.0L164.3 163.0"/><path d="M300.1 260.0L170.7 225.3"/><path d="M298.0 276.0L134.0 276.0"/><path d="M586.0 276.0A60 60 0 0 0 555.7 163.0"/><path d="M555.7 163.0A60 60 0 0 0 473.0 80.3"/><path d="M473.0 80.3A60 60 0 0 0 360.0 50.0"/><path d="M360.0 50.0A60 60 0 0 0 247.0 80.3"/><path d="M247.0 80.3A60 60 0 0 0 164.3 163.0"/><path d="M164.3 163.0A60 60 0 0 0 134.0 276.0"/><path d="M0 252H96M720 252H624"/><path d="M0 240H96M720 240H624"/><path d="M0 60H200M720 60H520"/><path d="M0 48H206M720 48H514"/></g><path d="M316 276A44 44 0 0 1 404 276Z" fill="url(#au)"/><g fill="none" stroke="url(#au)" stroke-width="5"><path d="M78 102l44 44-44 44-44-44zM642 102l44 44-44 44-44-44z"/></g><path d="M78 127l19 19-19 19-19-19zM642 127l19 19-19 19-19-19z" fill="url(#au)"/></svg></div>
+<div class="c" id="destijl"><svg width="720" height="276"><path d="M0 0H262V196H0Z" fill="#df2a1d"/><path d="M500 90H720V276H500Z" fill="#1746a6"/><path d="M262 196H404V276H262Z" fill="#f7cf0f"/><path d="M262 -10V286M500 -10V286M-10 196H500M404 196V286M262 90H730" stroke="#111" stroke-width="17"/></svg></div>
+<div class="c" id="blueprint"><svg width="720" height="276"><g transform="translate(246 10) scale(.94)" fill="#eaf6ff"><path d="M176,112H152a8,8,0,0,1,0-16h24a8,8,0,0,1,0,16ZM104,96H96V88a8,8,0,0,0-16,0v8H72a8,8,0,0,0,0,16h8v8a8,8,0,0,0,16,0v-8h8a8,8,0,0,0,0-16ZM241.48,200.65a36,36,0,0,1-54.94,4.81c-.12-.12-.24-.24-.35-.37L146.48,160h-37L69.81,205.09l-.35.37A36.08,36.08,0,0,1,44,216,36,36,0,0,1,8.56,173.75a.68.68,0,0,1,0-.14L24.93,89.52A59.88,59.88,0,0,1,83.89,40H172a60.08,60.08,0,0,1,59,49.25c0,.06,0,.12,0,.18l16.37,84.17a.68.68,0,0,1,0,.14A35.74,35.74,0,0,1,241.48,200.65ZM172,144a44,44,0,0,0,0-88H83.89A43.9,43.9,0,0,0,40.68,92.37l0,.13L24.3,176.59A20,20,0,0,0,58,194.3l41.92-47.59a8,8,0,0,1,6-2.71Zm59.7,32.59-8.74-45A60,60,0,0,1,172,160h-4.2L198,194.31a20.09,20.09,0,0,0,17.46,5.39,20,20,0,0,0,16.23-23.11Z"/></g><g stroke="#8fe3ff" stroke-width="3" fill="none"><path d="M366 14V262" stroke-dasharray="22 7 5 7"/><path d="M214 130H520" stroke-dasharray="22 7 5 7"/><path d="M253 226V258M480 226V258M253 250H480"/><path d="M267 243l-14 7 14 7M466 243l14 7-14 7"/><path d="M500 47H560M500 213H560M552 47V213"/><path d="M545 61l7-14 7 14M545 199l7 14 7-14"/></g><text x="570" y="139">1:1</text><text x="34" y="52">FIG. 06</text><text x="34" y="84" style="fill:#eaf6ff">GAMES</text></svg></div>
+<div class="c" id="y2k"><canvas width="1440" height="552" style="width:720px;height:276px;display:block"></canvas></div>
+<script>
+/* Y2K Futurism: the page's own liquid metal (fx/y2k.js), drawn still and whole: one shape in the middle instead of two run off the corners */
+fetch('/fx/y2k.js').then(r => r.text()).then(src => {
+  const f = src.slice(src.indexOf('`') + 1, src.lastIndexOf('`'))
+    .replace(/\n {2}blob\(p, [^\n]+/g, '')
+    .replace('vec2 c2 = vec2(asp*.06, .1);', 'blob(p, vec2(1.02,.53), .27, F, G); blob(p, vec2(1.56,.41), .17, F, G); blob(p, vec2(1.94,.6), .095, F, G);')
+    .replace('vec2(asp*.87, .8)', 'vec2(1.3, .5)').replace('clamp((F - 1.)*1.5, 0., 1.)', 'sqrt(1. - 1./F)').replace('n.z)*.8)', 'n.z)*.3)')
+    .replace('if (rd.y < -.012)', 'if (false)').replace(/vec2 dot1[^\n]+\n[^\n]+/, '')
+    .replace('vec2(asp*.13, .63)', 'vec2(.34, .22)').replace('vec2(asp*.7, .15)', 'vec2(2.3, .3)').replace('.046 - .014*fi', '.062 - .02*fi');
+  const c = document.querySelector('#y2k canvas'), gl = c.getContext('webgl', { preserveDrawingBuffer:true, antialias:true }); gl.getExtension('OES_standard_derivatives');
+  const P = gl.createProgram(), sh = (t, x) => { const s = gl.createShader(t); gl.shaderSource(s, x); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s)); gl.attachShader(P, s); };
+  sh(gl.VERTEX_SHADER, 'attribute vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }'); sh(gl.FRAGMENT_SHADER, f); gl.linkProgram(P); gl.useProgram(P);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const a = gl.getAttribLocation(P, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+  gl.viewport(0, 0, c.width, c.height); gl.uniform2f(gl.getUniformLocation(P, 'uRes'), c.width, c.height); gl.uniform1f(gl.getUniformLocation(P, 'uT'), 0); gl.uniform1f(gl.getUniformLocation(P, 'uDark'), 0);
+  gl.drawArrays(gl.TRIANGLES, 0, 3); });
+</script>
+<script>
+/* the plate's print: dots on a 45 degree screen that grow towards the right-hand end */
+const dotsFor=(f)=>{let o='';for(let r=0,y=20;y<262;y+=11,r++)for(let x=20+(r%2)*11;x<706;x+=22){const R=f(x,y);if(R>.6)o+=`<circle cx="${x}" cy="${y}" r="${R.toFixed(2)}"/>`}return o};
+dots.innerHTML=dotsFor((x,y)=>Math.max(0,Math.min(9.6,(x-190+(y-138)*.35)/520*11)));
+const B=[['#e0262b','TIMETABLE','#fbfaf6'],['#141414','CALENDAR','#fbfaf6'],['#fbfaf6','GAMES','#141414'],['#e0262b','','#fbfaf6'],['#141414','','']],t=54;
+bars.innerHTML=B.map((b,i)=>`<path d="M-20 ${115+i*t}H${404+i*t*.4142}l330 -330" stroke="${b[0]}"/>`).join('');
+words.innerHTML=B.map((b,i)=>b[1]?`<text x="30" y="${128.5+i*t}" fill="${b[2]}">${b[1]}</text>`:'').join('');
+</script>
