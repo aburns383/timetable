@@ -97,8 +97,9 @@ function mount(host){
     const pts = series(), n = pts.length - 1;
     const a = view ? view.a : 0, b = view ? view.b : n;
     const i0 = Math.max(0, Math.floor(a)), i1 = Math.min(n, Math.ceil(b));
-    /* each player's line starts at their first game (someone who joined at game 77 starts there), none before it */
-    const first = {}; state.players.forEach(p => { const k = state.rounds.findIndex(r => p.id in r.d); first[p.id] = k < 0 ? Infinity : k + 1; });
+    /* each player's line starts on 4,096 just before their first game (someone who joined at game 77 starts at 76),
+       so that game's climb or drop shows; nothing before it */
+    const first = {}; state.players.forEach(p => { const k = state.rounds.findIndex(r => p.id in r.d); first[p.id] = k < 0 ? Infinity : k; });
     const vis = []; for (let i = i0; i <= i1; i++) state.players.forEach(p => { if (i >= first[p.id]) vis.push(pts[i][p.id]); });
     if (!vis.length) vis.push(MJ_START);
     const at = studio() ? mjScale : v => v;
