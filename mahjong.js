@@ -54,10 +54,10 @@ function mount(host){
   /* Studio draws the sheet as the beta (/beta/) does: standings as bars on the left, the
      awards and graph on the right; the graph's hover replaces the History list */
   const skin = () => document.documentElement.getAttribute('data-skin');
-  const studio = () => ['studio','apple','plain'].includes(skin());
-  const plain = () => skin() === 'plain';
+  /* every theme draws the same sheet (Studio's); each brings only its colours and type */
+  const studio = () => true;
   /* Studio itself (not Apple, which shares its layout): no hint line over Undo and Save, and a History list below the window */
-  const plainStudio = () => ['studio','plain'].includes(skin());   /* Studio, and Plain since it took Studio's layout */
+  const plainStudio = () => true;
 
 
   /* Studio's scale, the same in every view: distance from the start in doublings. 4,096 ± 16, 32, 64 …
@@ -97,7 +97,10 @@ function mount(host){
     const pts = series(), n = pts.length - 1;
     const a = view ? view.a : 0, b = view ? view.b : n;
     const i0 = Math.max(0, Math.floor(a)), i1 = Math.min(n, Math.ceil(b));
-    const vis = []; for (let i = i0; i <= i1; i++) state.players.forEach(p => vis.push(pts[i][p.id]));
+    /* each player's line starts at their first game (someone who joined at game 77 starts there), none before it */
+    const first = {}; state.players.forEach(p => { const k = state.rounds.findIndex(r => p.id in r.d); first[p.id] = k < 0 ? Infinity : k + 1; });
+    const vis = []; for (let i = i0; i <= i1; i++) state.players.forEach(p => { if (i >= first[p.id]) vis.push(pts[i][p.id]); });
+    if (!vis.length) vis.push(MJ_START);
     const at = studio() ? mjScale : v => v;
     let lo = Math.min(...vis.map(at)), hi = Math.max(...vis.map(at)); if (lo === hi){ lo -= studio() ? 1 : 100; hi += studio() ? 1 : 100; }
     const pad = (hi - lo) * 0.06; lo -= pad; hi += pad;
@@ -124,10 +127,12 @@ function mount(host){
       (game && !hiSoft ? '<rect class="mjgpin" x="'+(x(hiAt - .5)).toFixed(1)+'" width="'+(x(hiAt + .5) - x(hiAt - .5)).toFixed(1)+'" y="'+GT+'" height="'+(GH-GB-GT)+'"/>' : '') +
       (tAt != null ? '<line class="mjghov" x1="'+x(tAt).toFixed(1)+'" x2="'+x(tAt).toFixed(1)+'" y1="'+GT+'" y2="'+(GH-GB)+'"/>' : '') +
       state.players.slice().sort((p, q) => (pick && p.id in pick) - (pick && q.id in pick)).map(p => { const c = color(p.id), seg = [], dim = pick && !(p.id in pick);
-        for (let i = from; i <= to; i++) seg.push(x(i).toFixed(1)+','+y(pts[i][p.id]).toFixed(1));
+        if (first[p.id] > to) return '';
+        for (let i = Math.max(from, first[p.id]); i <= to; i++) seg.push(x(i).toFixed(1)+','+y(pts[i][p.id]).toFixed(1));
         let g = '<polyline fill="none" stroke="'+c+'" stroke-width="'+(pick && !dim ? 3.5 : 2.5)+'"'+(dim ? ' opacity=".22"' : '')+' stroke-linejoin="round" stroke-linecap="round" points="'+seg.join(' ')+'"/>';
+        if (seg.length === 1){ const [cx, cy] = seg[0].split(','); g += '<circle cx="'+cx+'" cy="'+cy+'" r="3.5" fill="'+c+'"'+(dim ? ' opacity=".22"' : '')+'/>'; }   /* one game so far: a dot */
         if (game && p.id in game && hiAt >= i0 && hiAt <= i1) g += '<circle cx="'+x(hiAt).toFixed(1)+'" cy="'+y(pts[hiAt][p.id]).toFixed(1)+'" r="5" fill="'+c+'" stroke="var(--st-paper,#fff)" stroke-width="2"/>';
-        if (dots && !dim) for (let i = i0; i <= i1; i++) g += '<circle class="mjgpt" cx="'+x(i).toFixed(1)+'" cy="'+y(pts[i][p.id]).toFixed(1)+'" r="3.5" fill="'+c+'"/>';
+        if (dots && !dim) for (let i = Math.max(i0, first[p.id]); i <= i1; i++) g += '<circle class="mjgpt" cx="'+x(i).toFixed(1)+'" cy="'+y(pts[i][p.id]).toFixed(1)+'" r="3.5" fill="'+c+'"/>';
         return g; }).join('') + '</g>';
     svg.innerHTML = s;
     const all = $('mjgall'); if (all) all.hidden = !view;
@@ -356,7 +361,7 @@ function mount(host){
     const rows = st.map(p => { const rank = 1 + st.filter(q => q.pts > p.pts).length;
       return '<div class="mjsrow" data-id="'+p.id+'" style="--c:'+color(p.id)+'"><i class="mjfill" style="width:'+fill(p.pts).toFixed(1)+'%"></i>' +
         '<span class="mjrk">'+rank+'</span><span class="mjnm">'+esc(p.name)+'</span>' +
-        '<b class="mjpts">'+(plain() && last && last.d[p.id] ? '<small class="mjlast '+(last.d[p.id] > 0 ? 'mjup' : 'mjdown')+'">'+signed(last.d[p.id])+'</small> ' : '')+fmt(p.pts)+'</b>' +
+        '<b class="mjpts">'+fmt(p.pts)+'</b>' +
         '<span class="mjbox"><input type="number" step="1" data-id="'+p.id+'" placeholder="+ / −" aria-label="'+esc(p.name)+'’s points this game"></span></div>'; }).join('');
     return (err ? '<p class="how mjerr">' + esc(err) + '</p>' : '') + '<div class="mjs' + (plainStudio() ? ' mjs2' : '') + '">' +
       '<section class="mjscol">' + (plainStudio() ? '' : '<h3 class="mjsh">Standings</h3>') +
