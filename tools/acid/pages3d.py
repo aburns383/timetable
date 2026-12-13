@@ -1,13 +1,13 @@
 """Acid Graphix's chrome for the poster pages (tools/acid/pages.css), in the same studio and with the same helpers as
 tools/acid/render.py (its first half is run from here). Offline only.
 
-  broken   a chain let in from both sides and snapped in the middle, one link opened and falling (Free periods)
-  stem     a straight thorny stem, its needle at the right (Revision: a subject's line, as long as its time this week)
+  broken   (not used since 13 December 2026) a chain let in from both sides and snapped in the middle, one link opened and falling (Free periods)
+  stem     (not used since 13 December 2026) a straight thorny stem, its needle at the right (Revision: a subject's line, as long as its time this week)
   books    a pile of books going soft at the edges, dripping (Resources)
   lens     a magnifying glass, nothing in its ring (Student finder)
   tile     a mahjong tile, the one circle sunk into it (Mahjong)
   mercury  a thread of mercury right across, with drips (Notes)
-  thread   the same without drips (Timetable: recess and lunch)
+  thread   (not used since 13 December 2026) the same without drips (Timetable: recess and lunch)
   ringa..ringd   four uneven rings, as if poured (Theme finder: a theme seen through each)
 
 usage: "C:/Program Files/Blender Foundation/Blender 4.2/blender.exe" -b --factory-startup -P tools/acid/pages3d.py -- \

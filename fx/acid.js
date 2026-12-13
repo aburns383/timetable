@@ -86,7 +86,7 @@ const SWIRL = { gap:.62, size:.24, turn:14, periods:[46, 74], second:.3, ease:10
 const GLINT = { strength:.72, dark:.5, lobe:40, period:43, share:.34, grain:1.5, band:.6, bandLen:1.5, bandPeriod:52 };
 /* the objects' moves */
 const MOVE = {
-  beat:  { period:1.45, first:.8, lub:[0, .11, .24, 1], dub:[.27, .09, .26, .55] },      // a bump each: start, rise, fall, how far
+  beat:  { grow:[.075, .05], period:1.45, first:.8, lub:[0, .11, .24, 1], dub:[.27, .09, .26, .55] },      // a bump each: start, rise, fall, how far
   swing: { period:5.6 },                                                                   // a slow pendulum, as far as the frames go (render.py SWING)
   spin:  { turn:11, ease:4 },                                                              // a turn every 11 s
   twist: { turn:40, ease:6 }                                                               // the vine's stem, a turn about itself every 40 s
@@ -311,10 +311,10 @@ const bump = (u, b) => { const x = u - b[0]; if (x <= 0 || x >= b[1] + b[2]) ret
 /* how far round a turning thing has got at time T, starting from rest and reaching its speed over `ease` seconds */
 const turned = (T, deg, secs, ease) => { const w = deg / secs; return w * (T < ease ? T * T / (2 * ease) : T - ease / 2); };
 /* a canvas in a margin, carried: put (x, y) pixels from its place and tipped `deg` about a point of its own */
-function carry(cv, x, y, deg, last){
-  const key = Math.round(x * 20) + ':' + Math.round(y * 20) + ':' + Math.round((deg || 0) * 200);
+function carry(cv, x, y, deg, last, gx, gy){
+  const key = Math.round(x * 20) + ':' + Math.round(y * 20) + ':' + Math.round((deg || 0) * 200) + (gx ? ':' + Math.round(gx * 4000) : '');
   if (key === last) return last;
-  cv.style.transform = key === '0:0:0' ? '' : 'translate3d(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px,0)' + (deg ? ' rotate(' + deg.toFixed(3) + 'deg)' : '');
+  cv.style.transform = key === '0:0:0' ? '' : 'translate3d(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px,0)' + (deg ? ' rotate(' + deg.toFixed(3) + 'deg)' : '') + (gx ? ' scale(' + (1 + gx).toFixed(4) + ',' + (1 + gy).toFixed(4) + ')' : '');
   return key;
 }
 
@@ -440,7 +440,10 @@ function makeObject(){
       if (f.sway) dx += f.sway[1] * place.ih * Math.sin(w * T / f.sway[0] + 1.3) * smooth(0, f.sway[0] / 2, T);
       if (f.rock) deg = f.rock[1] * Math.sin(w * T / f.rock[0]) * smooth(0, f.rock[0] / 2, T);
     }
-    lastAt = carry(cv, dx, dy, deg, lastAt);
+    /* a beat carries the whole heart out with it, wider than it is tall: the frames' own bulge is too small to see across a room */
+    const m = pack && MOVE[pack.head.kind]; let gx = 0, gy = 0;
+    if (m && m.grow && T >= m.first){ const u = (T - m.first) % m.period, s = Math.min(1, bump(u, m.lub) + bump(u, m.dub)); gx = m.grow[0] * s; gy = m.grow[1] * s; }
+    lastAt = carry(cv, dx, dy, deg, lastAt, gx, gy);
   }
   async function start(){
     const s = still(); if (!s || s.name === name) return;

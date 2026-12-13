@@ -7580,4 +7580,22 @@ One signature object a card, few parts, a word only where lettering is the theme
 The greeting also lost the tail of its g in several themes: `.hubid h1` is now `overflow:clip visible` (sideways only, so a long
 greeting still ends in dots), with `overflow:hidden` before it for browsers that do not know it.
 
-- Next free stamp: `20261214o` / v174.
+### 8.274 Vectorheart's highlight; Acid Graphix tidied (13 December 2026, stamp `20261214o`, v174)
+
+**Vectorheart.** The owner: "needs a better highlight colour/system because it doesn't work white on white". The red hover on Home
+never applied (the bars' own `:nth-child(n of :not([hidden]))` colours are more specific), and red or ink is what most things are
+already. There is one highlight now, `--vh-hi` / `--vh-on-hi` (cyan, both modes), **used for nothing else**: the pointer, the keyboard
+and selected text, on every page. On Home three chevrons follow the name as well. A new hover on a bar needs `:nth-child(n ...)` to win.
+A lesson too short for its lines drops the last one whole instead of cutting it through (`TI .lesson`, column wrap).
+
+**Acid Graphix.** The owner: "the composition and general polish is very off".
+- Home: everything but the heart is one column (`--col`), the poll included, so nothing crosses the heart; `--pl` is the room the poll takes.
+- The hover is a square slab from rule to rule (the rounded one "conflicts with the rectangular outline"), in every ruled list.
+- The heart's beat carries the whole canvas out 7.5% by 5% (`MOVE.beat.grow` in fx/acid.js) on top of the frames' own bulge.
+- Timetable: one window (`.wrap::before`), at most 1320px, the name as wide as it and standing on its top edge; now and next are its
+  head. `.topbar` and `.brand` are `display:contents` there, and every child has its row. Free periods is in a window too.
+- "The thorns for frees also looks terrible, remove it": could mean three things, so all three went: the chrome thread at recess and
+  lunch, the broken chain over Free periods, the thorny stems on Revision (now a heavy stretch of the subject's own rule). Their five
+  pictures are deleted; `tools/acid/pages3d.py` can still make them.
+
+- Next free stamp: `20261214p` / v175.

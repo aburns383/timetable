@@ -35,6 +35,7 @@
    ══════════════════════════════════════════════════════════════════ */
 [data-skin="vector"]{
   --vh-red:#e0262b; --vh-ink:#141414; --vh-paper:#fbfaf6; --vh-grey:#cdc8bc; --vh-on-red:#ffffff; --vh-on-ink:#fbfaf6;
+  --vh-hi:#14b4ea; --vh-on-hi:#141414;      /* the highlight: what the pointer, the keyboard or a text selection is on, and nothing else, so it shows on any bar */
   --bg:#e4e0d6; --bg-img:none;
   --panel:#fbfaf6; --panel-2:#efece4; --line:#c9c4b8;
   --text:#141414; --muted:#57534a; --accent:#cc1d24; --accent-ink:#ffffff;
@@ -60,7 +61,7 @@
   --vh-ux:.707; --vh-uy:-.707;             /* the way up the page's bars (each page's own: the ground block below) */
 }
 [data-skin="vector"][data-mode="dark"]{
-  --vh-red:#ff6b1c; --vh-ink:#f2ecdf; --vh-paper:#0a1031; --vh-grey:#2a44a6; --vh-on-red:#0a1031; --vh-on-ink:#0a1031;
+  --vh-red:#ff6b1c; --vh-ink:#f2ecdf; --vh-paper:#0a1031; --vh-grey:#2a44a6; --vh-on-red:#0a1031; --vh-on-ink:#0a1031; --vh-hi:#62e2ff; --vh-on-hi:#0a1031;
   --bg:#142062;
   --panel:#0a1031; --panel-2:#121b48; --line:#2d3c7e;
   --text:#f2ecdf; --muted:#a6afd4; --accent:#ff7a2e; --accent-ink:#0a1031;
@@ -69,7 +70,7 @@
   --vh-chevl:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 12'%3E%3Cpath fill='%23ff6b1c' transform='matrix(-1 0 0 1 30 0)' d='M0 0h3.6l6 6-6 6H0l6-6zM10 0h3.6l6 6-6 6H10l6-6zM20 0h3.6l6 6-6 6H20l6-6z'/%3E%3C/svg%3E");
 }
 [data-skin="vector"] body{line-height:1.5;counter-reset:vhsec}
-[data-skin="vector"] ::selection{background:var(--vh-red);color:var(--vh-on-red)}
+[data-skin="vector"] ::selection{background:var(--vh-hi);color:var(--vh-on-hi)}
 
 /* ── the ground: a picture in each margin, 2000 of its units wide and tall, drawn at the window's height for 1000 of them
       (no more than 1300px, so a tall window doesn't blow it up), anchored to the window's edge and its foot, and cut off
@@ -144,7 +145,7 @@ html.zen[data-skin="vector"] body::before,html.zen[data-skin="vector"] body::aft
 [data-skin="vector"] :is(.eyebrow,.sitename)::before{content:"";flex:none;width:34px;height:14px;background:var(--vh-red);
   -webkit-mask:var(--vh-chev) center/20px 8px no-repeat,linear-gradient(#000,#000);-webkit-mask-composite:xor;
   mask:var(--vh-chev) center/20px 8px no-repeat,linear-gradient(#000,#000);mask-composite:exclude}
-[data-skin="vector"] .sitename:hover{color:var(--accent)}
+[data-skin="vector"] .sitename:hover{background:var(--vh-hi);color:var(--vh-on-hi);box-shadow:0 0 0 4px var(--vh-hi)}
 [data-skin="vector"] :is(.brand h1,.hubid h1,.pagehead h1){font-family:var(--font-display);font-weight:800;letter-spacing:.015em;line-height:1.02;text-transform:uppercase}
 [data-skin="vector"] .pagehead h1{font-size:clamp(1.75rem,4.4vw,2.75rem)}
 [data-skin="vector"] .hubid h1{font-size:clamp(1.5rem,5.4cqi,2.5rem)}
@@ -160,8 +161,9 @@ html.zen[data-skin="vector"] body::before,html.zen[data-skin="vector"] body::aft
 [data-skin="vector"] .nowcard + .nowcard{background:var(--vh-ink);color:var(--vh-on-ink)}
 [data-skin="vector"] .nowcard + .nowcard :is(.lbl,.meta,.count,.subj){color:var(--vh-on-ink)}
 [data-skin="vector"] .nowcard + .nowcard .lbl::after{background:var(--vh-red)}
-[data-skin="vector"] a.nowcard:hover{box-shadow:inset 0 0 0 3px var(--vh-ink)}
-[data-skin="vector"] .nowcard + a.nowcard:hover{box-shadow:inset 0 0 0 3px var(--vh-red)}
+[data-skin="vector"] a.nowcard:is(:hover,:focus-visible),[data-skin="vector"] .nowcard + a.nowcard:is(:hover,:focus-visible){background:var(--vh-hi);color:var(--vh-on-hi);outline:0}
+[data-skin="vector"] a.nowcard:is(:hover,:focus-visible) :is(.lbl,.meta,.count,.subj){color:var(--vh-on-hi)}
+[data-skin="vector"] a.nowcard:is(:hover,:focus-visible) .lbl::after{background:currentColor}
 /* the progress bar: a hatch of 45 degree strokes filling a flat track */
 [data-skin="vector"] .prog{height:8px;border-radius:0;background:color-mix(in srgb,currentColor 22%,transparent)}
 [data-skin="vector"] .prog i{border-radius:0;background:repeating-linear-gradient(-45deg,currentColor 0 3px,transparent 3px 6px)}
@@ -193,12 +195,12 @@ html.zen[data-skin="vector"] body::before,html.zen[data-skin="vector"] body::aft
 :root[data-skin="vector"] :is(.qtile,.gamecard,.subjcard,.tday,.lbbcard,.tfcard){position:relative;background:var(--panel);border:0;border-radius:0;
   box-shadow:5px 5px 0 -1.5px var(--bg),5px 5px 0 0 var(--vh-echo);clip-path:polygon(0 0,100% 0,100% 5px,calc(100% + 5px) 5px,calc(100% + 5px) calc(100% + 5px),17px calc(100% + 5px),0 calc(100% - 12px));
   transition:none;counter-increment:vhtile}
-:root[data-skin="vector"] :is(.qtile,.gamecard,.subjcard,.tday,.lbbcard,.tfcard):hover{transform:none;background:var(--vh-ink);color:var(--vh-on-ink);--vh-echo:var(--vh-red)}
-:root[data-skin="vector"] :is(.qtile,.gamecard,.subjcard,.tday,.lbbcard):hover :is(.tname,h2,h3,p,small,.tdname,.tdstat,.sub,.gsub,.lbbt,.w,.v,i){color:var(--vh-on-ink)}
-:root[data-skin="vector"] :is(.qtile,.gamecard,.subjcard):focus-visible{outline:3px solid var(--vh-red);outline-offset:-6px}
+:root[data-skin="vector"] :is(.qtile,.gamecard,.subjcard,.tday,.lbbcard,.tfcard):hover{transform:none;background:var(--vh-hi);color:var(--vh-on-hi);--vh-echo:var(--vh-ink)}
+:root[data-skin="vector"] :is(.qtile,.gamecard,.subjcard,.tday,.lbbcard):hover :is(.tname,.ico,h2,h3,p,small,.tdname,.tdstat,.sub,.gsub,.lbbt,.w,.v,i){color:var(--vh-on-hi)}
+:root[data-skin="vector"] :is(.qtile,.gamecard,.subjcard):focus-visible{outline:4px solid var(--vh-hi);outline-offset:-4px}
 :root[data-skin="vector"] :is(.qtile,.gamecard,.subjcard)::before{content:counter(vhtile,decimal-leading-zero);position:absolute;top:9px;right:11px;z-index:1;
   font:600 .5625rem/1 var(--font-display);letter-spacing:.14em;color:var(--muted);pointer-events:none}
-:root[data-skin="vector"] :is(.qtile,.gamecard,.subjcard):hover::before{content:"";top:10px;right:10px;width:30px;height:11px;background:var(--vh-chevr) center/contain no-repeat}
+:root[data-skin="vector"] :is(.qtile,.gamecard,.subjcard):hover::before{content:"";top:10px;right:10px;width:30px;height:11px;background:var(--vh-on-hi);-webkit-mask:var(--vh-chev) center/contain no-repeat;mask:var(--vh-chev) center/contain no-repeat}
 :root[data-skin="vector"] :is(.qtile:has(.tilepill),.gamecard:has(.tag,.newbanner))::before{display:none}
 [data-skin="vector"] .qtiles{gap:10px}
 [data-skin="vector"] .qtile .tname{font:700 .875rem/1.15 var(--font-display);letter-spacing:.06em;text-transform:uppercase}
@@ -235,10 +237,10 @@ html.zen[data-skin="vector"] body::before,html.zen[data-skin="vector"] body::aft
 [data-skin="vector"] .pchip::before{width:14px;height:8px;border-radius:0;background:var(--vh-red);box-shadow:none;animation:none;
   -webkit-mask:var(--vh-chev) left center/auto 100% no-repeat;mask:var(--vh-chev) left center/auto 100% no-repeat}
 [data-skin="vector"] .pminbtn{border-radius:0;border:1.5px solid color-mix(in srgb,var(--vh-on-ink) 55%,transparent);background:none;color:var(--vh-on-ink)}
-[data-skin="vector"] .pminbtn:hover{background:var(--vh-red);color:var(--vh-on-red);border-color:var(--vh-red)}
+[data-skin="vector"] .pminbtn:hover{background:var(--vh-hi);color:var(--vh-on-hi);border-color:var(--vh-hi)}
 [data-skin="vector"] .ptabs{border-radius:0;padding:0;gap:0;background:none;border:1.5px solid color-mix(in srgb,var(--vh-on-ink) 55%,transparent)}
 [data-skin="vector"] .ptab{border-radius:0;color:var(--vh-on-ink);font-family:var(--font-display);letter-spacing:.12em;text-transform:uppercase;font-size:.6875rem}
-[data-skin="vector"] .ptab:hover{color:var(--vh-on-ink);background:color-mix(in srgb,var(--vh-on-ink) 16%,transparent)}
+[data-skin="vector"] .ptab:hover{color:var(--vh-on-hi);background:var(--vh-hi)}
 [data-skin="vector"] .ptab[aria-selected="true"]{background:var(--vh-red);color:var(--vh-on-red);box-shadow:none}
 [data-skin="vector"] .pnew{border-radius:0;background:var(--vh-on-ink);color:var(--vh-ink);font-family:var(--font-display);letter-spacing:.1em;text-transform:uppercase}
 [data-skin="vector"] .pq{font-family:var(--font-display);font-weight:800;text-transform:uppercase;letter-spacing:.01em;font-size:clamp(1.5rem,3.6vw,2.375rem);line-height:1.05}
@@ -257,24 +259,24 @@ html.zen[data-skin="vector"] body::before,html.zen[data-skin="vector"] body::aft
   background-position:right bottom;background-size:var(--vh-ch) var(--vh-ch);background-repeat:no-repeat;
   clip-path:polygon(0 0,100% 0,100% calc(100% - var(--vh-ch)),calc(100% - var(--vh-ch)) 100%,0 100%);font-weight:600;transition:none}
 :root[data-skin="vector"] :is(.btn,.popt,.lbopen,.arrowbtn,.arrowbtn2,.shelfbtn,.modes button,.dayswitch button,.fyears button,.fweeks button,.fyear,
-  .yeartab,.diffpill,.gwdiff,.glbtab,.tmode,.mjcp):not(.gateskip):hover{background-color:var(--vh-ink);color:var(--vh-on-ink)}
+  .yeartab,.diffpill,.gwdiff,.glbtab,.tmode,.mjcp):not(.gateskip):hover{--vh-bd:var(--vh-on-hi);background-color:var(--vh-hi);color:var(--vh-on-hi)}
 /* under the pointer a button with words on it becomes a solid tag pointed like an arrow (its ends lose only the corners'
    few pixels, never the words) */
 :root[data-skin="vector"] :is(.btn,.popt,.lbopen,.yeartab,.tmode):not(.icon,.gateskip):hover{background-image:none;clip-path:polygon(0 0,calc(100% - 9px) 0,100% 50%,calc(100% - 9px) 100%,0 100%)}
 :root[data-skin="vector"] :is(.yeartab,.diffpill,.gwdiff,.glbtab,.tmode,.mjcp):not(.gateskip)[aria-pressed="true"],
 :root[data-skin="vector"] :is(.btn.primary,.popt[aria-checked="true"]):not(.gateskip,.icon){--vh-bd:var(--vh-red);background-color:var(--vh-red);color:var(--vh-on-red)}
-:root[data-skin="vector"] :is(.btn.primary,.popt[aria-checked="true"]):not(.gateskip,.icon):hover{--vh-bd:var(--vh-ink);background-color:var(--vh-ink);color:var(--vh-on-ink)}
+:root[data-skin="vector"] :is(.btn.primary,.popt[aria-checked="true"]):not(.gateskip,.icon):hover{--vh-bd:var(--vh-hi);background-color:var(--vh-hi);color:var(--vh-on-hi)}
 :root[data-skin="vector"] :is(.modes button,.dayswitch button,.fyears button,.fweeks button,.fyear):not(.gateskip)[aria-pressed="true"]{background-color:var(--vh-ink);color:var(--vh-on-ink)}
-:root[data-skin="vector"] :is(.btn,.popt,.lbopen,.arrowbtn,.arrowbtn2,.shelfbtn,.modes button,.dayswitch button,.yeartab,.tmode):focus-visible{outline:2px solid var(--vh-red);outline-offset:-6px}
+:root[data-skin="vector"] :is(.btn,.popt,.lbopen,.arrowbtn,.arrowbtn2,.shelfbtn,.modes button,.dayswitch button,.yeartab,.tmode):focus-visible{outline:3px solid var(--vh-hi);outline-offset:-4px}
 :root[data-skin="vector"] .btn:active{transform:translateY(1px)}
 :root[data-skin="vector"] .btn.danger{color:var(--accent)}
-:root[data-skin="vector"] .btn.danger:hover{color:var(--vh-on-ink)}
+:root[data-skin="vector"] .btn.danger:hover{color:var(--vh-on-hi)}
 :root[data-skin="vector"] :is(.fnew textarea,.freplybox textarea,.emailrow,.gatepass,.idrow,.pad,.pin){border-radius:0;border:2px solid var(--vh-ink);background-color:var(--panel)}
-:root[data-skin="vector"] :is(.fnew textarea,.freplybox textarea,.gatepass,.pad,.pin):focus{outline:0;border-color:var(--vh-ink);box-shadow:inset 0 -4px 0 var(--vh-red)}
+:root[data-skin="vector"] :is(.fnew textarea,.freplybox textarea,.gatepass,.pad,.pin):focus{outline:0;border-color:var(--vh-ink);box-shadow:inset 0 -5px 0 var(--vh-hi)}
 :root[data-skin="vector"] .idrow{border-width:2px;opacity:1}
 /* every other field: the same edge, and the red foot while it is being written in */
 :root[data-skin="vector"] :is(input:not([type="checkbox"],[type="radio"],[type="range"],[type="color"],[type="file"],.idrow input,.emailrow input,.gatepass),select,textarea):not(.bare){border:2px solid var(--vh-ink);border-radius:0;background-color:var(--panel);color:var(--text)}
-:root[data-skin="vector"] :is(input:not([type="checkbox"],[type="radio"],[type="range"],[type="color"],[type="file"],.idrow input,.emailrow input),select,textarea):not(.bare):focus{outline:0;box-shadow:inset 0 -4px 0 var(--vh-red)}
+:root[data-skin="vector"] :is(input:not([type="checkbox"],[type="radio"],[type="range"],[type="color"],[type="file"],.idrow input,.emailrow input),select,textarea):not(.bare):focus{outline:0;box-shadow:inset 0 -5px 0 var(--vh-hi)}
 :root[data-skin="vector"] :is(input[type="checkbox"],input[type="radio"]){accent-color:var(--vh-red)}
 :root[data-skin="vector"] .fpost{background:var(--panel);border:0;border-radius:0;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%)}
 :root[data-skin="vector"] .fpost.freply{background:var(--panel-2);box-shadow:inset 4px 0 0 var(--vh-ink)}
@@ -293,13 +295,13 @@ html.zen[data-skin="vector"] body::before,html.zen[data-skin="vector"] body::aft
 :root[data-skin="vector"] :is(.dlg-h h2,.newshead h2)::after{content:"";display:inline-block;width:26px;height:10px;margin-left:12px;vertical-align:.08em;background:var(--vh-red);
   -webkit-mask:var(--vh-chev) center/contain no-repeat;mask:var(--vh-chev) center/contain no-repeat}
 :root[data-skin="vector"] :is(.dlg-h,.newshead) .btn{--vh-bd:var(--vh-on-ink);background-color:transparent;color:var(--vh-on-ink)}
-:root[data-skin="vector"] :is(.dlg-h,.newshead) .btn:hover{--vh-bd:var(--vh-red);background-color:var(--vh-red);color:var(--vh-on-red)}
+:root[data-skin="vector"] :is(.dlg-h,.newshead) .btn:hover{--vh-bd:var(--vh-hi);background-color:var(--vh-hi);color:var(--vh-on-hi)}
 :root[data-skin="vector"] .dlg-f{border-top:2px solid var(--vh-ink)}
 /* the Theme finder's preview has its own head: the same strip */
 :root[data-skin="vector"] .tfpvhead{background:var(--vh-ink);color:var(--vh-on-ink);border-bottom:0}
 :root[data-skin="vector"] .tfpvhead :is(h2,.tfpvcount){color:var(--vh-on-ink)}
 :root[data-skin="vector"] .tfpvhead .btn{--vh-bd:var(--vh-on-ink);background-color:transparent;color:var(--vh-on-ink)}
-:root[data-skin="vector"] .tfpvhead .btn:hover{--vh-bd:var(--vh-red);background-color:var(--vh-red);color:var(--vh-on-red)}
+:root[data-skin="vector"] .tfpvhead .btn:hover{--vh-bd:var(--vh-hi);background-color:var(--vh-hi);color:var(--vh-on-hi)}
 :root[data-skin="vector"] .tfprev{border:0;border-radius:0;box-shadow:10px 10px 0 var(--vh-red)}
 :root[data-skin="vector"] :is(.field>label,.tbhead span,.ttday b,.adv>summary){font-family:var(--font-display);letter-spacing:.14em;text-transform:uppercase;color:var(--text);font-size:.6875rem;font-weight:700}
 :root[data-skin="vector"] :is(.skinbtn,.rxpick,.origtile,.origtile i){border-radius:0}
@@ -324,11 +326,12 @@ html.zen[data-skin="vector"] body::before,html.zen[data-skin="vector"] body::aft
   background:linear-gradient(to top left,transparent 50%,var(--vh-red) calc(50% + .5px)) right 0 top 0 / 14px 100% no-repeat,linear-gradient(var(--vh-red),var(--vh-red)) 0 0 / calc(100% - 14px) 100% no-repeat;
   padding:3px 22px 3px 7px}
 [data-skin="vector"] :is(.dayhead.today,.dayhead.focus) .rule{height:4px;background:var(--vh-red);margin-top:4px}
-[data-skin="vector"] .dayhead:hover .dow{color:var(--accent)}
-[data-skin="vector"] :is(.dayhead.today,.dayhead.focus):hover .dow{color:var(--vh-on-red)}
+[data-skin="vector"] .dayhead:hover .dow{background:var(--vh-hi);color:var(--vh-on-hi)}
+[data-skin="vector"] :is(.dayhead.today,.dayhead.focus):hover .dow{color:var(--vh-on-hi)}
 [data-skin="vector"] .lesson{border:0;border-left:var(--card-accent) solid var(--c,var(--accent));border-radius:0;box-shadow:none;background:color-mix(in srgb,var(--c) var(--tint),var(--panel));
   clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%)}
-[data-skin="vector"] .lesson:hover{box-shadow:inset 0 0 0 2px var(--vh-ink)}
+[data-skin="vector"] .lesson:hover{background:var(--vh-hi);color:var(--vh-on-hi)}
+[data-skin="vector"] .lesson:hover :is(.s,.t,.tm){color:var(--vh-on-hi);opacity:1}
 [data-skin="vector"] .lesson .s{font-family:var(--font-display);font-weight:700;letter-spacing:.01em;font-size:.875rem}
 [data-skin="vector"] .lesson .r{display:block;width:fit-content;max-width:100%;margin:2px 0 1px;padding:1px 4px 0;background:var(--vh-ink);color:var(--vh-on-ink);opacity:1;
   font-weight:600;letter-spacing:.08em;line-height:1.2}
@@ -365,7 +368,7 @@ html[data-contrast="high"][data-skin="vector"] .lesson{box-shadow:inset 0 0 0 2p
 [data-skin="vector"] .fpp[aria-pressed="true"]{border-color:var(--vh-ink);background:color-mix(in srgb,var(--vh-red) 14%,var(--panel))}
 [data-skin="vector"] .fpp[aria-pressed="true"] .t{color:var(--text)}
 [data-skin="vector"][data-pg="calendar"] .day{border:0;background:var(--panel)}
-[data-skin="vector"][data-pg="calendar"] .day:hover{background:var(--panel);box-shadow:inset 0 0 0 2px var(--vh-ink)}
+[data-skin="vector"][data-pg="calendar"] .day:hover{background:var(--vh-hi);box-shadow:none}
 [data-skin="vector"][data-pg="calendar"] .day.out{opacity:.5}
 [data-skin="vector"][data-pg="calendar"] .day.today{box-shadow:inset 0 0 0 3px var(--vh-ink)}
 [data-skin="vector"][data-pg="calendar"] .day.today .dnum{display:inline-block;width:fit-content;color:var(--vh-on-red);background:var(--vh-red);padding:0 5px}
@@ -446,9 +449,11 @@ html.vh-wipe::view-transition-old(root),html.vh-wipe::view-transition-new(root){
 :root[data-skin="vector"][data-pg="home"]:not(.zen,:has(body.pollfocus)) .qtile .ico{color:inherit!important;font-size:1rem}
 :root[data-skin="vector"][data-pg="home"]:not(.zen,:has(body.pollfocus)) .qtile .ico .ph{width:calc(var(--p) * .46);height:calc(var(--p) * .46)}
 :root[data-skin="vector"][data-pg="home"]:not(.zen,:has(body.pollfocus)) .qtile .tname{font:800 clamp(1.0625rem,calc(var(--p) * .47),2.125rem)/1 var(--font-display);letter-spacing:.005em;text-transform:uppercase;white-space:nowrap;color:inherit!important}
-:root[data-skin="vector"][data-pg="home"]:not(.zen,:has(body.pollfocus)) .qtile:hover{--bar:var(--vh-red);--on:var(--vh-on-red)}
-:root[data-skin="vector"][data-pg="home"]:not(.zen,:has(body.pollfocus)) .qtile:nth-child(3 of :not([hidden])):hover,:root[data-skin="vector"][data-pg="home"]:not(.zen,:has(body.pollfocus)) .qtile:nth-child(7 of :not([hidden])):hover{--bar:var(--vh-ink);--on:var(--vh-on-ink)}
-:root[data-skin="vector"][data-pg="home"]:not(.zen,:has(body.pollfocus)) .qtile:focus-visible{outline:3px solid var(--vh-red);outline-offset:-5px}
+/* under the pointer (or the keyboard) a bar turns the highlight colour from end to end and three chevrons follow its name.
+   (As specific as the bars' own colours above: a plain :hover lost to them, and most bars did nothing.) */
+:root[data-skin="vector"][data-pg="home"]:not(.zen,:has(body.pollfocus)) .qtile:nth-child(n of :not([hidden])):is(:hover,:focus-visible){--bar:var(--vh-hi);--on:var(--vh-on-hi);outline:0}
+:root[data-skin="vector"][data-pg="home"]:not(.zen,:has(body.pollfocus)) .qtile:nth-child(n of :not([hidden])):is(:hover,:focus-visible)::before{content:""!important;position:static;order:9;flex:none;width:calc(var(--p) * .75);height:calc(var(--p) * .3);background:var(--on);-webkit-mask:var(--vh-chev) center/contain no-repeat;mask:var(--vh-chev) center/contain no-repeat}
+:root[data-skin="vector"][data-pg="home"]:not(.zen,:has(body.pollfocus)) .hubnow:has(a.nowcard:is(:hover,:focus-visible)){--bar:var(--vh-hi);--on:var(--vh-on-hi)}
 :root[data-skin="vector"][data-pg="home"]:not(.zen,:has(body.pollfocus)) .tilepill{position:static;margin:0}
 /* your class: the heavy one */
 :root[data-skin="vector"][data-pg="home"]:not(.zen,:has(body.pollfocus)) .hubnow{--i:-1;--h:calc(var(--p) * 1.62);--bar:var(--vh-red);--on:var(--vh-on-red);grid-area:now;gap:0}
@@ -470,8 +475,8 @@ html.vh-wipe::view-transition-old(root),html.vh-wipe::view-transition-new(root){
 :root[data-skin="vector"][data-pg="home"]:not(.zen,:has(body.pollfocus)) .hubtoday:not([hidden]){margin:34px 0 0;gap:0 24px}
 :root[data-skin="vector"][data-pg="home"]:not(.zen,:has(body.pollfocus)) .hubtoday .tday{display:flex;align-items:center;gap:14px;min-height:calc(var(--p) * .84);padding:6px 0;background:none;color:var(--text);box-shadow:none;clip-path:none;border-top:3px solid var(--vh-ink)}
 :root[data-skin="vector"][data-pg="home"]:not(.zen,:has(body.pollfocus)) .hubtoday .tday .tdname{font-weight:800;font-size:1.0625rem;text-transform:uppercase}
-:root[data-skin="vector"][data-pg="home"]:not(.zen,:has(body.pollfocus)) .hubtoday .tday:hover{background:none;color:var(--accent);border-color:var(--vh-red)}
-:root[data-skin="vector"][data-pg="home"]:not(.zen,:has(body.pollfocus)) .hubtoday .tday:hover :is(.tdname,.tdstat,i){color:var(--accent)}
+:root[data-skin="vector"][data-pg="home"]:not(.zen,:has(body.pollfocus)) .hubtoday .tday:is(:hover,:focus-visible){background:var(--vh-hi);color:var(--vh-on-hi);box-shadow:-10px 0 0 var(--vh-hi),10px 0 0 var(--vh-hi);outline:0}
+:root[data-skin="vector"][data-pg="home"]:not(.zen,:has(body.pollfocus)) .hubtoday .tday:is(:hover,:focus-visible) :is(.tdname,.tdstat,i,.ico){color:var(--vh-on-hi)}
 :root[data-skin="vector"][data-pg="home"]:not(.zen,:has(body.pollfocus)) .hubnav{container:vhnav/inline-size}
 @container vhnav (min-width:1290px){
   :root[data-skin="vector"][data-pg="home"]:not(.zen,:has(body.pollfocus)) .hubtoday:not([hidden]){position:absolute;right:0;bottom:0;width:calc(var(--vp-vw) * .22);display:block;margin:0}
@@ -521,6 +526,9 @@ html.vh-wipe::view-transition-old(root),html.vh-wipe::view-transition-new(root){
 :root[data-skin="vector"][data-pg="timetable"]:not(.zen,.embedded,.beta) .lesson .s{font-size:calc(.875rem * min(1.3,.45 + .55 * var(--tt-k,1)));text-wrap:balance}
 :root[data-skin="vector"][data-pg="timetable"]:not(.zen,.embedded,.beta) .lesson :is(.r,.t,.tm){font-size:calc(.75rem * min(1.2,.6 + .4 * var(--tt-k,1)))}
 :root[data-skin="vector"][data-pg="timetable"]:not(.zen,.embedded,.beta) .lesson.current{box-shadow:0 0 0 4px var(--vh-red)}
+:root[data-skin="vector"][data-pg="timetable"]:not(.zen,.embedded,.beta) .lesson:hover{background:var(--vh-hi)}
+/* a lesson too short for all its lines drops the last one whole (it wraps into a column past the edge) instead of cutting it through */
+:root[data-skin="vector"][data-pg="timetable"]:not(.zen,.embedded,.beta) .lesson:not([hidden]){display:flex;flex-flow:column wrap;align-content:flex-start;column-gap:24px;overflow:hidden} :root[data-skin="vector"][data-pg="timetable"]:not(.zen,.embedded,.beta) .lesson>*{flex:none;max-width:100%} :root[data-skin="vector"][data-pg="timetable"]:not(.zen,.embedded,.beta) .lesson>.s{width:100%}
 :root[data-skin="vector"][data-pg="timetable"]:not(.zen,.embedded,.beta) .breakbar{background:none;color:var(--on)}
 :root[data-skin="vector"][data-pg="timetable"]:not(.zen,.embedded,.beta) .breakbar span{color:inherit;font-weight:800;letter-spacing:.06em}
 :root[data-skin="vector"][data-pg="timetable"]:not(.zen,.embedded,.beta) .breakbar em{display:none}
@@ -569,7 +577,7 @@ html.vh-wipe::view-transition-old(root),html.vh-wipe::view-transition-new(root){
 :root[data-skin="vector"][data-pg="calendar"]:not(.zen,.embedded,.beta) #viewhost .dow{text-align:left;padding:0 0 7px 10px;font-weight:800;font-size:.875rem;letter-spacing:.04em}
 :root[data-skin="vector"][data-pg="calendar"]:not(.zen,.embedded,.beta) #viewhost .day{position:relative;z-index:1;background:none;border:0;border-right:2px solid var(--vh-ink);border-bottom:2px solid var(--vh-ink);border-radius:0;height:clamp(64px,calc((var(--vp-vh) - var(--nh) - 142px) / 6),170px);padding:8px 10px}
 :root[data-skin="vector"][data-pg="calendar"]:not(.zen,.embedded,.beta) #viewhost .day:nth-child(7n+1){border-left:0} :root[data-skin="vector"][data-pg="calendar"]:not(.zen,.embedded,.beta) #viewhost .day:nth-child(7n){border-right:0} :root[data-skin="vector"][data-pg="calendar"]:not(.zen,.embedded,.beta) #viewhost .day:nth-child(n+36){border-bottom:0}
-:root[data-skin="vector"][data-pg="calendar"]:not(.zen,.embedded,.beta) #viewhost .day:hover{background:none;box-shadow:inset 0 0 0 4px var(--vh-ink)}
+:root[data-skin="vector"][data-pg="calendar"]:not(.zen,.embedded,.beta) #viewhost .day:hover{background:var(--vh-hi);box-shadow:none} :root[data-skin="vector"][data-pg="calendar"]:not(.zen,.embedded,.beta) #viewhost .day:hover .dnum{color:var(--vh-on-hi)}
 :root[data-skin="vector"][data-pg="calendar"]:not(.zen,.embedded,.beta) #viewhost .day .dnum{font:900 1.5rem/1 var(--font-display);color:var(--text);background:none;padding:0}
 :root[data-skin="vector"][data-pg="calendar"]:not(.zen,.embedded,.beta) #viewhost .day.out{opacity:1} :root[data-skin="vector"][data-pg="calendar"]:not(.zen,.embedded,.beta) #viewhost .day.out .dnum{font-weight:500;opacity:.78}
 :root[data-skin="vector"][data-pg="calendar"]:not(.zen,.embedded,.beta) #viewhost .day.today{background:var(--vh-ink);box-shadow:none;color:var(--vh-on-ink)} :root[data-skin="vector"][data-pg="calendar"]:not(.zen,.embedded,.beta) #viewhost .day.today .dnum{color:var(--vh-on-ink);background:none;padding:0}
@@ -623,7 +631,7 @@ html.vh-wipe::view-transition-old(root),html.vh-wipe::view-transition-new(root){
 :root[data-skin="vector"][data-pg="free"]:not(.zen,.embedded,.beta) .fc .w{font-size:.8125rem;font-weight:600;opacity:1}
 :root[data-skin="vector"][data-pg="free"]:not(.zen,.embedded,.beta) .fc.all{background:var(--vh-red);color:var(--vh-on-red)} :root[data-skin="vector"][data-pg="free"]:not(.zen,.embedded,.beta) .fc.all b{font:900 calc(var(--r) * .4)/1 var(--font-display);text-transform:uppercase}
 :root[data-skin="vector"][data-pg="free"]:not(.zen,.embedded,.beta) .fc.now{box-shadow:inset 0 -7px 0 var(--vh-red)}
-:root[data-skin="vector"][data-pg="free"]:not(.zen,.embedded,.beta) button.fc:hover{background:var(--vh-red);color:var(--vh-on-red)} :root[data-skin="vector"][data-pg="free"]:not(.zen,.embedded,.beta) button.fc:hover b{color:inherit}
+:root[data-skin="vector"][data-pg="free"]:not(.zen,.embedded,.beta) button.fc:is(:hover,:focus-visible){background:var(--vh-hi);color:var(--vh-on-hi);outline:0} :root[data-skin="vector"][data-pg="free"]:not(.zen,.embedded,.beta) button.fc:is(:hover,:focus-visible) :is(b,.s,.w){color:inherit}
 /* a Friday that is not free runs on to the window's edge */
 :root[data-skin="vector"][data-pg="free"]:not(.zen,.embedded,.beta) .fgrid>.fc:nth-child(6n){grid-column:6/8;margin-right:0;padding-right:var(--vp-g);clip-path:polygon(var(--k) 0,100% 0,100% 100%,0 100%)}
 :root[data-skin="vector"][data-pg="free"]:not(.zen,.embedded,.beta) .fpanel{background:none;box-shadow:none;border-top:4px solid var(--vh-ink);padding:14px 0}
@@ -669,7 +677,7 @@ html.vh-wipe::view-transition-old(root),html.vh-wipe::view-transition-new(root){
 :root[data-skin="vector"][data-pg="games"]:not(.zen,.embedded,.beta) .gamegrid .gamecard .ico{order:4;margin:0 0 0 auto;font-size:1.25rem;width:1em;height:1em;color:inherit!important;transform:none!important} :root[data-skin="vector"][data-pg="games"]:not(.zen,.embedded,.beta) .gamegrid .gamecard .ico svg{width:100%;height:100%}
 :root[data-skin="vector"][data-pg="games"]:not(.zen,.embedded,.beta) .gamegrid .gamecard :is(p,.go,.sum){display:none}
 :root[data-skin="vector"][data-pg="games"]:not(.zen,.embedded,.beta) .gamegrid .gamecard .newbanner{position:static;order:3;flex:none}
-:root[data-skin="vector"][data-pg="games"]:not(.zen,.embedded,.beta) .gamegrid .gamecard:is(:hover,:focus-visible){background:var(--vh-red);color:var(--vh-on-red);border-color:var(--vh-red);padding-left:12px}
+:root[data-skin="vector"][data-pg="games"]:not(.zen,.embedded,.beta) .gamegrid .gamecard:is(:hover,:focus-visible){background:var(--vh-hi);color:var(--vh-on-hi);border-color:var(--vh-hi);padding-left:12px;outline:0} :root[data-skin="vector"][data-pg="games"]:not(.zen,.embedded,.beta) .gamegrid .gamecard:is(:hover,:focus-visible) :is(h2,.ico,p,small,.gsub),:root[data-skin="vector"][data-pg="games"]:not(.zen,.embedded,.beta) .gamegrid .gamecard:is(:hover,:focus-visible)::before{color:var(--vh-on-hi)!important}
 :root[data-skin="vector"][data-pg="games"]:not(.zen,.embedded,.beta) .lbboards{--pad-on:var(--text);margin-top:30px}
 @media (max-width:999px){
   :root[data-skin="vector"][data-pg="games"]:not(.zen,.embedded,.beta){--row:50px} :root[data-skin="vector"][data-pg="games"]:not(.zen,.embedded,.beta) .gsec{margin:22px 0 0;padding:16px 16px 10px;background:var(--pad);clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,0 100%)}
@@ -707,6 +715,7 @@ html.vh-wipe::view-transition-old(root),html.vh-wipe::view-transition-new(root){
 :root[data-skin="vector"][data-pg="revision"]:not(.zen,.embedded,.beta) .trk-subs{display:grid;gap:8px;border:0;margin:0 0 0 calc(var(--vp-g) * -1)}
 :root[data-skin="vector"][data-pg="revision"]:not(.zen,.embedded,.beta) .trk-sub{--bar:var(--vh-ink);--on:var(--vh-on-ink);--h:clamp(54px,calc(var(--vp-vh) * .072),78px);border:0;padding:0 0 0 var(--vp-g)}
 :root[data-skin="vector"][data-pg="revision"]:not(.zen,.embedded,.beta) .trk-sub:nth-child(5n+2){--bar:var(--vh-paper);--on:var(--text)} :root[data-skin="vector"][data-pg="revision"]:not(.zen,.embedded,.beta) .trk-sub:nth-child(5n+3){--bar:var(--vh-red);--on:var(--vh-on-red)} :root[data-skin="vector"][data-pg="revision"]:not(.zen,.embedded,.beta) .trk-sub:nth-child(5n+4){--bar:var(--vh-grey);--on:var(--text)}
+:root[data-skin="vector"][data-pg="revision"]:not(.zen,.embedded,.beta) .trk-sub:nth-child(n):has(>.trk-sh>.trk-st:is(:hover,:focus-visible)){--bar:var(--vh-hi);--on:var(--vh-on-hi)}
 :root[data-skin="vector"][data-pg="revision"]:not(.zen,.embedded,.beta) .trk-sh{position:relative;isolation:isolate;height:var(--h);color:var(--on)}
 :root[data-skin="vector"][data-pg="revision"]:not(.zen,.embedded,.beta) .trk-sh::before{content:"";position:absolute;z-index:-1;left:calc(var(--vp-g) * -1);top:0;height:100%;width:calc(var(--vp-g) + 330px + (100% - 330px - 64px) * var(--w,0));background:var(--bar);clip-path:polygon(0 0,calc(100% - var(--h)) 0,100% 100%,0 100%)}
 :root[data-skin="vector"][data-pg="revision"]:not(.zen,.embedded,.beta) .trk-st{height:100%;color:inherit;background:none!important}
@@ -717,12 +726,11 @@ html.vh-wipe::view-transition-old(root),html.vh-wipe::view-transition-new(root){
 :root[data-skin="vector"][data-pg="revision"]:not(.zen,.embedded,.beta) .sp-cd{display:block} :root[data-skin="vector"][data-pg="revision"]:not(.zen,.embedded,.beta) .sp-cd .cdbig{font:900 clamp(4rem,calc(var(--vp-vw) * .075),8rem)/.9 var(--font-display);letter-spacing:-.03em;color:var(--accent);margin-top:12px}
 :root[data-skin="vector"][data-pg="revision"]:not(.zen,.embedded,.beta) .sp-cd :is(.cdsub,.cdnext),:root[data-skin="vector"][data-pg="revision"]:not(.zen,.embedded,.beta) .sp-hint{color:var(--text);margin-top:10px;font-size:.875rem}
 :root[data-skin="vector"][data-pg="revision"]:not(.zen,.embedded,.beta) .planlist{gap:0} :root[data-skin="vector"][data-pg="revision"]:not(.zen,.embedded,.beta) .planitem{border:0;border-bottom:2px solid var(--vh-ink);border-radius:0;background:none;box-shadow:none;clip-path:none;padding:11px 0}
-:root[data-skin="vector"][data-pg="revision"]:not(.zen,.embedded,.beta) .planitem .plantopic{font:800 1.0625rem/1.2 var(--font-display)} :root[data-skin="vector"][data-pg="revision"]:not(.zen,.embedded,.beta) :is(.plansubj,.planwhy){color:var(--text)} :root[data-skin="vector"][data-pg="revision"]:not(.zen,.embedded,.beta) .planitem:hover{background:none;border-color:var(--vh-red)} :root[data-skin="vector"][data-pg="revision"]:not(.zen,.embedded,.beta) .planitem:hover .plantopic{color:var(--accent)}
+:root[data-skin="vector"][data-pg="revision"]:not(.zen,.embedded,.beta) .planitem .plantopic{font:800 1.0625rem/1.2 var(--font-display)} :root[data-skin="vector"][data-pg="revision"]:not(.zen,.embedded,.beta) :is(.plansubj,.planwhy){color:var(--text)} :root[data-skin="vector"][data-pg="revision"]:not(.zen,.embedded,.beta) .planitem:is(:hover,:focus-visible){background:var(--vh-hi);box-shadow:-10px 0 0 var(--vh-hi),10px 0 0 var(--vh-hi);outline:0} :root[data-skin="vector"][data-pg="revision"]:not(.zen,.embedded,.beta) .planitem:is(:hover,:focus-visible) *{color:var(--vh-on-hi)!important}
 :root[data-skin="vector"][data-pg="revision"]:not(.zen,.embedded,.beta) #gamegrid>.gamegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:8px 0;margin:14px 0 0 calc(var(--vp-g) * -1)}
 :root[data-skin="vector"][data-pg="revision"]:not(.zen,.embedded,.beta) #gamegrid>.gamegrid .gamecard{--bar:var(--vh-ink);--on:var(--vh-on-ink);display:flex;flex-direction:row;align-items:center;justify-content:flex-start;min-height:0;height:60px;margin-right:calc(60px * -.7);padding:0 56px 0 calc(60px + 8px);border:0;border-radius:0;box-shadow:none!important;transform:none!important;text-align:left;background:var(--bar);color:var(--on);clip-path:polygon(0 0,calc(100% - 60px) 0,100% 100%,60px 100%)}
 :root[data-skin="vector"][data-pg="revision"]:not(.zen,.embedded,.beta) #gamegrid>.gamegrid .gamecard:nth-child(5n+2){--bar:var(--vh-paper);--on:var(--text)} :root[data-skin="vector"][data-pg="revision"]:not(.zen,.embedded,.beta) #gamegrid>.gamegrid .gamecard:nth-child(5n+3){--bar:var(--vh-red);--on:var(--vh-on-red)} :root[data-skin="vector"][data-pg="revision"]:not(.zen,.embedded,.beta) #gamegrid>.gamegrid .gamecard:nth-child(5n+4){--bar:var(--vh-grey);--on:var(--text)}
-:root[data-skin="vector"][data-pg="revision"]:not(.zen,.embedded,.beta) #gamegrid>.gamegrid .gamecard:is(:hover,:focus-visible){--bar:var(--vh-red);--on:var(--vh-on-red)}
-:root[data-skin="vector"][data-pg="revision"]:not(.zen,.embedded,.beta) #gamegrid>.gamegrid .gamecard:nth-child(5n+3):is(:hover,:focus-visible){--bar:var(--vh-ink);--on:var(--vh-on-ink)}
+:root[data-skin="vector"][data-pg="revision"]:not(.zen,.embedded,.beta) #gamegrid>.gamegrid .gamecard:nth-child(n):is(:hover,:focus-visible){--bar:var(--vh-hi);--on:var(--vh-on-hi);outline:0}
 :root[data-skin="vector"][data-pg="revision"]:not(.zen,.embedded,.beta) .gamecard :is(.ico,.go,p){display:none} :root[data-skin="vector"][data-pg="revision"]:not(.zen,.embedded,.beta) .gamecard::before,:root[data-skin="vector"][data-pg="revision"]:not(.zen,.embedded,.beta) .gamecard::after{content:none!important}
 :root[data-skin="vector"][data-pg="revision"]:not(.zen,.embedded,.beta) #gamegrid>.gamegrid .gamecard h2{margin:0;font:800 1rem/1.1 var(--font-display);text-transform:uppercase;color:inherit}
 @media (min-width:1000px){ :root[data-skin="vector"][data-pg="revision"]:not(.zen,.embedded,.beta) .studypanel.rvstudy.studyarea{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)} }
@@ -738,7 +746,7 @@ html.vh-wipe::view-transition-old(root),html.vh-wipe::view-transition-new(root){
 :root[data-skin="vector"][data-pg="resources"]:not(.zen,.embedded,.beta) .subjcard:nth-child(7n+3){height:88%!important} :root[data-skin="vector"][data-pg="resources"]:not(.zen,.embedded,.beta) .subjcard:nth-child(4n+1){background-size:100% 34px,100% 6px,auto!important} :root[data-skin="vector"][data-pg="resources"]:not(.zen,.embedded,.beta) .subjcard:nth-child(6n+2){background-position:0 0,0 calc(100% - 60px),0 0!important;background-size:100% 26px,100% 20px,auto!important;padding-bottom:88px!important}
 :root[data-skin="vector"][data-pg="resources"]:not(.zen,.embedded,.beta) .subjcard :is(.ico,.go){display:none}
 :root[data-skin="vector"][data-pg="resources"]:not(.zen,.embedded,.beta) .subjcard .nm{writing-mode:vertical-rl;rotate:180deg;margin:0;flex:none;max-height:100%;font:900 clamp(1.125rem,min(calc(var(--vp-vw) * .0195),calc(var(--vp-vh) * .042)),2.25rem)/1.02 var(--font-display);text-transform:uppercase;letter-spacing:-.005em;text-align:left;color:inherit;text-wrap:balance}
-:root[data-skin="vector"][data-pg="resources"]:not(.zen,.embedded,.beta) .subjcard:is(:hover,:focus-visible){translate:0 -18px;transform:none!important}
+:root[data-skin="vector"][data-pg="resources"]:not(.zen,.embedded,.beta) .subjcard:nth-child(n):is(:hover,:focus-visible){--bar:var(--vh-hi);--on:var(--vh-on-hi);--b2:var(--vh-on-hi);translate:0 -18px;transform:none!important;outline:0}
 html[data-fx="on"][data-skin="vector"][data-pg="resources"]:not(.zen,.embedded,.beta) .subjcard{transition:translate .22s ease}
 @media (max-height:760px) and (min-width:861px){ :root[data-skin="vector"][data-pg="resources"]:not(.zen,.embedded,.beta) .subjgrid.classic .subjcard:nth-child(n){padding:38px 0 22px!important} :root[data-skin="vector"][data-pg="resources"]:not(.zen,.embedded,.beta) .subjgrid.classic .subjcard:nth-child(5n+2){height:86%!important} :root[data-skin="vector"][data-pg="resources"]:not(.zen,.embedded,.beta) .subjgrid.classic .subjcard:nth-child(5n+4){height:90%!important} :root[data-skin="vector"][data-pg="resources"]:not(.zen,.embedded,.beta) .subjgrid.classic .subjcard:nth-child(6n+2){background-position:0 0,0 calc(100% - 10px),0 0!important;background-size:100% 26px,100% 6px,auto!important} :root[data-skin="vector"][data-pg="resources"]:not(.zen,.embedded,.beta) .subjcard .nm{font-size:min(calc(var(--vp-vw) * .0145),1.25rem)} }
 @media (max-width:860px){
@@ -827,8 +835,8 @@ html[data-fx="on"][data-skin="vector"][data-pg="resources"]:not(.zen,.embedded,.
 :root[data-skin="vector"][data-pg="themes"]:not(.zen,.embedded,.beta) .tfsort{background-color:transparent!important;color:inherit!important} :root[data-skin="vector"][data-pg="themes"]:not(.zen,.embedded,.beta) .tfsort option{color:#141414;background:#fbfaf6}
 :root[data-skin="vector"][data-pg="themes"]:not(.zen,.embedded,.beta) .tflede{color:var(--text);margin:10px 0 12px} :root[data-skin="vector"][data-pg="themes"]:not(.zen,.embedded,.beta) .tflook{max-width:none}
 :root[data-skin="vector"][data-pg="themes"]:not(.zen,.embedded,.beta) .tfcard{border:0;border-radius:0;background:none;box-shadow:none!important;transform:none!important;clip-path:none;outline-offset:3px}
-:root[data-skin="vector"][data-pg="themes"]:not(.zen,.embedded,.beta) .tfcard .tfsw{box-shadow:none!important} :root[data-skin="vector"][data-pg="themes"]:not(.zen,.embedded,.beta) .tfnm{padding:8px 0 10px;font:800 1rem/1.2 var(--font-display);text-transform:uppercase}
-:root[data-skin="vector"][data-pg="themes"]:not(.zen,.embedded,.beta) .tfcard:hover .tfnm{color:var(--accent)}
+:root[data-skin="vector"][data-pg="themes"]:not(.zen,.embedded,.beta) .tfcard .tfsw{box-shadow:none!important} :root[data-skin="vector"][data-pg="themes"]:not(.zen,.embedded,.beta) .tfnm{width:fit-content;max-width:100%;gap:12px;padding:8px 8px 10px 0;font:800 1rem/1.2 var(--font-display);text-transform:uppercase}
+:root[data-skin="vector"][data-pg="themes"]:not(.zen,.embedded,.beta) .tfcard:is(:hover,:focus-visible) .tfnm{background:var(--vh-hi);color:var(--vh-on-hi);box-shadow:-8px 0 0 var(--vh-hi)} :root[data-skin="vector"][data-pg="themes"]:not(.zen,.embedded,.beta) .tfcard:is(:hover,:focus-visible) .tfsw{box-shadow:inset 0 0 0 6px var(--vh-hi)!important}
 :root[data-skin="vector"][data-pg="themes"]:not(.zen,.embedded,.beta) .tfcard[aria-current="true"] .tfsw{box-shadow:inset 0 0 0 6px var(--vh-red)!important}
 :root[data-skin="vector"][data-pg="themes"]:not(.zen,.embedded,.beta) .tfgrid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px 10px}
 @media (min-width:821px){

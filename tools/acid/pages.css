@@ -7,9 +7,11 @@
 
 :root[data-skin="acid"]{--font-ui:"AcPlus","Anybody","DM Sans",system-ui,sans-serif;--font-display:"AcPlus","Anybody","DM Sans",system-ui,sans-serif;--font-num:"AcPlus","Anybody","DM Sans",system-ui,sans-serif}
 
-/* Home: the greeting across the window, the heart in front of it, the links a list down the left. */
-H{overflow-x:clip;--ac-word:none;--ac-obj:url(../images/acid/heart.webp);--ts:min(calc((var(--vp-vw) - var(--vp-g) * 2) / 14.1),calc(var(--vp-vh) * .16));--ty:calc(58px + var(--ts) * .98);
+/* Home: the greeting across the window, the heart in front of it, everything else one column down the left (--col): the class,
+   the poll, the links, today's games, all on the same two edges. Nothing crosses the heart. */
+H{overflow-x:clip;--col:min(calc(var(--vp-vw) * .46),900px);--pl:0px;--ac-word:none;--ac-obj:url(../images/acid/heart.webp);--ts:min(calc((var(--vp-vw) - var(--vp-g) * 2) / 14.1),calc(var(--vp-vh) * .16));--ty:calc(58px + var(--ts) * .98);
   --ac-w:min(calc(var(--vp-vh) * .9),calc(var(--vp-vw) * .5));--ac-t:calc(var(--ty) - var(--ts) * .36);--ac-r:calc(var(--vp-vw) * .27 - var(--ac-w) / 2)}
+H:has(#poll:not([hidden])){--pl:104px}
 H::before{content:none!important}
 H body::after{position:absolute!important}
 H .wrap.hub{max-width:none;min-height:calc(var(--ac-t) + var(--ac-w) * .97 + 20px);padding:0 max(var(--vp-g),env(safe-area-inset-right,0px)) 50px max(var(--vp-g),env(safe-area-inset-left,0px))}
@@ -22,25 +24,31 @@ H .hubid>.eyebrow{box-shadow:2px 2px 0 var(--ac-ink)!important}
 H .hubid h1{position:relative;z-index:-1;margin:6px 0 0 -.05em!important;font-size:var(--ts)!important;font-weight:900;line-height:1;letter-spacing:-.02em;white-space:nowrap;overflow:visible;text-overflow:clip;background-size:max(1200px,100vw) auto!important;background-position:0 40%!important;-webkit-text-stroke-width:.028em!important;filter:drop-shadow(.035em .035em 0 var(--ac-tslab))!important}
 H .hubsub{margin:8px 0 18px;color:var(--text);font-size:.9375rem}
 H .hubnow{grid-area:now}
-H .hubnow,H .hubnav{width:min(calc(var(--vp-vw) * .46),900px)}
+H .hubnow,H .hubnav,H .pollwrap{width:var(--col);max-width:none}
 H .hubnow .nowcard{border-radius:var(--ac-rS)}
+/* the poll: a plate like the class above it, its name inside (no label across the edge, no second outline) */
+H .pollwrap:not([hidden]){margin:0 0 12px}
+H .pcard{border-radius:var(--ac-rS);outline:0;padding:14px 16px 16px;box-shadow:none}
+H .pcard .phead{justify-content:space-between;align-items:center;gap:10px;margin:0 0 8px}
+H .pcard .pchip{position:static;transform:none;background:none;border:0;box-shadow:none;padding:0;color:var(--accent);font-size:.6875rem} H .pcard .pchip::before{content:none}
+H .pcard.pmin{padding:10px 16px 12px} H .pcard.pmin .phead{margin:0 0 2px} H .pcard.pmin .pq{font-size:1rem;margin:0}
 H .qtiles{display:block;margin:0 0 20px}
-H .qtile{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:.55em;min-height:0;height:clamp(44px,calc((var(--vp-vh) - var(--ty) - 300px) / 8),76px);padding:0 14px 0 0;margin:0;background:none;border:0;border-bottom:2px solid var(--ac-edge2);border-radius:0;color:var(--text);transform:none!important;box-shadow:none!important;outline-offset:-3px!important;font-size:clamp(1.375rem,calc((var(--vp-vh) - var(--ty) - 300px) / 15),2.5rem)}
+H .qtile{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:.55em;min-height:0;height:clamp(44px,calc((var(--vp-vh) - var(--ty) - 290px - var(--pl)) / 8),76px);padding:0 14px 0 0;margin:0;background:none;border:0;border-bottom:2px solid var(--ac-edge2);border-radius:0;color:var(--text);transform:none!important;box-shadow:none!important;outline-offset:-3px!important;font-size:clamp(1.375rem,calc((var(--vp-vh) - var(--ty) - 290px - var(--pl)) / 15),2.5rem)}
 H .qtile .ico{width:1em;height:1em;margin:0;flex:none;font-size:1em;color:var(--text)} H .qtile .ico svg{width:100%!important;height:100%!important}
 H .qtile:hover .ico{color:inherit}
 H .qtile .tname{font-size:1em;line-height:1;font-weight:900;font-stretch:150%;text-transform:uppercase;letter-spacing:-.02em;white-space:nowrap;text-align:left}
 H .qtile .newpill{position:static;margin-left:.2em}
-@media (hover:hover){ H .qtile:hover{background:var(--ac-acid);color:var(--ac-ink);border-color:var(--ac-acid);border-radius:999px;padding-left:.7em;outline:0} }
-H .hubtoday:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0}
-H .tday{border-radius:999px;padding:9px 16px}
+H .hubtoday:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 24px;margin:0} H .tday .tdname{white-space:normal;line-height:1.15}
+H .qtiles{margin:0 0 6px}
+H .tday{background:none;border:0;border-bottom:2px solid var(--ac-edge2);border-radius:0;padding:12px 0;box-shadow:none}
 H .forum{margin-top:60px}
 @media (min-width:1000px){ H .forum:not([hidden]){width:auto} }
 @media (max-width:820px){
-  H{--ts:min(calc((var(--vp-vw) - var(--vp-g) * 2) / 9.3),92px);--ty:calc(58px + var(--ts) * 1.9);--ac-w:min(calc(var(--vp-vw) * .72),560px);--ac-r:calc(var(--ac-w) * -.48);--ac-t:calc(var(--ty) + 130px)}
+  H{--ts:min(calc((var(--vp-vw) - var(--vp-g) * 2) / 9.3),92px);--ty:calc(58px + var(--ts) * 1.9);--ac-w:min(calc(var(--vp-vw) * .72),560px);--ac-r:calc(var(--ac-w) * -.48);--ac-t:calc(var(--ty) + 130px + var(--pl))}
   H .hubid h1{white-space:normal;line-height:.92}
-  H .hubnow{width:auto} H .hubnav{width:auto}
+  H{--col:auto}
   H .qtile{height:50px;font-size:1.375rem} H .qtile .tname{font-stretch:125%}
-  H .hubtoday:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))} H .tday{background:var(--panel)}
+  H .hubtoday:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
 /* Calendar: the name across the window, the month ruled straight onto the field, and the chrome star standing behind today,
@@ -93,7 +101,6 @@ G .gamegrid .gamecard :is(p,.go,.sum){display:none}
 G .gamegrid .gamecard .ico{margin:0;flex:none;width:1.15em;height:1.15em;font-size:1em;color:var(--text);transform:none!important} G .gamegrid .gamecard .ico svg{width:100%!important;height:100%!important}
 G .gamegrid .gamecard h2{margin:0;font-size:1em;line-height:1;font-weight:900;font-stretch:128%;letter-spacing:-.015em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 G .gamegrid .gamecard .newbanner{position:static;flex:none;order:3}
-@media (hover:hover){ G .gamegrid .gamecard:hover{background:var(--ac-acid);color:var(--ac-ink);border-color:var(--ac-acid);border-radius:999px;padding-left:.8em;outline:0} G .gamegrid .gamecard:hover .ico{color:inherit} }
 @media (min-width:1000px){
   G #gamegrid:has([data-cat="Timetable"]){grid-template-columns:repeat(3,minmax(0,1fr)) calc(var(--ac-w) * .78 - var(--vp-g));grid-auto-flow:row}
   G .gsec{margin-top:0}
@@ -104,6 +111,13 @@ G .gamegrid .gamecard .newbanner{position:static;flex:none;order:3}
 }
 @media (min-width:700px) and (max-width:999px){ G #gamegrid:has([data-cat="Timetable"]){grid-template-columns:repeat(2,minmax(0,1fr))} G .gsec:has(+[data-cat="Timetable"]),G [data-cat="Timetable"]{grid-column:1} G .gsec:has(+[data-cat="Multiplayer"]){grid-area:1/2} G [data-cat="Multiplayer"]{grid-area:2/2} G .gsec:has(+[data-cat="Timetable"]){grid-row:1} G [data-cat="Timetable"]{grid-row:2} G .gsec:has(+[data-cat="Arcade"]),G [data-cat="Arcade"]{grid-column:1/3} }
 
+/* pointed at: a line of any ruled list is filled, rule to rule, square like the rules, a little past both ends of them */
+H :is(.qtile,.tday),G .gamegrid .gamecard,RV #gamegrid>.gamegrid .gamecard,RS .subjcard{transition:none!important}
+@media (hover:hover){
+  H .qtile:hover,H .tday:hover,G .gamegrid .gamecard:hover,RV #gamegrid>.gamegrid .gamecard:hover,RS .subjcard:hover{background:var(--ac-acid)!important;color:var(--ac-ink)!important;border-color:var(--ac-acid)!important;border-radius:0!important;outline:0!important;transform:none!important;
+    box-shadow:-14px 0 0 var(--ac-acid),14px 0 0 var(--ac-acid),0 -2px 0 var(--ac-acid),-14px -2px 0 var(--ac-acid),14px -2px 0 var(--ac-acid)!important}
+  H .qtile:hover :is(.ico,.tname),H .tday:hover :is(.tdname,.tdstat,i,.ico),G .gamegrid .gamecard:hover :is(.ico,h2),RV #gamegrid>.gamegrid .gamecard:hover h2{color:inherit!important}
+}
 /* (the rules above give things a display: what the page hides stays hidden) */
 H [hidden],CA [hidden],G [hidden]{display:none!important}
 /* a game open: the name and the chain step back, and the page is the width the games are drawn for */
@@ -125,26 +139,48 @@ AP .pagehead h1{position:relative;z-index:-1;margin:4px 0 0 -.05em!important;fon
 AP .pagehead h1{overflow-wrap:normal!important;word-break:normal!important;hyphens:manual!important}
 AP [hidden],TI [hidden]{display:none!important}
 
-/* Timetable: the liquid is the page; the name on it as large as it goes, and mercury runs across the week at recess and lunch. */
-TI{--ts:clamp(26px,min(calc((var(--vp-vw) - var(--vp-g) * 2) / (var(--nl,14) * 1.05)),calc(var(--vp-vh) * .19)),190px)}
-TI .wrap{max-width:none;padding:0 max(var(--vp-g),env(safe-area-inset-right,0px)) 26px max(var(--vp-g),env(safe-area-inset-left,0px))}
-TI .topbar{display:grid;grid-template:"name name" auto "id now" auto "sub now" 1fr/minmax(210px,auto) minmax(0,1fr);gap:0 clamp(16px,calc(var(--vp-vw) * .03),48px);align-items:start;background:none!important;border:0!important;box-shadow:none!important;outline:0!important;padding:52px 0 0!important;margin:0 0 18px!important}
-TI .topbar::before,TI .topbar::after{content:none!important}
-TI .brand{display:contents} TI .idrow{grid-area:id;justify-self:start} TI .idrow input{field-sizing:content;width:auto!important;min-width:5em} TI #sub{grid-area:sub;max-width:24em;margin-top:6px;width:fit-content;color:var(--text)}
-TI #sub:not(:empty){background:var(--ac-chip);padding:.2em .6em;border-radius:8px}
-TI .now{grid-area:now;min-width:0} TI .headbtns{position:absolute;z-index:4;top:14px;right:max(var(--vp-g),env(safe-area-inset-right,0px));flex-direction:row}
-TI .brand h1{grid-area:name;margin:0 0 14px -.02em;font-size:var(--ts)!important;font-weight:900;line-height:.95;letter-spacing:-.02em;white-space:nowrap;overflow:visible;text-overflow:clip;display:block;-webkit-line-clamp:none;color:var(--ac-chip)!important;background:none!important;-webkit-text-fill-color:var(--ac-chip);-webkit-text-stroke:.05em var(--ac-tedge)!important;paint-order:stroke fill;filter:drop-shadow(.04em .04em 0 var(--ac-acid))!important}
-TI .breakbar{background:url(../images/acid/p-thread.webp) 0 50%/500% 100% no-repeat!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+/* Timetable: one window on the liquid, and the name standing on its top edge, as wide as it is (--W). Everything else is in the
+   window: now and next are its head, then whose it is, the week and the buttons in one row, the notes, the week itself. */
+TI{--W:min(calc(var(--vp-vw) - var(--vp-g) * 2),1320px);--in:clamp(14px,calc(var(--vp-vw) * .014),22px);--lap:calc(var(--ts) * .2);--ts:clamp(26px,min(calc(var(--W) / (var(--nl,14) * 1.045)),calc(var(--vp-vh) * .2)),190px)}
+TI .wrap{position:relative;isolation:isolate;width:var(--W);max-width:none;margin:0 auto 34px;padding:0;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:repeat(8,auto)}
+TI .wrap::before{content:"";grid-area:2/1/-1/-1;z-index:-1;background:var(--panel) url(../images/acid/grain.webp) 0 0/256px 256px;background-blend-mode:soft-light;border:2px solid var(--ac-edge2);border-radius:var(--ac-rL);outline:1px solid var(--ac-echo);outline-offset:5px}
+TI .wrap>*{grid-column:1/-1;margin-left:var(--in);margin-right:var(--in)}
+TI .topbar,TI .brand{display:contents} TI .topbar::before,TI .topbar::after{content:none!important}
+TI .brand h1{grid-area:1/1/2/-1;position:relative;z-index:2;pointer-events:none;margin:20px 0 calc(var(--lap) * -1) -.02em;font-size:var(--ts)!important;font-weight:900;line-height:.95;letter-spacing:-.02em;white-space:nowrap;overflow:visible;text-overflow:clip;display:block;-webkit-line-clamp:none;color:var(--ac-chip)!important;background:none!important;-webkit-text-fill-color:var(--ac-chip);-webkit-text-stroke:.05em var(--ac-tedge)!important;paint-order:stroke fill;filter:drop-shadow(.04em .04em 0 var(--ac-acid))!important}
+/* the head: now and next, one strip across the window */
+TI .now{grid-area:2/1/3/-1;margin:0;gap:0;overflow:hidden;border:2px solid var(--ac-edge2);border-radius:var(--ac-rL) var(--ac-rL) 0 0}
+TI .now .nowcard{flex:1 1 0;border:0;border-radius:0;padding:calc(var(--lap) + 12px) var(--in) 14px} TI .now .nowcard+.nowcard{border-left:2px solid var(--ac-edge2)}
+TI .idrow{grid-area:3/1;place-self:center start;margin:14px 0 14px var(--in)} TI .idrow{max-width:calc(100% - var(--in) - 10px);box-sizing:border-box;overflow:hidden} TI .idrow input{field-sizing:content;width:auto!important;min-width:5em}
+@media (max-width:960px){ TI .idrow .dom{display:none} }
+TI .weekswitch{grid-area:3/2;margin:14px 0;align-self:center}
+TI .headbtns{grid-area:3/3;place-self:center end;margin:14px var(--in) 14px 0;flex-direction:row;z-index:4}
+html[data-nownext="off"]TI :is(.idrow,.weekswitch,.headbtns){margin-top:calc(var(--lap) + 18px)}
+TI #sub{grid-area:4/1/5/-1;margin:0 var(--in);color:var(--muted)} TI #sub:not(:empty){margin-bottom:12px}
+TI #linknote{grid-row:5;margin-bottom:12px} TI .weeknotes{grid-row:6;margin-bottom:12px} TI .linknote{border:0;border-radius:var(--radius);background:var(--panel-2)}
+TI .dayswitch{grid-row:7} TI .grid{grid-row:8;margin-bottom:var(--in)}
+/* the week, ruled: names and times are type, not stickers; today's name is the only one on acid; a break is a rule with its name on it */
+TI .grid{gap:var(--cell-gap,6px) 8px}
+TI .dayhead{padding:0 0 8px;text-align:left;border-bottom:2px solid var(--ac-edge2);margin-bottom:8px}
+TI .dayhead .dow{margin:0;width:fit-content;background:none;border:0;border-radius:0;padding:3px 0;font-weight:900;font-stretch:125%;font-size:1rem;letter-spacing:-.005em;color:var(--text)}
+TI .dayhead:is(.today,.focus) .dow{background:var(--ac-acid);color:var(--ac-ink);padding:3px 9px} TI .dayhead:hover .dow{background:var(--ac-lilac);color:var(--ac-ink);padding:3px 9px}
+TI .tmark{background:none;border:0;border-radius:0;padding:0;color:var(--muted);font-size:.75rem;font-weight:600;font-stretch:100%;letter-spacing:0;text-transform:none}
+TI .breakbar{background:linear-gradient(var(--line),var(--line)) 0 50%/100% 2px no-repeat!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:var(--muted);justify-content:center}
+TI .breakbar>:is(span,em){background:var(--panel);padding:0 10px!important;border-radius:0!important}
+TI .weeklabel{background:none;border:0;font-size:1.25rem;font-weight:900;font-stretch:125%;letter-spacing:-.01em;min-width:11em;text-align:center} TI .weeklabel small{font-stretch:125%;font-weight:900;font-size:.7em;opacity:1;color:var(--ac-ink);background:var(--ac-lilac);padding:.1em .45em;margin-left:.6em;vertical-align:.14em}
 
-/* Free periods: a chain let in from both sides and broken over the name; the classes are links, a free period is where it opens. */
-FP{--ts:min(calc((var(--vp-vw) - var(--vp-g) * 2) / 10.9),calc(var(--vp-vh) * .19));--ac-obj:url(../images/acid/p-broken.webp);--ac-ar:.2763;--ac-w:calc(var(--vp-vw) * 1.06);--ac-r:calc(var(--vp-vw) * -.03);--ac-t:calc(var(--vp-vw) * -.095)}
-FP :is(.flede,.fstat,.fnow,.fnote,.fh,.fh small,.fp,.fp small,.fyl){color:var(--text)} FP .fh{font-weight:900;font-stretch:125%;font-size:1rem} FP .fp{font-weight:900}
-FP :is(.flede,.fstat){max-width:calc(var(--vp-vw) * .33)}
-FP .fc{border-radius:999px;padding:6px 20px;justify-content:center;border:2px solid transparent;background:color-mix(in srgb,var(--ac-chip) 62%,transparent);color:var(--text)} [data-mode="dark"]FP .fc{background:color-mix(in srgb,#fff 11%,transparent)} FP .fpanel :is(p,small,span,label,h3,div){color:var(--text)} FP .fc :is(.s,.w){color:inherit;font-weight:600;opacity:1}
-FP .fc:is(.free,.some,.all){background:var(--ac-acid);color:var(--ac-ink);border-color:var(--ac-ink);box-shadow:none} FP .fc b{font-weight:900;font-stretch:135%;text-transform:uppercase;letter-spacing:-.02em}
-FP .fpanel{background:none;border:0;outline:0;box-shadow:none;border-top:2px solid var(--ac-edge2);border-radius:0;padding:14px 0}
+/* Free periods: the week in a window, as the timetable's is: classes are plain plates, a free period is the acid one. */
+FP{--ts:min(calc((var(--vp-vw) - var(--vp-g) * 2) / 10.9),calc(var(--vp-vh) * .19))}
+FP :is(.flede,.fstat){color:var(--text);max-width:none} FP .fstat:not(:empty){margin-bottom:18px}
+FP .flay{padding:clamp(14px,calc(var(--vp-vw) * .014),22px);background:var(--panel) url(../images/acid/grain.webp) 0 0/256px 256px;background-blend-mode:soft-light;border:2px solid var(--ac-edge2);border-radius:var(--ac-rL);outline:1px solid var(--ac-echo);outline-offset:5px}
+FP :is(.fnow,.fnote,.fp small,.fh small){color:var(--muted)} FP .fyl{color:var(--text)}
+FP .fh{font-weight:900;font-stretch:125%;font-size:1rem;text-transform:uppercase;letter-spacing:-.005em;text-align:left;color:var(--text);padding:0 0 8px} FP .fh:not(:empty){border-bottom:2px solid var(--ac-edge2)} FP .fh small{text-transform:none;font-stretch:100%;font-weight:600;letter-spacing:0}
+FP .fp{font-weight:900;color:var(--text)}
+FP .fc{border-radius:9px;padding:8px 14px;border:0;background:var(--panel-2);color:var(--text);box-shadow:none} FP .fc :is(.s,.w){color:inherit;font-weight:600;opacity:1}
+FP .fc:is(.free,.some,.all){background:var(--ac-acid);color:var(--ac-ink)} FP .fc b{font-weight:900;font-stretch:135%;text-transform:uppercase;letter-spacing:-.02em}
+@media (hover:hover){ FP button.fc:hover{background:var(--ac-lilac);color:var(--ac-ink)} }
+FP .fpanel{background:none;border:0;outline:0;box-shadow:none;border-top:2px solid var(--ac-edge2);border-radius:0;padding:14px 0} FP .fpanel :is(p,small,span,label,h3,div){color:var(--text)}
 
-/* Revision: each subject is a thorny stem, as long as its time this week, with its needle at the end. */
+/* Revision: each subject is a line of the same ruled list, and its rule is heavy for as far as its time this week goes. */
 RV{--ts:min(calc((var(--vp-vw) - var(--vp-g) * 2) / 7.45),calc(var(--vp-vh) * .21))}
 RV .rvhead{display:none}
 RV .studypanel.rvstudy.studyarea{display:grid;grid-template-columns:minmax(0,1fr);gap:30px clamp(24px,calc(var(--vp-vw) * .04),70px);margin:0 0 34px;padding:0;border:0;outline:0;background:none;box-shadow:none}
@@ -152,11 +188,11 @@ RV .studyarea>.sp-side{margin:0;padding:0;border:0;display:grid;gap:24px;align-c
 RV :is(.trk-head h3,.sp-plan h3,.sp-cd .cdlbl,.focusstart span){margin:0;font-size:1.25rem;line-height:1.1;font-weight:900;font-stretch:150%;text-transform:uppercase;letter-spacing:-.02em;color:var(--text)}
 RV :is(.sp-plan h3,.sp-cd .cdlbl,.focusstart span){display:block;padding:0 0 7px;border-bottom:2px solid var(--ac-edge2)}
 RV :is(.trk-tot,.sp-cd .cdsub,.sp-cd .cdnext,.sp-hint){color:var(--text);font-weight:600}
-RV .trk-subs{display:block;border:0;margin:6px 0 0 calc(var(--vp-g) * -1)}
-RV .trk-sub{--h:clamp(36px,min(calc(var(--vp-vw) * .042),calc(var(--vp-vh) * .066)),96px);border:0;padding:0 0 0 var(--vp-g)}
-RV .trk-sh{position:relative;isolation:isolate;height:clamp(80px,calc((var(--vp-vh) - var(--ty) - 130px) / 6),150px);align-items:flex-start}
-RV .trk-sh::before{content:"";position:absolute;z-index:-1;left:calc(var(--vp-g) * -1);bottom:calc(var(--h) * -.14);height:var(--h);width:calc(var(--vp-g) + 250px + (100% - 250px - 64px) * var(--w,0));background:url(../images/acid/p-stem.webp) 100% 50%/auto 100% no-repeat;filter:drop-shadow(0 4px 0 color-mix(in srgb,var(--ac-ink) 34%,transparent))}
-RV .trk-st{height:auto;padding-top:6px;color:inherit;background:none!important}
+RV .trk-subs{display:block;border:0;margin:10px 0 0;border-top:2px solid var(--ac-edge2)}
+RV .trk-sub{border:0;padding:0}
+RV .trk-sh{position:relative;height:clamp(64px,calc((var(--vp-vh) - var(--ty) - 190px) / 6),112px);align-items:center;border-bottom:2px solid var(--ac-edge2)}
+RV .trk-sh::before{content:"";position:absolute;left:0;bottom:-2px;height:10px;width:calc(100% * var(--w,0));background:var(--ac-ink)} RVD .trk-sh::before{background:var(--ac-acid)}
+RV .trk-st{height:auto;padding-top:0;color:inherit;background:none!important}
 RV .trk-sn{font-size:clamp(1rem,calc(var(--vp-vw) * .0135),1.75rem);line-height:1.05;font-weight:900;font-stretch:140%;text-transform:uppercase;letter-spacing:-.02em;white-space:nowrap}
 RV .trk-sm{color:var(--text);font-weight:600}
 RV .sp-cd :is(.cdsub,.cdnext),RV .sp-hint{margin-top:9px} RV .sp-cd{display:block} RV .sp-cd .cdbig{font-size:clamp(4rem,calc(var(--vp-vw) * .075),8rem);line-height:.9;font-weight:900;font-stretch:150%;letter-spacing:-.04em;margin-top:12px}
@@ -166,7 +202,7 @@ RV #gamegrid>.gamegrid{display:grid;grid-template-columns:repeat(auto-fill,minma
 RV #gamegrid>.gamegrid .gamecard{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;text-align:left;min-height:0;height:60px;padding:0 12px 0 0;border:0;border-top:2px solid var(--ac-edge2);border-radius:0;background:none;box-shadow:none!important;transform:none!important;color:var(--text);outline-offset:-3px!important}
 RV .gamecard :is(.ico,.go,p){display:none} RV .gamecard::before,RV .gamecard::after{content:none!important}
 RV #gamegrid>.gamegrid .gamecard h2{margin:0;font-size:1.0625rem;font-weight:900;font-stretch:128%;text-transform:uppercase;letter-spacing:-.015em;color:inherit}
-@media (hover:hover){ RV #gamegrid>.gamegrid .gamecard:hover,RS .subjcard:hover{background:var(--ac-acid)!important;color:var(--ac-ink)!important;border-color:var(--ac-acid)!important;border-radius:999px!important;padding-left:20px!important} RV .planitem:hover{background:none;border-color:var(--ac-acid)} }
+@media (hover:hover){ RV .planitem:hover{background:none;border-color:var(--ac-acid)} }
 @media (min-width:1000px){ RV .studypanel.rvstudy.studyarea{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)} }
 RV:has(#gamestage:not([hidden])){--ts:clamp(44px,calc(var(--vp-vh) * .09),84px)} RV:has(#gamestage:not([hidden])) .wrap{max-width:calc(960px + var(--vp-g) * 2)}
 
@@ -203,7 +239,7 @@ MJ .grl>:first-child>.mjh:first-child{margin-top:0} MJ #mj .mjh+.how{margin:10px
 MJ .grstand>.tlbrow{display:flex;align-items:center;border:0;background:none!important;border-radius:0;box-shadow:none;margin:0;padding:0}
 MJ .grstand>.tlbhd{padding:8px 0 4px} MJ .grstand>.tlbhd :is(.rk,.nm,.tm){color:var(--text);font-size:.8125rem;text-transform:none;letter-spacing:0} MJ .grstand>.tlbhd .nm{flex:1}
 MJ .grstand>.tlbrow:not(.tlbhd){height:clamp(46px,calc(var(--vp-vh) * .064),72px);border-bottom:2px solid var(--ac-edge2)}
-MJ .grstand>.tlbhd+.tlbrow:not(.tlbhd){background:var(--ac-acid)!important;color:var(--ac-ink);border:2px solid var(--ac-ink);border-radius:999px;margin:4px -14px;padding:0 14px} MJ .grstand>.tlbhd+.tlbrow:not(.tlbhd) :is(.rk,.nm,.tm,.tm b){color:var(--ac-ink)}
+MJ .grstand>.tlbhd+.tlbrow:not(.tlbhd){background:var(--ac-acid)!important;color:var(--ac-ink);border-color:var(--ac-acid);border-radius:0;box-shadow:-14px 0 0 var(--ac-acid),14px 0 0 var(--ac-acid),0 -2px 0 var(--ac-acid),-14px -2px 0 var(--ac-acid),14px -2px 0 var(--ac-acid)} MJ .grstand>.tlbhd+.tlbrow:not(.tlbhd) :is(.rk,.nm,.tm,.tm b){color:var(--ac-ink)}
 MJ .grstand>.tlbrow:not(.tlbhd) .rk{font-weight:900;font-size:1rem;width:2em;flex:none;color:var(--text)}
 MJ .grstand>.tlbrow:not(.tlbhd) .nm{flex:1;min-width:0;font-weight:900;font-stretch:140%;font-size:clamp(1.125rem,calc(var(--vp-vh) * .026),1.625rem);line-height:1.1;text-transform:uppercase;letter-spacing:-.02em}
 MJ .grstand>.tlbrow:not(.tlbhd) .tm b{font-weight:900;font-stretch:135%;font-size:clamp(1.375rem,calc(var(--vp-vh) * .034),2.125rem);letter-spacing:-.03em}
@@ -247,10 +283,11 @@ TF .tflook{max-width:none}
 }
 @media (max-width:700px){
   AP .pagehead h1{margin-top:36px!important} AP{--ty:calc(86px + var(--ts) * .95)}
-  TI{--ts:min(calc((var(--vp-vw) - var(--vp-g) * 2) / (var(--nw,8) * 1.05)),84px)} TI .topbar{display:grid;grid-template:"name" auto "id" auto "sub" auto "now" auto/minmax(0,1fr);gap:0 0} TI .brand h1{white-space:normal;line-height:.92} TI .now{margin-top:14px}
-  FP{--ts:min(calc((var(--vp-vw) - var(--vp-g) * 2) / 6.5),110px);--ty:calc(86px + var(--ts) * 1.9);--ac-obj:url(../images/acid/p-broken-p.webp);--ac-w:calc(var(--vp-vw) * 1.9);--ac-r:calc(var(--vp-vw) * -.52);--ac-t:calc(var(--vp-vw) * -.12)} FP .pagehead h1{white-space:normal;width:min-content}
-  FP :is(.flede,.fstat){max-width:none} FP .flede{margin-top:20px} FP .fc{border-radius:14px;padding:5px 4px;border-width:1.5px;font-stretch:75%;text-align:center} FP .fc :is(.s,.w){font-size:.75rem;font-stretch:75%;letter-spacing:-.01em} FP .fc b{font-stretch:100%;font-size:.8125rem}
-  RV .trk-sh::before{width:calc(var(--vp-g) + 190px + (100% - 190px - 50px) * var(--w,0));background-image:url(../images/acid/p-stem-p.webp)} RV .trk-sh{height:88px} RV .trk-sn{font-stretch:115%}
+  TI{--ts:min(calc((var(--vp-vw) - var(--vp-g) * 2) / (var(--nw,8) * 1.05)),84px)} TI .brand h1{white-space:normal;line-height:.92}
+  TI .wrap{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:repeat(9,auto)} TI .idrow{grid-area:3/1} TI .headbtns{grid-area:3/2} TI .weekswitch{grid-area:4/1/5/-1;margin:0 var(--in) 12px;justify-content:space-between} TI .weeklabel{min-width:0;font-size:1.0625rem;white-space:nowrap} html[data-nownext="off"]TI .weekswitch{margin-top:0} TI #sub{grid-area:5/1/6/-1} TI #linknote{grid-row:6} TI .weeknotes{grid-row:7} TI .dayswitch{grid-row:8} TI .grid{grid-row:9}
+  FP{--ts:min(calc((var(--vp-vw) - var(--vp-g) * 2) / 6.5),110px);--ty:calc(86px + var(--ts) * 1.9)} FP .pagehead h1{white-space:normal;width:min-content}
+  FP :is(.flede,.fstat){max-width:none} FP .flede{margin-top:20px} FP .flay{margin:0 calc(var(--vp-g) * -.5);padding:14px 10px} FP .fh{font-size:.8125rem;font-stretch:100%;text-align:center} FP .fc{border-radius:7px;padding:5px 4px;font-stretch:75%;text-align:center} FP .fc :is(.s,.w){font-size:.75rem;font-stretch:75%;letter-spacing:-.01em} FP .fc b{font-stretch:100%;font-size:.8125rem}
+  RV .trk-sh{height:72px} RV .trk-sn{font-stretch:115%}
   RS{--ac-obj:url(../images/acid/p-books-p.webp);--ac-w:calc(var(--vp-vw) * .62);--ac-r:calc(var(--vp-vw) * -.06);--ac-t:calc(70px + var(--ts) * .7)} RS .reslede{max-width:34%;min-height:calc(var(--ac-w) * 1.24 - 130px);margin:0} RS .yeartabs{max-width:40%;display:flex;flex-wrap:wrap;gap:8px} RS .yeartabs>*{white-space:nowrap} RS .subjgrid.classic{max-width:none;margin-top:34px}
   FI{--ts:calc((var(--vp-vw) - var(--vp-g) * 2) / 7.2);--L:calc(var(--ts) * 4.6);--cx:calc(var(--ts) * 4.9);--cy:calc(var(--ts) * 1.3)} FI .phtitle::after{background-image:url(../images/acid/p-lens-p.webp)} FI :is(.fsearch,.fyears,.fmsg,.flist,.fnote){max-width:none} FI .fsearch{margin-top:calc(var(--L) * .6)} FI .fsearch input#q{font-size:1rem}
   MJ .grstand>.tlbrow:not(.tlbhd) .nm{font-size:1rem;font-stretch:120%} MJ .grstand>.tlbrow:not(.tlbhd) .tm b{font-size:1.25rem}

@@ -30,7 +30,7 @@ const set = (k, v) => {
 
 /* the version on the shared files this script loads itself (each theme's
    stylesheet in /skins, fx.js and its scenes); the pages carry the same one */
-const ASSET_V = '20261214n';
+const ASSET_V = '20261214o';
 
 /* Every theme, in the picker's order; `custom` last so it lands bottom-right.
    css:  its stylesheet, /skins/<css>.css (Plain, Classic and Glass are in theme.css)
@@ -1752,6 +1752,10 @@ addEventListener('pagehide', () => {
    something people already know).
    To announce something: add a line at the top. */
 const NEWS = [
+  { id:'themes7', date:'2026-11-29', title:'New themes', by:'mr burns',
+    text:'A new set of themes have been added across multiple genres: Cyberpunk, Vectorheart, Acid Graphix and Windows XP. The old Cyberpunk theme has been renamed to Techwear.' },
+  { id:'compass', date:'2026-12-12', title:'Compass migration', by:'pugmeowla & mr burns',
+    text:'Migrated the website to use compass. Most of the site unaffected, but some features involving sharing of timetables have been modified for the new restrictions.' },
   { id:'surreal', date:'2026-11-29', title:'Surrealism', by:'mr burns',
     text:'A new  theme has been added with seven surreal animated backgrounds cropped from real images. Synthwave is also downscaled slightly for crispier edges and cleaner antialiasing.' },
   { id: 'mahjong', date:'2026-11-27', title:'Mahjong overhaul', by:'pugmeowla',
