@@ -2,9 +2,10 @@
 on the skin and the thumb in front of it. The photo is "Person Writing On White Paper" by Diana, @didsss
 (https://www.pexels.com/photo/person-writing-on-white-paper-1367233/, Pexels licence; credited in About), saved as write.jpg.
 
-  py -I tools/grunge/writehand.py <work folder>      (after extruder.py: it needs tool.png and lead.png)
+  py -I tools/grunge/writehand.py <work folder>      (after extruder.py: it needs tool.png, lead.png and port.png)
 
-Writes hand.png (grey and alpha of the hand, then of the machine; props2.py prints it) and hand-chk.jpg."""
+Writes hand.png (grey and alpha of the hand, then of the machine; props2.py prints it), hand-port.png (where the plate is,
+printed finer) and hand-chk.jpg."""
 import os, sys, numpy as np
 from PIL import Image, ImageDraw, ImageOps
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from plate import blur
@@ -24,8 +25,11 @@ THUMB = [(190,352),(197,351),(202,338),(212,333),(230,330),(247,330),(270,336),(
 thumb = poly(THUMB, .9); al = skin
 def lay(n): q = np.asarray(Image.open(T + n + '.png').convert('RGBA'), float) / 255; return q[..., :3].mean(2), q[..., 3]
 lg, la = lay('lead'); tg, ta = lay('tool'); ta = ta * (1 - thumb); ca = ta + la * (1 - ta); cg = (tg * ta + lg * la * (1 - ta)) / np.maximum(ca, 1e-4)
+pg, pa = lay('port'); pa = pa * (1 - ta); lit = blur(g * skin, 26) / np.maximum(blur(skin, 26), .05); pg = np.clip(pg / np.percentile(pg[pa > .9], 80), 0, 1.15) * lit * 1.16      # the plate is in the hand's own light
+ed = blur(pa, 2.2); g = g * (1 + .30 * np.clip(np.roll(ed, (3, 2), (0, 1)) - pa, 0, 1)) * (1 - .20 * np.clip(np.roll(ed, (-3, -2), (0, 1)) - pa, 0, 1)); g = g * (1 - pa) + pg * pa          # and the skin turns down to it: a light lip below, a dark one above
 g = g * (1 - .55 * blur(np.roll(np.roll(la, 9, 0), -8, 1), 6)) * (1 - .35 * blur(la, 3))                      # the lead's shadow, close; the tool's, further off as it rises from the hand
 xx, yy = np.meshgrid(np.arange(W), np.arange(H)); k = np.clip((xx / K - 180) / 600, 0, 1.4); sx, sy = np.clip(xx + 10 * k, 0, W - 1).astype(int), np.clip(yy - 10 - 34 * k, 0, H - 1).astype(int)
 near, far = blur(ta, 4), blur(ta, 13); g = g * (1 - .5 * (near[sy, sx] * (1 - k / 1.4) + far[sy, sx] * k / 1.4))
+Image.fromarray((pa * (1 - ca) * 255).clip(0, 255).astype(np.uint8)).save(T + 'hand-port.png')
 Image.fromarray((np.dstack([g, al, cg, ca]) * 255).clip(0, 255).astype(np.uint8), 'RGBA').save(T + 'hand.png')
 v = (g * al + .89 * (1 - al)) * (1 - ca) + cg * ca; Image.fromarray((v * 255).astype(np.uint8)).resize((1281, 1000), Image.LANCZOS).save(T + 'hand-chk.jpg', quality=92)

@@ -7,13 +7,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Caveat:wght@500;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;700&family=Patrick+Hand&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261214j">
+<link rel="stylesheet" href="theme.css?v=20261214k">
 <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/images/favicon-192.png">
 <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
-<script src="theme.js?v=20261214j"></script>
-<script src="icons.js?v=20261214j"></script>
-<script src="suggest.js?v=20261214j"></script>
+<script src="theme.js?v=20261214k"></script>
+<script src="icons.js?v=20261214k"></script>
+<script src="suggest.js?v=20261214k"></script>
 <script src="tour.js"></script>
 <style>
 *{box-sizing:border-box}
@@ -2174,7 +2174,7 @@ function renderCompact(ctx){
   /* Pixels per minute. Scaled by the text size setting: the cards are
      positioned and sized here in JS, so without this bigger text would just
      overflow a card that stayed the same height. */
-  const PX = 1.45 * (+get(LS.textScale, 1) || 1);
+  const BASE = 1.45 * (+get(LS.textScale, 1) || 1);
   const GAP = CELL_GAP;         /* same value the CSS grid uses between columns */
   const columns = ctx.idx.map(i => ({ i, cyc: ctx.cycles[i], blocks: blocksFor(ctx.cycles[i], ctx.days[i]) }));
   const all = columns.flatMap(c => c.blocks);
@@ -2183,6 +2183,11 @@ function renderCompact(ctx){
   if (p1s.length && slots.some(sl => sl.key === '1')) all.push(...p1s.map(b => ({ start:b.start, end:b.end })));
   const dayStart = all.length ? Math.min(...all.map(b => b.start)) : 8*60;
   const dayEnd   = all.length ? Math.max(...all.map(b => b.end))   : 15*60;
+  /* A theme whose page is a full sheet sets --tt-fill on the grid (the height of the day names, px) and lets the empty
+     grid take the window's spare room: the hours are then stretched to it. --tt-k is by how much, for its type. */
+  const heads = parseFloat(getComputedStyle(ctx.grid).getPropertyValue('--tt-fill')) || 0;
+  const PX = heads ? Math.min(BASE * 2.3, Math.max(BASE, (ctx.grid.clientHeight - heads) / Math.max(60, dayEnd - dayStart))) : BASE;
+  ctx.grid.style.setProperty('--tt-k', (PX / BASE).toFixed(3));
   const height   = Math.max(120, (dayEnd - dayStart) * PX);
   const yOf = m => (m - dayStart) * PX;
 
@@ -3115,6 +3120,9 @@ addEventListener('keydown', e => {
   if (e.key === 'S') $('settings').click();
 });
 addEventListener('resize', render);
+{ let was = null;                              // a theme picked here can change how tall the rows are (--tt-fill)
+  const fill = () => { const f = getComputedStyle($('grid')).getPropertyValue('--tt-fill').trim(); if (was !== null && f !== was) render(); was = f; };
+  addEventListener('tt:look', () => { fill(); setTimeout(fill, 400); }); fill(); }
 
 /* ═══ animated mode (Settings → Display → Animations; off by default) ═══
    Ported from the beta page (its index.html: turnWeek, with the timings

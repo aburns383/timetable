@@ -7476,4 +7476,19 @@ The last of the old bands but one: only Notes still has "Plate pending". The own
 - Removed: the pictures 8.265 had stopped using (`resources[-s][-p].webp`, `w-resources-d|l.svg`, `w-games-d|l|w.svg`). No longer used from now: `revision[-s][-p].webp`. They can go after the next release, with the pencil photo's credit in About.
 - Checked in Chrome with made-up players and students: 360 to 2560 wide, 1366 x 650, day and night, zoom 85% and 125%, signed out, Year 11, a timer running, focus mode, a subject open, Clear and the year buttons, Zen, embedded, switching themes and back, Settings over the page, Home and Games unchanged. Not checked: Safari, Firefox, a real phone.
 
-- Next free stamp: `20261214k` / v170.
+## 8.268 Cybergrunge: dead space gone, and a spine that reads as one (`20261214k` / v170)
+
+The owner's six notes on 8.267. Other themes are unchanged: compared pixel by pixel, only the "Saved copy from" clock differed.
+
+- Timetable: the week now fills the window. `renderCompact` in `index.html` reads `--tt-fill` from `#grid` (the height of the day heads, in px). A theme that sets it gets lessons stretched to the grid's own height, at most 2.3 times the usual; the stretch is written back as `--tt-k`. A theme that does not set it keeps the old size. The grid is measured while it is empty, so a rule that asks "are there no lessons?" must also ask for `.dayhead`, or it applies during the measuring and the week comes out short.
+- Timetable: a week with no lessons sets what the page says of it ("Summer holidays") large, where the week would have been.
+- Timetable: a new spine (`tools/grunge/spine.py`): seen from behind and one side, S-curved, with the spikes showing, a rod and screws, two steel cages and branching nerves. It is one picture, fixed to the window, over the name. Under 1000 px wide it is the band across the top.
+- Calendar: the plate, hand and day stay where they are from the first scrolled line. The name scrolls away above them.
+- Resources: the tower is drawn over the name and stays put on scroll. The three words are cut wider and stretch to the space (`preserveAspectRatio="none"`, set in `tools/grunge/words.py` for `res-*`).
+- Games: the hands are raised by as much as the first row of games overlaps the plate, so the flesh hand is whole.
+- Revision: the hand and pen are over the letters. The wrist fittings were rebuilt in the arm's own tilted frame and take the skin's light (`extruder.py`, `writehand.py`, `props2.py tool`).
+- Mahjong: two columns. Left: standings, add a player, history (which takes the left-over height and scrolls inside). Right: the name, awards, record a game, the graph. `columns()` in `skins/grunge.js` does the grouping and `uncolumns()` puts everything back in order when the theme is left.
+- Mahjong: names are "Alex B" in the standings, history and score boxes, unless two players would read the same, when both stay whole. The whole name is in the tooltip. Awards, the calculator and the graph keep whole names. Only the display changes, nothing saved.
+- Checked in Chrome with made-up lessons and players: 390 to 3440 wide, 1366 x 650, day and night, zoom 125%, 8 and 14 players, signed out, adding a player, typing a score, Full layout, Zen, a holiday week, switching to Plain and back, Calendar and Resources scrolled to the foot. Not checked: Safari, Firefox, a real phone.
+
+- Next free stamp: `20261214l` / v171.

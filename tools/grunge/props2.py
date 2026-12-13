@@ -9,7 +9,7 @@
   arc      its curved name (arc.mjs) → w-finder-arc[-s].webp
   mini     four small prints, side by side, a mask → prints.webp
 
-usage: py -I tools/grunge/props2.py <the renders' folder> <where to> [names]     (the folder has hand.png, tool.png, grin.png,
+usage: py -I tools/grunge/props2.py <the renders' folder> <where to> [names]     (the folder has hand.png, hand-port.png, tool.png, grin.png,
 grin-in.png, finger.png, finger-s.png, arc.png, arc-s.png, mini-N.png, word-rev-p.png: what those scripts write)"""
 import os, sys
 import numpy as np
@@ -29,6 +29,7 @@ def tool(d, out):
     f = lambda a: np.clip(np.asarray(Image.fromarray(blur(a, .75).astype(np.float32)).transform((w, h), Image.AFFINE, (c * e, -n * e, 1.5 * 31 + (X0 - TX) / s * 1.5 * c + TY / s * 1.5 * n, n * e, c * e, 1.5 * 330 + (X0 - TX) / s * 1.5 * n - TY / s * 1.5 * c), Image.BICUBIC), float), 0, 1)
     g, al, cg, ca = [f(q[..., k]) for k in range(4)]; sk = al * (1 - ca)
     low = blur(g * sk, 42) / np.maximum(blur(sk, 42), .05); v = np.clip(g + .95 * (g - low) * sk, 0, 1); lo, hi = np.percentile(v[sk > .9], (1.5, 99.5)); a = ink(curve(v, lo * .8, hi, 1.0, .6), 4.4, 1.6, tone=.5)
+    pa = f(F(d, 'hand-port.png') / 255); a = a * (1 - .62 * pa) + ink(curve(v, lo * .8, hi, 1.0, .6), 3.0, 1.1, tone=.9) * .62 * pa
     b = ink(curve(cg, .01, .82, .85, .45), 3.0, 1.1, tone=.8); t = a * (1 - ca) + b * ca; R = 5; full = np.maximum(al, ca); ab = np.clip((wider(np.pad(full, ((0, 0), (0, R + 3)), mode='edge'), R)[:, :w] - .3) / .5, 0, 1)
     seam = np.clip(wider(ca, 2.2) - ca, 0, 1) * al; t = t * (1 - .75 * seam)          # a thin dark line round the tool where it crosses the hand
     for tail, st in INK: save(ramp(t * full, st) * scan(h), ab, os.path.join(out, 'tool' + tail + '.webp'), 64)

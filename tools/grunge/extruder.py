@@ -1,10 +1,11 @@
 """Cybergrunge, Revision: the machine the hand writes with, our own render: a heated nozzle, cooling fins, a window with a feed
-screw turning in it, a cable to a plug set level in the back of the hand. Seen in the photo's own perspective (the nozzle end about
+screw turning in it, a cable that goes into a plate set level in the skin of the wrist. Seen in the photo's own perspective (the nozzle end about
 half as wide as the cable end): the owner had the first one off for looking square to the camera. 100 view px to a unit.
 
   blender -b --factory-startup -P tools/grunge/extruder.py -- <work folder> <samples>
 
-Writes tool.png (the machine) and lead.png (the cable and plug); writehand.py lays them on the hand."""
+Writes tool.png (the machine), lead.png (its cable) and port.png (what is set level in the skin, where the cable goes in);
+writehand.py lays them on the hand."""
 import bpy, sys, math, mathutils
 D, N = sys.argv[-2], int(sys.argv[-1]); S = bpy.context.scene; bpy.ops.object.select_all(action='SELECT'); bpy.ops.object.delete()
 V = mathutils.Vector; at = lambda x, y, z=0: V((x / 100, -y / 100, z / 100))
@@ -88,25 +89,33 @@ turn([(876, 30), (886, 30)], dark); turn([(886, 30), (888, 32), (918, 32), (926,
 rb = even(930, 990, 7); turn(sum([[(x, 15.4 - k), (x + .6, 17.4 - k), (x + 5.4, 17.4 - k), (x + 6.2, 14.6 - k)] for k, x in enumerate(rb)], []), rub)
 TOOL = [o for o in bpy.data.objects]
 import bmesh
-def slab(x, y, w, h, a, z, m):                                 # a pill
-    bpy.ops.mesh.primitive_cube_add(size=1, location=at(x, y, z / 2)); o = bpy.context.object; o.scale = (w / 100, h / 100, z / 100); o.rotation_euler = (0, 0, a); bpy.ops.object.transform_apply(location=False, rotation=False, scale=True); b = o.modifiers.new('b', 'BEVEL'); b.width = h / 201; b.segments = 12; b.affect = 'EDGES'; b.limit_method = 'ANGLE'; o.data.materials.append(m)
-    bm = bmesh.new(); bm.from_mesh(o.data); lay = bm.edges.layers.float.get('bevel_weight_edge') or bm.edges.layers.float.new('bevel_weight_edge')
-    for e in bm.edges: e[lay] = 1.0 if abs(e.verts[0].co.z - e.verts[1].co.z) > 1e-6 else 0
-    bm.to_mesh(o.data); b.limit_method = 'WEIGHT'; return o
-def port(x, y, r, pins):                                       # a small round port, level with the skin
-    lathe(at(x, y, 0), V((0, 0, 1)), [(0, r + 3), (.8, r + 3), (1, r + 2)], dark); o = lathe(at(x, y, 0), V((0, 0, 1)), [(.5, r), (3, r), (3.6, r - 1.5), (3.4, r - 4.5), (1.2, r - 5), (1.1, .4)], pale)
-    lathe(at(x, y, 1), V((0, 0, 1)), [(0, r - 5), (.6, r - 5), (.7, r - 6)], dark)
-    for k in range(pins): a = 2 * math.pi * k / pins + .5; lathe(at(x + (r - 10) * math.cos(a), y + (r - 10) * math.sin(a), 1.6), V((0, 0, 1)), [(0, 2.3), (1.6, 2.3), (1.9, 1.6)], steel)
-PX, PY = 792, 566; w = math.radians(-13); u = V((math.cos(w), math.sin(w), 0)); q = lambda d, z=0: (PX + u.x * d, PY - u.y * d, z)      # the socket in the wrist, and the plug in it
-slab(PX, PY, 92, 47, w, 1.0, dark); slab(PX, PY, 86, 41, w, 2.6, steel); slab(PX + u.x * 3, PY - u.y * 3, 70, 30, w, 3.2, dark)
-slab(*q(7)[:2], 60, 26, w, 17, rub); slab(*q(-12)[:2], 15, 15, w, 18.4, pale)
-ribs(at(*q(35, 9)), V((u.x, u.y, 0)), 6, 7.5, 11.6, 9.2)
-lead = tube([(960, 362.7, 60), (1010, 364.6, 60), (1052, 369, 60), (1114, 396, 56), (1140, 462, 46), (1096, 544, 34), (1016, 594, 22), (928, 605, 14), q(82, 10), q(60, 9)], 8.4, rub)
-for b_, w_ in zip(lead.data.splines[0].bezier_points, (1.5, 1.5, 1.46, 1.36, 1.24, 1.12, 1.04, 1, 1, 1)): b_.radius = w_
-port(856, 672, 17, 5); lathe(at(828, 640, 0), V((0, 0, 1)), [(0, 6.5), (1, 6.5), (1.2, 5.6)], dark); lathe(at(828, 640, 0), V((0, 0, 1)), [(1, 4.2), (2.4, 4.0), (3.2, 2.6), (3.4, .3)], pale)
-LEAD = [o for o in bpy.data.objects if o not in TOOL]
+# what is set in the skin: level with it, turned with it (the forearm runs down to the right and falls away to its edge, so nothing on
+# it is seen square on), no rim standing up. The first ones were drawn face on, with a raised ring, and looked stuck to the hand.
+PX, PY, TILT = 792, 560, math.radians(43); a_x = V((.769, -.639, 0)); a_p = V((.639, .769, 0)); a_n = a_p * math.sin(TILT) + V((0, 0, math.cos(TILT))); a_t = a_p * math.cos(TILT) - V((0, 0, math.sin(TILT)))
+on = lambda u, v, z=0: at(PX, PY) + (a_x * u + a_t * v + a_n * z) / 100
+def flat(u, v, w, h, r, z, m, bev=.5):                         # a level plate with round corners, its face z over the skin
+    o_ = []
+    for cx, cy, a0 in ((w / 2 - r, h / 2 - r, 0), (-w / 2 + r, h / 2 - r, 90), (-w / 2 + r, -h / 2 + r, 180), (w / 2 - r, -h / 2 + r, 270)): o_ += [(cx, cy, math.radians(a0 + k * 10)) for k in range(10)]
+    vs = []
+    for dr, dz in ((0, -2), (0, z - bev), (-bev, z)): vs += [on(u + cx + (r + dr) * math.cos(t), v + cy + (r + dr) * math.sin(t), dz) for cx, cy, t in o_]
+    n = len(o_); fs = [(k * n + t, k * n + (t + 1) % n, (k + 1) * n + (t + 1) % n, (k + 1) * n + t) for k in range(2) for t in range(n)] + [tuple(range(2 * n, 3 * n))]
+    me = bpy.data.meshes.new('f'); me.from_pydata([tuple(q) for q in vs], [], fs); me.update(); o = bpy.data.objects.new('f', me); S.collection.objects.link(o); me.materials.append(m)
+skin_, seam = mat('skin_', .62, .42, 0, .25), mat('seam', .006, .6)
+flat(0, 0, 124, 56, 17, .5, seam); flat(0, 0, 119, 51, 14.6, 1.0, skin_)                                        # the plate, and the line round it
+flat(22, 0, 47, 35, 17, 1.2, seam); flat(22, 0, 43, 31, 15.4, 1.5, steel); flat(22, 0, 31, 21, 10.4, 1.7, seam)    # the way in
+for k in range(3): flat(-39 + k * 14, 0, 8.6, 30, 4.3, 1.3, seam); flat(-39 + k * 14, 0, 5.4, 26.8, 2.7, 1.5, steel)
+flat(112, -44, 44, 44, 22, .5, seam); flat(112, -44, 40, 40, 20, 1.0, skin_); flat(112, -44, 29, 29, 14.5, 1.2, seam)     # a round port
+for k in range(5): a = 2 * math.pi * k / 5 + .5; flat(112 + 8.6 * math.cos(a), -44 + 8.6 * math.sin(a), 5.2, 5.2, 2.6, 1.5, pale)
+for k in range(2): flat(148 + k * 14, -44, 8.6, 34, 4.3, .5, seam); flat(148 + k * 14, -44, 5.2, 30.6, 2.6, 1.0, steel)
+flat(78, -44, 12, 12, 6, .5, seam); flat(78, -44, 6.6, 6.6, 3.3, 1.0, hot)
+PORT = [o for o in bpy.data.objects if o not in TOOL]
+pq = lambda u, v, z: (lambda c_: (c_.x * 100, -c_.y * 100, c_.z * 100))(on(u, v, z))
+lead = tube([(960, 362.7, 60), (1010, 364.6, 60), (1052, 369, 60), (1114, 396, 56), (1140, 462, 48), (1100, 548, 42), (1020, 604, 36), (934, 622, 26), pq(62, 2, 15), pq(42, 0, 11), pq(27, 0, 3), pq(18, 0, -7)], 8.4, rub)
+for b_, w_ in zip(lead.data.splines[0].bezier_points, (1.5, 1.5, 1.46, 1.36, 1.24, 1.12, 1.04, 1, .98, .96, .94, .94)): b_.radius = w_
+ribs(on(33, 0, 4), a_x * .90 + a_n * .34, 5, 5.2, 11.4, 9.4)
+LEAD = [o for o in bpy.data.objects if o not in TOOL and o not in PORT]
 def light(p, s, e, to): l = bpy.data.lights.new('l', 'AREA'); l.size = s; l.energy = e; o = bpy.data.objects.new('l', l); S.collection.objects.link(o); o.location = p; o.rotation_euler = (V(to) - V(p)).to_track_quat('-Z', 'Y').to_euler(); return o
-LEAD += [light((15, 4, 9), 4, 1500, (8, -5, 0)), light((2, -10, 10), 7, 420, (8, -5, 0))]; mid = X(560)
+LIT = [light((15, 4, 9), 4, 1500, (8, -5, 0)), light((2, -10, 10), 7, 420, (8, -5, 0))]; mid = X(560)
 TOOL += [light(mid + UP * 8 - SD * 7.5 + AX * 3, 3.6, 900, mid), light(mid + UP * 8 + SD * 6 - AX * 3, 7, 330, mid)]
 S.world = bpy.data.worlds.new('w'); S.world.use_nodes = True; n = S.world.node_tree; g = n.nodes.new('ShaderNodeTexGradient'); m = n.nodes.new('ShaderNodeMapping'); c = n.nodes.new('ShaderNodeTexCoord'); r = n.nodes.new('ShaderNodeValToRGB'); m.inputs['Rotation'].default_value = (0, 0, math.radians(-40)); n.links.new(c.outputs['Generated'], m.inputs['Vector']); n.links.new(m.outputs['Vector'], g.inputs['Vector']); n.links.new(g.outputs['Fac'], r.inputs['Fac']); n.links.new(r.outputs['Color'], n.nodes['Background'].inputs['Color'])
 r.color_ramp.elements[0].color = (.10, .10, .10, 1); r.color_ramp.elements[1].color = (.75, .75, .75, 1); n.nodes['Background'].inputs['Strength'].default_value = .7
@@ -114,9 +123,11 @@ cam = bpy.data.cameras.new('c'); co = bpy.data.objects.new('c', cam); S.collecti
 S.render.engine = 'CYCLES'; S.cycles.samples = N; S.cycles.use_denoising = True
 p = bpy.context.preferences.addons['cycles'].preferences; p.compute_device_type = 'OPTIX'; p.get_devices(); [setattr(q, 'use', True) for q in p.devices]; S.cycles.device = 'GPU'
 S.render.resolution_x, S.render.resolution_y = 1922, 1500; S.render.film_transparent = True; S.view_settings.view_transform = 'Standard'; S.render.image_settings.color_mode = 'RGBA'; 
-for name in ('lead', 'tool'):
+for name in ('port', 'lead', 'tool'):
     for o in TOOL: o.hide_render = name != 'tool'
     for o in LEAD: o.hide_render = name != 'lead'
-    if name == 'lead': cam.type = 'ORTHO'; cam.ortho_scale = 12.81; co.location = (6.405, -5, 20)
+    for o in PORT: o.hide_render = name != 'port'
+    for o in LIT: o.hide_render = name == 'tool'
+    if name != 'tool': cam.type = 'ORTHO'; cam.ortho_scale = 12.81; co.location = (6.405, -5, 20)
     else: cam.type = 'PERSP'; cam.sensor_fit = 'HORIZONTAL'; cam.sensor_width = 36; cam.lens = 36 * H_ / 12.81; co.location = CAM; cam.shift_x = (6.405 - CAM.x) / 12.81; cam.shift_y = (-5 - CAM.y) / 12.81
     S.render.filepath = D + '/' + name + '.png'; bpy.ops.render.render(write_still=True)

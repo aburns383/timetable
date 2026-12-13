@@ -1,130 +1,160 @@
-"""Cybergrunge, the timetable: a mechanical spine, seen from behind, to run down the page with a vertebra to a period.
+"""Cybergrunge, the timetable: a human spine from the back and to one side, from the neck to the small of the back, rebuilt in
+places, with a nerve of cable coming out between each vertebra and the next.
 
   blender -b --factory-startup -P tools/grunge/spine.py -- <dir> [samples] [size %]
 
-writes spine.png (greyscale) and spine-mask.png: exactly eight vertebrae's height out of a longer spine, so it repeats down a
-strip of any height without a join (the camera is square on and without perspective, the lamps are long and even, and whatever
-varies from one vertebra to the next comes round again every eight). tools/grunge/spine_print.py prints it.
-
-One unit is the distance from a vertebra to the next. Each has a waisted steel body between two dark end plates, a ribbed
-rubber disc under it, a back plate with a fin that slopes down over the next (a spinous process), two arms (transverse
-processes) with a ball joint at each end, and a small piston from each arm's ball to the next arm's. Two rods run the whole
-length, held to every back plate by a clamp and a set screw, as a surgeon's are; cables run behind the arms. No two of the
-eight are alike (the owner: "not an obvious copy and paste"): each has its own finish, fin, bolts and repairs. See VAR."""
+writes spine.png (grey and alpha). One picture the height of the window, not a tile. The owner had the first one (square on,
+two straight rods and a row of pistons down each side) off for not reading as a spine, so what says "spine" comes first here: the
+S of it, the row of points down the back, drums that grow towards the foot, gaps with a nerve in each. The bones are bone and the
+machine is what has been done to them: a rod on screws across five of them, one body replaced by a steel cage, bellows for some
+of the discs, a socket where each nerve leaves. Millimetres; x across the body, +y to the back, z up."""
 import bpy, bmesh, sys, os, math, random
 import numpy as np
-from mathutils import Matrix, Vector
-
-a = sys.argv[sys.argv.index('--') + 1:]; OUT = a[0]; SAMPLES = int(a[1]) if len(a) > 1 else 200; PCT = int(a[2]) if len(a) > 2 else 100
-os.makedirs(OUT, exist_ok=True); sys.argv = ['x']; sc = bpy.context.scene; rad = math.radians
+from mathutils import Matrix, Vector, noise
+a = sys.argv[sys.argv.index('--') + 1:]; OUT = a[0]; SAMPLES = int(a[1]) if len(a) > 1 else 160; PCT = int(a[2]) if len(a) > 2 else 100
+os.makedirs(OUT, exist_ok=True); sc = bpy.context.scene; rad = math.radians; rng = random.Random(11)
 for o in list(sc.objects): bpy.data.objects.remove(o)
 
-def mat(name, grey, rough, metal=0.0, bump=0.0, scale=40.0, wear=0.0):
-    m = bpy.data.materials.new(name); m.use_nodes = True; t = m.node_tree; p = t.nodes['Principled BSDF']; L = t.links.new
-    p.inputs['Base Color'].default_value = (grey, grey, grey, 1); p.inputs['Roughness'].default_value = rough; p.inputs['Metallic'].default_value = metal
-    g = t.nodes.new('ShaderNodeNewGeometry')
+def mat(name, grey, rough, metal=0.0, bump=0.0, scale=.4, coat=0.0, ao=0.0):
+    m = bpy.data.materials.new(name); m.use_nodes = True; t = m.node_tree; p = t.nodes['Principled BSDF']; L = t.links.new; N = t.nodes.new
+    p.inputs['Base Color'].default_value = (grey, grey, grey, 1); p.inputs['Roughness'].default_value = rough; p.inputs['Metallic'].default_value = metal; p.inputs['Coat Weight'].default_value = coat
+    g = N('ShaderNodeNewGeometry')
     if bump:
-        n = t.nodes.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = scale; n.inputs['Detail'].default_value = 6; b = t.nodes.new('ShaderNodeBump'); b.inputs['Strength'].default_value = bump; b.inputs['Distance'].default_value = .004
+        n = N('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = scale; n.inputs['Detail'].default_value = 8; n.inputs['Roughness'].default_value = .65; b = N('ShaderNodeBump'); b.inputs['Strength'].default_value = bump; b.inputs['Distance'].default_value = .8
         L(g.outputs['Position'], n.inputs['Vector']); L(n.outputs['Fac'], b.inputs['Height']); L(b.outputs['Normal'], p.inputs['Normal'])
-    if wear and False:                                                                              # paler along the edges, and in streaks
-        r = t.nodes.new('ShaderNodeValToRGB'); r.color_ramp.elements[0].position = .50; r.color_ramp.elements[1].position = .60; L(g.outputs['Pointiness'], r.inputs['Fac'])
-        x = t.nodes.new('ShaderNodeMix'); x.data_type = 'RGBA'; x.inputs[6].default_value = (grey, grey, grey, 1); x.inputs[7].default_value = (min(1, grey + wear),) * 3 + (1,); L(r.outputs['Color'], x.inputs[0]); L(x.outputs[2], p.inputs['Base Color'])
+    if ao:                                                                                            # dirt where two things meet
+        q = N('ShaderNodeAmbientOcclusion'); q.inputs['Distance'].default_value = 5; q.samples = 12; r = N('ShaderNodeValToRGB'); r.color_ramp.elements[0].position = .25; r.color_ramp.elements[0].color = (grey * ao,) * 3 + (1,); r.color_ramp.elements[1].position = .85; r.color_ramp.elements[1].color = (grey,) * 3 + (1,)
+        L(q.outputs['AO'], r.inputs['Fac']); L(r.outputs['Color'], p.inputs['Base Color'])
     return m
-STEEL = mat('steel', .50, .34, .85, .25, 30, .35); PALE = mat('pale', .62, .42, .35, .3, 22, .25); DARK = mat('dark', .05, .38, .6, .2, 40, .25); RUB = mat('rubber', .022, .55, 0, .3, 60); CHROME = mat('chrome', .75, .14, 1.0); CAB = [mat('c0', .02, .4), mat('c1', .16, .5), mat('c2', .42, .5)]
+BONE = mat('bone', .74, .46, 0, .55, .35, .15, .16); DISC = mat('disc', .20, .42, 0, .3, .5, .2); RUB = mat('rubber', .03, .45, 0, .1, .6, .3); STEEL = mat('steel', .55, .26, 1, .08, .5); DARK = mat('dark', .05, .4, .6); CHROME = mat('chrome', .80, .10, 1)
+CAB = [mat('c0', .13, .34, 0, 0, 1, .5), mat('c1', .20, .4, 0, 0, 1, .4), mat('c2', .55, .4, 0, 0, 1, .3)]
 
-def add(name, verts, faces, m, bev=0.0, seg=2, smooth=40):
-    me = bpy.data.meshes.new(name); me.from_pydata([tuple(map(float, v)) for v in verts], [], faces); bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free()
-    o = bpy.data.objects.new(name, me); sc.collection.objects.link(o); me.materials.append(m); o.pass_index = 1
-    if bev: b = o.modifiers.new('b', 'BEVEL'); b.width = bev; b.segments = seg; b.limit_method = 'ANGLE'; b.angle_limit = rad(35)
+def mesh(name, V, F, m, M=None, bev=0.0, smooth=40):
+    me = bpy.data.meshes.new(name); me.from_pydata([tuple(map(float, v)) for v in V], [], F); bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free()
+    o = bpy.data.objects.new(name, me); sc.collection.objects.link(o); me.materials.append(m)
+    if M is not None: o.matrix_world = M
+    if bev: b = o.modifiers.new('b', 'BEVEL'); b.width = bev; b.segments = 2; b.limit_method = 'ANGLE'; b.angle_limit = rad(35)
     for p in me.polygons: p.use_smooth = True
-    e = o.modifiers.new('e', 'EDGE_SPLIT'); e.split_angle = rad(smooth); return o
-def lathe(prof, m, at, axis=(0, 0, 1), n=72, sx=1.0, sy=1.0, bev=0.0):
-    """a profile (radius, height) turned about an axis through `at`"""
-    z = np.array(axis, float); z /= np.linalg.norm(z); x = np.cross(z, [0, 1, 0] if abs(z[1]) < .9 else [1, 0, 0]); x /= np.linalg.norm(x); y = np.cross(z, x); V = []; F = []
-    for r, h in prof:
-        for k in range(n): t = 2 * math.pi * k / n; V.append(np.array(at) + x * r * math.cos(t) * sx + y * r * math.sin(t) * sy + z * h)
-    for j in range(len(prof) - 1):
-        for k in range(n): F.append((j * n + k, j * n + (k + 1) % n, (j + 1) * n + (k + 1) % n, (j + 1) * n + k))
-    F += [tuple(range(n))[::-1], tuple(range((len(prof) - 1) * n, len(prof) * n))]; return add('l', V, F, m, bev)
-def rod(p, q, r, m, n=32): p = np.array(p, float); q = np.array(q, float); h = np.linalg.norm(q - p); return lathe([(r * .82, 0), (r, r * .18), (r, h - r * .18), (r * .82, h)], m, p, q - p, n)
-def prism(poly, off, d, m, frame, bev=.015):
-    """a flat outline (u, v) pushed d along the third axis; frame: origin and three axes"""
-    o, u, v, w = [np.array(k, float) for k in frame]; n = len(poly); V = [o + u * a_ + v * b_ + w * (off + s * d) for s in (0, 1) for a_, b_ in poly]
-    return add('p', V, [tuple(range(n))[::-1], tuple(range(n, 2 * n))] + [(k, (k + 1) % n, n + (k + 1) % n, n + k) for k in range(n)], m, bev)
-def hexbolt(at, axis, r, m=STEEL):
-    lathe([(0.001, 0), (r * 1.35, 0), (r * 1.35, r * .22), (r * 1.05, r * .24)], DARK, at, axis, 40); z = np.array(axis, float); z /= np.linalg.norm(z)
-    lathe([(r, r * .2), (r, r * .95), (r * .86, r * 1.08), (r * .55, r * 1.08), (r * .5, r * .5), (0.001, r * .5)], m, at, axis, 6 if m is CHROME else 36)
-def curve(pts, r, m):
-    cu = bpy.data.curves.new('c', 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = r; cu.bevel_resolution = 5; s = cu.splines.new('NURBS'); s.points.add(len(pts) - 1)
-    for p, q in zip(s.points, pts): p.co = (*q, 1)
-    s.use_endpoint_u = True; s.order_u = 4; o = bpy.data.objects.new('c', cu); o.pass_index = 1; cu.materials.append(m); sc.collection.objects.link(o)
+    if smooth: e = o.modifiers.new('e', 'EDGE_SPLIT'); e.split_angle = rad(smooth)
+    return o
+def ring(prof, at, axis, n=48, sx=1.0, sy=1.0):
+    z = np.array(axis, float); z /= np.linalg.norm(z); x = np.cross([0, 1, 0] if abs(z[1]) < .9 else [0, 0, 1], z); x /= np.linalg.norm(x); y = np.cross(z, x); V, F = [], []
+    for r, h in prof: V += [np.array(at, float) + x * r * sx * math.cos(2 * math.pi * k / n) + y * r * sy * math.sin(2 * math.pi * k / n) + z * h for k in range(n)]
+    for j in range(len(prof) - 1): F += [(j * n + k, j * n + (k + 1) % n, (j + 1) * n + (k + 1) % n, (j + 1) * n + k) for k in range(n)]
+    return V, F + [tuple(range(n))[::-1], tuple(range((len(prof) - 1) * n, len(prof) * n))]
+def lathe(prof, m, at, axis=(0, 0, 1), n=48, sx=1.0, sy=1.0, M=None, bev=0.0): V, F = ring(prof, at, axis, n, sx, sy); return mesh('l', V, F, m, M, bev)
+def limb(pts, n=16):
+    """a fleshless limb through pts: (x, y, z, half width across x, half width the other way)"""
+    P = np.array([p[:3] for p in pts], float); V, F = [], []
+    for i, p in enumerate(pts):
+        d = P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)]; d /= np.linalg.norm(d); ux = np.array([1., 0, 0]) if abs(d[0]) < .8 else np.array([0., 1, 0]); ux = ux - d * ux.dot(d); ux /= np.linalg.norm(ux); uy = np.cross(d, ux)
+        V += [P[i] + ux * p[3] * math.cos(2 * math.pi * k / n) + uy * p[4] * math.sin(2 * math.pi * k / n) for k in range(n)]
+    for j in range(len(pts) - 1): F += [(j * n + k, j * n + (k + 1) % n, (j + 1) * n + (k + 1) % n, (j + 1) * n + k) for k in range(n)]
+    return V, F + [tuple(range(n))[::-1], tuple(range((len(pts) - 1) * n, len(pts) * n))]
+def fused(parts, M, seed, vox=.62, m=None):
+    """parts run together into one bone"""
+    V, F = [], []
+    for v, f in parts: k = len(V); V += list(v); F += [tuple(i + k for i in q) for q in f]
+    o = mesh('bone', V, F, m or BONE, M, 0, 0); r = o.modifiers.new('r', 'REMESH'); r.mode = 'VOXEL'; r.voxel_size = vox; r.use_smooth_shade = True; s = o.modifiers.new('s', 'SMOOTH'); s.factor = .5; s.iterations = 7
+    for sz, st in (((7, 1.1), (2.2, .45)) if not m else ()):
+        t = bpy.data.textures.new('t%d%g' % (seed, sz), 'CLOUDS'); t.noise_scale = sz; t.noise_depth = 2; d = o.modifiers.new('d', 'DISPLACE'); d.texture = t; d.texture_coords = 'GLOBAL'; d.strength = st; d.mid_level = .5
+    return o
+def cable(pts, rr, m):
+    cu = bpy.data.curves.new('c', 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = 1; cu.bevel_resolution = 4; cu.resolution_u = 8; s = cu.splines.new('NURBS'); s.points.add(len(pts) - 1)
+    for p, q, r in zip(s.points, pts, rr): p.co = (*map(float, q), 1); p.radius = r
+    s.use_endpoint_u = True; s.order_u = 4; o = bpy.data.objects.new('c', cu); cu.materials.append(m); sc.collection.objects.link(o)
 
-WORN = mat('worn', .05, .5, .3, .4, 18); t_ = WORN.node_tree; n_ = t_.nodes.new('ShaderNodeTexNoise'); n_.inputs['Scale'].default_value = 5.5; n_.inputs['Detail'].default_value = 9; n_.inputs['Roughness'].default_value = .72; g_ = t_.nodes.new('ShaderNodeNewGeometry')       # dark paint, worn to the metal in places
-r_ = t_.nodes.new('ShaderNodeValToRGB'); r_.color_ramp.elements[0].position = .50; r_.color_ramp.elements[0].color = (.04, .04, .04, 1); r_.color_ramp.elements[1].position = .54; r_.color_ramp.elements[1].color = (.5, .5, .5, 1)
-t_.links.new(g_.outputs['Position'], n_.inputs['Vector']); t_.links.new(n_.outputs['Fac'], r_.inputs['Fac']); t_.links.new(r_.outputs['Color'], t_.nodes['Principled BSDF'].inputs['Base Color'])
-TAPE = mat('tape', .34, .6, 0, .6, 80); IVORY = mat('ivory', .70, .30, 0, .15, 12)
-X = (1, 0, 0); Y = (0, 1, 0); Z = (0, 0, 1); rng = random.Random(3)
-# the eight: back plate, fin, body, arms (left, right); the fin's length and drop; each arm's tilt; then what is odd about it
-VAR = [dict(pl=PALE, fin=PALE, body=STEEL, arm=(PALE, PALE), fl=1.0, fd=1.0, tilt=(0, 2)), dict(pl=STEEL, fin=STEEL, body=STEEL, arm=(STEEL, STEEL), fl=.88, fd=1.15, tilt=(3, -2), tape=-1), dict(pl=WORN, fin=WORN, body=STEEL, arm=(PALE, WORN), fl=1.06, fd=.9, tilt=(-2, 0), noset=1),
-       dict(pl=PALE, fin=IVORY, body=WORN, arm=(PALE, PALE), fl=.95, fd=1.25, tilt=(1, 4), clamp=1), dict(pl=IVORY, fin=PALE, body=STEEL, arm=(IVORY, STEEL), fl=1.1, fd=1.0, tilt=(-3, -1), spring=1), dict(pl=STEEL, fin=WORN, body=STEEL, arm=(WORN, PALE), fl=.82, fd=.8, tilt=(2, 1), noinset=1, tie=1),
-       dict(pl=PALE, fin=PALE, body=IVORY, arm=(STEEL, PALE), fl=1.0, fd=1.35, tilt=(0, -4), tag=1), dict(pl=WORN, fin=STEEL, body=STEEL, arm=(PALE, IVORY), fl=.92, fd=1.05, tilt=(4, 2), clamp=1, spring=-1)]
-P8 = 2 * math.pi / 8
-def vertebra(i):
-    z = float(i); v = VAR[i % 8]; g = v.get
-    lathe([(.50, -.25), (.56, -.235), (.55, -.17), (.475, -.06), (.465, .03), (.475, .09), (.55, .19), (.56, .245), (.50, .26)], v['body'], (0, 0, z), n=96, sy=.86)             # the body
-    for s in (-1, 1): lathe([(.50, 0), (.60, .01), (.615, .03), (.60, .05), (.50, .06)], DARK, (0, 0, z + (.262 if s > 0 else -.312)), n=96, sy=.86)
-    lathe([(.46, 0)] + [(.50 + (.055 if k % 2 else -.02), .02 + k * .042) for k in range(9)] + [(.46, .39)], RUB, (0, 0, z - .695), n=96, sy=.86)                                # the disc below it
-    for k in range(-2, 3): hexbolt((.50 * math.sin(rad(k * 27)), -.43 * math.cos(rad(k * 27)), z + .02), (math.sin(rad(k * 27)), -math.cos(rad(k * 27)), 0), .022)
-    # the back plate, and two lugs from the body to it
-    for s in (-1, 1): prism([(-.11, -.13), (.11, -.15), (.11, .13), (-.11, .15)], 0, .34, DARK, ((s * .30, -.36, z + .02), X, Z, (0, -1, 0)), .02)
-    pl = [(-.47, .16), (-.36, .27), (-.14, .30), (-.08, .22), (.08, .22), (.14, .30), (.36, .27), (.47, .16), (.47, -.08), (.33, -.24), (.17, -.30), (-.17, -.30), (-.33, -.24), (-.47, -.08)]
-    prism(pl, 0, .10, v['pl'], ((0, -.66, z), X, Z, (0, -1, 0)), .022)
-    if g('clamp'):                                                                         # a hose clamp round the disc below
-        lathe([(.60, -.05), (.625, -.05), (.625, .05), (.60, .05)], CHROME, (0, 0, z - .50), n=96, sy=.88); prism([(-.09, -.07), (.09, -.07), (.09, .07), (-.09, .07)], 0, .09, DARK, ((.22 * g('clamp'), -.50, z - .50), X, Z, (0, -1, 0)), .015); rod((.22 - .13, -.60, z - .50), (.22 + .15, -.60, z - .50), .035, CHROME)
-    if not g('noinset'): prism([(a_ * .72, b_ * .66) for a_, b_ in pl], 0, .035, STEEL, ((0, -.76, z - .01), X, Z, (0, -1, 0)), .012)
-    # the fin: out and down over the next
-    prism([(a_ * v['fl'], b_ * (v['fd'] if b_ < 0 else 1)) for a_, b_ in [(0, .17), (.20, .12), (.46, -.16), (.62, -.50), (.60, -.60), (.50, -.60), (.30, -.36), (0, -.25)]], -.055, .11, v['fin'], ((0, -.78, z), (0, -1, 0), Z, X), .02)
-    rod((-.075, -.78 - .38 * v['fl'], z - .23 * v['fd']), (.075, -.78 - .38 * v['fl'], z - .23 * v['fd']), .045, CHROME)
-    if g('tag'): prism([(-.13, -.06), (.13, -.06), (.13, .06), (-.13, .06)], 0, .02, CHROME, ((-.19, -.765, z - .17), X, Z, (0, -1, 0)), .006); [hexbolt((-.19 + s * .10, -.785, z - .17), (0, -1, 0), .014) for s in (-1, 1)]
-    # the rods' clamps and their set screws
+# ── the vertebrae: kind, half width, half depth, height of the body, height of the disc under it ──
+C, TH, LU = 'c', 't', 'l'; V_ = []
+for k in range(5): V_.append((C, 9.5 + .5 * k, 8 + .35 * k, 11.5 + .5 * k, 4.6))
+for k in range(12): V_.append((TH, 12.5 + .65 * k, 12 + .6 * k, 15.5 + .72 * k, 4.2 + .22 * k))
+for k in range(7): V_.append((LU, 21 + .55 * k, 17.5 + .35 * k, 25 + .35 * k, 8.4 + .3 * k))
+tops = np.cumsum([0] + [v[3] + v[4] for v in V_]); Z0 = -(V_[0][3] + V_[0][4]) * 1.3; LEN = 520.0                  # the window's top and foot, in mm down the column
+KU = np.array([-60, 0, 45, 100, 175, 255, 340, 420, 490, 560, 660]); KY = np.array([14, 4, -9, -3, 17, 27, 13, -13, -22, -8, 22]) * 1.0
+def yv(u):                                                                                             # how far back the column is, u mm down it
+    i = int(np.clip(np.searchsorted(KU, u) - 1, 1, len(KU) - 3)); p = KY[i - 1:i + 3]; t = (u - KU[i]) / (KU[i + 1] - KU[i]); m1 = (p[2] - p[0]) / (KU[i + 1] - KU[i - 1]) * (KU[i + 1] - KU[i]); m2 = (p[3] - p[1]) / (KU[i + 2] - KU[i]) * (KU[i + 1] - KU[i]); return (2 * t**3 - 3 * t**2 + 1) * p[1] + (t**3 - 2 * t**2 + t) * m1 + (-2 * t**3 + 3 * t**2) * p[2] + (t**3 - t**2) * m2
+def frame(u): s = (yv(u + 3) - yv(u - 3)) / 6; return Matrix.Translation((0, yv(u), -u)) @ Matrix.Rotation(math.atan(s), 4, 'X')
+CAGES, RODS, BELL, MADE, PLATES = (8, 19), (11, 12, 13, 14, 15), (2, 4, 7, 8, 10, 13, 16, 18, 19, 21), (6, 17), (4, 21)
+screws = {-1: [], 1: []}; roots = []
+for i, (kind, A, B, H, D) in enumerate(V_):
+    u = tops[i] + H / 2 + Z0; M = frame(u); j = lambda s: rng.uniform(1 - s, 1 + s)
+    drum = ring([(.90, -H / 2), (1.0, -H / 2 + .8), (1.0, -H * .36), (.885, -H * .12), (.875, H * .1), (.985, H * .36), (1.0, H / 2 - .8), (.90, H / 2)], (0, 0, 0), (0, 0, 1), 48, A, B); parts = []
+    if i not in CAGES: parts.append(([np.array(v) for v in drum[0]], drum[1]))
+    pw = A * .30
     for s in (-1, 1):
-        prism([(-.105, -.12), (.105, -.12), (.105, .12), (-.105, .12)], 0, .20, DARK, ((s * .335, -.77, z), X, Z, (0, -1, 0)), .025); (hexbolt((s * .335, -.965, z), (0, -1, 0), .066, CHROME) if g('noset') != s else [rod((s * .335 - .12, -.90 - .055 * math.cos(t), z - .17 + t * .02), (s * .335 + .12, -.90 - .055 * math.cos(t), z - .16 + t * .02), .012, CAB[2]) for t in np.linspace(0, 16, 12)])
-    # the arms, their ball joints, the pistons
-    for s in (-1, 1):
-        ti = 13 + v['tilt'][s > 0]; am_ = v['arm'][s > 0]; u = np.array([s * math.cos(rad(ti)), .12, math.sin(rad(ti))]); u /= np.linalg.norm(u); w = np.cross(u, [0, 1, 0]); w /= np.linalg.norm(w); w *= np.sign(w[2]); d = np.cross(u, w); d *= -np.sign(d[1]); o = (s * .43, -.36, z + .02)
-        prism([(0, -.17), (.20, -.10), (.46, -.075), (.60, -.085), (.60, .085), (.46, .075), (.20, .10), (0, .16)], -.07, .16, am_, (o, u, w, d), .02)
-        if am_ is not WORN: prism([(.10, -.045), (.40, -.03), (.40, .03), (.10, .045)], .088, .02, DARK, (o, u, w, d), .006)
-        e = np.array(o) + u * .66; lathe([(.10 * math.sin(t), -.10 * math.cos(t)) if 0 < t < math.pi else (.001, -.10 * math.cos(t)) for t in np.linspace(0, math.pi, 18)], CHROME, e, d, 40)
-        lathe([(.108, -.05), (.135, -.04), (.135, .04), (.108, .05)], DARK, e, d, 40)
-        tn = rad(13 + VAR[(i - 1) % 8]['tilt'][s > 0]); un = np.array([s * math.cos(tn), .12, math.sin(tn)]); q = np.array((s * .43, -.36, z - .98)) + un / np.linalg.norm(un) * .66; f = np.array([0, -.10, 0]); up = e + f; dn = q + f
-        ax = (dn - up) / np.linalg.norm(dn - up); ln = np.linalg.norm(dn - up); k_ = .40 + .14 * ((i * 5 + (s > 0) * 3) % 8) / 8; rod(up + ax * .05, up + ax * k_, .062, (STEEL, PALE, WORN)[(i + (s > 0)) % 3]); lathe([(.05, 0), (.078, .01), (.078, .06), (.05, .07)], DARK, up + ax * k_, ax, n=32); rod(up + ax * k_, up + ax * (ln - .04), .030, CHROME)
-        if g('tape') == s: [lathe([(.066, 0), (.070 + .003 * (j % 2), .01), (.070, .06), (.066, .07)], TAPE, up + ax * (.12 + j * .055), ax + np.array([.12 * (-1) ** j, 0, 0]), n=32) for j in range(5)]
-        if g('spring') == s: curve([up + ax * (k_ + .06 + (ln - .16 - k_) * j / 90) + .062 * np.array([math.cos(j * .62), math.sin(j * .62), 0]) for j in range(91)], .012, CHROME)
-        if g('tie') == s or (g('tape') and s > 0): lathe([(.19, -.03), (.205, -.03), (.205, .03), (.19, .03)], CAB[2], (s * .82, .03, z - .48), (.12, 0, 1), n=48, sy=.62)
-        for e_ in (up, dn + f * .9): rod(e_ + np.array([0, .07, 0]), e_ - np.array([0, .07, 0]), .045, STEEL)
-n0, n1 = -3, 12
-for i in range(n0, n1): vertebra(i)
+        parts.append(limb([(s * A * .60, B * .55, H * .18, pw, H * .24), (s * A * .62, B * 1.25, H * .16, pw * .85, H * .20), (s * A * .62, B * 1.7, H * .10, pw, H * .3)]))     # the pedicle
+        parts.append(limb([(s * A * .66, B * 1.45, H * .80, pw * .7, B * .16), (s * A * .68, B * 1.66, H * .45, pw * 1.05, B * .27), (s * A * .66, B * 1.80, -H * .05, pw * 1.0, B * .24), (s * A * .60, B * 1.92, -H * .55, pw * 1.05, B * .25), (s * A * .56, B * 1.95, -H * .80, pw * .7, B * .15)]))     # the two joints, up and down
+        tl, tb, tz = {C: (1.25, 1.35, -.05), TH: (1.72, 2.25, .22), LU: (2.15, 1.75, .10)}[kind]
+        parts.append(limb([(s * A * .62, B * 1.65, H * .12, H * .22, B * .2), (s * A * (tl * .6 + .2), B * (1.65 + (tb - 1.65) * .5), H * (.1 + tz * .5), H * .155, B * .13), (s * A * tl, B * tb, H * (.1 + tz), H * (.22 if kind == TH else .15), B * (.22 if kind == TH else .10))]))     # the arm to the side
+        parts.append(limb([(s * A * .58, B * 1.82, H * .05, H * .34, B * .13), (s * A * .25, B * 2.15, -H * .02, H * .36, B * .13), (0, B * 2.3, -H * .05, H * .34, B * .14)]))       # the roof over the cord
+    if kind == C: sp = [(0, B * 2.2, 0, A * .20, H * .26), (0, B * 2.9, -H * .22, A * .13, H * .17), (0, B * (3.35 + .22 * i), -H * .42, A * .24, H * .19)]
+    elif kind == TH: q = math.sin(math.pi * min(1, (i - 5) / 10)); sp = [(0, B * 2.15, 0, A * .17, H * .32), (0, B * 2.75, -H * (.28 + .30 * q), A * .105, H * .24), (0, B * 3.30, -H * (.55 + .62 * q), A * .09, H * .17), (0, B * 3.62, -H * (.74 + .80 * q), A * .13, H * .14)]
+    else: sp = [(0, B * 2.15, -H * .02, A * .13, H * .34), (0, B * 2.75, -H * .12, A * .085, H * .37), (0, B * 3.25, -H * .2, A * .09, H * .40), (0, B * 3.42, -H * .22, A * .13, H * .34)]
+    parts.append(limb([(p[0] + rng.uniform(-.4, .4), p[1] * j(.015), p[2] * j(.06), p[3], p[4]) for p in sp])); fused(parts, M, i, .62, STEEL if i in MADE else None)
+    if i in CAGES:                                                                                                 # a steel cage for a body: two plates and a ring of posts round a screw
+        for z in (-1, 1): lathe([(.9, 0), (1.0, .7), (1.0, 2.2), (.9, 2.9)], STEEL, (0, 0, (z * H / 2) - (2.9 if z > 0 else 0)), (0, 0, 1), 64, A, B, M)
+        lathe([(.46 + (.05 if k % 2 else 0), -H / 2 + 2 + k * (H - 4) / 22) for k in range(23)], CHROME, (0, 0, 0), (0, 0, 1), 48, A, B, M); lathe([(.74, -1.8), (.80, -1.2), (.80, 1.2), (.74, 1.8)], DARK, (0, 0, 0), (0, 0, 1), 10, A, B, M)
+        for k in range(9): t = 2 * math.pi * k / 9; lathe([(1.25, -H / 2 + 1), (1.25, H / 2 - 1)], STEEL, (A * .84 * math.cos(t), B * .84 * math.sin(t), 0), (0, 0, 1), 20, M=M)
+    u2 = tops[i] + H + D / 2 + Z0; M2 = frame(u2)                                                                # the disc
+    A2, B2 = (A, B) if i + 1 >= len(V_) else ((A + V_[i + 1][1]) / 2, (B + V_[i + 1][2]) / 2)
+    if i in BELL:
+        n = 3 if D < 6 else 4; lathe([((1.02 if k % 2 else .86), -D / 2 - .3 + k * (D + .6) / (2 * n)) for k in range(2 * n + 1)], RUB, (0, 0, 0), (0, 0, 1), 64, A2, B2, M2)
+    else: lathe([(.86, -D / 2 - .6), (.97, -D * .25), (1.0, 0), (.97, D * .25), (.86, D / 2 + .6)], DISC, (0, 0, 0), (0, 0, 1), 64, A2, B2, M2)
+    for s in (-1, 1):                                                                                             # where the nerve leaves
+        p = M2 @ Vector((s * A2 * .80, B2 * 1.16, D * .1)); q = (M2.to_3x3() @ Vector((s * 1.0, -.28, -.30))).normalized(); roots.append((i, s, p, q, A2, B2, H + D))
+    if i in RODS:
+        for s in (-1, 1):                                                                                         # the screw: a shank, a fork, a set screw
+            ax = (M.to_3x3() @ Vector((s * .72, .95, .12))).normalized(); c = M @ Vector((s * A * .98, B * 1.98, H * .10)); lathe([(2.3, -9), (2.3, 0)], STEEL, c, ax, 20); lathe([(4.2, -1), (5.4, .2), (5.5, 8.2), (4.9, 9)], STEEL, c, ax, 40); lathe([(3.5, 8.8), (3.5, 10.4), (2.1, 10.4), (2.0, 8.8), (.01, 8.8)], DARK, c, ax, 6); screws[s].append(np.array(c + ax * 4.6))
+for i in PLATES:
+    (k0, A0, B0, H0, D0), (k1, A1, B1, H1, D1) = V_[i], V_[i + 1]; M0, M1 = frame(tops[i] + H0 / 2 + Z0), frame(tops[i + 1] + H1 / 2 + Z0); V, F = [], []; nu, nv = 22, 18
+    for lay in (1.035, 1.035 + 2.0 / A0):
+        for b in range(nv + 1):
+            t = b / nv; hw = 21 - 7 * math.sin(math.pi * t) ** 2 - (5 if b in (0, nv) else 0)
+            for a_ in range(nu + 1): th = rad(192 + (a_ / nu * 2 - 1) * hw); V.append(np.array(M0 @ Vector((A0 * lay * math.cos(th), B0 * lay * math.sin(th), H0 * .30 - t * H0 * .30))) * (1 - t) + np.array(M1 @ Vector((A1 * lay * math.cos(th), B1 * lay * math.sin(th), (1 - t) * H1 * .30 - H1 * .30))) * t)
+    n_ = (nu + 1) * (nv + 1); q_ = lambda a_, b, o_: o_ + b * (nu + 1) + a_
+    for b in range(nv):
+        for a_ in range(nu): F += [(q_(a_, b, n_), q_(a_ + 1, b, n_), q_(a_ + 1, b + 1, n_), q_(a_, b + 1, n_)), (q_(a_, b, 0), q_(a_, b + 1, 0), q_(a_ + 1, b + 1, 0), q_(a_ + 1, b, 0))]
+        F += [(q_(0, b, 0), q_(0, b, n_), q_(0, b + 1, n_), q_(0, b + 1, 0)), (q_(nu, b, 0), q_(nu, b + 1, 0), q_(nu, b + 1, n_), q_(nu, b, n_))]
+    for a_ in range(nu): F += [(q_(a_, 0, 0), q_(a_ + 1, 0, 0), q_(a_ + 1, 0, n_), q_(a_, 0, n_)), (q_(a_, nv, 0), q_(a_, nv, n_), q_(a_ + 1, nv, n_), q_(a_ + 1, nv, 0))]
+    mesh('plate', V, F, STEEL, None, 0, 40)
+    for M_, A_, B_, zz in ((M0, A0, B0, H0 * .16), (M1, A1, B1, -H1 * .16)):
+        for t in (181, 203): v = Vector((math.cos(rad(t)), math.sin(rad(t)), 0)); c = M_ @ Vector((A_ * 1.06 * v.x, B_ * 1.06 * v.y, zz)); ax = (M_.to_3x3() @ v); lathe([(A0 * .105, 0), (A0 * .105, 1.9), (A0 * .07, 2.6), (A0 * .06, 1.6), (.01, 1.6)], CHROME, c, ax, 24)
 for s in (-1, 1):
-    rod((s * .335, -.90, n0 - 1), (s * .335, -.90, n1), .052, CHROME)
-    for k in range(6):                                                                   # cables behind the arms: each wanders with a period of eight vertebrae
-        ph = rng.uniform(0, 6.28); ph2 = rng.uniform(0, 6.28); am = rng.uniform(.03, .075); x = s * (.66 + .062 * k); curve([(x + am * math.sin(P8 * z * (2 + k % 2) + ph) + .035 * math.sin(P8 * z * 5 + ph2), -.02 + .05 * (k % 3) + am * .6 * math.cos(P8 * z * 3 + ph2), z) for z in np.arange(n0 - 1, n1 + .01, .125)], (.034, .024, .045)[k % 3], CAB[(k * 2 + (s > 0)) % 3 if k % 4 else 2])
+    P = screws[s]; d0 = (P[0] - P[1]); d1 = (P[-1] - P[-2]); cable([P[0] + d0 * .42, P[0] + d0 * .2] + P + [P[-1] + d1 * .2, P[-1] + d1 * .42], [3.0] * (len(P) + 4), CHROME)
+# ── the nerves ──
+def branch(p, d, r, n, m, depth, pull):
+    """a cable that wanders off along d, thinning, and parts from itself once or twice at a narrow angle"""
+    pts, rr = [np.array(p)], [r]; d = np.array(d, float); f1, f2, a1 = rng.uniform(.5, .9), rng.uniform(0, 6.28), rng.uniform(.10, .24); cut = {max(2, int(n * rng.uniform(.22, .42))), int(n * rng.uniform(.5, .72))} if depth > 1 else {int(n * rng.uniform(.3, .6))} if depth else set()
+    for k in range(n):
+        d = d + pull * .17 + np.array([.10 * math.cos(k * f1 + f2), 0, a1 * math.sin(k * f1 + f2)]); d /= np.linalg.norm(d); pts.append(pts[-1] + d * 5.4); rr.append(r * (1 - .5 * (k + 1) / n))
+        if k in cut: branch(pts[-1], d + np.array([rng.uniform(-.1, .1), 0, rng.choice((-1, 1)) * rng.uniform(.22, .45)]), rr[-1] * .78, max(4, int((n - k) * rng.uniform(.8, 1.1))), m, depth - 1, pull + np.array([0, 0, rng.uniform(-.25, .25)]))
+    cable(pts, rr, m)
+for i, s, p, q, A2, B2, pitch in roots:
+    big = (A2 / 22) ** .8; lathe([(3.2 * big, -3), (3.4 * big, 0), (3.4 * big, 1.6), (2.5 * big, 2.1), (2.5 * big, 4.2), (2.0 * big, 4.6)], STEEL, p, q, 32); lathe([(2.65 * big, 2.5), (2.65 * big, 3.4)], DARK, p, q, 32)
+    if s < 0:                                                                                                      # the near side: out, round the front of the column and away
+        e = np.array(p + q * 4.2)
+        for k in range(3): branch(e + np.array([0, .8 * math.cos(k * 2.1 + i), .8 * math.sin(k * 2.1 + i)]) * big, np.array(q) + np.array([0, -.5, .12 - .22 * k]), (1.9 - .3 * k) * big + .35, rng.choice((11, 13, 15, 17)) - 2 * k + (2 if i < 7 else 0), CAB[(i + k) % 3], 2 if k == 0 else 1, np.array([.05, -1.0, .16 - .20 * k + rng.uniform(-.12, .08)]))
+    else:
+        e = np.array(p + q * 4.2)
+        branch(e, np.array(q) + np.array([0, -.4, rng.uniform(-.2, .2)]), 1.5 * big + .25, 13, CAB[(i + 1) % 3], 1, np.array([0, -1.0, rng.uniform(-.2, .1)]))
 
-WD = 2.5; HT = 8.0; cam = bpy.data.cameras.new('c'); cam.type = 'ORTHO'; cam.sensor_fit = 'VERTICAL'; cam.ortho_scale = HT; co = bpy.data.objects.new('c', cam); sc.collection.objects.link(co); co.location = (0, -20, 3.5); co.rotation_euler = (math.pi / 2, 0, 0); sc.camera = co
-def area(pos, aim, sx, sy, power, spread=100):
+# ── the camera: from behind and to the left of the body, so that the back's points are on the left of the picture ──
+TH_ = rad(27); c = np.array([-math.cos(TH_), math.sin(TH_), 0]); r = np.array([-math.sin(TH_), -math.cos(TH_), 0]); HT = LEN; WD = .36 * HT; CX = 17.0
+cam = bpy.data.cameras.new('c'); cam.type = 'ORTHO'; cam.sensor_fit = 'VERTICAL'; cam.ortho_scale = HT; cam.clip_end = 5000; co = bpy.data.objects.new('c', cam); sc.collection.objects.link(co); sc.camera = co
+mid = np.array([0, 0, -LEN / 2]) + r * CX; z = Vector(c); x = Vector(r); y = z.cross(x); m = Matrix((x, y, z)).transposed().to_4x4(); m.translation = Vector(mid + c * 900); co.matrix_world = m
+def area(pos, aim, sx, sy, power, spread=110):
     l = bpy.data.lights.new('l', 'AREA'); l.shape = 'RECTANGLE'; l.size = sx; l.size_y = sy; l.energy = power; l.spread = rad(spread); o = bpy.data.objects.new('l', l); sc.collection.objects.link(o)
     z = Vector(pos) - Vector(aim); z.normalize(); y = Vector((0, 0, 1)); x = y.cross(z).normalized(); y = z.cross(x); m = Matrix((x, y, z)).transposed().to_4x4(); m.translation = pos; o.matrix_world = m
-# every lamp is a strip the whole length of the spine, so that each vertebra is lit the same; small lamps above each give the light its downward slant
-area((-5.5, -3.6, 4.5), (0, -.4, 4.5), .6, 44, 1150); area((4.5, 1.2, 4.5), (0, -.3, 4.5), .6, 44, 1700); area((1.6, -8, 4.5), (0, 0, 4.5), 1.4, 44, 110)
-for i in range(n0 - 2, n1 + 3): area((-1.4, -3.4, i + 2.6), (0, -.6, i), .7, .35, 62, 70)
-w = bpy.data.worlds.new('w'); w.use_nodes = True; w.node_tree.nodes['Background'].inputs['Strength'].default_value = 0; sc.world = w
+at = lambda right, toward, up: tuple(np.array([0, 0, -LEN / 2 + up]) + r * right + c * toward)
+for k in range(7): up = LEN / 2 - k * LEN / 6; area(at(-230, 150, up + 150), at(0, 0, up), 60, 60, 3.0e5)           # the key: from the left and above, the same for every bone
+area(at(210, -90, 0), at(10, 0, 0), 40, 900, 7.5e5); area(at(60, 420, 0), at(0, 0, 0), 160, 900, 9e4)
+w = bpy.data.worlds.new('w'); w.use_nodes = True; w.node_tree.nodes['Background'].inputs['Strength'].default_value = .02; sc.world = w
 sc.render.engine = 'CYCLES'
 try:
     pr = bpy.context.preferences.addons['cycles'].preferences; pr.compute_device_type = 'OPTIX'; pr.get_devices()
     for d_ in pr.devices: d_.use = d_.type == 'OPTIX'
     sc.cycles.device = 'GPU'
 except Exception as e: print('no GPU', e)
-sc.cycles.samples = SAMPLES; sc.cycles.use_denoising = True; sc.cycles.denoiser = 'OPENIMAGEDENOISE'; sc.render.resolution_y = 3600; sc.render.resolution_x = round(3600 * WD / HT); sc.render.resolution_percentage = PCT
-sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Base Contrast'; s_ = sc.render.image_settings; s_.file_format = 'PNG'; s_.color_mode = 'BW'; s_.color_depth = '16'
-bpy.context.view_layer.use_pass_object_index = True; sc.use_nodes = True; nt = sc.node_tree; nt.nodes.clear(); rl = nt.nodes.new('CompositorNodeRLayers'); cp = nt.nodes.new('CompositorNodeComposite'); nt.links.new(rl.outputs['Image'], cp.inputs['Image'])
-im = nt.nodes.new('CompositorNodeIDMask'); im.index = 1; im.use_antialiasing = True; nt.links.new(rl.outputs['IndexOB'], im.inputs['ID value']); fo = nt.nodes.new('CompositorNodeOutputFile'); fo.base_path = OUT; fo.format.file_format = 'PNG'; fo.format.color_mode = 'BW'; fo.file_slots[0].path = 'spine-mask-'; fo.file_slots[0].save_as_render = False; nt.links.new(im.outputs['Alpha'], fo.inputs[0])
-sc.render.filepath = os.path.join(OUT, 'spine.png'); bpy.ops.render.render(write_still=True); os.replace(os.path.join(OUT, 'spine-mask-%04d.png' % sc.frame_current), os.path.join(OUT, 'spine-mask.png')); print('written')
+sc.cycles.samples = SAMPLES; sc.cycles.use_denoising = True; sc.render.film_transparent = True; sc.render.resolution_y = 3000; sc.render.resolution_x = round(3000 * WD / HT); sc.render.resolution_percentage = PCT
+sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'; s_ = sc.render.image_settings; s_.file_format = 'PNG'; s_.color_mode = 'RGBA'; s_.color_depth = '8'
+sc.render.filepath = os.path.join(OUT, 'spine.png'); bpy.ops.render.render(write_still=True); print('written')

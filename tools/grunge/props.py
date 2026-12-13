@@ -1,9 +1,8 @@
 """Cybergrunge: the prints of the props (three renders with no photograph in them, and one photograph with a render set into it), cut out with the thin black border of the Games
 hands (hands.py: the owner likes it, keep it).
 
-  spine     the timetable's (spine.py): eight vertebrae, no two alike, and it repeats down the page: the border, the dot
-            screen and the scan lines all come round again at the foot of the file → spine[-p].webp; and lying
-            down, for a phone's band → spine-s[-p].webp
+  spine     the timetable's (spine.py): one picture the height of the window → spine[-p].webp; and lying down, for a phone's
+            band → spine-s[-p].webp
   point     Free periods' hand and forearm (point.py), two files on one scale, so that the hand can be turned about the
             wrist's pin by itself → point-hand[-p].webp, point-arm[-p].webp; where the pin and the fingertip are is printed
   eyes      the Theme finder's nine eyes for sale (eyes.py), each in a theme's ink on a flat ground of it → eyes.webp
@@ -49,12 +48,12 @@ def save(rgb, al, p, q): Image.fromarray(np.dstack([np.clip(rgb, 0, 255)] + ([] 
 scan = lambda h: 1 - (np.arange(h) % 3 == 0)[:, None, None] * .05
 
 def spine(d, out):
-    g, m = load(os.path.join(d, 'spine'), 'spine'); w, h = 468, 1500; m = fit(m, w - 12, h); g = fit(g, w - 12, h) * m; g, m = np.pad(g, ((0, 0), (6, 6))), np.pad(m, ((0, 0), (6, 6)))
-    cell = h / (round(h / (4.2 * np.sqrt(2))) * np.sqrt(2)); t = np.tile(curve(g, .03, 1.0, 1.15), (3, 1)); t = ink(t, cell, 1.6)[h:2 * h]; al = np.clip((wider(m, 4, True) - .3) / .5, 0, 1)
+    q = np.asarray(Image.open(os.path.join(d, 'spine', 'spine.png')).convert('RGBA'), np.float32) / 255; h = 2100; w = round(h * q.shape[1] / q.shape[0]); m = fit(q[..., 3], w, h); g = fit(q[..., :3].mean(2) * q[..., 3], w, h) / np.maximum(m, .02)
+    t = ink(curve(g, .015, .93, 1.0, .5), 4.2, 1.5, tone=.55) * m; e = np.clip(wider(m, 4) - .3, 0, 1) / .5; al = np.clip(e, 0, 1)
     for tail, st in (('', STOPS), ('-p', DAY)):
-        rgb = ramp(t, st) * scan(h); save(rgb, al, os.path.join(out, 'spine' + tail + '.webp'), 52)
-        # a phone's: the same, lying down, half the size, its tile the same length again
-        f = lambda a: np.rot90(np.asarray(Image.fromarray(a.astype(np.uint8)).resize((w // 2, h // 2), Image.LANCZOS), np.float64)); save(f(np.clip(rgb, 0, 255)), f(al * 255) / 255, os.path.join(out, 'spine-s' + tail + '.webp'), 50)
+        rgb = ramp(t, st) * scan(h); save(rgb, al, os.path.join(out, 'spine' + tail + '.webp'), 48)
+        # a phone's: the same, lying down, its head to the left
+        f = lambda a: np.rot90(np.asarray(Image.fromarray(a.astype(np.uint8)).resize((round(w * .6), round(h * .6)), Image.LANCZOS), np.float64)); save(f(np.clip(rgb, 0, 255)), f(al * 255) / 255, os.path.join(out, 'spine-s' + tail + '.webp'), 46)
 
 def point(d, out):
     j = json.load(open(os.path.join(d, 'point', 'point.json'))); info = {}; k = .62

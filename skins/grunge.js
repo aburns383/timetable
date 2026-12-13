@@ -19,7 +19,10 @@
      Theme finder  .greyes, a button over each eye: it opens the page's own preview of that theme
      Revision      --w on each subject of the study tracker: its share of this week's time, from what the tracker keeps on
                    this device (tt.study)
-     Student finder  .grclear, the chip's eighth contact: it empties the search box */
+     Student finder  .grclear, the chip's eighth contact: it empties the search box
+     Mahjong club  .grl and .grr, two columns the page's own parts are put into each time it draws its sheet (standings, adding
+                   a player and the history; the rest), so that neither leaves a gap; and first names with an initial, the
+                   whole name in the tip. Put back as they were when another theme is picked */
 (() => {
   'use strict';
   const root = document.documentElement;
@@ -128,6 +131,32 @@
     b.onclick = () => { q.value = ''; q.dispatchEvent(new Event('input', { bubbles:true })); q.focus(); };
   }
 
+  /* ── Mahjong club ── */
+  function columns(){
+    const mj = $('mj'); if (!mj || mj.querySelector(':scope>.grl') || mj.querySelector('.mjs')) return;
+    const all = [...mj.childNodes], L = document.createElement('div'), R = document.createElement('div'), at = all.findIndex(n => n.nodeType === 1 && n.matches('.mjh')), log = all.findIndex(n => n.nodeType === 1 && n.matches('.mjhist'));
+    L.className = 'grl'; R.className = 'grr'; mj.grorder = all;
+    const stand = document.createElement('div'), hist = document.createElement('div'), how = document.querySelector('#stage>.row .how'); stand.className = 'grstand'; hist.className = 'grhist';
+    all.forEach((n, i) => { const e = n.nodeType === 1 ? n : null;
+      if (log > 0 && (i === log || i === log - 1)) hist.append(n);
+      else if (at < 0 || i < at || !e || e.matches('.tlbrow') || i === at || e.matches('.mjadd') || (e.matches('.how') && i === at + 1)) stand.append(n);
+      else R.append(n); });
+    if (at >= 0 && how){ const c = how.cloneNode(true); c.classList.add('grhow'); const a = stand.querySelector('.mjadd'); if (a) a.before(c); else stand.append(c); }
+    L.append(stand); if (hist.childNodes.length){ hist.querySelector('.mjhist').tabIndex = 0; L.append(hist); }
+    mj.append(L, R); names(mj);
+  }
+  function names(mj){                                                   // "Alex Burns" as "Alex B", unless two would read the same
+    const full = [...new Set([...mj.querySelectorAll('.grstand .tlbrow:not(.tlbhd) .nm')].map(e => e.textContent.trim()))], cut = n => { const w = n.split(/\s+/); return w.length > 1 ? w[0] + ' ' + w[w.length - 1][0].toUpperCase() : n; };
+    const m = full.map(n => [n, cut(n)]).filter(([n, s]) => s !== n && full.filter(o => cut(o) === s).length === 1).sort((a, b) => b[0].length - a[0].length); if (!m.length) return;
+    mj.querySelectorAll('.grstand .nm,.mjhist .nm span,.mjround label span').forEach(e => [...e.childNodes].forEach(t => { if (t.nodeType !== 3) return;
+      const h = m.find(([n]) => t.data === n || t.data.startsWith(n + ' ')); if (h){ t.grfull = t.data; t.data = h[1] + t.data.slice(h[0].length); e.title = h[0]; } }));
+  }
+  function uncolumns(){
+    const mj = $('mj'); if (!mj || !mj.grorder || !mj.querySelector(':scope>.grl')) return;
+    const w = document.createTreeWalker(mj, 4); while (w.nextNode()) if (w.currentNode.grfull){ w.currentNode.data = w.currentNode.grfull; w.currentNode.parentNode.removeAttribute('title'); }
+    const h = mj.querySelector('.mjhist'); if (h) h.removeAttribute('tabindex');
+    mj.replaceChildren(...mj.grorder); mj.grorder = null;
+  }
   function paint(){
     if (!on) return;
     const d = new Date(), st = root.style;
@@ -137,6 +166,7 @@
     if (pg() === 'themes') eyes();
     if (pg() === 'revision') bars();
     if (pg() === 'finder') clearer();
+    if (pg() === 'mahjong') columns();
     if (pg() !== 'home') return;
     const sub = document.getElementById('hubsub');
     const wk = sub ? /\bWeek\s+([A-Z])\b/.exec(sub.dataset.full || sub.textContent || '') : null;
@@ -159,12 +189,14 @@
     const trk = pg() === 'revision' ? $('gamegrid') : null;
     if (trk && window.MutationObserver){ mo = new MutationObserver(bars); mo.observe(trk, { childList:true, subtree:true }); }
     if (sub && window.MutationObserver){ mo = new MutationObserver(paint); mo.observe(sub, { childList:true, characterData:true, subtree:true, attributes:true, attributeFilter:['data-full'] }); }
+    const mj = pg() === 'mahjong' ? $('mj') || $('stage') : null;
+    if (mj && window.MutationObserver){ mo = new MutationObserver(columns); mo.observe(mj, { childList:true, subtree:mj.id === 'stage' }); }
     tick();
   }
   function stop(){
     on = false; clearTimeout(timer); if (mo){ mo.disconnect(); mo = null; }
     PROPS.forEach(p => root.style.removeProperty(p));
-    made.forEach(e => e.remove()); made = [];
+    made.forEach(e => e.remove()); made = []; uncolumns();
     document.querySelectorAll('.trk-sub').forEach(e => e.style.removeProperty('--w'));
   }
   function look(){
