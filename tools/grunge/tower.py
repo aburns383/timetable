@@ -4,7 +4,7 @@ CC BY-SA 4.0 (so these prints of it are too; credited in About). The sky is cut 
 other plates are (plate.py), with nothing behind it: the sky is the plate's own flat ink (skins/grunge.css), so it runs to
 any width and the page's name can stand in it, behind the tower.
 
-usage: py -I tools/grunge/tower.py <the photo, 3840 wide>      → images/grunge/resources[-s][-p].webp  (-s phones, -p the day sheet's ink)"""
+usage: py -I tools/grunge/tower.py <the photo, 3840 wide>      → images/grunge/resources[-s][-p].webp  (-s phones, -t the standing plate, -p the day sheet's ink; a second word prints the standing ones alone)"""
 import os, sys
 import numpy as np
 from PIL import Image, ImageFilter
@@ -14,8 +14,10 @@ from inks import DAY
 
 BOX = (0.2667, 0.1612, 0.8494, 0.80)                # the part kept, as shares of the photo: its top is the tower's, its left the lift room's
 SIZES = [('', 1040, 5.4, 46), ('-s', 560, 4.4, 50)]  # file, width, the screen's pitch (px of the file), quality
+TALL = (0.2667, 0.1612, 0.70, 1.0)                  # the same, for the standing plate (the tower alone, down to the photo's foot; from 700px wide)
+TALLS = [('-t', 1000, 5.2, 44), ('-ts', 620, 4.4, 48)]
 
-def tower(src):
+def tower(src, BOX=BOX):
     im = Image.open(src).convert('RGB'); W, H = im.size
     im = im.crop((int(BOX[0] * W), int(BOX[1] * H), int(BOX[2] * W), int(BOX[3] * H)))
     a = np.asarray(im, np.float32) / 255
@@ -30,7 +32,7 @@ def tower(src):
     # and so do the flats' : only sky that joins the open sky counts
     from collections import deque
     sm = Image.fromarray((sky * 255).astype(np.uint8)).resize((w // 6, h // 6), Image.BOX); g = np.asarray(sm) > 110; seen = np.zeros_like(g); q = deque()
-    seeds = [(5, 5), (g.shape[0] - 20, 5)] + [(int((y * k - oy) / 6), int((x * k - ox) / 6)) for x, y in ((745, 510), (790, 615), (850, 730), (640, 250), (900, 190), (1200, 190))]
+    seeds = [(5, 5), (g.shape[0] - 20, 5)] + [(int((y * k - oy) / 6), int((x * k - ox) / 6)) for x, y in ((745, 510), (790, 615), (850, 730), (906, 866), (985, 985), (640, 250), (900, 190), (1200, 190))]
     for p in seeds:
         if 0 <= p[0] < g.shape[0] and 0 <= p[1] < g.shape[1] and g[p] and not seen[p]: seen[p] = True; q.append(p)
     while q:
@@ -51,9 +53,13 @@ def tower(src):
     return a, np.where(near, solid, 0)
 
 def main():
-    a, solid = tower(sys.argv[1]); h0, w0 = solid.shape
+    for box, sizes in ((BOX, SIZES), (TALL, TALLS)):
+        if len(sys.argv) < 3 or sizes is TALLS: prints(*tower(sys.argv[1], box), sizes)
+
+def prints(a, solid, sizes):
+    h0, w0 = solid.shape
     grey = a @ np.array([0.42, 0.46, 0.12], np.float32)
-    for suffix, w, cell, q in SIZES:
+    for suffix, w, cell, q in sizes:
         h = round(w * h0 / w0)
         g = np.asarray(Image.fromarray((grey * 255).astype(np.uint8)).resize((w, h), Image.LANCZOS), np.float64) / 255
         m = np.asarray(Image.fromarray((solid * 255).astype(np.uint8)).resize((w, h), Image.LANCZOS).filter(ImageFilter.MinFilter(3)), np.float64) / 255

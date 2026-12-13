@@ -7435,4 +7435,23 @@ The owner (2026-12-13): "also release windows XP so its no longer moderator only
 
 Gone through as an ordinary student (nothing forced, the moderator answer blocked): Home, seven pages opened as windows, the timetable with lessons in it, dark, 390 px, and the finder, which still hides the other moderator-only themes (Vectorheart, Surrealism, Acid Graphix, Cybergrunge). No page errors. The finder warns that every open window is a whole page running at once. The What's new entry and `ABOUT.xp` are the owner's to write.
 
-- Next free stamp: `20261214h` / v167.
+## 8.264 Cybergrunge: a sharper wall and sheet (version `20261214h`, `CACHE_VERSION` v167)
+
+The owner: the concrete background "looks quite pixelated on some screens". The wall had been made from a 512 px copy of the scan, laid at 1024 px and packed hard. The sheet's grain and the sleeve's creases had only one size, so screens with more than one pixel to a CSS pixel smeared them.
+
+- **The wall** is remade from the 4096 px scan (`tools/grunge/margin.py <the scan>`; the scan is not in the repo, see PHOTO-LOG.md). Its tone is as before.
+- **Sharper screens** get `margin-*-2`, `grain-*-2` and `sleeve-*-2` at twice the size, through `image-set` in `skins/grunge.css`, behind `@supports`. The grain and sleeve on ordinary screens are byte for byte what they were, and the `-2` files keep their pattern (`grain.py`, `textures.py`).
+- The rows of small dots in the wall are in the scan itself, not a fault.
+- Looked at light and dark: 1366 and 2200 at double density, 2560 and 3440 at normal.
+
+## 8.265 Cybergrunge: Resources and Games as posters of their own (same version, `20261214h` / v167)
+The owner: the pages were "quite repetitive with the same horizontal, wide and short image at the top", and bare beside Home. Of ten drafts they liked Games and Resources as drawn (built here), and Timetable, Free periods and the Theme finder with other pictures (below). Calendar, Revision, Notes, Student finder and Mahjong stay as they are until we come back to them.
+- **Where:** `skins/grunge.css`, the block from "Resources and Games: posters of their own" to "(the posters end)". CSS alone: no page, script or request changed. Moderators only, like the rest of the theme.
+- **Resources:** the name in three lines (`w-res-1|2|3.svg`), the subjects as numbered rows, the tower as tall as the window and staying put while the list scrolls (`.wrap::before`, sticky; `.wrap` is a grid from 700px). New prints `resources-t[-p].webp` and, for phones, `resources-ts[-p].webp`, by `tower.py <photo> tall`. The subjects' emoji are hidden here.
+- **Games:** the hands across the whole sheet over the name (`w-games-w-d|l.svg`), "Play with your year" as tickets over the picture's foot, the other sections as numbered rows, the leaderboards four across beside them. Sections are found by `data-cat`; one added later falls into a row of its own. With a game open the slim band is as it was; in Zen both pages are as they were.
+- `words.mjs` takes names to set, and a name can be given its width / height. `--gr-num` is the rows' number colour (a darker violet by day, so that it can be read).
+- No longer used: `resources[-s][-p].webp`, `w-resources-d|l.svg`, `w-games-d|l.svg`. Left in place for anyone still on the old stylesheet; they can go after the next release.
+- Checked: 390 to 2560 wide, short windows, day and night, Zoom 85% and 125%, a game opened and closed, Year 12's 26 subjects scrolled to the foot, the page change, Reduce motion. Not checked: Safari, Firefox, a real phone.
+- **Pictures for the next three** (renders, not on the site yet): `spine.py` (a mechanical spine, a vertebra to a period; eight, no two alike, and it repeats), `point.py` (a pointing hand apart from its forearm, to turn at the wrist alone; no tape on the arm, the owner had it off), `eyes.py` (nine eyes hung for sale, each its own make: shell, iris, size, cables, hook; "not an obvious copy and paste"). `props.py` prints all three with the black border. `w-free-1|2.svg` and `w-themes-w.svg` are their names, not used yet.
+
+- Next free stamp: `20261214i` / v168.

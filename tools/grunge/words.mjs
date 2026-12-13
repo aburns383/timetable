@@ -3,14 +3,17 @@
    stand as tall and tight as a poster's title, white on black, one PNG a name. Drawn by headless Chrome, which fetches the
    typeface from Google Fonts as the site does, so no font file is downloaded or kept (tools/acid/words.mjs does the same).
    Step two, tools/grunge/words.py, rounds the corners and writes the masks (images/grunge/w-<page>.svg).
-   usage: node tools/grunge/words.mjs <work folder>     then     py -I tools/grunge/words.py <work folder> */
+   A name given as [text, shape] is set to that width / height instead (the posters whose name fills the sheet).
+   usage: node tools/grunge/words.mjs <work folder> [name ...]     (all of them if no names are given)     then     py -I tools/grunge/words.py <work folder> */
 import { spawn } from 'node:child_process'; import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os';
 const OUT = process.argv[2]; if (!OUT){ console.log('usage: node tools/grunge/words.mjs <work folder>'); process.exit(1); }
 fs.mkdirSync(OUT, { recursive:true });
 const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe', PORT = 9447;
 /* the pages that have a plate (skins/grunge.css, html[data-pg]) and the name cut into each */
 const WORDS = { home:'HOME', timetable:'TIMETABLE', games:'GAMES', calendar:'CALENDAR', free:'FREE PERIODS', revision:'REVISION',
-                resources:'RESOURCES', notes:'NOTES', themes:'THEME FINDER', finder:'STUDENT FINDER', mahjong:'MAHJONG CLUB', tas:'TAS' };
+                resources:'RESOURCES', notes:'NOTES', themes:'THEME FINDER', finder:'STUDENT FINDER', mahjong:'MAHJONG CLUB', tas:'TAS',
+                'games-w':['GAMES', 3.4], 'res-1':['RES', 4.05], 'res-2':['OUR', 4.05], 'res-3':['CES', 4.05], 'free-1':['FREE', 1.48], 'free-2':['PERIODS', 6.6], 'themes-w':['THEME FINDER', 10.6] };
+const ONLY = process.argv.slice(3);
 const CAP = 1000;         /* the capitals' height in the PNG, px (measured from an H, so every name sits on the same lines) */
 const SQUEEZE = 0.50;     /* the names' width, as a share of the typeface's own at wdth 50 */
 const SPACE = 0.20;       /* a word space, as a share of CAP (the typeface's own is too wide once the letters are this tight) */
@@ -37,16 +40,18 @@ const met = JSON.parse(await ev(`(() => { const c = document.createElement('canv
   return JSON.stringify({ asc:m.actualBoundingBoxAscent, desc:m.actualBoundingBoxDescent }); })()`));
 const PX = Math.round(1000 * CAP / met.asc * 100) / 100, PAD = Math.round(CAP * 0.12);
 const meta = { cap:CAP, pad:PAD, squeeze:SQUEEZE, space:SPACE, px:PX, words:{} };
-for (const [k, w] of Object.entries(WORDS)){
+for (const [k, v] of Object.entries(WORDS)){
+  if (ONLY.length && !ONLY.includes(k)) continue;
+  const [w, ar] = Array.isArray(v) ? v : [v, 0];
   const r = JSON.parse(await ev(`(() => {
     const c = document.createElement('canvas'), x = c.getContext('2d'), px = ${PX}, parts = ${JSON.stringify(w)}.split(' ');
     const set = () => { x.font = '900 ' + px + 'px Anybody'; x.fontStretch = 'ultra-condensed'; x.textBaseline = 'alphabetic'; };
-    set(); const ws = parts.map(p => x.measureText(p).width * ${SQUEEZE}), gap = ${SPACE * CAP};
+    set(); const ws = parts.map(p => x.measureText(p).width), gap = ${SPACE * CAP}, SQ = ${ar} ? (${ar * CAP} - gap * (parts.length - 1)) / ws.reduce((a, b) => a + b, 0) : ${SQUEEZE}; ws.forEach((v, i) => ws[i] = v * SQ);
     const W = Math.ceil(ws.reduce((a, b) => a + b, 0) + gap * (parts.length - 1) + ${PAD * 2});
     c.width = W; c.height = ${CAP + PAD * 2}; set();
     x.fillStyle = '#000'; x.fillRect(0, 0, c.width, c.height); x.fillStyle = '#fff';
     let at = ${PAD};
-    parts.forEach((p, i) => { x.save(); x.translate(at, ${PAD + CAP}); x.scale(${SQUEEZE}, 1); x.fillText(p, 0, 0); x.restore(); at += ws[i] + gap; });
+    parts.forEach((p, i) => { x.save(); x.translate(at, ${PAD + CAP}); x.scale(SQ, 1); x.fillText(p, 0, 0); x.restore(); at += ws[i] + gap; });
     return JSON.stringify({ w:c.width, h:c.height, url:c.toDataURL('image/png') });
   })()`));
   fs.writeFileSync(path.join(OUT, 'word-' + k + '.png'), Buffer.from(r.url.split(',')[1], 'base64'));

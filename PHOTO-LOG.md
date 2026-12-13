@@ -364,3 +364,11 @@ scratchpad in their own folders and opened with `python -I`.
 | 2026-12-13 | "Human hand reaching out", 3000 x 4500, by Jeff Hardi | https://unsplash.com/photos/human-hand-reaching-out-LkPTJo7u6O8 | Unsplash License (credited in About) | 1.4 MB | `images/grunge/hands[-s][-p].webp`, by `tools/grunge/hands.py`: cut out, set with the mechanical hand, printed in one ink |
 
 - About now also credits Poppy Thomas Hill (Pexels), for Revision's writing hand.
+
+## Cybergrunge: a sharper wall (2026-12-13)
+
+The owner asked for "a better or higher resolution image for the concrete background". Same texture as before, from the source, at its larger size.
+
+| Date | What | Source | Licence | Downloaded | Used |
+|---|---|---|---|---|---|
+| 2026-12-13 | Concrete Floor Worn 001, diffuse, 4096 x 4096 (`concrete_floor_worn_001_diff_4k.jpg`) | https://polyhaven.com/a/concrete_floor_worn_001 | CC0 (already credited in About) | 1.9 MB | `images/grunge/margin-d[-2].webp`, `margin-l[-2].webp`, by `tools/grunge/margin.py` |
