@@ -11,12 +11,15 @@
    (a holiday, signed out) it is a dash. No requests: the time is rewritten once a minute. Without this
    script the sheet prints its own fixed figures instead. It watches html[data-skin] (tt:look) and takes all of it away
    again when another theme is picked.
-   Three pages' posters have a part that has to know something, so it is made here (and taken away the same way):
+   Some pages' posters have a part that has to know something, so it is made here (and taken away the same way):
      Calendar      .grdate, the date on the screen in the arm's wrist, and .grday, the day and the week of term
      Free periods  .grdial, the day your next free period falls in as a dial, with a hand that points to it (a period
                    pressed in the page's grid is pointed to instead), and .grnext, the same in words. They read what the
                    page has already loaded (its slots, mine, start, shift, openKey), after each time it draws its grid
-     Theme finder  .greyes, a button over each eye: it opens the page's own preview of that theme */
+     Theme finder  .greyes, a button over each eye: it opens the page's own preview of that theme
+     Revision      --w on each subject of the study tracker: its share of this week's time, from what the tracker keeps on
+                   this device (tt.study)
+     Student finder  .grclear, the chip's eighth contact: it empties the search box */
 (() => {
   'use strict';
   const root = document.documentElement;
@@ -107,6 +110,24 @@
     e.onclick = ev => { const b = ev.target.closest('button'); if (b) TT.themePreview(b.dataset.id, EYES.map(x => x[0])); };
   }
 
+  /* ── Revision: this week's time, subject by subject (the longest is the whole width, or an hour if that's more) ── */
+  function bars(){
+    if (!on || pg() !== 'revision') return;
+    const rows = document.querySelectorAll('.trk-sub'); if (!rows.length) return;
+    let log = {}; try { log = (TT.get('tt.study', null) || {}).l || {}; } catch {}
+    const d = new Date(), sum = {};
+    for (let i = (d.getDay() + 6) % 7; i >= 0; i--){ const x = later(d, -i), day = log[x.getFullYear() * 10000 + (x.getMonth() + 1) * 100 + x.getDate()] || {}; for (const s in day) sum[s] = (sum[s] || 0) + (+day[s] || 0); }
+    const top = Math.max(3600, ...Object.values(sum));
+    rows.forEach(e => e.style.setProperty('--w', Math.round(100 * (sum[e.dataset.s] || 0) / top) + '%'));
+  }
+
+  /* ── the Student finder ── */
+  function clearer(){
+    const years = $('years'), q = $('q'); if (!years || !years.firstChild || !q || document.querySelector('.grclear')) return;
+    const b = add('button', 'grclear', years, false); b.type = 'button'; b.textContent = 'Clear';
+    b.onclick = () => { q.value = ''; q.dispatchEvent(new Event('input', { bubbles:true })); q.focus(); };
+  }
+
   function paint(){
     if (!on) return;
     const d = new Date(), st = root.style;
@@ -114,6 +135,8 @@
     if (pg() === 'calendar') calendar(d);
     if (pg() === 'free') dial();
     if (pg() === 'themes') eyes();
+    if (pg() === 'revision') bars();
+    if (pg() === 'finder') clearer();
     if (pg() !== 'home') return;
     const sub = document.getElementById('hubsub');
     const wk = sub ? /\bWeek\s+([A-Z])\b/.exec(sub.dataset.full || sub.textContent || '') : null;
@@ -133,6 +156,8 @@
     on = true;
     const sub = $('hubsub'), grid = pg() === 'free' ? $('grid') : null;      // the page writes the week in after its data arrives (Free periods: draws its grid)
     if (grid && window.MutationObserver){ mo = new MutationObserver(dial); mo.observe(grid, { childList:true }); }
+    const trk = pg() === 'revision' ? $('gamegrid') : null;
+    if (trk && window.MutationObserver){ mo = new MutationObserver(bars); mo.observe(trk, { childList:true, subtree:true }); }
     if (sub && window.MutationObserver){ mo = new MutationObserver(paint); mo.observe(sub, { childList:true, characterData:true, subtree:true, attributes:true, attributeFilter:['data-full'] }); }
     tick();
   }
@@ -140,6 +165,7 @@
     on = false; clearTimeout(timer); if (mo){ mo.disconnect(); mo = null; }
     PROPS.forEach(p => root.style.removeProperty(p));
     made.forEach(e => e.remove()); made = [];
+    document.querySelectorAll('.trk-sub').forEach(e => e.style.removeProperty('--w'));
   }
   function look(){
     const want = root.getAttribute('data-skin') === 'grunge';

@@ -12,7 +12,7 @@ const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe', PORT = 9
 /* the pages that have a plate (skins/grunge.css, html[data-pg]) and the name cut into each */
 const WORDS = { home:'HOME', timetable:'TIMETABLE', games:'GAMES', calendar:'CALENDAR', free:'FREE PERIODS', revision:'REVISION',
                 resources:'RESOURCES', notes:'NOTES', themes:'THEME FINDER', finder:'STUDENT FINDER', mahjong:'MAHJONG CLUB', tas:'TAS',
-                'games-w':['GAMES', 3.4], 'res-1':['RES', 4.05], 'res-2':['OUR', 4.05], 'res-3':['CES', 4.05], 'free-1':['FREE', 1.48], 'free-2':['PERIODS', 6.6], 'themes-w':['THEME FINDER', 10.6], 'cal-w':['CALENDAR', 8.5], 'tt-v':['TIMETABLE', 8.5] };
+                'games-w':['GAMES', 3.4], 'res-1':['RES', 4.05], 'res-2':['OUR', 4.05], 'res-3':['CES', 4.05], 'free-1':['FREE', 1.48], 'free-2':['PERIODS', 6.6], 'themes-w':['THEME FINDER', 10.6], 'cal-w':['CALENDAR', 8.5], 'tt-v':['TIMETABLE', 8.5], 'mj-1':['MAHJONG', 4.9], 'mj-2':['CLUB', 4.9] };
 const ONLY = process.argv.slice(3);
 const CAP = 1000;         /* the capitals' height in the PNG, px (measured from an H, so every name sits on the same lines) */
 const SQUEEZE = 0.50;     /* the names' width, as a share of the typeface's own at wdth 50 */

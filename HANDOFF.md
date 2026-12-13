@@ -7465,4 +7465,15 @@ The other four of the owner's drafts, built. Revision, Notes, Student finder and
 - Fixed on the way, every theme: Free periods showed its empty boxes to someone not signed in (`.flay[hidden]`).
 - Checked: 390, 700, 800, 1180, 1366 x 650, 1440 and 2560 wide, day and night, zoom 85% and 125%, signed out, Zen, switching themes, the preview from an eye, week and year views, Settings and New event over the page, Plain unchanged. Not checked: Safari, Firefox, a real phone.
 
-- Next free stamp: `20261214j` / v169.
+## 8.267 Cybergrunge: Revision, Student finder and Mahjong club as posters (`20261214j` / v169)
+The last of the old bands but one: only Notes still has "Plate pending". The owner approved Revision's picture as built ("Looks incredible").
+- **Where:** `skins/grunge.css`, the same block as 8.265 and 8.266 (its third part), and `skins/grunge.js`. No new requests. Moderators only. Zen, embedded (`mahjong.html?embed=1`) and beta keep the plain layout.
+- **Revision:** a real hand writing the page's name with a small heated extruder on a cable, plugged into the back of the hand; the strokes nearest the nozzle still glow. Not a pencil, and in the photo's perspective (both the owner's corrections). The photo is Diana's (@didsss, Pexels). The tracker's rows get a bar each, in the same strokes: this week's time, against the subject with the most (`bars()`, from `tt.study`, which the page already has). With a subject open the page goes back to a narrow band (`tool-s[-p].webp`).
+- **Student finder:** a fingertip round a chip. The search is the chip, the years are its contacts, results are cards with a fingerprint each. A Clear button is made by `clearer()`, beside the years, when signed in. The print is drawn by a script (`fingerprint.py`), and belongs to nobody.
+- **Mahjong club:** a real mouth (Towfiqu barbhuiya, Pexels) with our own rendered tiles for teeth, the standings beside it from 861px. The upper row is thirteen orphans.
+- **Pictures:** `tools/grunge/props2.py` prints them; its docstring names the scripts that make each one (`extruder.py`, `writehand.py`, `tilefaces.py`, `teeth.py`, `grin.py`, `fingerprint.py`, `arc.mjs`). Both photos are in About and PHOTO-LOG.
+- Fixed on the way, every theme: a small empty box sat over the corner of Mahjong's graph until you pointed at it (`.mjgtip[hidden]`).
+- Removed: the pictures 8.265 had stopped using (`resources[-s][-p].webp`, `w-resources-d|l.svg`, `w-games-d|l|w.svg`). No longer used from now: `revision[-s][-p].webp`. They can go after the next release, with the pencil photo's credit in About.
+- Checked in Chrome with made-up players and students: 360 to 2560 wide, 1366 x 650, day and night, zoom 85% and 125%, signed out, Year 11, a timer running, focus mode, a subject open, Clear and the year buttons, Zen, embedded, switching themes and back, Settings over the page, Home and Games unchanged. Not checked: Safari, Firefox, a real phone.
+
+- Next free stamp: `20261214k` / v170.

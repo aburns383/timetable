@@ -1096,6 +1096,7 @@ html[data-motion="reduced"] .jimflash,html[data-motion="reduced"] .jimlive i{ani
 .mjgtools .btn{min-width:30px;height:30px;padding:0 9px;font-size:.875rem;line-height:1}
 .mjgtip{position:absolute;top:8px;transform:translateX(12px);pointer-events:none;display:flex;flex-direction:column;gap:2px;padding:7px 10px;border-radius:var(--radius);
   background:var(--panel);border:var(--card-border);box-shadow:0 4px 14px rgba(0,0,0,.14);font-size:.78125rem;white-space:nowrap;z-index:2}
+.mjgtip[hidden]{display:none}
 .mjgtip.mjgtipl{transform:translateX(calc(-100% - 12px))}
 .mjgtip em{font-style:normal;font-family:var(--font-num);font-weight:700}
 .mjgtip small{font-family:var(--font-num)}
