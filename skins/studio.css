@@ -620,6 +620,14 @@ html[data-skin="studio"][data-show="poll"] .wrap.hub:has(#poll[hidden])::after{c
 [data-skin="studio"] .mjshist .mjsh{text-align:left;margin:0 0 10px}
 [data-skin="studio"] .mjshlist{display:flex;flex-direction:column;gap:6px}
 [data-skin="studio"] .mjshrow{display:grid;grid-template-columns:5.5em 7.5em minmax(0,1fr);align-items:center;gap:12px;padding:10px 14px;border-radius:10px;background:var(--st-fill)}
+[data-skin="studio"] .mjshrow{width:100%;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer;transition:background .15s,box-shadow .15s}
+[data-skin="studio"] .mjshrow:hover{background:color-mix(in srgb,var(--text) 7%,var(--st-fill))}
+[data-skin="studio"] .mjshrow:focus-visible{outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--st-violet) 35%,transparent)}
+[data-skin="studio"] .mjshrow.on{background:var(--st-paper);box-shadow:0 0 0 2px var(--st-violet)}
+[data-skin="studio"] .mjshrow.flash{animation:mjshflash 1.2s ease-out}
+@keyframes mjshflash{0%{box-shadow:0 0 0 6px color-mix(in srgb,var(--st-violet) 45%,transparent)}100%{box-shadow:0 0 0 2px var(--st-violet)}}
+[data-skin="studio"] .mjschart .mjgpin{fill:color-mix(in srgb,var(--st-violet) 12%,transparent)}
+[data-skin="studio"] .mjschart .mjgraph{cursor:pointer}
 [data-skin="studio"] .mjshn{font-weight:600;font-variant-numeric:tabular-nums;color:var(--text)}
 [data-skin="studio"] .mjshd{font-size:.8125rem;color:var(--muted)}
 [data-skin="studio"] .mjshp{display:flex;flex-wrap:wrap;gap:6px}
@@ -658,9 +666,15 @@ html[data-skin="studio"][data-show="poll"] .wrap.hub:has(#poll[hidden])::after{c
 [data-skin="studio"] .mjschart .mjgtip{min-width:230px;gap:3px;padding:9px 12px;border:0;border-radius:10px;background:var(--st-paper);box-shadow:var(--st-pop);color:var(--text);font-size:.8125rem}
 [data-skin="studio"] .mjschart .mjgtip>b{font-size:.875rem;font-weight:600;margin-bottom:3px}
 [data-skin="studio"] .mjschart .mjgtip>b small{font-weight:400;color:var(--muted);margin-left:4px}
-[data-skin="studio"] .mjtr{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;align-items:center;gap:8px}
+[data-skin="studio"] .mjtr{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center;gap:8px}
+/* each name in a box of the player's colour, as in History */
+[data-skin="studio"] .mjtr .mjtnm{justify-self:start;max-width:100%;box-sizing:border-box;padding:3px 9px;border-radius:7px;font-weight:600;
+  background:color-mix(in srgb,var(--c) 22%,var(--st-paper));color:color-mix(in srgb,var(--c) 40%,var(--text))}
+[data-skin="studio"][data-mode="dark"] .mjtr .mjtnm{background:color-mix(in srgb,var(--c) 18%,var(--st-paper))}
 [data-skin="studio"] .mjtr .mjdot{margin:0}
-[data-skin="studio"] .mjtr .mjtnm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+[data-skin="studio"] .mjtr .mjtnm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:5em}
+/* the box grows to fit the names (big scores used to squeeze them to nothing) */
+[data-skin="studio"] .mjschart .mjgtip{width:max-content;max-width:min(440px,96%)}
 [data-skin="studio"] .mjtr em{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums}
 [data-skin="studio"] .mjtr .mjttot{font-variant-numeric:tabular-nums;color:var(--muted)}
 [data-skin="studio"] .mjtr small{font-size:.6875rem;color:var(--muted);font-variant-numeric:tabular-nums;min-width:3.2em;text-align:right}
