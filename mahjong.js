@@ -37,7 +37,9 @@ function mount(host){
     '. After each game, add points to whoever won and take them from whoever paid.</p></div><span class="score" id="sc"></span></div>' +
     '<div id="mj">' + (window.TT && TT.loader ? TT.loader('Loading the scores…') : '<p class="how">Loading…</p>') + '</div>';
   const box = $('mj');
-  if (!TT.myEmail()){ box.innerHTML = '<p class="how">Sign in on the timetable to see the scores.</p>'; return; }
+  /* the new sign-in (an emailed code, since the intranet closed) or none: an email on its own isn't a sign-in */
+  const signIn = msg => { box.innerHTML = '<p class="how">' + esc(msg) + '</p><p class="how"><a class="btn primary" href="./?signin">Sign in</a></p>'; };
+  if (!TT.signedIn()){ signIn('Sign in to see the scores and record games.'); return; }
   let state = null, busy = false;
   const color = id => MJ_COLORS[(id - 1) % MJ_COLORS.length];
   const fmt = v => v.toLocaleString();
@@ -393,7 +395,7 @@ function mount(host){
     try { state = (await mjSend(body)).state; tipAt = null;
       if (body.action === 'round') Object.assign(calc, { w: null, from: 'self', ticks: {} });
       paint(); }
-    catch (e){ paint(e.message); }
+    catch (e){ if (e.status === 401) signIn('Your sign-in has run out. Sign in again to record games.'); else paint(e.message); }
     busy = false;
   }
   addEventListener('tt:look', () => { fitPage(); if (state && !busy) paint(); });
@@ -409,7 +411,7 @@ function mount(host){
   }
   addEventListener('resize', fitPage);
   fitPage();
-  mjFetch().then(d => { state = d.state; paint(); }, e => { box.innerHTML = '<p class="how">Could not load: ' + esc(e.message) + '</p>'; });
+  mjFetch().then(d => { state = d.state; paint(); }, e => { if (e.status === 401) signIn('Your sign-in has run out. Sign in again to see the scores.'); else box.innerHTML = '<p class="how">Could not load: ' + esc(e.message) + '</p>'; });
 }
 
 return { mount, leaders: async () => mjLeaders((await mjFetch()).state) };
