@@ -613,6 +613,23 @@ html[data-skin="studio"][data-show="poll"] .wrap.hub:has(#poll[hidden])::after{c
 [data-skin="studio"] .mjsblk{margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--st-fill)}
 [data-skin="studio"] .mjssave{display:flex;flex-direction:column;gap:8px}
 [data-skin="studio"] .mjssave .mjsum{margin:0;font-size:.8125rem}
+/* Studio has no hint line over Undo and Save, so the box is just the buttons and the bars get the room */
+[data-skin="studio"] .mjssave:not(:has(.mjsum)){padding:8px}
+/* Mahjong's History: every game, newest first, below the one-window sheet (mahjong.js studioHistory) */
+[data-skin="studio"] .mjshist{box-sizing:border-box;padding:6px 24px 32px}
+[data-skin="studio"] .mjshist .mjsh{text-align:left;margin:0 0 10px}
+[data-skin="studio"] .mjshlist{display:flex;flex-direction:column;gap:6px}
+[data-skin="studio"] .mjshrow{display:grid;grid-template-columns:5.5em 7.5em minmax(0,1fr);align-items:center;gap:12px;padding:10px 14px;border-radius:10px;background:var(--st-fill)}
+[data-skin="studio"] .mjshn{font-weight:600;font-variant-numeric:tabular-nums;color:var(--text)}
+[data-skin="studio"] .mjshd{font-size:.8125rem;color:var(--muted)}
+[data-skin="studio"] .mjshp{display:flex;flex-wrap:wrap;gap:6px}
+[data-skin="studio"] .mjshc{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:8px;font-size:.875rem;
+  background:color-mix(in srgb,var(--c) 22%,var(--st-paper));color:color-mix(in srgb,var(--c) 40%,var(--text))}
+[data-skin="studio"][data-mode="dark"] .mjshc{background:color-mix(in srgb,var(--c) 18%,var(--st-paper))}
+[data-skin="studio"] .mjshc b{font-weight:700;font-variant-numeric:tabular-nums}
+[data-skin="studio"] .mjshc.mjup b{color:var(--st-green)}
+[data-skin="studio"] .mjshc.mjdown b{color:var(--st-red)}
+@media (max-width:860px){ [data-skin="studio"] .mjshist{padding:6px 16px 28px} [data-skin="studio"] .mjshrow{grid-template-columns:auto 1fr;gap:6px 12px} [data-skin="studio"] .mjshp{grid-column:1/-1} [data-skin="studio"] .mjshd{text-align:right} }
 [data-skin="studio"] .mjsbtns{display:flex;gap:6px}
 [data-skin="studio"] .mjsbtns .btn{flex:1;justify-content:center}
 [data-skin="studio"] .mjsadd{display:flex;align-items:center;gap:8px}
@@ -670,7 +687,7 @@ html[data-skin="studio"][data-show="poll"] .wrap.hub:has(#poll[hidden])::after{c
   [data-skin="studio"] .mjscol{display:flex;flex-direction:column;min-height:0}
   [data-skin="studio"] .mjsh{flex:none;margin:0 0 8px}
   /* the bars share whatever height the column has (never taller than the beta's 60px) */
-  [data-skin="studio"] .mjslist{flex:1 1 0;min-height:0;gap:6px}
+  [data-skin="studio"] .mjslist{flex:1 1 0;min-height:0;gap:4px}
   [data-skin="studio"] .mjsrow{flex:1 1 0;min-height:0;height:auto;max-height:60px}
   [data-skin="studio"] .mjsrow .mjbox input{padding:4px 8px}
   [data-skin="studio"] .mjscol>:is(.mjsblk,.mjcalc){flex:none;margin-top:6px}
@@ -697,8 +714,8 @@ html[data-skin="studio"][data-show="poll"] .wrap.hub:has(#poll[hidden])::after{c
 [data-skin="studio"] .pagehead .crumbs a.btn.icon[href="./"]:not([data-home]){display:none}
 [data-skin="studio"] .pagelede{margin:-4px 0 12px}
 
-/* Mahjong (computer): nothing to scroll to */
-@media (min-width:861px){ html[data-skin="studio"][data-pg="mahjong"],html[data-skin="studio"][data-pg="mahjong"] body{overflow:hidden} }
+/* Mahjong (computer): nothing to scroll to, until there's a History below the window */
+@media (min-width:861px){ html[data-skin="studio"][data-pg="mahjong"]:not(.mjhashist),html[data-skin="studio"][data-pg="mahjong"]:not(.mjhashist) body{overflow:hidden} }
 
 /* ══ Games: three columns, one per section, filling one window (games.js fitGames adds
    html.stfit while the games are showing); tiles in their game's colour, each game's

@@ -9,7 +9,9 @@ window.Mahjong = (() => {
 const $ = id => document.getElementById(id);
 const esc = s => String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const MJ_START = 4096, MJ_RECENT = 5;
-const MJ_COLORS = ['#0A84FF','#FF375F','#30C05A','#FF9F0A','#AF52DE','#32ADE6','#FFB800','#8E8E93','#AC8E68','#5E5CE6'];
+/* one colour each: the first ten as they always were, then ten more unlike them; past twenty, hues spread by the golden angle */
+const MJ_COLORS = ['#0A84FF','#FF375F','#30C05A','#FF9F0A','#AF52DE','#32ADE6','#FFB800','#8E8E93','#AC8E68','#5E5CE6',
+                   '#00A39A','#E0389E','#8CC63F','#C8553D','#2B4FA8','#9A8F1E','#FF7F66','#7B3FE4','#3DD6A8','#A0284A'];
 const mjFetch = () => TT.api('/api/gamestate', { params:{ mode:'mahjong' } });
 const mjSend = body => TT.api('/api/gamestate', { method:'PUT', body:Object.assign({ mode:'mahjong' }, body) });
 /* players with their points now, most to least */
@@ -41,12 +43,14 @@ function mount(host){
   const signIn = msg => { box.innerHTML = '<p class="how">' + esc(msg) + '</p><p class="how"><a class="btn primary" href="./?signin">Sign in</a></p>'; };
   if (!TT.signedIn()){ signIn('Sign in to see the scores and record games.'); return; }
   let state = null, busy = false;
-  const color = id => MJ_COLORS[(id - 1) % MJ_COLORS.length];
+  const color = id => id <= MJ_COLORS.length ? MJ_COLORS[id - 1] : 'hsl(' + Math.round(id * 137.508 % 360) + ' 62% 52%)';
   const fmt = v => v.toLocaleString();
   const signed = v => (v > 0 ? '+' : v < 0 ? '−' : '') + fmt(Math.abs(v));
   /* Studio draws the sheet as the beta (/beta/) does: standings as bars on the left, the
      awards and graph on the right; the graph's hover replaces the History list */
   const studio = () => ['studio','apple'].includes(document.documentElement.getAttribute('data-skin'));
+  /* Studio itself (not Apple, which shares its layout): no hint line over Undo and Save, and a History list below the window */
+  const plainStudio = () => document.documentElement.getAttribute('data-skin') === 'studio';
   /* the beta's scale: spread out around the middle, so a pack of close scores doesn't merge into one line */
   function spread(now){
     const v = [...now].sort((a, b) => a - b), gaps = v.slice(1).map((x, i) => x - v[i]).sort((a, b) => a - b);
@@ -329,7 +333,7 @@ function mount(host){
     return (err ? '<p class="how mjerr">' + esc(err) + '</p>' : '') + '<div class="mjs">' +
       '<section class="mjscol"><h3 class="mjsh">Standings</h3>' +
         (n ? '<div class="mjround mjslist">' + rows + '</div>' : '<p class="how">No players yet. Add everyone at the table.</p>') +
-        (n > 1 ? '<div class="mjsblk mjssave"><span class="mjsum how" id="mjsum">+ for winners, − for whoever paid</span><div class="mjsbtns">' +
+        (n > 1 ? '<div class="mjsblk mjssave">' + (plainStudio() ? '' : '<span class="mjsum how" id="mjsum">+ for winners, − for whoever paid</span>') + '<div class="mjsbtns">' +
           (state.rounds.length ? '<button class="btn" id="mjundo" type="button">Undo</button>' : '') + '<button class="btn primary" id="mjsave" type="button">Save</button></div></div>' : '') +
         '<div class="mjsblk mjsadd"><input id="mjname" placeholder="'+(n ? 'Add a player' : 'Add everyone at the table')+'" maxlength="30" autocomplete="off"><button class="btn" id="mjaddp" type="button">Add</button></div>' +
       '</section>' +          /* (no score calculator in Studio, at the user's request) */
@@ -337,6 +341,20 @@ function mount(host){
         '<div class="mjsblk mjschart">' + (state.rounds.length ? graph() : '<p class="how mjnone">Nothing here until the first game.</p>') + '</div>' +
       '</section>' +
       (state.rounds.length ? '<section class="mjscol mjsacol"><h3 class="mjsh">Awards</h3>' + awards() + '</section>' : '') + '</div>';
+  }
+  /* Studio: every game, newest first, in a section after the page's window (.wrap), so the
+     sheet looks the same at the top and scrolling down shows it. The graph's hover stays too. */
+  function studioHistory(){
+    const w = host.closest('.wrap'); let out = $('mjshist');
+    if (!plainStudio() || !w || !state.rounds.length || document.documentElement.classList.contains('embedded')){ if (out) out.remove(); document.documentElement.classList.remove('mjhashist'); return; }
+    if (!out){ out = document.createElement('section'); out.id = 'mjshist'; out.className = 'mjshist'; w.after(out); }
+    document.documentElement.classList.add('mjhashist');
+    const day = t => new Date(t).toLocaleDateString([], { weekday:'short', day:'numeric', month:'short' });
+    out.innerHTML = '<h3 class="mjsh">History</h3><div class="mjshlist">' + state.rounds.map((r, i) => ({ r, i })).reverse().map(({ r, i }) =>
+      '<div class="mjshrow"><span class="mjshn">Game ' + (i + 1) + '</span><span class="mjshd">' + day(r.t) + '</span><span class="mjshp">' +
+      Object.keys(r.d).sort((a, b) => r.d[b] - r.d[a]).map(id => { const p = state.players.find(q => q.id === +id);
+        return p ? '<span class="mjshc ' + (r.d[id] > 0 ? 'mjup' : 'mjdown') + '" style="--c:' + color(p.id) + '">' + esc(p.name) + ' <b>' + signed(r.d[id]) + '</b></span>' : ''; }).join('') +
+      '</span></div>').join('') + '</div>';
   }
   /* Studio: when the rankings change, each player's bar slides from its old place to its new one */
   function reorder(was){
@@ -349,6 +367,7 @@ function mount(host){
     const st = mjStandings(state), last = state.rounds[state.rounds.length - 1];
     $('sc').textContent = state.rounds.length + ' game' + (state.rounds.length === 1 ? '' : 's');
     const was = {}; box.querySelectorAll('.mjsrow').forEach(r => was[r.dataset.id] = r.getBoundingClientRect().top);
+    studioHistory();
     if (studio()){ box.innerHTML = studioHTML(err); reorder(was); } else box.innerHTML =
       (err ? '<p class="how mjerr">' + esc(err) + '</p>' : '') +
       '<h3 class="mjh">Standings</h3>' +
@@ -381,7 +400,8 @@ function mount(host){
     $('mjname').onkeydown = e => { if (e.key === 'Enter') addP(); };
     const inputs = [...box.querySelectorAll('.mjround input')];
     const sum = () => { const t = inputs.reduce((a, i) => a + (Math.round(+i.value) || 0), 0);
-      $('mjsum').textContent = t ? 'Adds up to ' + signed(t) + ' (usually 0)' : studio() ? '+ for winners, − for whoever paid' : ''; };
+      if ($('mjsum')) $('mjsum').textContent = t ? 'Adds up to ' + signed(t) + ' (usually 0)' : studio() ? '+ for winners, − for whoever paid' : '';
+      else if ($('mjsave')){ $('mjsave').textContent = t ? 'Save (adds up to ' + signed(t) + ')' : 'Save'; } };
     inputs.forEach(i => i.oninput = sum);
     /* Studio: Enter in a box saves the game */
     box.querySelectorAll('.mjsrow input').forEach(i => i.onkeydown = e => { if (e.key === 'Enter' && $('mjsave')) $('mjsave').click(); });
