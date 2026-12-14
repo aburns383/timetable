@@ -254,3 +254,7 @@ select.fin{appearance:auto}
 /* no lines between options: the rows' spacing and the section colour are enough */
 :is(.sheet,.panel) :is(.srow,.timerow,.lrow,.tmode)::before{display:none!important}
 :is(.sheet,.panel) .lgroup .lrow+.lrow{border-top:0!important}
+/* Settings: no section names, each section's own colour sets it apart (Subject colours keeps its Reset) */
+.sheet .sgrp>h3.slabel{display:none}
+.sheet .sgrp:has(#resetcolours)>h3.slabel{display:flex;justify-content:flex-end;margin-bottom:4px}
+.sheet .sgrp:has(#resetcolours)>h3.slabel>span{display:none}

@@ -326,7 +326,7 @@ a.blk.ev{text-decoration:none;color:inherit}
 .mod h3{margin:0;font-family:var(--ui);font-size:.9375rem;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
 @media (max-width:860px){ .mods{padding:32px 16px 48px} .mg{grid-auto-rows:110px;margin-inline:0} }
 /* one row of equal tiles, the old beta's height (two to a row on a phone) */
-.mg{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:150px}
+.mg{grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:150px}
 @media (max-width:860px){ .mg{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:110px} }
 
 /* icon buttons in the header */
@@ -494,6 +494,10 @@ a.blk.ev{text-decoration:none;color:inherit}
 /* no lines between options: the rows' spacing and the section colour are enough */
 :is(.sheet,.panel) :is(.srow,.timerow,.lrow,.tmode)::before{display:none!important}
 :is(.sheet,.panel) .lgroup .lrow+.lrow{border-top:0!important}
+/* Settings: no section names, each section's own colour sets it apart (Subject colours keeps its Reset) */
+.sheet .sgrp>h3.slabel{display:none}
+.sheet .sgrp:has(#resetcolours)>h3.slabel{display:flex;justify-content:flex-end;margin-bottom:4px}
+.sheet .sgrp:has(#resetcolours)>h3.slabel>span{display:none}
 </style>
 </head>
 <body>
@@ -521,6 +525,7 @@ a.blk.ev{text-decoration:none;color:inherit}
   <a class="mod" href="/beta/" style="--c:#FF9500"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9.5h16M4 15h16M10 4v16"/></svg></span><h3>Timetable</h3></a>
   <a class="mod" href="/beta/calendar.html" style="--c:#AF52DE"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span><h3>Calendar</h3></a>
   <a class="mod" href="/beta/networking.html" style="--c:#30B0C7"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.2"/><circle cx="5" cy="18" r="2.2"/><circle cx="19" cy="18" r="2.2"/><path d="M11 7 6 16M13 7l5 9M7.2 18h9.6"/></svg></span><h3>Networking</h3></a>
+  <a class="mod" href="/beta/free.html" style="--c:#34C759"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2.5"/></svg></span><h3>Free periods</h3></a>
   <a class="mod" href="/" style="--c:#8E8E93"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5M6.5 9.5V19h11V9.5"/></svg></span><h3>Main site</h3></a>
 </div></nav>
 
@@ -586,7 +591,7 @@ a.blk.ev{text-decoration:none;color:inherit}
         </div>
         <div class="srow"><span class="sic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V5a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v15M3 20h18"/><circle cx="15" cy="12.5" r=".9" fill="currentColor"/></svg></span>
           <div class="st"><b>Room on each lesson</b><small id="roomhint"></small></div>
-          <div class="seg" id="roomseg" role="group" aria-label="Room on each lesson"><button type="button" data-v="building">CR1007</button><button type="button" data-v="number">.118</button><button type="button" data-v="full">Both</button></div>
+          <div class="seg" id="roomseg" role="group" aria-label="Room on each lesson"><button type="button" data-v="full" title="CR1007.118">Full</button><button type="button" data-v="building" title="CR1007">New</button><button type="button" data-v="number" title="118">Legacy</button></div>
         </div>
         <div class="srow"><span class="sic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span>
           <div class="st"><b>Week letter</b><small>The A or B after the week and each day</small></div>
@@ -599,7 +604,7 @@ a.blk.ev{text-decoration:none;color:inherit}
       </div>
     </section>
     <section class="sgrp">
-      <h3 class="slabel">Subject colours <button class="lnk" type="button" id="resetcolours">Reset</button></h3>
+      <h3 class="slabel"><span>Subject colours</span> <button class="lnk" type="button" id="resetcolours">Reset</button></h3>
       <div class="group cols" id="colours"></div>
     </section>
   </div>
