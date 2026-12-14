@@ -143,7 +143,9 @@ const $ = id => document.getElementById(id);
 const COLOURS = ['#FF375F','#FF9F0A','#FFCC00','#30C05A','#30B0C7','#0A84FF','#5E5CE6','#AF52DE','#A2845E'];
 const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const HEX = /^#[0-9a-f]{6}$/i;
-const colourOf = c => HEX.test(c.colour || '') ? c.colour : COLOURS[site.hash(c.email || c.name || '') % COLOURS.length];
+/* no colour picked: one of the timetable's subject colours, the same one each time for the same person */
+const defaultColour = e => { const p = site.subjectColours(); return p[site.hash(e || '') % p.length]; };
+const colourOf = c => HEX.test(c.colour || '') ? c.colour : defaultColour(c.email || c.name);
 let cards = [], meEmail = site.email, myGrad = null, loadErr = '', loaded = false;
 const mine = () => cards.find(c => c.email === meEmail);
 const made = c => c && !c.bare;
@@ -270,7 +272,7 @@ $('scrim').onclick = () => showPanel(false);
 addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('popen')) showPanel(false); });
 function openEditor(){
   const m = mine(), old = made(m) ? m : null, c = old || { grad:(m && m.grad) || myGrad, links:[] };
-  let colour = old ? colourOf(old) : COLOURS[site.hash(meEmail) % COLOURS.length];
+  let colour = old ? colourOf(old) : defaultColour(meEmail);
   let links = (c.links || []).map(l => ({ ...l }));
   $('ptitle').textContent = 'Edit your card';
   $('pbody').innerHTML = `

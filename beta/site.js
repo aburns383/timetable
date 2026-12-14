@@ -100,7 +100,9 @@
   const colourFor = s => (get('site.colours', {}) || {})[s] ||
     (c => c ? CAT[document.documentElement.dataset.mode === 'dark' ? 'dark' : 'light'][c] : PALETTE[hash(String(s)) % PALETTE.length])(categoryFor(s));
 
-  window.site = { get, set, esc, signedIn, email, name: nameFromEmail(email), nameFromEmail, pfp, avatar, call, courses, courseKey, cycleStart, colourFor, hash };
+  /* the timetable's subject colours (light or dark), for anything that wants a default from them */
+  const subjectColours = () => Object.values(CAT[document.documentElement.dataset.mode === 'dark' ? 'dark' : 'light']);
+  window.site = { get, set, esc, signedIn, email, name: nameFromEmail(email), nameFromEmail, pfp, avatar, call, courses, courseKey, cycleStart, colourFor, hash, subjectColours };
 
   /* the header's "you" chip */
   const paintWho = () => { const w = document.getElementById('who');
