@@ -277,10 +277,11 @@ button{font:inherit;color:inherit}
 :is(.halfl,.halfr) .r{display:none}
 :is(.halfl,.halfr):not(.open) .s{padding-right:0;font-size:.875rem;overflow-wrap:anywhere;hyphens:auto}
 a.blk.ev{text-decoration:none;color:inherit}
-/* an all-day event: a small solid tag under the day's name */
-.dh{position:relative}
-.dh .dev{position:absolute;left:8px;right:8px;top:calc(100% - 8px);padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--c) calc(var(--tint) * 1.6),var(--paper));
-  color:color-mix(in srgb,var(--c) 40%,var(--text));font-size:.75rem;font-weight:600;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:none;max-width:100%}
+/* an all-day event: a big solid rectangle behind the whole day, its name along the top; the day's blocks sit on it */
+.allday{position:absolute;z-index:0;inset:-30px -4px -4px;border-radius:calc(var(--r-card) + 4px);text-decoration:none;
+  background:color-mix(in srgb,var(--c) calc(var(--tint) * 1.2),var(--paper))}
+.allday span{display:block;padding:0 12px;line-height:30px;font-size:.8125rem;font-weight:600;color:color-mix(in srgb,var(--c) 40%,var(--text));
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gap .t{flex-basis:100%;text-align:center;font-weight:400;font-size:.71875rem;white-space:nowrap;font-variant-numeric:tabular-nums}
 .gap.sm .t{flex-basis:auto}
 .gap.past{opacity:.6}
@@ -291,6 +292,7 @@ a.blk.ev{text-decoration:none;color:inherit}
 @media (max-width:860px){
   /* the day takes the whole width; the arrows sit over the ends of its heading */
   #grid{grid-template-columns:0 minmax(0,1fr) 0;column-gap:0}
+  .stcol.hasday{margin-top:24px}
   #grid>.starrow{position:relative;z-index:2}
   #grid>.starrow[data-d="-1"]{justify-self:start}
   #grid>.starrow[data-d="1"]{justify-self:end}
@@ -1046,12 +1048,13 @@ function html(ctx, cols, dates, T0, T1){
   const pos = (s, e) => 'top:calc(' + pc(s) + ' + 4px);height:calc(' + pc(e) + ' - ' + pc(s) + ' - 8px)';
   let h = arrow(-1) + cols.map((c, k) => {
     const d = dates[k], today = ctx.showingCurrentWeek && (DAY_KEYS[c.i] === ctx.todayKey || DAY_KEYS[c.i] === ctx.aheadKey);
-    return '<div class="dh' + (today ? ' today' : '') + '"><span class="d">' + DN[d.getDay()] + '</span><span class="n">' + d.getDate() + ' ' + MON[d.getMonth()] + '</span>' +
-      eventsOn(d).filter(v => v.s == null).map(v => '<a class="dev" href="' + esc(v.href) + '" style="--c:' + esc(v.colour) + '" title="' + esc(v.title) + '">' + esc(v.title) + '</a>').join('') + '</div>';
+    return '<div class="dh' + (today ? ' today' : '') + '"><span class="d">' + DN[d.getDay()] + '</span><span class="n">' + d.getDate() + ' ' + MON[d.getMonth()] + '</span>' + '</div>';
   }).join('') + arrow(1) + '<div></div>';
   cols.forEach((c, k) => {
     const today = ctx.showingCurrentWeek && DAY_KEYS[c.i] === ctx.todayKey;
-    h += '<div class="stcol' + (k === cols.length - 1 && cols.length > 1 ? ' end' : '') + '">';
+    const allDay = eventsOn(dates[k]).filter(v => v.s == null);
+    h += '<div class="stcol' + (k === cols.length - 1 && cols.length > 1 ? ' end' : '') + (allDay.length ? ' hasday' : '') + '">' +
+      (allDay.length ? '<a class="allday" href="' + esc(allDay[0].href) + '" style="--c:' + esc(allDay[0].colour) + '"><span>' + allDay.map(v => esc(v.title)).join(' · ') + '</span></a>' : '');
     for (const x of c.items){
       const at = pos(x.s, x.drawEnd || x.e);
       const past = today ? x.e <= nowMin : beforeToday(dates[k]);
