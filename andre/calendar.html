@@ -57,7 +57,6 @@
 .fe.one{align-items:center;text-align:center;padding:4px 8px}
 .fe.one b{white-space:normal;font-size:.875rem;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
 .fe.more{background:var(--fill);color:var(--muted);align-items:center}
-.fe.bday b::before{content:"🎂 "}
 /* when the slices get thin, the time goes, then the padding */
 .mev.n3 .fe small,.mev.n4 .fe small{display:none}
 .mev.n4 .fe{padding-block:0;border-radius:5px}
@@ -89,7 +88,6 @@ div.evitem{cursor:default}
   <header class="topbar">
     <h1 id="title"></h1>
     <div class="headbtns">
-      <button class="who" type="button" id="who" data-settings title="Settings"></button>
       <button class="btn" type="button" id="today" hidden>Today</button>
       <button class="btn icon" type="button" data-settings title="Settings" aria-label="Settings" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
       <a class="btn icon" href="/andre/" title="Home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg></a>
@@ -174,7 +172,7 @@ async function loadBirthdays(){
 }
 birthdays = signedIn ? get('site.bdays', []) || [] : [];
 function eventsOn(day){
-  const bd = birthdays.filter(b => b.md === day.slice(5)).map(b => ({ id:'bd:' + b.email, kind:'bday', title:b.name.split(' ')[0] + '’s birthday', full:b.name, colour:BDAY }));
+  const bd = birthdays.filter(b => b.md === day.slice(5)).map(b => ({ id:'bd:' + b.email, kind:'bday', title:b.name + '’s birthday', full:b.name, colour:BDAY }));
   const evs = [...personal.filter(e => e.day === day && (!e.user || e.user === me)).map(e => ({ ...e, kind:'personal', colour:e.colour || EV_COLOURS[0] })),
                ...subjectEvents.filter(e => e.day === day && myKeys.has(e.course)).map(e => ({ ...e, kind:'subject', colour:colourFor(subjectOf(e.course)) }))]
     .sort((a, b) => (a.start || '').localeCompare(b.start || ''));
@@ -258,7 +256,7 @@ function openDay(day){
   $('evtitle').textContent = dayTitle(day);
   $('evbody').innerHTML = (evs.length
       ? `<div class="evlist">${evs.map(e => e.kind === 'bday'
-          ? `<div class="evitem" style="--c:${BDAY}"><b>🎂 ${esc(e.full)}’s birthday</b><span>From their Networking card</span></div>`
+          ? `<div class="evitem" style="--c:${BDAY}"><b>${esc(e.full)}’s birthday</b><span>From their Networking card</span></div>`
           : `<button class="evitem" type="button" data-ev="${esc(e.id)}" data-kind="${e.kind}" style="--c:${esc(e.colour)}"><b>${esc(e.title)}</b>` +
             `<span>${esc(evTime(e))} · ${e.kind === 'subject' ? esc(subjectOf(e.course)) : 'Personal'}</span></button>`).join('')}</div>`
       : `<p class="note">Nothing on this day.</p>`) +
