@@ -126,12 +126,10 @@ FI .fcardbar{grid-area:6/1/7/6;margin:calc(var(--fi-u) * 214) 0 0;z-index:2}
 FI .fcardbar:not([hidden])~.flist{grid-area:7/1/8/6;margin-top:0}
 FI .flmore{grid-area:8/1/9/6;z-index:2;justify-self:center} FI .ftog .btn[aria-pressed="true"]{background:var(--text);color:var(--bg)}
 FI .fsort select{border:0;border-radius:0;background:var(--bg);font:400 .9375rem/1.2 var(--font-display)}
+/* your own card while it is only a placeholder: the one filled button in the list, and a dashed edge */
+FI :is(.ftog,.frow) .btn.primary{background:var(--text);color:var(--bg)} FI :is(.ftog,.frow) .btn.primary:hover{background:var(--gr-red);color:var(--gr-on-red);border-color:var(--gr-red)}
+FI .frow.todo{border:2px dashed var(--text)} FI .frow.todo .fsub{-webkit-line-clamp:none}
 FI .frow .fav{display:block;left:9px;top:9px;width:56px;height:71px;border-radius:0}
-/* the pictures that are made for people without one (faces.js), printed in the page's two colours */
-FI .fav.gen{isolation:isolate;background:var(--text)} FI .fav.gen img{filter:grayscale(1) contrast(1.35);mix-blend-mode:multiply}
-FI .fav.gen::after{content:"";position:absolute;inset:0;background:var(--bg);mix-blend-mode:screen}
-[data-skin="grunge"][data-mode="light"][data-pg="finder"]:not(.embedded,.beta,.zen) .fav.gen{background:var(--bg)} [data-skin="grunge"][data-mode="light"][data-pg="finder"]:not(.embedded,.beta,.zen) .fav.gen::after{background:var(--text)}
-FI :is(.ptop,.cpic) .fav.gen{position:relative;left:0;top:0}
 @media (max-width:699px){
   [data-skin="grunge"][data-pg="finder"]{--gr-plate:url("/images/grunge/finger-s.webp")}
   [data-skin="grunge"][data-mode="light"][data-pg="finder"]{--gr-plate:url("/images/grunge/finger-s-p.webp")}

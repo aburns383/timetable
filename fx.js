@@ -858,24 +858,29 @@ function drawn(engine, c, cfg, pic, here){
   } catch {}
   const E = engine(window); E.init(c, cfg);
   if (pic){ const i = new Image(); i.onload = () => E.image('pic', i); i.src = pic; }
-  return { go:(what, at) => E.go(what, at == null ? epoch() : at), stop:E.stop };
+  return { go:(what, at) => E.go(what, at == null ? epoch() : at), stop:E.stop, phase:E.phase };
 }
 const fullCanvas = (L, k) => { const c = document.createElement('canvas'); c.width = Math.max(2, Math.round(innerWidth * k)); c.height = Math.max(2, Math.round(innerHeight * k));
   c.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%'; L.appendChild(c); return c; };
 
 /* Synthwave: the equaliser (the owner, 13 December 2026, with two pictures of LED spectrum bars: "a transition to give the
-   3D scene time to load. Maybe something using the typical synth music motif"). Bars of LED segments jump up over the page
-   being left, the unlit rest of each column climbs past them and the screen is an analyser's panel. The pages change behind
-   it; it plays on while the next page's scene is built, and when the scene is there (html.synth-live) the columns drop like
-   meters when the music stops, and the page is in front of its finished scene. It never waits longer than EQ_CAP (a device
-   that ran out of that once waits less from then on), and not at all where no scene is coming. The way out ends and the way in
-   starts on the same bars (the note's seed), so nothing jumps between the pages. */
+   3D scene time to load. Maybe something using the typical synth music motif"). Bars of LED segments rise over the page
+   being left and the screen is an analyser's panel. The pages change behind it; a slow swell goes on running through the bars
+   while the next page's scene is built, and when the scene is there (html.synth-live) and runs steadily, the columns sink
+   and the page is in front of its finished scene. It never waits longer than EQ_CAP (a device that ran out of that once waits
+   less from then on), and not at all where no scene is coming.
+   One sweep up, one sweep down (the owner, 14 December: "a bit rough around the edges ... with lots of stops and starts"):
+   the bars and the panel behind them used to go up one after the other, stand still while the pages changed, and then jump
+   from level to level. Now a column is one thing, its light sliding back inside it as it passes its level; the swell is slow,
+   and goes on from page to page where it was (the note's ph). A scene compiling its shaders holds up everything on the
+   graphics card, the bars too, for up to a second: so they have a clock of their own that never skips (a held-up frame counts
+   as an ordinary one) and picks up speed gently afterwards. */
 function eqEngine(G){
   const hash = (a, b) => { let h = Math.imul((a | 0) + 1013, 374761393) ^ Math.imul((b | 0) + 7, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
   const ss = p => { p = Math.min(1, Math.max(0, p)); return p * p * (3 - 2 * p); };
   const now = () => (G.performance.timeOrigin || 0) + G.performance.now();
   const next = G.requestAnimationFrame ? f => G.requestAnimationFrame(f) : f => G.setTimeout(f, 16);
-  let cv, X, C, LIT, DIM, N, ROWS, A, lev, mode = '', t0 = 0, last = 0, going = false, stopped = false;
+  let cv, X, C, LIT, DIM, N, ROWS, mode = '', run = 0, last = 0, ph = 0, v = 1, going = false, stopped = false;
   function picture(lit){
     const c = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(cv.width, cv.height) : Object.assign(G.document.createElement('canvas'), { width:cv.width, height:cv.height });
     const x = c.getContext('2d'), W = cv.width, H = cv.height, p = H / ROWS, gy = Math.max(1, Math.round(p * .3)), gx = Math.max(1, Math.round(W / N * .06));
@@ -891,71 +896,74 @@ function eqEngine(G){
     x.fillStyle = 'rgb(' + base + ')'; for (let i = 0; i <= N; i++) x.fillRect(Math.round(i * W / N) - gx, 0, gx * 2, H);
     return c;
   }
-  const env = i => .34 + .46 * hash(C.seed, i * 3 + 1);                                               // how loud each column tends to be
-  const tgt = (i, s) => Math.max(1, Math.round(ROWS * Math.min(.94, env(i) * (.2 + 1.05 * hash(C.seed + s * 31, i)) * (s % 4 ? .9 : 1.2))));
-  function paint(P, L){
+  const wave = (x, s) => Math.sin(x * 7.2 + s) * .6 + Math.sin(x * 17 + s * 1.7) * .4;                  // -1 to 1, without a step from one column to the next
+  const level = i => { const x = i / N; return ROWS * Math.min(.92, Math.max(.06, .48 + .17 * wave(x, C.seed) + .24 * (hash(C.seed, i * 3 + 1) - .5) + .115 * Math.sin(ph * 2.7 - x * 9) + .05 * Math.sin(ph * 4.3 + i * 1.7))); };
+  const late = i => Math.min(1, Math.max(0, .5 + .45 * wave(i / N, C.seed + 2) + .12 * (hash(C.seed, i + 500) - .5)));      // the columns follow one another in a wave
+  const UP = 380, DOWN = 540, LATE = 130;
+  const over = i => mode === 'out' ? ss((run - LATE * late(i)) / UP) : mode === 'drop' ? 1 - ss((run - LATE * late(i)) / DOWN) : 1;      // how much of the screen a column covers
+  function paint(){
     const W = cv.width, H = cv.height; X.clearRect(0, 0, W, H);
-    const y = r => Math.round(H - r * H / ROWS);
     for (let i = 0; i < N; i++){
-      const a = Math.round(i * W / N), w = Math.round((i + 1) * W / N) - a, p = Math.round(P(i)), l = Math.min(p, Math.round(L(i)));
-      if (p > l) X.drawImage(DIM, a, y(p), w, y(l) - y(p), a, y(p), w, y(l) - y(p));
-      if (l > 0) X.drawImage(LIT, a, y(l), w, H - y(l), a, y(l), w, H - y(l));
+      const p = ROWS * over(i); if (p <= 0) continue;
+      const a = Math.round(i * W / N), w = Math.round((i + 1) * W / N) - a, top = Math.round(H - p * H / ROWS), y = r => Math.max(top, Math.round(H - r * H / ROWS));
+      const l = level(i), q = p / l, lit = p / Math.sqrt(Math.sqrt(1 + q * q * q * q)), n = Math.floor(lit), yl = y(n), yt = y(n + 1);      // the light: all of a short column, up to its level in a tall one, with no corner between
+      if (yl > top) X.drawImage(DIM, a, top, w, yl - top, a, top, w, yl - top);
+      if (H > yl) X.drawImage(LIT, a, yl, w, H - yl, a, yl, w, H - yl);
+      if (yl > yt){ X.globalAlpha = lit - n; X.drawImage(LIT, a, yt, w, yl - yt, a, yt, w, yl - yt); X.globalAlpha = 1; }                // the top segment comes on by degrees
     }
   }
   function frame(){
-    if (stopped) return;
-    const T = now(), t = T - t0, dt = Math.min(.05, Math.max(0, (T - last) / 1000)); last = T;
-    if (mode === 'out'){                                  // up to the bars, then the rest of the panel climbs past them
-      paint(i => { const d = t - 80 * hash(C.seed, i + 500); return A[i] * ss(d / 130) + (ROWS - A[i]) * ss((d - 140) / 170); }, i => A[i]);
-      if (t > 420) going = false;
-    } else {
-      const s = Math.floor(t / 150) + 1;
-      for (let i = 0; i < N; i++){ const g = mode === 'drop' ? 0 : tgt(i, s); lev[i] = g > lev[i] ? Math.min(g, lev[i] + (g - lev[i]) * Math.min(1, dt * 24) + dt * 8) : Math.max(g, lev[i] - dt * ROWS * (mode === 'drop' ? 1.5 : 1.15)); }
-      if (mode === 'drop'){                               // the columns fall away, each in its own time, gathering speed
-        paint(i => { const d = Math.max(0, Math.min(1, (t - 130 * hash(C.seed, i + 900)) / 370)); return ROWS * (1 - d * d * (1.6 - .6 * d)); }, i => lev[i]);
-        if (t > 520) going = false;
-      } else paint(() => ROWS, i => lev[i]);
-    }
-    if (going) next(frame);
+    if (stopped || cv.isConnected === false) return;
+    const T = now(), gap = Math.max(0, T - last), dt = Math.min(34, gap); last = T;
+    v = gap > 90 ? .3 : Math.min(1, v + dt / 500); ph += dt / 1000 * v * v * (3 - 2 * v); run += dt;
+    paint();
+    if (mode === 'out' && run > UP + LATE && C.end){ const f = C.end; C.end = null; f(); }
+    if (mode === 'drop' && run > DOWN + LATE) going = false; else next(frame);
   }
   return {
-    init(canvas, cfg){ cv = canvas; C = cfg; X = cv.getContext('2d'); N = C.n; ROWS = C.rows; LIT = picture(true); DIM = picture(false); A = Array.from({ length:N }, (_, i) => tgt(i, 0)); lev = A.slice();
-      if (C.full) paint(() => ROWS, i => A[i]); },
-    go(what, at){ mode = what; t0 = at; last = at; if (!going && !stopped){ going = true; frame(); } },
-    image(){}, stop(){ stopped = true; }
+    init(canvas, cfg){ cv = canvas; C = cfg; X = cv.getContext('2d'); N = C.n; ROWS = C.rows; ph = C.ph || 0; LIT = picture(true); DIM = picture(false); if (C.full) paint(); },
+    go(what){ mode = what; run = 0; if (!going && !stopped){ going = true; last = now(); v = what === 'play' ? .6 : 0; frame(); } },
+    phase:() => ph, image(){}, stop(){ stopped = true; }
   };
 }
 const EQ_CAP = 2200;
-function eqLayer(seed, full){
+function eqLayer(seed, full, ph, end){
   const L = layer('sy-eq' + (full ? ' full' : '')), w = innerWidth, h = innerHeight, k = Math.min(devicePixelRatio || 1, 1.5, Math.max(1, Math.sqrt(4e6 / (w * h))));
-  const cfg = { seed:seed || 7, n:Math.max(9, Math.min(48, Math.round(w / 54))), rows:Math.max(30, Math.min(46, Math.round(h / 20))), full };
+  const cfg = { seed:seed || 7, n:Math.max(9, Math.min(48, Math.round(w / 54))), rows:Math.max(30, Math.min(46, Math.round(h / 20))), full, ph:ph || 0, ...(end ? { end } : {}) };
   const own = fullCanvas(L, k); L.eq = drawn(eqEngine, own, cfg, null, true);          // on the page: the way out; and the way in's first picture, there from the first paint
   if (full && AE_OFF){ const c = fullCanvas(L, k), wk = drawn(eqEngine, c, cfg); wk.go('play'); L.eq.stop(); L.eq = wk; L.first = own; }
   else if (full) L.eq.go('play');
   return L;
 }
 TR.synth = {
-  outMs:430, inMs:EQ_CAP + 900,
+  outMs:900, inMs:EQ_CAP + 1500,
   out(n, done){
-    if (BG.raf){ cancelAnimationFrame(BG.raf); BG.raf = 0; setTimeout(kick, 5200); }          // the scene being left rests under the bars (and goes on if the page turns out to stay)
-    eqLayer(n.seed, false).eq.go('out'); after(430, done);
+    const vt = document.getElementById('tt-vt'); if (vt) vt.remove();                        // (no view transition as well: taking its pictures would hold the bars up)
+    const rest = () => { if (BG.raf){ cancelAnimationFrame(BG.raf); BG.raf = 0; setTimeout(kick, 5200); } };      // the scene being left rests once it is covered (and goes on if the page turns out to stay)
+    if (BG.q < 1) rest(); else after(330, rest);
+    const L = eqLayer(n.seed, false, 0, () => { n.ph = L.eq.phase(); done(); }); L.eq.go('out');
   },
-  cover(n){ this.L = eqLayer(n.seed, true); root.classList.add('sy-hold'); setTimeout(() => root.classList.remove('sy-hold'), EQ_CAP + 2400); },
+  cover(n){ this.L = eqLayer(n.seed, true, (n.ph || 0) + Math.min(2, Math.max(0, Date.now() - n.t) / 1000)); root.classList.add('sy-hold'); setTimeout(() => root.classList.remove('sy-hold'), EQ_CAP + 2400); },
   in(n, done){
     const L = this.L, t0 = performance.now(); if (!L){ root.classList.remove('sy-hold'); return done(); }
     let slow = false; try { slow = sessionStorage.getItem('msc.syslow') === '1'; } catch {}
     const none = PG === 'hkmahjong' || root.classList.contains('zen'), cap = slow ? 900 : EQ_CAP;
-    let was = 0, calm = 0;                                  // drawing the scene for the first time can hold the machine up for a moment: the bars drop after that, not during it
+    /* the scene is there: the page is put in front of it, still under the bars, and they sink once six frames in a row have come
+       on time (the scene's first few, and the page's own first drawing, hold the machine up) */
+    let was = 0, calm = 0, up = false;
     const look = () => {
       const T = performance.now(), t = T - t0, live = root.classList.contains('synth-live');
-      calm = was && T - was < 60 ? calm + 1 : 0; was = T;
-      if (t < 260 || !(live || none || FX.why || t > cap) || (calm < 3 && t < cap + 400)) return void setTimeout(look, 30);
-      try { if (live && t < EQ_CAP * .6) sessionStorage.removeItem('msc.syslow'); else if (!live && t > cap) sessionStorage.setItem('msc.syslow', '1'); } catch {}
+      calm = T - was < 60 ? calm + 1 : 0; was = T;
+      if (!up && (live || none || FX.why || t > cap)){
+        up = true; calm = 0; root.classList.remove('sy-hold');
+        try { if (live && t < EQ_CAP * .6) sessionStorage.removeItem('msc.syslow'); else if (!live && t > cap) sessionStorage.setItem('msc.syslow', '1'); } catch {}
+      }
+      if (!up || (calm < 6 && t < cap + 500)) return void requestAnimationFrame(look);
       if (L.first) L.first.remove();
-      L.classList.remove('full'); L.eq.go('drop'); root.classList.remove('sy-hold');
-      after(540, () => { L.eq.stop(); done(); });
+      L.classList.remove('full'); L.eq.go('drop');
+      after(950, () => { L.eq.stop(); done(); });
     };
-    look();
+    requestAnimationFrame(look);
   }
 };
 

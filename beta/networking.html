@@ -24,9 +24,9 @@
   and the Calendar shows the birthdays on them.
 -->
 <script src="/beta/site.js"></script>
-<script src="/accounts.js?v=20261215l"></script>
-<script src="/faces.js?v=20261215l"></script>
-<script src="/pfp.js?v=20261215l"></script>
+<script src="/accounts.js?v=20261215m"></script>
+<script src="/faces.js?v=20261215m"></script>
+<script src="/pfp.js?v=20261215m"></script>
 <link rel="stylesheet" href="/beta/site.css">
 <style>
 .tools{display:flex;gap:8px;align-items:center;margin:4px 0 16px}
@@ -49,6 +49,8 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 .pc.c2 .facts{grid-area:fa;padding-top:4px}
 .pc.mine.c2 .facts{padding-right:48px}   /* clear of the Edit button */
 .pc.c2 .links{grid-area:li}
+.pc.todo.mine{box-shadow:none;outline:2px dashed color-mix(in srgb,var(--c) 70%,var(--text));outline-offset:-2px}
+.pc.todo .about p{margin:0 0 10px} .pc.todo .about .btn{padding:10px 16px;font-size:.9375rem}
 .pc.mine .pchd{gap:16px}
 .pc.mine .av{width:72px;height:72px;font-size:1.75rem}
 .pc.mine .pcname b{font-size:1.5rem;white-space:normal}
@@ -82,7 +84,7 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 .links :is(a,button){display:inline-block;border:0;font-family:inherit;font-weight:500;color:var(--ink);cursor:pointer;max-width:100%;padding:4px 8px;border-radius:7px;font-size:.75rem;background:color-mix(in srgb,var(--paper) 60%,transparent);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pc .edit{position:absolute;top:10px;right:10px;padding:4px 8px;font-size:.75rem;background:color-mix(in srgb,var(--paper) 60%,transparent);color:var(--ink)}
-.pc.bare .about{display:none}
+.pc.bare:not(.todo) .about{display:none}
 .swatch.pick{position:relative;overflow:hidden;cursor:pointer;background:conic-gradient(#ff453a,#ffd60a,#30d158,#64d2ff,#0a84ff,#bf5af2,#ff453a)}
 .swatch.pick[aria-pressed="true"]{background:var(--c)}
 .swatch.pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}
@@ -165,6 +167,8 @@ const colourOf = c => HEX.test(c.colour || '') ? c.colour : defaultColour(c.emai
 let cards = [], meEmail = site.email, myGrad = null, loadErr = '', loaded = false;
 const mine = () => cards.find(c => c.email === meEmail);
 const made = c => c && !c.bare;
+/* nothing on it yet to say who they are */
+const blank = c => !(c.about || c.pfp || c.birthday || Object.keys(c.accounts || {}).length);
 const G = g => g ? 'G' + String(g).slice(2) : '';
 /* G27 is in Year 12 in 2027's school year, Year 11 the year before, … */
 const yearIn = g => { const y = 12 - (g - new Date().getFullYear()); return y >= 7 && y <= 12 ? 'Year ' + y : ''; };
@@ -180,17 +184,17 @@ const accHtml = ([k, a, s], c) => { const says = esc(a.name + (s.text ? ': ' + s
   return s.href ? `<a href="${esc(s.href)}"${k === 'phone' ? '' : ' target="_blank" rel="noopener noreferrer nofollow"'}${more}</a>` : `<button type="button" ${s.text ? `data-copy="${esc(s.text)}"` : `data-phone="${esc(c.email)}"`}${more}</button>`; };
 
 function cardHtml(c){
-  const isMe = c.email === meEmail, pic = c.pfp || (isMe ? pfp() : '');
+  const isMe = c.email === meEmail, pic = c.pfp || (isMe ? pfp() : ''), todo = isMe && !pic && blank(c);
   const facts = [
     c.birthday ? ['Age', esc(age(c.birthday))] : null,
     c.birthday ? ['Birthday', esc(bdText(c.birthday))] : null,
     /* everyone's address ends @education.nsw.gov.au: only the first part shows (the link has it all) */
     ['Email', `<a href="mailto:${esc(c.email)}" title="${esc(c.email)}">${esc(c.email.replace(/@education\.nsw\.gov\.au$/i, ''))}</a>`]
   ].filter(Boolean);
- return `<article class="pc ${isMe ? 'mine' : ''} ${c.bare ? 'bare' : ''}" style="--c:${colourOf(c)}">` +
-    (isMe ? `<button class="btn edit" type="button" data-edit>Edit</button>` : '') +
+ return `<article class="pc ${isMe ? 'mine' : ''} ${todo ? 'todo' : ''} ${c.bare ? 'bare' : ''}" style="--c:${colourOf(c)}">` +
+    (isMe && !todo ? `<button class="btn edit" type="button" data-edit>Edit</button>` : '') +
     `<div class="pcin"><div class="pchd">${avatar(pic, c.name, 'av', c.email, HEX.test(c.colour || '') ? c.colour : '')}<div class="pcname"><b>${esc(c.name)}</b><span>${c.grad ? esc(G(c.grad)) : 'Student'}</span></div></div>` +
-    (c.about ? `<p class="about">${esc(c.about)}</p>` : '') +
+    (c.about ? `<p class="about">${esc(c.about)}</p>` : todo ? `<div class="about"><p>This is only a placeholder. Add a few words, a photo or your accounts, so people know who you are.</p><button class="btn primary" type="button" data-edit>Set up your card</button></div>` : '') +
     `<div class="facts">${facts.map(([l, v, w]) => `<div class="fact ${w ? 'wide' : ''}"><div class="lbl">${l}</div><div class="val">${v}</div></div>`).join('')}</div>` +
     (accs(c).length ? `<div class="links">${accs(c).map(x => accHtml(x, c)).join('')}</div>` : '') +
     `</div></article>`;

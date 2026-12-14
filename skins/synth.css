@@ -182,16 +182,12 @@ html[data-contrast="high"][data-skin="synth"] :is(.brand h1,.hubid h1,.pagehead 
 [data-skin="synth"] :is(.weeklabel,.tmark){color:var(--text)}
 [data-skin="synth"] .lesson.current{outline-color:#ffab6b}
 
-/* ── changing page: an equaliser's bars jump up over the page and play until the next page's scene is there, then drop (fx.js
-   TR.synth, eqEngine; .sy-hold while it waits). Under them the next page rises into place out of a warm haze ── */
+/* ── changing page: an equaliser's bars rise over the page and swell slowly until the next page's scene is there, then sink (fx.js
+   TR.synth, eqEngine; .sy-hold while it waits). The next page is simply there behind them: one movement, not two ── */
 .sy-eq.full{background:#09060f}
 html.sy-hold[data-skin="synth"] .wrap{opacity:0;animation:none}
 html.sy-hold[data-skin="synth"] .fx-bg{transition:none}
-html.fx-enter[data-skin="synth"] .wrap{animation:syin .42s cubic-bezier(.2,.75,.25,1) both}
-@keyframes syin{from{opacity:0;transform:translateY(12px);filter:brightness(1.35) saturate(1.15)}to{opacity:1;transform:none;filter:none}}
-html[data-motion="reduced"].fx-enter[data-skin="synth"] .wrap{animation:fxfade .2s ease both}
 @media (prefers-reduced-motion:reduce){
-  html.fx-enter[data-skin="synth"] .wrap{animation:fxfade .2s ease both}
   html[data-skin="synth"] .fx-bg{transition:none}
 }
 /* (Home's page used to move a little to the left, to clear the road behind it. The road is behind Games now (2026-11-23), whose

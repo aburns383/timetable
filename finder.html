@@ -7,11 +7,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Caveat:wght@500;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;700&family=Patrick+Hand&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261215l">
-<script src="theme.js?v=20261215l"></script>
-<script src="icons.js?v=20261215l"></script>
-<link rel="stylesheet" href="site.css?v=20261215l">
-<link rel="stylesheet" href="settings.css?v=20261215l">
+<link rel="stylesheet" href="theme.css?v=20261215m">
+<script src="theme.js?v=20261215m"></script>
+<script src="icons.js?v=20261215m"></script>
+<link rel="stylesheet" href="site.css?v=20261215m">
+<link rel="stylesheet" href="settings.css?v=20261215m">
 <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/images/favicon-192.png">
 <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
@@ -33,6 +33,9 @@
 button.fname{appearance:none;min-width:0;overflow-wrap:anywhere;line-height:1.25;margin:0;padding:0;border:0;border-bottom:1px solid transparent;border-radius:0;background:none;box-shadow:none;color:inherit;font:inherit;font-weight:700;text-align:left;cursor:pointer}
 button.fname:is(:hover,:focus-visible),.frow:hover button.fname{color:var(--accent);border-bottom-color:currentColor}
 .fsub{grid-column:1 / -1;margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:0.8125rem;line-height:1.4}
+/* yours: a button to change it. Not filled in yet, it takes the whole width and says so */
+.frow .btn{grid-column:2;grid-row:1 / span 2;padding:6px 12px;font-size:0.8125rem} .frow.mine .fsub{grid-column:1}
+.frow.todo{grid-column:1 / -1;border:2px dashed var(--accent)} .frow.todo .fsub{white-space:normal} .frow.todo .btn{padding:9px 15px;font-size:0.875rem}
 .fshares{display:grid;color:var(--muted);font-size:1rem}
 .fnote{font-size:0.78125rem;color:var(--muted);margin-top:18px;line-height:1.5}
 .fav{position:absolute;left:13px;top:12px;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;overflow:hidden;
@@ -42,6 +45,9 @@ button.fname:is(:hover,:focus-visible),.frow:hover button.fname{color:var(--acce
 .flmore[hidden]{display:none}
 .fcardbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;margin:0 0 12px}
 .fcardbar[hidden]{display:none}
+/* what you're looking for, set from the page itself */
+.flook{flex:1 0 100%;box-sizing:border-box;min-width:0;display:grid;gap:8px;padding:11px 13px 13px;background:var(--panel);border:var(--card-border);border-radius:var(--radius);box-shadow:var(--shadow);font-size:0.875rem}
+.flook b{margin-right:8px} .flook small{color:var(--muted);font-size:0.8125rem}
 .ftog{display:flex;flex-wrap:wrap;gap:8px}
 .ftog .btn{padding:8px 13px;font-size:0.875rem}
 .fsort{display:flex;flex-wrap:wrap;gap:8px;min-width:0;margin-left:auto}
@@ -104,6 +110,7 @@ button.fname:is(:hover,:focus-visible),.frow:hover button.fname{color:var(--acce
 .cerr:empty{display:none}
 .cbtns{display:flex;justify-content:space-between;gap:10px}
 .cbtns #csave{margin-left:auto}
+@media (max-width:640px){ #mylook{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-13px;padding-right:13px} #mylook button{flex:none} .frow.todo .btn{grid-column:1 / -1;grid-row:3;justify-self:start;margin-top:6px} }
 @media (max-width:520px){ .fsort{flex:1 1 100%;flex-wrap:nowrap;margin-left:0} .fsort select{flex:1 1 0;min-width:0} .ptop .fav{width:72px;height:72px;font-size:1.875rem} }
 </style>
 </head>
@@ -126,9 +133,10 @@ button.fname:is(:hover,:focus-visible),.frow:hover button.fname{color:var(--acce
   <div class="fyears" id="years" role="group" aria-label="Year"></div>
   <p class="fmsg" id="msg" role="status" aria-live="polite">Type at least two letters.</p>
   <div class="fcardbar" id="cardbar" hidden>
-    <div class="ftog"><button type="button" class="btn" id="mycard">Add your card</button>
+    <div class="flook" role="group" aria-labelledby="lookt"><div><b id="lookt">I’m looking for</b><small id="lookmsg" role="status"></small></div><div class="cpick" id="mylook"></div></div>
+    <div class="ftog"><button type="button" class="btn" id="mycard">Set up your card</button>
       <button type="button" class="btn" data-f="card" aria-pressed="false">Has a card</button><button type="button" class="btn" data-f="shares" aria-pressed="false">Shares timetable</button></div>
-    <div class="fsort"><select id="clook" aria-label="Looking for"></select>
+    <div class="fsort"><select id="clook" aria-label="Show people looking for"></select>
       <select id="csort" aria-label="Sort by"><option value="cards">Sort: Cards first</option><option value="name">Sort: First name</option><option value="last">Sort: Last name</option><option value="year">Sort: Year</option><option value="common">Sort: Most in common</option><option value="bday">Sort: Next birthday</option><option value="new">Sort: Recently updated</option></select></div>
   </div>
   <ul class="flist" id="list"></ul>
@@ -162,9 +170,9 @@ button.fname:is(:hover,:focus-visible),.frow:hover button.fname{color:var(--acce
   </form>
 </dialog>
 
-<script src="accounts.js?v=20261215l"></script>
-<script src="faces.js?v=20261215l"></script>
-<script src="pfp.js?v=20261215l"></script>
+<script src="accounts.js?v=20261215m"></script>
+<script src="faces.js?v=20261215m"></script>
+<script src="pfp.js?v=20261215m"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c =>
@@ -233,10 +241,41 @@ function takeCards(d){
   const m = cards.get(me), pic = (m && m.pfp) || '';
   try { if (pic) localStorage.setItem('site.pfp', JSON.stringify(pic)); } catch {}      // the beta shows your picture from here
   try { if (m && m.colour) localStorage.setItem('site.cardcol', JSON.stringify(m.colour)); else localStorage.removeItem('site.cardcol'); } catch {}      // (and the colour of a made one)
-  $('cardbar').hidden = false; $('mycard').textContent = m && !m.bare ? 'Edit your card' : 'Add your card';
-  $('clook').innerHTML = '<option value="">Looking for anything</option>' + Object.keys(LOOKING).map(k => '<option value="' + k + '">Looking for ' + LOOKING[k] + '</option>').join('');
+  $('cardbar').hidden = false; paintMine();
+  $('clook').innerHTML = '<option value="">Show everyone</option>' + Object.keys(LOOKING).map(k => '<option value="' + k + '">Show who’s looking for ' + LOOKING[k] + '</option>').join('');
   $('clook').value = looking;
   search();
+}
+/* nothing on it to say who you are: only what the site puts there */
+const blank = c => !c || !(c.about || c.pfp || hasBd(c) || intsOf(c).length || Object.keys(c.accounts || {}).length);
+/* the top of the page: the button for your card, and what you're looking for, which saves by itself a moment after the last press */
+function paintMine(){
+  const m = cards.get(me), todo = blank(m), on = new Set(m ? lookOf(m) : []);
+  $('mycard').textContent = todo ? 'Set up your card' : 'Edit your card'; $('mycard').classList.toggle('primary', todo);
+  if (!$('mylook').firstChild) $('mylook').innerHTML = Object.keys(LOOKING).map(k => '<button type="button" data-k="' + k + '">' + cap(LOOKING[k]) + '</button>').join('');
+  for (const b of $('mylook').children) b.setAttribute('aria-pressed', on.has(b.dataset.k));
+}
+let lookT = 0, lookWas = null;
+$('mylook').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const m = cards.get(me) || { bare:true, grad:myGrad, name:'' }, on = new Set(lookOf(m)), k = b.dataset.k;
+  if (!lookWas) lookWas = m;                                                           // (to go back to if it doesn't save)
+  on.has(k) ? on.delete(k) : on.add(k);
+  cards.set(me, { ...m, email:me, looking:Object.keys(LOOKING).filter(x => on.has(x)) }); paintMine(); search();
+  $('lookmsg').textContent = 'Saving…'; clearTimeout(lookT); lookT = setTimeout(saveLook, 500);
+};
+async function saveLook(){
+  clearTimeout(lookT); lookT = 0; const was = lookWas, m = cards.get(me); if (!was) return; lookWas = null;
+  try { const d = await TT.api('/api/prefs', { params:{ card:'' }, method:'PUT', body:{ looking:m.looking, ...(was.bare && m.grad ? { grad:m.grad } : {}) } }); if (!lookWas) mineIs(d.card); $('lookmsg').textContent = lookWas ? 'Saving…' : 'Saved'; }
+  catch (err) { if (!lookWas) mineIs(was.bare ? null : was); $('lookmsg').textContent = 'That didn’t save. ' + err.message; }
+}
+addEventListener('pagehide', () => { if (lookT) saveLook(); });
+/* your card as it now is, or null when it's been removed */
+function mineIs(card){
+  const was = cards.get(me) || {};
+  cards.set(me, { ...(card || { bare:true, grad:myGrad }), email:me, name:was.name || (card || {}).name || '', ...(was.shares ? { shares:true } : {}) });
+  try { const u = card && card.pfp; if (u) localStorage.setItem('site.pfp', JSON.stringify(u)); else localStorage.removeItem('site.pfp'); } catch {}      // the beta's copy of it
+  keep(); paintMine(); search();
 }
 const keep = () => { try { sessionStorage.setItem(CARDS_KEY, JSON.stringify({ who:me, at:Date.now(), d:{ me, grad:myGrad, mod, cards:[...cards.values()] } })); } catch {} };
 async function loadCards(){
@@ -255,10 +294,10 @@ const asCard = p => { const c = cards.get(low(p.email)); return c ? { ...c, name
 const yearIn = c => yearOf(c) || c.year || 0;
 const bdayOf = c => hasBd(c) ? (+c.birthday.slice(8)) + ' ' + MONTHS[+c.birthday.slice(5, 7) - 1] + ', age ' + ageOf(c.birthday) : '';
 
-/* a row's own lines: the start of what they wrote and what they're here for. The rest is on the card, opened */
 /* the one line under a name: their year, then what they say, or what they're here for. Someone found by their address shows it */
 function lineOf(c){
   const look = lookOf(c), lq = low($('q').value.trim()), found = lq && !low(c.name).includes(lq) && c.email.includes(lq), y = yearIn(c);
+  if (cardsIn && c.email === me && blank(c)) return 'This is only a placeholder. Add a few words, a photo or your accounts, so people know who you are.';
   const said = c.unlisted ? 'Only you can see this' : found ? c.email : look.length && (looking || !c.about) ? 'Looking for ' + andList(look.map(k => LOOKING[k])) : c.about || '';
   return [c.email === me ? 'You' : '', y ? 'Year ' + y : '', said || (y ? '' : c.email)].filter(Boolean).join(' · ');
 }
@@ -276,16 +315,17 @@ async function copyTo(b){
 
 function show(results, more){
   shown = results; if (!more) upTo = PAGE;
-  $('list').innerHTML = results.slice(0, upTo).map(c => '<li class="frow' + (c.bare ? ' bare' : '') + '" data-who="' + esc(c.email) + '">' + face(c) +
-    '<button type="button" class="fname" aria-haspopup="dialog">' + esc(c.name) + '</button>' + (c.shares ? '<span class="fshares" role="img" aria-label="Shares their timetable" title="Shares their timetable">' + Icon.svg('table') + '</span>' : '') +
-    '<p class="fsub">' + esc(lineOf(c)) + '</p></li>').join('');
+  $('list').innerHTML = results.slice(0, upTo).map(c => { const mine = cardsIn && c.email === me, todo = mine && blank(c); return '<li class="frow' + (c.bare ? ' bare' : '') + (mine ? ' mine' : '') + (todo ? ' todo' : '') + '" data-who="' + esc(c.email) + '">' + face(c) +
+    '<button type="button" class="fname" aria-haspopup="dialog">' + esc(c.name) + '</button>' + (mine ? '<button type="button" class="btn' + (todo ? ' primary' : '') + '" data-edit>' + (todo ? 'Set up your card' : 'Edit') + '</button>' : c.shares ? '<span class="fshares" role="img" aria-label="Shares their timetable" title="Shares their timetable">' + Icon.svg('table') + '</span>' : '') +
+    '<p class="fsub">' + esc(lineOf(c)) + '</p></li>'; }).join('');
   FACE.watch($('list'));
   const left = results.length - upTo;
   $('more').hidden = left <= 0; $('more').textContent = 'Show ' + Math.min(left, PAGE) + ' more';
 }
 $('more').onclick = () => { const at = upTo; upTo += PAGE; show(shown, true); const r = $('list').children[at]; if (r) r.querySelector('.fname').focus({ preventScroll:true }); };
 $('list').onclick = e => {
-  const row = e.target.closest('.frow'), c = row && shown.find(x => x.email === row.dataset.who); if (c) openPerson(c);
+  const row = e.target.closest('.frow'), c = row && shown.find(x => x.email === row.dataset.who); if (!c) return;
+  if (e.target.closest('[data-edit]') || row.classList.contains('todo')) openEditor(); else openPerson(c);
 };
 
 /* ── someone's card, opened: everything on it ── */
@@ -297,7 +337,7 @@ function openPerson(c){
     return s.href ? '<a class="acc" href="' + esc(s.href) + '"' + (k === 'phone' ? '' : ' target="_blank" rel="noopener noreferrer nofollow"') + more + '</a>' : '<button type="button" class="acc" ' + (s.text ? 'data-take="' + esc(s.text) + '"' : 'data-phone') + more + '</button>'; }).join('');
   $('ptop').innerHTML = face(c, true) + '<div><h2 id="personnm">' + esc(c.name) + '</h2>' + (y ? '<span>Year ' + esc(y) + (c.grad ? ', class of ' + esc(c.grad) : '') + '</span>' : '') + '</div>';
   $('person').innerHTML = (c.about ? '<p>' + esc(c.about) + '</p>' : c.bare ? '<p class="cnote">' + (mine ? 'You haven’t made a card yet.' : 'No card yet.') + '</p>' : '') + (accs ? '<div class="paccs">' + accs + '<span class="accnow" role="status"></span></div>' : '') + '<dl class="pfacts">' + facts.join('') + '</dl>' +
-    '<div class="pbtns">' + (mine ? '<button type="button" class="btn primary" data-edit>' + (c.bare ? 'Add your card' : 'Edit your card') + '</button>'
+    '<div class="pbtns">' + (mine ? '<button type="button" class="btn primary" data-edit>' + (blank(c) ? 'Set up your card' : 'Edit your card') + '</button>'
       : (c.shares ? '<a class="btn primary" href="./?user=' + esc(encodeURIComponent(c.email.split('@')[0])) + '">Open timetable</a>' : '') +
         '<a class="btn" href="mailto:' + esc(c.email) + '">Email</a><button type="button" class="btn" data-copy="' + esc(c.email) + '">Copy email</button>' +
         (c.shares && !sharing ? '<small>To open it you need to share yours too, in the timetable page’s Settings.</small>' : '')) + '</div>' +
@@ -381,6 +421,7 @@ if (!signedIn){
 
 /* ── your own card ── */
 function openEditor(){
+  if (lookT) saveLook();
   const c = cards.get(me) || { email:me, name:'' }, dlg = $('carddlg'), old = cards.has(me) && !c.bare;
   let colour = /^#[0-9a-f]{6}$/i.test(c.colour || '') ? c.colour : '';      // none: their made picture keeps its own colours
   $('cerr').textContent = ''; $('csave').disabled = false;
@@ -414,12 +455,7 @@ function openEditor(){
   $('caccs').innerHTML = Object.entries(ACCOUNTS.kinds).map(([k, a]) => '<label class="cacc"><span>' + a.name + '</span><input type="text" inputmode="' + (a.mode || 'text') + '" data-k="' + k + '" maxlength="300" placeholder="' + a.hint + '" autocomplete="off" autocapitalize="off" spellcheck="false" value="' + esc(accText(k, (c.accounts || {})[k])) + '"></label>').join('');
   paintPic(); paintColour();
   const del = $('cdel'); del.hidden = !old; del.textContent = 'Remove card'; delete del.dataset.sure;
-  const after = card => {
-    const was = cards.get(me) || {};
-    cards.set(me, { ...(card || { bare:true, grad:myGrad }), email:me, name:was.name || (card || {}).name || '', ...(was.shares ? { shares:true } : {}) });
-    try { const u = card && card.pfp; if (u) localStorage.setItem('site.pfp', JSON.stringify(u)); else localStorage.removeItem('site.pfp'); } catch {}      // the beta's copy of it
-    keep(); $('mycard').textContent = card ? 'Edit your card' : 'Add your card'; search();
-  };
+  const after = mineIs;
   del.onclick = async () => {
     if (!del.dataset.sure){ del.dataset.sure = 1; del.textContent = 'Press again to remove'; return; }
     del.disabled = true;
@@ -446,6 +482,6 @@ function openEditor(){
 $('cardx').onclick = () => $('carddlg').close();
 $('carddlg').addEventListener('mousedown', e => { if (e.target === $('carddlg')) $('carddlg').close(); });
 </script>
-<script src="settings.js?v=20261215l"></script>
+<script src="settings.js?v=20261215m"></script>
 </body>
 </html>
