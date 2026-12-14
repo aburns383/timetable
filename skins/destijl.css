@@ -191,6 +191,8 @@ html:root[data-skin="destijl"] .qtiles .qtile:is(:nth-child(1),:nth-child(5),:nt
 :root[data-skin="destijl"] .tday:hover{transform:none;background:var(--panel-2)}
 [data-skin="destijl"] .tdname{font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-size:.75rem}
 [data-skin="destijl"] .tdstat{color:var(--accent)}
+@media (max-width:560px){ :root[data-skin="destijl"] .hubtoday{grid-template-columns:repeat(3,minmax(0,1fr))} :root[data-skin="destijl"] .hubtoday .tday:nth-child(n){grid-column:auto;flex-direction:column;gap:5px;padding:10px 3px;text-align:center}
+  [data-skin="destijl"] .tday :is(.tdtext,.tdname){align-items:center;justify-content:center} [data-skin="destijl"] .tday .tdname{font-size:.6875rem;letter-spacing:0} [data-skin="destijl"] .tday .tdn{white-space:normal;text-wrap:balance;line-height:1.2} }
 html:root[data-skin="destijl"]:not([data-tileicons="accent"]) .gi{color:var(--text)}
 [data-skin="destijl"] :is(.newpill,.gamecard .tag,.gamecard .newbanner){border-radius:0;border:0;background:var(--ds-red);color:#fff;letter-spacing:.1em}
 [data-skin="destijl"] .newsdot{border-radius:0;background:var(--ds-red)}

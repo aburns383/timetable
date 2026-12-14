@@ -95,9 +95,9 @@ html.fx-live[data-skin="scifi"]{--bg-img:none}
 [data-skin="scifi"] :is(.qtile,.gamecard,.lesson,.tile,.game){clip-path:var(--notch)}
 [data-skin="scifi"] :is(.qtile,.gamecard,.tday){position:relative;background:var(--panel);border:1px solid var(--line);border-radius:0;box-shadow:none;transition:none}
 [data-skin="scifi"] :is(.qtile,.gamecard,.tday)::before{content:"";position:absolute;inset:5px;pointer-events:none;color:var(--muted);opacity:.6;background:var(--marks)}
-:root[data-skin="scifi"] :is(.qtile,.gamecard,.tday,.tile,.game):hover{background:var(--accent);border-color:var(--accent);color:#0a0a0c;transform:none;box-shadow:none}
+:root[data-skin="scifi"] :is(.qtile,.gamecard,.tday,.tdpart,.tile,.game):hover{background:var(--accent);border-color:var(--accent);color:#0a0a0c;transform:none;box-shadow:none}
 [data-skin="scifi"] :is(.qtile,.gamecard,.tday):hover::before{color:#0a0a0c;opacity:1}
-:root[data-skin="scifi"] :is(.qtile,.gamecard,.tday):hover :is(.ico,.gi,p,.tdstat,.go,.sum,.w,.tname::before){color:#0a0a0c!important}
+:root[data-skin="scifi"] :is(.qtile,.gamecard,.tday,.tdpart):hover :is(.ico,.gi,p,.tdstat,.go,.sum,.w,.tname::before){color:#0a0a0c!important}
 [data-skin="scifi"] .tday .newpill{position:static}
 /* Home's pages: a number each */
 [data-skin="scifi"] .qtiles{counter-reset:cytile}
@@ -173,14 +173,14 @@ html.fx-live[data-skin="scifi"]{--bg-img:none}
 /* ── arriving: the panels slide out from behind their angles; leaving: off the other way, and the signal breaks up ── */
 html.fx-enter[data-skin="scifi"] .wrap,html.fx-out[data-skin="scifi"] .wrap{animation:none;opacity:1;transition:none}
 html[data-fx="on"][data-skin="scifi"].fx-enter :is(.qtile,.gamecard,.nowcard,.lesson,.hubid,.phtitle,.brand){animation:cyin .32s cubic-bezier(.2,.7,.2,1) both}
-html[data-fx="on"][data-skin="scifi"].fx-enter :is(.tday,.pcard,.forum,.cy-hud,.gsec,.weekswitch){animation:cyslide .28s cubic-bezier(.2,.7,.2,1) both}
+html[data-fx="on"][data-skin="scifi"].fx-enter :is(.tday,.tdpart,.pcard,.forum,.cy-hud,.gsec,.weekswitch){animation:cyslide .28s cubic-bezier(.2,.7,.2,1) both}
 html[data-skin="scifi"].fx-enter :is(.qtile,.gamecard):nth-child(4n+2){animation-delay:.04s}
 html[data-skin="scifi"].fx-enter :is(.qtile,.gamecard):nth-child(4n+3){animation-delay:.08s}
 html[data-skin="scifi"].fx-enter :is(.qtile,.gamecard):nth-child(4n+4){animation-delay:.12s}
 @keyframes cyin{from{clip-path:polygon(0 0,0 0,0 0,0 100%,0 100%);transform:translateX(-12px)}}
 @keyframes cyslide{from{opacity:0;transform:translateX(-16px)}}
 html.fx-out[data-skin="scifi"] :is(.qtile,.gamecard,.nowcard,.lesson,.hubid,.phtitle,.brand){animation:cyout .2s cubic-bezier(.6,0,.9,.4) both}
-html.fx-out[data-skin="scifi"] :is(.tday,.pcard,.forum,.cy-hud,.gsec,.weekswitch){animation:cyoff .2s cubic-bezier(.6,0,.9,.4) both}
+html.fx-out[data-skin="scifi"] :is(.tday,.tdpart,.pcard,.forum,.cy-hud,.gsec,.weekswitch){animation:cyoff .2s cubic-bezier(.6,0,.9,.4) both}
 @keyframes cyout{to{clip-path:polygon(100% 0,100% 0,100% 0,100% 100%,100% 100%);transform:translateX(12px)}}
 @keyframes cyoff{to{opacity:0;transform:translateX(16px)}}
 .cy-link.in{background:#0a0a0c}

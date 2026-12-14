@@ -7743,4 +7743,20 @@ The owner: "make the please share your timetables a notice from msc unofficial t
 - `shareNote` in theme.js: the same corner card as a moderator's reply ("A message from MSC Unofficial"), on Home only, four seconds in. Open Settings or Dismiss, and either one puts it away for good (`tt.sharenote`, kept with the account). Turning sharing on takes it down too.
 - Who sees it (the owner: "only show it to people who havent already shared their timetables but have done the induction"): signed in, known not to share (`msc.sharing` is false, not just unknown), and through the timetable's first-run tour (`Tour.seen('home')`, its last step; Skip counts). Not staff. Saying "not now" to the sharing question earlier doesn't hide it, so the note says it's only if you're happy to. It waits for the tour, an open box or another note, and doesn't take the keyboard. No requests of its own.
 
-- Next free stamp: fetch first, then take the one after `ASSET_V` in origin's theme.js (`20261215q` is used, by 8.286); the cache is v198, next v199.
+## 8.287 Home's daily games are one strip (version `20261215r`, `CACHE_VERSION` v199)
+
+- Asked for by the owner (14 December 2026): Daily Guess Who, Triplets and Whose Timetable? as one panel with three equal parts and thin dividers, about as tall as before, three across on a phone too.
+- `#hubtoday.one` holds an empty `.tday.tdbg` (the panel, dressed by each theme as any `.tday`) with the links, `.tdpart`, lying on it. A theme that styles `.tday` styles the panel; hover and text rules need `.tdpart`.
+- Keep their own layouts (`OWN` in home.html): Cyberpunk (the owner said so), Vectorheart, Acid Graphix, XP, and De Stijl, which was one strip already (now three across on a phone). Changing theme redraws it (`tt:look`).
+- One column only when the tiles are very narrow (a 320px phone, or text at 150%).
+
+## 8.288 What uses other people's timetables is locked until you share yours (same version)
+
+- The owner, 14 December 2026: "lock all features that use the shared timetables feature for users who don't share their timetable". Locked: all eight timetable games (`SHARE_GAMES` in theme.js, beside games.js's cat 'Timetable'), the timetable page's search box and class lists, Free periods, and links to someone's timetable.
+- `shareLocked()` in theme.js: signed in, not staff, and `msc.sharing` is false. Not known counts as open, and the server answers. `shareAsk(then)` is the box ("Share your timetable first", Share mine / Not now), `shareBox(el, then)` the same on a page (Free periods, a game opened from a link). Share mine shares there and carries on to what was pressed; with no calendar linked it says Link Compass instead.
+- One capture listener on `window` answers links (free.html, games.html?play=…, ./?user=…) on every page with theme.js. The beta's own pages don't load theme.js, so only the server's rule reaches them.
+- Server: `shares(email)` in api/_shared.js; api/daily.js refuses the daily games (403, hint `share`) to students who don't share. Past days' list and the year's summary stay open. A copy from last year still counts (January). A database error or a missing table locks nobody out.
+- `GET /api/leaderboard?settings=1` now says `sharing` (one small read, no new request), so a device learns it without opening the timetable page. A remembered copy of that answer is never used for it.
+- Years 7 to 9 only have the timetable games, so those who don't share have no games. Nobody's results are touched.
+
+- Next free stamp: fetch first, then take the one after `ASSET_V` in origin's theme.js (`20261215r` is used, by 8.287 and 8.288); the cache is v199, next v200.

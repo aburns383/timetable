@@ -224,10 +224,10 @@ html[data-skin="studio"] .gamecard .ico .gi{width:19px;height:19px}
 /* ── Today strip (Home): peach is "today" ── */
 [data-skin="studio"] .tday{background:var(--st-peach-soft);border:0;border-radius:var(--card-radius);box-shadow:none;transition:background var(--st-fast) var(--st-ease)}
 :root[data-skin="studio"] .tday:hover{transform:none;background:color-mix(in srgb,var(--st-peach) 22%,var(--st-paper));box-shadow:none}
-[data-skin="studio"] .tday .gi{color:var(--st-peach-ink)!important}
+[data-skin="studio"] :is(.tday,.tdpart) .gi{color:var(--st-peach-ink)!important}
 [data-skin="studio"] .tdname{font-weight:600}
 [data-skin="studio"] .tdstat{color:var(--st-peach-ink);font-weight:500}
-[data-skin="studio"] .tday .newpill{background:var(--st-paper)}
+[data-skin="studio"] :is(.tday,.tdpart) .newpill{background:var(--st-paper)}
 
 /* ── Now / Next: one group, two halves ── */
 [data-skin="studio"] :is(.now:not(.blk),.hubnow){gap:0;background:var(--st-paper);border-radius:var(--card-radius);box-shadow:var(--st-group);overflow:hidden}

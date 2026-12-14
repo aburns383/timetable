@@ -232,11 +232,11 @@ html.zen[data-skin="decon"] body::before,[data-skin="decon"][data-pg="hkmahjong"
 }
 @media (max-width:370px){ [data-skin="decon"] .tfnm{font-size:.75rem} }
 [data-skin="decon"] .tdname{font-family:var(--font-display);font-weight:700;letter-spacing:-.02em}
-[data-skin="decon"] .tday:nth-child(2) .tdname{font-weight:500;font-size:1rem;letter-spacing:-.04em}
+[data-skin="decon"] .tdpart:nth-child(3) .tdname{font-weight:500;font-size:1rem;letter-spacing:-.04em}
 /* the little red tags break out over the top edge of their card, knocked askew */
 [data-skin="decon"] :is(.newpill,.gamecard .newbanner){border-radius:0;background:var(--dc-red);color:#fff;letter-spacing:.14em;clip-path:polygon(0 0,100% 0,calc(100% - 5px) 100%,0 100%);padding-right:10px}
 [data-skin="decon"] :is(.tilepill,.gamecard .newbanner){top:-7px;right:12px;transform:rotate(-3deg)}
-[data-skin="decon"] .tday .newpill{transform:rotate(-2deg)}
+[data-skin="decon"] :is(.tday,.tdpart) .newpill{transform:rotate(-2deg)}
 [data-skin="decon"] .newsdot{border-radius:0;background:var(--dc-red)}
 [data-skin="decon"] .tdstat{color:var(--dc-red)}
 

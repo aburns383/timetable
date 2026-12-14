@@ -429,6 +429,22 @@ html[data-tileicons="accent"] .qtile .ico{color:var(--accent)}
 .tday.done .tdstat{color:var(--muted);font-weight:500}
 @media (max-width:560px){ .hubtoday{gap:7px} .tday{position:relative;padding:9px 11px;gap:9px} .tdname{font-size:0.8125rem} .tdstat{font-size:0.71875rem}
   .tday .newpill{position:absolute;top:-6px;right:8px;padding:0 6px;font-size:0.5625rem} }
+/* one panel, a part for each game: .tdbg is the panel, dressed by the theme as a .tday, never hovered; the links lie on it */
+.hubtoday.one{position:relative;gap:0;grid-template-columns:repeat(var(--td,3),minmax(0,1fr))}
+.hubtoday.one .tdbg.tdbg.tdbg{position:absolute;inset:0;display:block;padding:0;pointer-events:none}
+.tdpart{position:relative;isolation:isolate;display:flex;align-items:center;gap:12px;min-width:0;min-height:64px;box-sizing:border-box;padding:10px 16px;color:var(--text);text-decoration:none}
+.tdpart+.tdpart::before{content:"";position:absolute;left:0;top:20%;bottom:20%;width:1px;background:var(--line)}
+.tdpart::after{content:"";position:absolute;inset:5px;z-index:-1;border-radius:min(var(--radius),10px);transition:background .14s}
+.tdpart:hover::after{background:color-mix(in srgb,var(--text) 7%,transparent)}
+.tdpart:focus-visible{outline:2px solid var(--accent);outline-offset:-4px;border-radius:min(var(--radius),10px)}
+.tdpart .tdn{white-space:normal;text-wrap:balance;line-height:1.2}
+.tdpart.done .tdstat{color:var(--muted);font-weight:500}
+@media (max-width:860px){ .tdpart .newpill{position:absolute;top:-6px;right:8px;padding:0 6px;font-size:.5625rem} }
+@media (max-width:560px){
+  .tdpart{flex-direction:column;justify-content:flex-start;gap:5px;padding:10px 3px;text-align:center}
+  .tdpart .tdtext,.tdpart .tdname{align-items:center;justify-content:center}
+  .tdpart .tdname{font-size:.75rem;letter-spacing:normal} .tdpart .tdstat{font-size:.6875rem}
+}
 .newpill{flex:none;padding:1px 7px;border-radius:999px;background:var(--accent);color:var(--accent-ink);
   font-size:0.625rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;line-height:1.5}
 .qtile{position:relative}
@@ -513,7 +529,9 @@ html[data-tileicons="accent"] .qtile .ico{color:var(--accent)}
   .qtile:last-child:nth-child(odd){grid-column:1 / -1}
   .qtile{flex-direction:row;justify-content:flex-start;gap:8px;padding:10px;text-align:left}
 }
-@container hubnav (max-width:20em){ .hubtoday{grid-template-columns:minmax(0,1fr)} }
+@container hubnav (max-width:20em){ .hubtoday,.hubtoday.one{grid-template-columns:minmax(0,1fr)}
+  .tdpart{flex-direction:row;gap:12px;padding:10px 14px;text-align:left} .tdpart .tdtext{align-items:flex-start}
+  .tdpart+.tdpart::before{left:14px;right:14px;top:0;bottom:auto;width:auto;height:1px} }
 
 /* Home: "MSC Unofficial" (plain text, not a button) */
 .sitemark{display:inline-block;cursor:default;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;white-space:nowrap}

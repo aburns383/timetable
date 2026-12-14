@@ -121,7 +121,7 @@ html[data-skin="brutal"][data-tileicons="accent"] .qtile .ico{background:color-m
 html.fx-enter[data-skin="brutal"] .wrap{animation:none}
 html.fx-out[data-skin="brutal"] .wrap{opacity:1;transition:none;animation:brwrap .12s steps(1,end) both}      /* and then what was left between them goes too */
 @keyframes brwrap{to{opacity:0}}
-html[data-fx="on"][data-skin="brutal"].fx-enter :is(.topbar,.hubbar,.pagehead,.pcard,.qtile,.tday,.gamecard,.lesson,.fpost,.sechd,.cathd,.breakbar,.dayhead){animation:brin .24s cubic-bezier(.2,1.5,.4,1) both}
+html[data-fx="on"][data-skin="brutal"].fx-enter :is(.topbar,.hubbar,.pagehead,.pcard,.qtile,.tday,.tdpart,.gamecard,.lesson,.fpost,.sechd,.cathd,.breakbar,.dayhead){animation:brin .24s cubic-bezier(.2,1.5,.4,1) both}
 html[data-skin="brutal"].fx-enter :is(.pcard,.sechd,.cathd){animation-delay:.05s}
 html[data-skin="brutal"].fx-enter :is(.qtile,.gamecard,.tday):nth-child(4n+1){animation-delay:.08s}
 html[data-skin="brutal"].fx-enter :is(.qtile,.gamecard,.tday):nth-child(4n+2){animation-delay:.12s}
@@ -129,7 +129,7 @@ html[data-skin="brutal"].fx-enter :is(.qtile,.gamecard,.tday):nth-child(4n+3){an
 html[data-skin="brutal"].fx-enter :is(.qtile,.gamecard,.tday):nth-child(4n+4){animation-delay:.2s}
 html[data-skin="brutal"].fx-enter .fpost{animation-delay:.2s}
 @keyframes brin{from{opacity:0;transform:translate(-4px,-16px)}}
-html.fx-out[data-skin="brutal"] :is(.topbar,.hubbar,.pagehead,.pcard,.qtile,.tday,.gamecard,.lesson,.fpost,.sechd,.cathd,.breakbar,.dayhead,.btn){animation:brout .11s steps(2,end) both}
+html.fx-out[data-skin="brutal"] :is(.topbar,.hubbar,.pagehead,.pcard,.qtile,.tday,.tdpart,.gamecard,.lesson,.fpost,.sechd,.cathd,.breakbar,.dayhead,.btn){animation:brout .11s steps(2,end) both}
 @keyframes brout{to{opacity:0;transform:translate(5px,5px);box-shadow:0 0 0 var(--line)}}
 [data-skin="brutal"] .brand h1{font-size:clamp(1.25rem,2.1vw,1.75rem)}
 [data-skin="brutal"] .hubnow{height:auto;min-height:5rem}

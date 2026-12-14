@@ -59,7 +59,7 @@ html.zen[data-skin="saul"] body{background:var(--sg-wash),var(--sg-pic) 0 0 / 22
 /* buttons press in */
 [data-skin="saul"] :is(.btn,.arrowbtn,.arrowbtn2,.sg):is(button,a):active{transform:translate(2px,2px);box-shadow:2px 2px 0 #000 !important}
 /* the bits inside a panel let him show through */
-[data-skin="saul"] :is(.lesson,.nowcard,.qtile,.tday,.gamecard,.fpost) :is(.ico,.tdico){background:transparent}
+[data-skin="saul"] :is(.lesson,.nowcard,.qtile,.tday,.tdpart,.gamecard,.fpost) :is(.ico,.tdico){background:transparent}
 
 /* ── the words: the logo. Yellow, slanted, heavy, outlined in black ── */
 [data-skin="saul"] body{color:var(--sg-yellow);font-family:var(--font-ui);font-style:italic;font-weight:700;text-shadow:var(--sg-line)}

@@ -21,7 +21,7 @@ import { BELLS, CYCLE_START } from "./_compass.js";
 const TTL = 90e3, COLS = "email, year, rows, updated_at";
 const missing = e => /does not exist|schema cache|relation/i.test(String(e && e.message));
 const fail = (status, message, hint) => Object.assign(new Error(message), { status, hint });
-export const NEED_SHARE = "Share your timetable first, and you can see everyone else's who shares. It's in Settings on the timetable page.";
+export const NEED_SHARE = "To access other people's shared timetables, you have to share yours first. It's in Settings.";
 const NOT_SHARED = "They haven't shared their timetable.";
 export const squash = c => String(c == null ? "" : c).replace(/\s+/g, "").toUpperCase();
 /* last year's classes don't count: a copy is good for the school year it was last read in */
@@ -70,6 +70,16 @@ async function rowOf(email) {
   return data || null;
 }
 export const isSharing = async email => !!(await rowOf(String(email || "").toLowerCase()));
+/* do they share at all, whatever year their copy is from (in January it's last year's until Compass has the new classes)?
+   true | false | null (not known, or the table isn't there): nobody is locked out on a null. sure: asked again, not from this copy's memory */
+export async function shares(email, sure) {
+  email = String(email || "").toLowerCase();
+  if (!db || !email) return null;
+  if (!sure && fresh(cache.get(email))) return true;
+  const { data, error } = await db.from("shared_timetable").select("email").eq("email", email).maybeSingle();
+  if (error) { if (!missing(error)) console.error("shared timetable check:", error.message); return null; }
+  return !!data;
+}
 /* everyone in a year who shares, read in one go: the jobs that make the daily games ask for each person next.
    emails: the whole year, so those who don't share aren't asked about one at a time */
 export async function shareYear(year, emails = []) {

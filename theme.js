@@ -30,7 +30,7 @@ const set = (k, v) => {
 
 /* the version on the shared files this script loads itself (each theme's
    stylesheet in /skins, fx.js and its scenes); the pages carry the same one */
-const ASSET_V = '20261215q';
+const ASSET_V = '20261215r';
 
 /* Every theme, in the picker's order; `custom` last so it lands bottom-right.
    css:  its stylesheet, /skins/<css>.css (Plain, Classic and Glass are in theme.css)
@@ -1091,7 +1091,7 @@ function accountBox(el, own){
       q('.r-share').hidden = staff;
       const sw = a('share'); sw.setAttribute('aria-checked', String(can && sharing === true)); sw.disabled = !can || !!busy; sw.setAttribute('aria-disabled', String(sw.disabled));
       say('r-share', busy === 'share' ? 'One moment…' : !mail ? (link ? 'Sign in first' : 'Sign in and link Compass first') : !link ? 'Link Compass first'
-        : sharing ? 'Students who share theirs can see your timetable' : 'Share yours to see the timetables of everyone who shares');
+        : sharing ? 'Students who share theirs can see your timetable' : 'Share yours to search timetables, compare free periods and play the timetable games');
     }
     pic.onclick = () => { open(picP, pic, picP.hidden); picNote('Any photo works. It shows on your Networking card too.'); if (!picP.hidden) extra('pfp.js', 'PFP').catch(() => {}); };
     a('pick').onclick = () => file.click();
@@ -1604,6 +1604,7 @@ async function apiGet(params){
   const data = await res.json().catch(() => null);
   if (!res.ok){
     const err = new Error((data && data.error) || (res.status + ' ' + res.statusText)); err.hint = data && data.hint;
+    if (err.hint === 'share') tookShare({ sharing:false });
     if (asks('class') && (res.status === 503 || err.hint === 'share')) noLists = err;
     throw err;
   }
@@ -1632,6 +1633,7 @@ async function api(path, opts){
   const data = await res.json().catch(() => null);
   if (!res.ok){
     const err = new Error((data && data.error) || (res.status === 504 ? 'The server took too long to answer. Try again in a moment.' : res.status + ' ' + res.statusText));
+    if (data && data.hint === 'share') tookShare({ sharing:false });
     err.status = res.status; err.data = data;          // e.g. data.banned: a moderator's ban, so the page can stop trying
     throw err;
   }
@@ -1655,6 +1657,7 @@ function siteCfg(){
   siteP = api('/api/leaderboard', { params:{ settings:1 } }).then(d => {
     try { if (d) sessionStorage.setItem(SITE_KEY, JSON.stringify({ who, at: Date.now(), d })); } catch {}
     keepWho(who, d);
+    if (d && typeof d.sharing === 'boolean') tookShare(d);       // (only when just asked: a remembered answer may be older than a change made here)
     return d;
   }, e => { siteP = null; throw e; });
   return siteP;
@@ -1734,7 +1737,7 @@ function staffNote(w){
    owner, 14 December 2026; it was Home's greeting for an evening, which was too much). Closing it is remembered with the
    account (tt.sharenote). It waits for the tour, an open box or another note, and never takes the keyboard. */
 if (PG === 'home' && !PREVIEW) (function shareNote(){
-  const done = () => !hasCreds() || get('tt.sharenote', false) || get('msc.sharing', null) !== false || !(window.Tour && window.Tour.seen('home'));
+  const done = () => !hasCreds() || get('tt.sharenote', false) || get('msc.sharing', null) !== false || !get('tt.compass', '') || !(window.Tour && window.Tour.seen('home'));
   let tries = 0;
   const show = () => {
     const w = who(); if (done() || (w && w.staff)) return;
@@ -1751,6 +1754,52 @@ if (PG === 'home' && !PREVIEW) (function shareNote(){
   };
   setTimeout(show, 4000);
 })();
+
+/* ═══ What uses other people's timetables is for people who share their own (the owner, 14 December 2026): the timetable
+   search, class lists, Free periods and the timetable games. Trying one says so, and offers to share there and then. The server
+   holds the same rule (api/_shared.js, api/daily.js); this is so nobody meets an error. Signed out, each page asks you to
+   sign in as before; staff have nothing to share and aren't asked; not known yet counts as open, and the server answers. */
+const SHARE_GAMES = ['dailyguess', 'whose', 'quartets', 'fours', 'guesswho', 'classroom', 'chain', 'oddone'];
+const shareLocked = () => { if (PREVIEW || !hasCreds() || get('msc.sharing', null) !== false) return false; const w = who(); return !(w && w.staff); };
+let shareHow = {};                             // the timetable page's own ways of sharing and linking (index.html), as with its Settings
+function shareBox(el, then, no){               // the message and its buttons, in a page or in the box below
+  const link = get('tt.compass', '');
+  el.classList.add('sharelock');
+  el.innerHTML = '<h2 id="sharelockh">Share your timetable first</h2>' +
+    '<p>To access other people’s shared timetables, you have to share yours first.' + (link ? '' : ' That needs your Compass calendar, which you haven’t linked yet.') + '</p>' +
+    '<p class="sharelocks">Only students who share theirs can open yours: your classes, rooms and teachers for the fortnight. Your year’s daily games can use it too. You can stop in Settings at any time, and your shared copy is deleted.</p>' +
+    '<p class="sharelocke" role="alert" hidden></p>' +
+    '<div class="mscnotef"><button type="button" class="btn primary">' + (link ? 'Share mine' : 'Link Compass') + '</button>' + (no ? '<button type="button" class="btn">Not now</button>' : '') + '</div>';
+  const [go, not] = el.querySelectorAll('button'), er = el.querySelector('.sharelocke');
+  if (not) not.onclick = no;
+  go.onclick = async () => {
+    if (!link){ if (no) no(); if (shareHow.link) shareHow.link(); else location.href = './?share'; return; }
+    go.disabled = true; go.textContent = 'Sharing…'; er.hidden = true;
+    let bad = ''; try { bad = await (shareHow.share || accountWays.share)(true); } catch (e){ bad = e.message; }
+    if (!bad){ if (no) no(); if (then) then(); return; }
+    go.disabled = false; go.textContent = 'Share mine'; er.textContent = bad; er.hidden = false;
+  };
+}
+function shareAsk(then){
+  if (document.querySelector('dialog.sharelock')) return;
+  const d = document.createElement('dialog'); d.setAttribute('aria-labelledby', 'sharelockh');
+  shareBox(d, then, () => d.close());
+  d.addEventListener('close', () => d.remove());
+  d.addEventListener('click', e => { if (e.target === d) d.close(); });
+  document.body.appendChild(d); d.showModal(); solidBg(d);
+}
+/* a link to one of them, on any page: answered where it was pressed. (A new tab is left alone: the page says it there.) */
+addEventListener('click', e => {
+  const a = !e.defaultPrevented && !e.button && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey && e.target.closest && e.target.closest('a[href]');
+  if (!a || !shareLocked()) return;
+  let u; try { u = new URL(a.href); } catch { return; }
+  if (u.origin !== location.origin || /^\/beta\//.test(u.pathname)) return;
+  const at = u.pathname.replace(/^.*\//, '').replace(/\.html$/, ''), user = u.searchParams.get('user');
+  if (!(at === 'free' || (at === 'games' && SHARE_GAMES.includes(u.searchParams.get('play'))) ||
+        ((at === '' || at === 'index') && user && user.toLowerCase() !== String((get('tt.creds', null) || {}).email || '').toLowerCase().split('@')[0]))) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  shareAsk(() => { location.href = a.href; });
+}, true);
 
 /* A list or menu floating over the page (suggestions, pickers): when the theme's panel colour is see-through (the glass
    and translucent themes), it gets a solid backing of that same colour laid over white (light text: near-black), so
@@ -2052,7 +2101,7 @@ function newsRead(){ if (NEWS.length && newsUnread().length) set('tt.news_read',
 window.TT = { LS, get, set, SKINS, skinName, SKIN_IDS, QUICK_SKINS, ASSET_V, PG, nav, fxOn, warmSkins, fxButtons, lookRow, accountBox, lookRows, fxRows, origBox, skinFold, skinPicker, schoolBreak, iconChoice, themeCode, parseThemeCode, useThemeCode, codeBox, iconButtons,
               NEWS, newsActive, newsTag, newsSeen, themesNew, themesSeen, tagKeys, newsUnread, newsRead, preview: !!PREVIEW, SHOWCASE, setMod, isMod: isModHere,
               CUSTOM_FONTS, CUSTOM_DEFAULTS, inkFor, readState, apply,
-              apiGet, api, siteCfg, forgetSite, who, solidBg, surScene, surShift, SU_SCENES, edinburgh, loader, myEmail, EMAIL_DOMAIN, syncPull, syncPush, layout,
+              apiGet, api, siteCfg, forgetSite, who, shareLocked, shareAsk, shareBox, shareGames: SHARE_GAMES, shareWays: w => { shareHow = w; }, solidBg, surScene, surShift, SU_SCENES, edinburgh, loader, myEmail, EMAIL_DOMAIN, syncPull, syncPush, layout,
               /* has a school login saved on this device. Note this is not the
                  same as myEmail(), which is whose timetable you are looking at
                  and can be set without ever signing in. */

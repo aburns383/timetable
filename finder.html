@@ -7,11 +7,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Caveat:wght@500;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;700&family=Patrick+Hand&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261215q">
-<script src="theme.js?v=20261215q"></script>
-<script src="icons.js?v=20261215q"></script>
-<link rel="stylesheet" href="site.css?v=20261215q">
-<link rel="stylesheet" href="settings.css?v=20261215q">
+<link rel="stylesheet" href="theme.css?v=20261215r">
+<script src="theme.js?v=20261215r"></script>
+<script src="icons.js?v=20261215r"></script>
+<link rel="stylesheet" href="site.css?v=20261215r">
+<link rel="stylesheet" href="settings.css?v=20261215r">
 <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/images/favicon-192.png">
 <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
@@ -170,9 +170,9 @@ button.fname:is(:hover,:focus-visible),.frow:hover button.fname{color:var(--acce
   </form>
 </dialog>
 
-<script src="accounts.js?v=20261215q"></script>
-<script src="faces.js?v=20261215q"></script>
-<script src="pfp.js?v=20261215q"></script>
+<script src="accounts.js?v=20261215r"></script>
+<script src="faces.js?v=20261215r"></script>
+<script src="pfp.js?v=20261215r"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c =>
@@ -341,7 +341,7 @@ function openPerson(c){
     '<div class="pbtns">' + (mine ? '<button type="button" class="btn primary" data-edit>' + (blank(c) ? 'Set up your card' : 'Edit your card') + '</button>'
       : (c.shares ? '<a class="btn primary" href="./?user=' + esc(encodeURIComponent(c.email.split('@')[0])) + '">Open timetable</a>' : '') +
         '<a class="btn" href="mailto:' + esc(c.email) + '">Email</a><button type="button" class="btn" data-copy="' + esc(c.email) + '">Copy email</button>' +
-        (c.shares && !sharing ? '<small>To open it you need to share yours too, in the timetable page’s Settings.</small>' : '')) + '</div>' +
+        (c.shares && !sharing ? '<small>To open it you have to share yours first.</small>' : '')) + '</div>' +
     (mod && !mine && !c.bare ? '<div class="pmod">' + (c.pfp ? '<button type="button" class="btn" data-drop="pic">Remove picture</button>' : '') + '<button type="button" class="btn" data-drop="card">Remove card</button></div>' : '') +
     '<p class="cerr" id="perr" role="alert"></p>';
   $('person').onclick = async e => {
@@ -483,6 +483,6 @@ function openEditor(){
 $('cardx').onclick = () => $('carddlg').close();
 $('carddlg').addEventListener('mousedown', e => { if (e.target === $('carddlg')) $('carddlg').close(); });
 </script>
-<script src="settings.js?v=20261215q"></script>
+<script src="settings.js?v=20261215r"></script>
 </body>
 </html>

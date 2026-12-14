@@ -128,8 +128,8 @@ html.fx-live[data-skin="maximal"]{--bg-img:none}
 }
 @container hubnav (max-width:19em){ [data-skin="maximal"] .qtile{height:auto} }
 [data-skin="maximal"] .tday{border:2px solid var(--line);border-radius:0;background:var(--panel);box-shadow:none}
-:root[data-skin="maximal"] .tday:hover{background:var(--mx-yel);color:#14121a;transform:none}
-:root[data-skin="maximal"] .tday:hover .tdstat{color:#14121a}
+:root[data-skin="maximal"] :is(.tday,.tdpart):hover{background:var(--mx-yel);color:#14121a;transform:none}
+:root[data-skin="maximal"] :is(.tday,.tdpart):hover .tdstat{color:#14121a}
 [data-skin="maximal"] .tdname{font-weight:900;font-stretch:112%;text-transform:uppercase;letter-spacing:-.01em}
 [data-skin="maximal"] :is(.newpill,.gamecard .tag,.gamecard .newbanner){border-radius:0;background:var(--mx-pink);color:#14121a;border:0;font-stretch:62%;font-weight:800;letter-spacing:.12em;transform:rotate(-3deg)}
 [data-skin="maximal"] .newsdot{background:var(--mx-pink)}

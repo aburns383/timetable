@@ -7,13 +7,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Caveat:wght@500;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;700&family=Patrick+Hand&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261215q">
+<link rel="stylesheet" href="theme.css?v=20261215r">
 <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/images/favicon-192.png">
 <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
-<script src="theme.js?v=20261215q"></script>
-<script src="icons.js?v=20261215q"></script>
-<script src="suggest.js?v=20261215q"></script>
+<script src="theme.js?v=20261215r"></script>
+<script src="icons.js?v=20261215r"></script>
+<script src="suggest.js?v=20261215r"></script>
 <script src="tour.js"></script>
 <style>
 *{box-sizing:border-box}
@@ -494,7 +494,7 @@ dialog::backdrop{background:rgba(0,0,0,.55);backdrop-filter:blur(3px)}
     </section>
     <section id="sharestep" hidden>
       <h2>Share your timetable?</h2>
-      <p>If you do, you can see the timetable of everyone else who shares, compare free periods, and find out who’s in your classes. They can see yours: your classes, rooms and teachers for the fortnight.</p>
+      <p>If you do, you can search for the timetable of everyone else who shares, compare free periods, play the timetable games, and find out who’s in your classes. They can see yours: your classes, rooms and teachers for the fortnight.</p>
       <p>Only students who share can open it, not staff. Your year’s daily games can use it too.</p>
       <div class="sharebtns"><button class="btn" type="button" id="shareyes">Share mine</button><button class="btn" type="button" id="shareno">Keep it private</button></div>
       <div class="gateerr" id="shareerr"></div>
@@ -2408,6 +2408,7 @@ function rosterPeople(data){
 $('dclass').onclick = async () => {
   if (!detailEntry) return;
   const btn = $('dclass'), cl = $('classlist');
+  if (searchLocked()){ TT.shareAsk(() => btn.click()); return; }          // who's in a class comes from what people share
   if (!cl.hidden){ cl.hidden = true; cl.innerHTML = ''; btn.textContent = 'View class list'; return; }
   btn.disabled = true; btn.textContent = 'Loading…'; btn.classList.add('ldinline');
   try {
@@ -2489,15 +2490,13 @@ async function startSharing(){
   return loadError || staleNote.replace(/^Saved copy from .*?\. /, '') || 'That couldn’t be shared just now. Try again in a minute.';
 }
 $('shareyes').onclick = async () => {
-  const b = $('shareyes'), want = wanted; b.disabled = true; b.textContent = 'Sharing…'; $('shareerr').textContent = '';
+  const b = $('shareyes'); b.disabled = true; b.textContent = 'Sharing…'; $('shareerr').textContent = '';
   const err = await startSharing();
   b.disabled = false; b.textContent = 'Share mine'; render();
   if (err){ $('shareerr').textContent = err; return; }
-  gate.hidden = true; wanted = '';
-  if (want) await openUser(want); else startTour();
+  gate.hidden = true; startTour();
 };
-$('shareno').onclick = () => { set('tt.shareasked', 1); wanted = ''; gate.hidden = true; render(); startTour(); };
-let wanted = '';                                       // whose timetable they were after when sharing came up
+$('shareno').onclick = () => { set('tt.shareasked', 1); gate.hidden = true; render(); startTour(); };
 $('gatealone').onclick = () => { alone = true; paintGate(); gateFocus(); };
 $('gatesign').onclick = () => { alone = false; paintGate(); gateFocus(); };
 $('gateclose').onclick = () => { gate.hidden = true; render(); startTour(); };
@@ -2634,10 +2633,19 @@ async function openUser(user){
   if (next === email) return;
   if (next === ownEmail()){ stopViewing(); const own = savedOwn(); loadError = staleNote = ''; if (own) apply(own.payload); else await load(false); render(); return; }
   if (!signedIn()){ staleNote = 'Sign in to see other people’s timetables.'; render(); }
-  else if (sharing === false){ wanted = user; showGate('', 'share'); }
+  else if (searchLocked()) TT.shareAsk(() => openUser(user));
   else { await loadOther(next); render(); }
   edCheck(next, false);                       // (Ed's theme answers to his name, shared or not)
 }
+/* the box is a search for other people's timetables, so it's locked until you share yours: pressing it, or typing, says why */
+const searchLocked = () => !!(window.TT && TT.shareLocked && TT.shareLocked());
+if (window.TT && TT.shareWays) TT.shareWays({ link: () => showGate('', 'link'), share: async () => { const e = await startSharing(); render(); return e; } });
+{ const row = $('whoami').closest('.idrow'), ask = () => TT.shareAsk(() => $('whoami').focus());
+  row.addEventListener('pointerdown', () => { $('whoami').readOnly = searchLocked(); }, true);          // (read-only: no keyboard comes up on a phone)
+  row.addEventListener('mousedown', e => { if (searchLocked() && !e.target.closest('button')) e.preventDefault(); });
+  row.addEventListener('click', e => { if (searchLocked() && !e.target.closest('button')) ask(); });
+  $('whoami').addEventListener('focus', () => { $('whoami').readOnly = searchLocked(); });
+  $('whoami').addEventListener('keydown', e => { if (searchLocked() && !e.ctrlKey && !e.metaKey && (e.key.length === 1 || /^(Enter|Backspace|Delete|ArrowDown)$/.test(e.key))){ e.preventDefault(); e.stopImmediatePropagation(); ask(); } }, true); }
 $('whoamidom').textContent = '@' + CONFIG.EMAIL_DOMAIN;
 const whoMeasure = document.createElement('canvas').getContext('2d');
 function sizeWhoami(){
@@ -2751,7 +2759,7 @@ if (window.Suggest) Suggest.attach($('whoami'), {
 /* start the search up (the school login check and the directory) before the first letters arrive */
 let findWarm = false;
 function warmFind(){
-  if (findWarm || !creds || !creds.email || !creds.password) return;
+  if (findWarm || !creds || !creds.email || !creds.password || searchLocked()) return;
   findWarm = true;
   const v = $('whoami').value.trim().toLowerCase();
   findFetch(v.length >= 2 ? v : String(creds.email).split('@')[0]).catch(() => {});
@@ -3279,7 +3287,7 @@ function growFrom(origin, sheet){
   if (loadError){ showGate(compass ? loadError : '', asks ? 'signin' : ''); return; }
   if (asks && !signedIn()){ showGate('', 'signin'); return; }
   if (asksShare && compass && signedIn()){ if (sharing === null) await load(false); if (sharing === false){ showGate('', 'share'); return; } }
-  if (askedFor){ if (sharing === null && compass) await load(false); await openUser(askedFor); if (viewing || !gate.hidden) return; }
+  if (askedFor){ if (sharing === null && compass) await load(false); await openUser(askedFor); if (viewing || !gate.hidden || document.querySelector('dialog.sharelock')) return; }
   startTour();          /* a real timetable is on screen now, so it can be pointed at */
   if (compass && savedAge() > 20*60*1000) load(false).then(render);      // (a copy under 20 minutes old is fresh enough)
 })();

@@ -39,6 +39,7 @@ import { inputSigns, vetSnake, vet2048, vetOther } from "./_anticheat.js";
 import { noteFlag, flagCount, settleFlag, heldList, takeHeld, writeTetris, tetrisNow, tetrisPut } from "./_review.js";
 import { tasHandler, tasBoard } from "./_tas.js";
 import { usage } from "./_usage.js";
+import { shares } from "./_shared.js";
 
 /* the server runs Six Degrees' map-making and the runs: give it time */
 export const config = { maxDuration: 60 };
@@ -338,9 +339,11 @@ export default async function handler(req, res) {
     const year = staff ? null : Number(me.year || (await yearMap()).get(me.email)) || null;
     /* moderators also get how many flagged scores are waiting (the ping on the Moderator button; one count, theirs only) */
     const mod = isAdmin(me.email), flagged = mod ? await flagCount().catch(() => 0) : 0;
+    /* whether you share your timetable: without it, what uses other people's is locked (theme.js shareLocked). null: staff, or not known */
+    const sharing = year ? await shares(me.email, true).catch(() => null) : null;
     return res.status(200).json({ ...(await siteSettings()), isMod: mod, canReview: mod, ...(mod ? { flagged } : {}),
       bannedFrom: await bannedFrom(me.email),             // only your own bans, never anyone else's
-      year, staff, usage: await usage(me.email, false) });
+      year, staff, sharing, usage: await usage(me.email, false) });
   }
   if (req.method === "POST" && src.action === "usage") return res.status(200).json(await usage(me.email, true));
   /* moderator-only: who is banned from which games (Bans on the moderator page), and changing it.

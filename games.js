@@ -656,8 +656,11 @@ function openSheet(title, fill){
 }
 const openLBSheet = focus => openSheet('Leaderboards', box => lbBoard(box, focus));
 const reduced = () => document.documentElement.getAttribute('data-motion') === 'reduced';
+/* the timetable games use other people's shared timetables: for people who share theirs (theme.js shareLocked) */
+const shareFirst = id => !!(window.TT && TT.shareLocked && TT.shareGames.includes(id) && TT.shareLocked());
 function openGame(id){
   if (!REVISION_PAGE && window.Focus && Focus.active()){ showGrid(); return; }   // no back door past the lock
+  if (shareFirst(id) && !$('gamegrid').hidden && $('gamegrid').children.length){ TT.shareAsk(() => openGame(id)); return; }      // from the list of games: said over it
   if (window.TT && TT.newsSeen) TT.newsSeen('game:' + id);                        // its NEW tag goes
   if (sheetClose) sheetClose(true);
   if (stop){ stop(); stop = null; }
@@ -672,8 +675,10 @@ function openGame(id){
     st.style.animation = 'none'; void st.offsetWidth; st.style.animation = '';
     /* banned from it by a moderator (Bans on the moderator page): a note instead of the game. The server refuses
        their results anyway; this is so they know why. */
-    const banned = gameBanned(id), g = GAMES.find(x => x.id === id);
+    const banned = gameBanned(id), g = GAMES.find(x => x.id === id), locked = !banned && shareFirst(id);      // (locked: from a link)
     stop = banned ? (head($('stage'), esc(g ? g.name : 'This game'), 'A moderator has taken you off this game, so you can’t play it at the moment.'),
+                     () => { $('stage').innerHTML = ''; })
+         : locked ? (head($('stage'), esc(g ? g.name : 'This game')), TT.shareBox($('stage').appendChild(document.createElement('div')), () => openGame(id)),
                      () => { $('stage').innerHTML = ''; })
                   : BUILD[id]($('stage'));
     lbState = null; lbSeq++;
@@ -2296,7 +2301,7 @@ let roomsLoad = null;
 function loadRooms(){
   if (window.Rooms) return Promise.resolve(window.Rooms);
   return roomsLoad || (roomsLoad = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'rooms.js?v=20261215q';
+    const s = document.createElement('script'); s.src = 'rooms.js?v=20261215r';
     s.onload = () => window.Rooms ? res(window.Rooms) : rej(new Error('Couldn’t load the online rooms.'));
     s.onerror = () => { roomsLoad = null; rej(new Error('Couldn’t load the online rooms.')); };
     document.head.appendChild(s);

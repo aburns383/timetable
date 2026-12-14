@@ -68,7 +68,7 @@ FX.scenes.scifi = {
         q('.n').innerHTML = 'NET <em class="' + (navigator.onLine ? 'ok">ONLINE' : 'bad">OFFLINE') + '</em>'; };
       paint(); tick = setInterval(paint, 1000);
     }
-    const HIT = '.btn,.qtile,.tday,.gamecard,.arrowbtn,.popt,.modes button,.dayswitch button';
+    const HIT = '.btn,.qtile,.tday,.tdpart,.gamecard,.arrowbtn,.popt,.modes button,.dayswitch button';
     const onDown = ev => {
       if (!on()) return;
       const el = ev.target && ev.target.closest ? ev.target.closest(HIT) : null; if (!el) return;

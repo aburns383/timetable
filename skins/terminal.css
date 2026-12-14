@@ -86,8 +86,8 @@ html[data-fx="on"][data-skin="terminal"] :is(.brand h1,.hubid h1,.pagehead h1,.h
 [data-skin="terminal"] .qtile .tname::after{content:"/";color:var(--muted)}
 [data-skin="terminal"] .qtile:hover .tname::after{color:var(--accent-ink)}
 [data-skin="terminal"] .tilepill{position:static;margin-left:auto}
-:root[data-skin="terminal"] :is(.qtile,.tday,.gamecard,.tile,.game):hover{background:var(--accent);color:var(--accent-ink);text-shadow:none;transform:none;box-shadow:none}
-:root[data-skin="terminal"] :is(.qtile,.tday,.gamecard,.tile,.game):hover :is(.ico,.gi,p,.tdstat,.go,.sum,.w,.newpill,.tag,.newbanner){color:var(--accent-ink)!important}
+:root[data-skin="terminal"] :is(.qtile,.tday,.tdpart,.gamecard,.tile,.game):hover{background:var(--accent);color:var(--accent-ink);text-shadow:none;transform:none;box-shadow:none}
+:root[data-skin="terminal"] :is(.qtile,.tday,.tdpart,.gamecard,.tile,.game):hover :is(.ico,.gi,p,.tdstat,.go,.sum,.w,.newpill,.tag,.newbanner){color:var(--accent-ink)!important}
 [data-skin="terminal"] :is(.tday,.gamecard){background:var(--panel);border:1px solid var(--line);border-radius:0;box-shadow:none}
 /* games are programs */
 [data-skin="terminal"] :is(.gamecard h2,.game h2,.tile .tname){font-size:1rem;font-weight:400;text-transform:lowercase;letter-spacing:0}

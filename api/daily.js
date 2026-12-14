@@ -27,6 +27,8 @@ import { ensurePuzzle, resolveYear, computeStreak, sydneyDate, buildHints } from
 import { connRoute, quartRoute } from "./_connroute.js";
 import { whoseRoute } from "./_whose.js";
 import { isBanned } from "./_settings.js";
+import { shares, NEED_SHARE } from "./_shared.js";
+import { schoolOpen } from "./timetable.js";
 
 /* making a day's Quartets reads a sample of the year's timetables, which can take a while */
 export const config = { maxDuration: 60 };
@@ -171,6 +173,10 @@ export default async function handler(req, res) {
     const game = conn ? (q ? "fours" : "quartets") : (req.query.whose || (body && body.whose)) ? "whose" : "dailyguess";
     if (await isBanned(me.email, game)) return res.status(403).json({ error: "A moderator has taken you off this game.", banned: true });
   }
+  /* The daily games are made from shared timetables, so they're for people who share theirs (the owner, 14 December 2026).
+     How a day went for the year, and the list of past days, hold nobody's classes and stay open. */
+  if (!schoolOpen() && me.year && !(req.method === "GET" && (req.query.summary || req.query.archive)) && (await shares(me.email)) === false)
+    return res.status(403).json({ error: NEED_SHARE, hint: "share" });
   /* Quartets (?conn=1, or {conn:1}) lives here too, so it needs no function of its own */
   if (req.query.conn || (body && body.conn)) return (req.query.q || (body && body.q))
     ? quartRoute(req, res, me, body || {}, NAMES)        // Quartets, every second day (with its old days)

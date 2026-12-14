@@ -77,7 +77,7 @@
 /* ── cards: plain pieces of paper; the name of the one you point at is swiped with highlighter ── */
 [data-skin="paper"] :is(.tdn,.gamecard h2){width:fit-content;max-width:calc(100% + .18em);padding:0 .18em;margin-left:-.18em;
   background:linear-gradient(100deg,transparent 0 1%,var(--hl) 2.5% 96%,transparent 99%) 0 72%/0% 62% no-repeat;transition:background-size .32s cubic-bezier(.3,.7,.2,1)}
-[data-skin="paper"] :is(.tday:hover .tdn,.gamecard:hover h2,.tday:focus-visible .tdn,.gamecard:focus-visible h2){background-size:100% 62%}
+[data-skin="paper"] :is(.tday:hover .tdn,.tdpart:hover .tdn,.tdpart:focus-visible .tdn,.gamecard:hover h2,.tday:focus-visible .tdn,.gamecard:focus-visible h2){background-size:100% 62%}
 /* the poll, held by a paperclip */
 [data-skin="paper"] .pollwrap{position:relative}
 [data-skin="paper"] .pollwrap:not([hidden])::before{content:"";position:absolute;left:28px;top:-15px;width:26px;height:58px;z-index:3;pointer-events:none;transform:rotate(-7deg);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='58' viewBox='0 0 26 58' fill='none' stroke-linecap='round'%3E%3Cpath stroke='%235f646b' stroke-width='3.4' d='M7 14v30a6.5 6.5 0 0 0 13 0V9.5a4.5 4.5 0 0 0-9 0V42a2.2 2.2 0 0 0 4.4 0V15'/%3E%3Cpath stroke='%23dfe2e6' stroke-width='1.4' d='M7 14v30a6.5 6.5 0 0 0 13 0V9.5a4.5 4.5 0 0 0-9 0V42a2.2 2.2 0 0 0 4.4 0V15'/%3E%3C/svg%3E") center/contain no-repeat}

@@ -448,6 +448,15 @@ html[data-motion="reduced"] .mscnote{animation:none}
 .staffnote .mscnoteb p+p{margin-top:8px}
 .sharenote .mscnotea{margin:6px 0 0}
 .mscnotef{display:flex;flex-wrap:wrap;gap:8px}
+/* "Share your timetable first" (theme.js shareBox): in a box over the page, or on the page itself */
+.sharelock h2{margin:0 0 8px;font-size:1.1875rem;line-height:1.25}
+.sharelock p{margin:0 0 10px;font-size:.9375rem;line-height:1.5}
+.sharelock .sharelocks{font-size:.8125rem;color:color-mix(in srgb,var(--text) 45%,var(--muted))}
+.sharelock .sharelocke{font-size:.8125rem;font-weight:600}
+.sharelock .mscnotef{margin-top:14px}
+div.sharelock{max-width:34rem;margin:14px 0;padding:18px 20px;background:var(--panel);color:var(--text);border:var(--card-border);border-radius:var(--card-radius);box-shadow:var(--shadow)}
+dialog.sharelock{box-sizing:border-box;width:min(430px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;margin:auto;padding:20px 22px;background:var(--panel);color:var(--text);border:var(--card-border);border-radius:var(--card-radius);box-shadow:var(--shadow-hi)}
+dialog.sharelock::backdrop{background:rgba(0,0,0,.5)}
 
 /* who sees what (theme.js markWho, the owner, 25 November 2026). Years 7 to 9: no links to the game pages they don't
    see (games.js hides the games themselves; the pages send them back to Games). Staff: no student forum (the server
