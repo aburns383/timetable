@@ -277,11 +277,14 @@ button{font:inherit;color:inherit}
 :is(.halfl,.halfr) .r{display:none}
 :is(.halfl,.halfr):not(.open) .s{padding-right:0;font-size:.875rem;overflow-wrap:anywhere;hyphens:auto}
 a.blk.ev{text-decoration:none;color:inherit}
-/* an all-day event: a big solid rectangle behind the whole day, its name along the top; the day's blocks sit on it */
-.allday{position:absolute;z-index:0;inset:-30px -4px -4px;border-radius:calc(var(--r-card) + 4px);text-decoration:none;
-  background:color-mix(in srgb,var(--c) calc(var(--tint) * 1.2),var(--paper))}
-.allday span{display:block;padding:0 12px;line-height:30px;font-size:.8125rem;font-weight:600;color:color-mix(in srgb,var(--c) 40%,var(--text));
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* all-day events: a row of their own between the day names and the lessons, each a card like a lesson's */
+#grid.alldayrow{grid-template-rows:auto auto minmax(0,1fr)}
+.adcol{display:flex;flex-direction:column;gap:4px;margin-bottom:8px;min-width:0}
+.adb{display:flex;align-items:baseline;gap:8px;padding:8px;border-radius:var(--r-card);text-decoration:none;min-width:0;
+  background:color-mix(in srgb,var(--c) calc(var(--tint) * 1.6),var(--paper))}
+.adb:hover{filter:brightness(.97)}
+.adb b{flex:1;min-width:0;font-size:.875rem;font-weight:600;color:color-mix(in srgb,var(--c) 40%,var(--text));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adb span{flex:none;font-size:.75rem;color:color-mix(in srgb,var(--text) 64%,var(--c))}
 .gap .t{flex-basis:100%;text-align:center;font-weight:400;font-size:.71875rem;white-space:nowrap;font-variant-numeric:tabular-nums}
 .gap.sm .t{flex-basis:auto}
 .gap.past{opacity:.6}
@@ -292,7 +295,6 @@ a.blk.ev{text-decoration:none;color:inherit}
 @media (max-width:860px){
   /* the day takes the whole width; the arrows sit over the ends of its heading */
   #grid{grid-template-columns:0 minmax(0,1fr) 0;column-gap:0}
-  .stcol.hasday{margin-top:24px}
   #grid>.starrow{position:relative;z-index:2}
   #grid>.starrow[data-d="-1"]{justify-self:start}
   #grid>.starrow[data-d="1"]{justify-self:end}
@@ -959,6 +961,7 @@ function render(){
   const all = cols.flatMap(c => c.items);
   const T0 = all.length ? Math.min(...all.map(x => x.s)) : 535, T1 = all.length ? Math.max(...all.map(x => x.e)) : 925;
   grid.innerHTML = html({ nowMin, week, showingCurrentWeek, todayKey, aheadKey }, cols, idx.map(i => days[i]), T0, T1);
+  grid.classList.toggle('alldayrow', !!grid.querySelector('.adcol'));
   fit();
 }
 
@@ -1050,11 +1053,12 @@ function html(ctx, cols, dates, T0, T1){
     const d = dates[k], today = ctx.showingCurrentWeek && (DAY_KEYS[c.i] === ctx.todayKey || DAY_KEYS[c.i] === ctx.aheadKey);
     return '<div class="dh' + (today ? ' today' : '') + '"><span class="d">' + DN[d.getDay()] + '</span><span class="n">' + d.getDate() + ' ' + MON[d.getMonth()] + '</span>' + '</div>';
   }).join('') + arrow(1) + '<div></div>';
+  const allDay = dates.map(d => eventsOn(d).filter(v => v.s == null));
+  if (allDay.some(a => a.length))
+    h += allDay.map(a => '<div class="adcol">' + a.map(v => '<a class="adb" href="' + esc(v.href) + '" style="--c:' + esc(v.colour) + '"><b>' + esc(v.title) + '</b><span>All day</span></a>').join('') + '</div>').join('') + '<div></div><div></div>';   /* (the heading row's last cell already opened this row) */
   cols.forEach((c, k) => {
     const today = ctx.showingCurrentWeek && DAY_KEYS[c.i] === ctx.todayKey;
-    const allDay = eventsOn(dates[k]).filter(v => v.s == null);
-    h += '<div class="stcol' + (k === cols.length - 1 && cols.length > 1 ? ' end' : '') + (allDay.length ? ' hasday' : '') + '">' +
-      (allDay.length ? '<a class="allday" href="' + esc(allDay[0].href) + '" style="--c:' + esc(allDay[0].colour) + '"><span>' + allDay.map(v => esc(v.title)).join(' · ') + '</span></a>' : '');
+    h += '<div class="stcol' + (k === cols.length - 1 && cols.length > 1 ? ' end' : '') + '">';
     for (const x of c.items){
       const at = pos(x.s, x.drawEnd || x.e);
       const past = today ? x.e <= nowMin : beforeToday(dates[k]);
