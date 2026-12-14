@@ -30,7 +30,7 @@ const set = (k, v) => {
 
 /* the version on the shared files this script loads itself (each theme's
    stylesheet in /skins, fx.js and its scenes); the pages carry the same one */
-const ASSET_V = '20261215c';
+const ASSET_V = '20261215d';
 
 /* Every theme, in the picker's order; `custom` last so it lands bottom-right.
    css:  its stylesheet, /skins/<css>.css (Plain, Classic and Glass are in theme.css)
@@ -1707,6 +1707,16 @@ async function syncPull(force){
      reloading page writes keys of its own, so quick clicking between pages
      could reload one several times over. */
   const changed = [];
+  /* what you've seen only ever grows: the later day of the two for each thing, so another device's older copy can't bring a
+     NEW tag back. If that leaves the server behind, it's told. */
+  const mine = get('tt.news_seen', {}) || {}, theirs = data['tt.news_seen'];
+  if (theirs && typeof theirs === 'object' && !Array.isArray(theirs)){
+    const both = Object.assign({}, theirs);
+    for (const k in mine) if (!(both[k] >= mine[k])) both[k] = mine[k];
+    if (canon(both) !== canon(theirs)) scheduleSync();
+    data['tt.news_seen'] = both; touched.delete('tt.news_seen');
+  }
+  if (typeof data['tt.news_read'] === 'string' && data['tt.news_read'] < (get('tt.news_read', '') || '')) delete data['tt.news_read'];
   for (const k in data){
     if (!k.startsWith('tt.') || SYNC_SKIP.has(k) || touched.has(k)) continue;
     if (canon(get(k, null)) !== canon(data[k])) changed.push(k);
@@ -1838,7 +1848,19 @@ function liveTags(){
   const all = NEWS.filter(n => n.key).concat(TAGS).filter(n => recent(n) && n.date > visitBase && n.date <= today);
   if (new Set(all.map(n => n.key)).size > TAG_MAX) return [];
   const seen = get('tt.news_seen', {}) || {};
-  return all.filter(n => n.date > (seen[n.key] || ''));
+  return all.filter(n => n.date > seenTo(seen, n.key));
+}
+/* how far you've seen a thing: up to the day it was last opened; for a theme, or the day you were last in the Theme finder */
+const isTheme = k => /^theme:/.test(k);
+const seenTo = (seen, key) => { const a = seen[key] || '', b = isTheme(key) ? seen.themes || '' : ''; return a > b ? a : b; };
+/* seen now, up to its newest entry, whether or not that has shown yet: one dated a day ahead would otherwise turn up
+   tomorrow on something already opened. Nothing is written (or sent) when there is no tag to come. */
+function markSeen(name, has){
+  const seen = get('tt.news_seen', {}) || {};
+  const newest = NEWS.concat(TAGS).filter(n => n.key && has(n.key) && recent(n) && n.date > visitBase).reduce((d, n) => n.date > d ? n.date : d, '');
+  if (!newest || newest <= seenTo(seen, name)) return;
+  const today = ymd();
+  set('tt.news_seen', Object.assign({}, seen, { [name]:newest > today ? newest : today }));
 }
 /* a NEW tag on this key? */
 function newsActive(key){ return liveTags().some(n => n.key === key); }
@@ -1849,24 +1871,18 @@ function newsTag(key){
   const n = liveTags().find(n => n.key === key);
   return (n && n.tag) || 'New';
 }
-function newsSeen(key){
-  if (!newsActive(key)) return;
-  /* today, or the date of its newest entry if that's later (one dated a day ahead still clears) */
-  const upto = NEWS.filter(n => n.key === key).concat(TAGS.filter(n => n.key === key)).reduce((d, n) => n.date > d ? n.date : d, ymd());
-  const m = Object.assign({}, get('tt.news_seen', {}) || {}); m[key] = upto; set('tt.news_seen', m);
-}
-/* Home's Theme finder tile: a new theme since you were last in the finder. Going there clears the tile; each theme keeps
-   its own tag until it's opened. */
-const themeTags = () => { const seen = (get('tt.news_seen', {}) || {}).themes || ''; return liveTags().filter(n => /^theme:/.test(n.key) && n.date > seen); };
-const themesNew = () => themeTags().length > 0;
-function themesSeen(){
-  if (!themesNew()) return;
-  const upto = TAGS.filter(n => /^theme:/.test(n.key)).reduce((d, n) => n.date > d ? n.date : d, ymd());
-  set('tt.news_seen', Object.assign({}, get('tt.news_seen', {}) || {}, { themes:upto }));
+const newsSeen = key => markSeen(key, k => k === key);
+/* New themes (the owner, 14 December 2026): all their tags go once you've been to the Theme finder, where they still show for
+   that one visit (themes.html), and a theme's own goes as soon as it's opened there or switched on from anywhere. */
+const themesNew = () => liveTags().some(n => isTheme(n.key));
+const themesSeen = () => markSeen('themes', isTheme);
+if (!PREVIEW){
+  const worn = () => newsSeen('theme:' + readState().skin);
+  worn(); addEventListener('tt:skin', worn);
 }
 /* the sheet: anything recent you haven't seen there yet */
 const newsUnread = () => { const r = get('tt.news_read', '') || ''; return NEWS.filter(n => recent(n) && n.date > r); };
-function newsRead(){ if (NEWS.length && newsUnread().length) set('tt.news_read', NEWS[0].date); }
+function newsRead(){ if (NEWS.length && newsUnread().length) set('tt.news_read', NEWS.reduce((d, n) => n.date > d ? n.date : d, '')); }      // (the latest date, wherever it is in the list)
 
 window.TT = { LS, get, set, SKINS, skinName, SKIN_IDS, QUICK_SKINS, ASSET_V, PG, nav, fxOn, warmSkins, fxButtons, lookRow, origBox, skinFold, skinPicker, schoolBreak, iconChoice, themeCode, parseThemeCode, useThemeCode, codeBox, iconButtons,
               NEWS, newsActive, newsTag, newsSeen, themesNew, themesSeen, tagKeys, newsUnread, newsRead, quickRow, preview: !!PREVIEW, SHOWCASE, setMod, isMod: isModHere,

@@ -7,18 +7,18 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Caveat:wght@500;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;700&family=Patrick+Hand&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261215c">
-<script src="theme.js?v=20261215c"></script>
-<script src="icons.js?v=20261215c"></script>
+<link rel="stylesheet" href="theme.css?v=20261215d">
+<script src="theme.js?v=20261215d"></script>
+<script src="icons.js?v=20261215d"></script>
 <script src="study.js"></script>
 <script src="tour.js"></script>
 <script src="suggest.js"></script>
 <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/images/favicon-192.png">
 <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
-<link rel="stylesheet" href="site.css?v=20261215c">
-<link rel="stylesheet" href="settings.css?v=20261215c">
-<link rel="stylesheet" href="poll.css?v=20261215c">
+<link rel="stylesheet" href="site.css?v=20261215d">
+<link rel="stylesheet" href="settings.css?v=20261215d">
+<link rel="stylesheet" href="poll.css?v=20261215d">
 </head>
 <body>
 <div class="wrap hub">
@@ -907,9 +907,9 @@ if (!signedIn){
 }
 loadForum();
 </script>
-<script src="settings.js?v=20261215c"></script>
-<script src="poll.js?v=20261215c"></script>
-<script src="extra.js?v=20261215c"></script>
+<script src="settings.js?v=20261215d"></script>
+<script src="poll.js?v=20261215d"></script>
+<script src="extra.js?v=20261215d"></script>
 <script>
 /* ── Today: the daily games, and where you are with them ─────────────
    From what the games remember (games.js markDay, synced with your account),
@@ -937,10 +937,23 @@ loadForum();
   const word = other.some(k => !TT.newsTag || TT.newsTag(k) === 'New') ? 'New' : 'Updated';
   if (tile && other.length && !tile.classList.contains('locked')) tile.insertAdjacentHTML('beforeend', '<span class="newpill tilepill">' + word + '</span>');
 })();
-/* and on the Theme finder's, for new themes: it goes once you've been there (themes.html; each theme's own tag stays until you open it) */
+/* and on the Theme finder's, for new themes: it goes once you've been there */
 (function(){
   const tile = document.getElementById('tileThemes');
   if (tile && TT.themesNew && TT.themesNew() && !tile.classList.contains('locked')) tile.insertAdjacentHTML('beforeend', '<span class="newpill tilepill">New</span>');
+  /* Home can outlive the visit: back here with the Back button, or still open behind a window (Windows XP) or in another
+     tab. Whatever has been opened since loses its tag */
+  const tidy = () => {
+    const drop = (at, on) => { if (!on) document.querySelectorAll(at + ' .newpill').forEach(p => p.remove()); };
+    drop('#tileThemes', TT.themesNew());
+    const days = [...document.querySelectorAll('#hubtoday .tday')].map(a => [a, 'game:' + new URL(a.href).searchParams.get('play')]);
+    days.forEach(([a, key]) => { if (!TT.newsActive(key)) a.querySelectorAll('.newpill').forEach(p => p.remove()); });
+    drop('#tileGames', TT.tagKeys().some(k => /^game:/.test(k) && !days.some(d => d[1] === k)));
+  };
+  if (window.TT && TT.tagKeys){
+    addEventListener('pageshow', e => { if (e.persisted) tidy(); });
+    addEventListener('storage', e => { if (e.key === null || e.key === 'tt.news_seen') tidy(); });
+  }
 })();
 
 /* ── for those who look ───────────────────────────────────────────────

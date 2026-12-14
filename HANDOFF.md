@@ -7610,4 +7610,17 @@ tools/acid/render.py 0.028 to 0.13 (12 frames, was 8; heart-anim.bin 318 to 509 
 - anim.py no longer needs OpenCV. pack.py still does, and it isn't installed here now.
 - To look at one moment of the beat, serve fx/acid.js with `lub:[0,.01,1e9,<0 to 1>]` and a huge `period`.
 
-- Next free stamp: `20261214q` / v176.
+### 8.276 New tags on themes go after a visit to the Theme finder (14 December 2026, stamp `20261215d`, v189)
+
+The owner: "make sure the new tags on the themes get dismissed after you open the theme finder or when you open one of the themes".
+Each theme used to keep its tag until its own preview was opened.
+- The finder shows the tags for one visit (`freshNow`, themes.html); the visit itself marks them all seen (`tt.news_seen.themes`, now
+  read by `liveTags()` for every `theme:` key). Opening a theme takes its tag off at once, and so does wearing it, on any page.
+- `markSeen()` (theme.js) records what was opened even if its tag hadn't shown yet (one dated a day ahead turned up the day after).
+- `syncPull()` merges `tt.news_seen`, the later day for each thing, so another device's older copy can't bring a tag back.
+- Home drops tags for what has been opened since, when it comes back from the back/forward cache or another page marks them
+  (`tidy()`: XP's windows, another tab).
+- `newsRead()` goes by the latest date in NEWS, not the first entry's: `themes7` is dated 2026-11-29 above an entry of 2026-12-12, so
+  the What's new dot could not clear. The entry itself is the owner's and is as they wrote it.
+
+- Next free stamp: `20261215e` / v190.

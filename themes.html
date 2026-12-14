@@ -10,11 +10,11 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/images/favicon-192.png">
 <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
-<link rel="stylesheet" href="theme.css?v=20261215c">
-<script src="theme.js?v=20261215c"></script>
-<script src="icons.js?v=20261215c"></script>
-<link rel="stylesheet" href="site.css?v=20261215c">
-<link rel="stylesheet" href="settings.css?v=20261215c">
+<link rel="stylesheet" href="theme.css?v=20261215d">
+<script src="theme.js?v=20261215d"></script>
+<script src="icons.js?v=20261215d"></script>
+<link rel="stylesheet" href="site.css?v=20261215d">
+<link rel="stylesheet" href="settings.css?v=20261215d">
 <style>
 /* ── the Theme finder: every theme, grouped, with a preview before you pick ── */
 .tflede{color:var(--muted);font-size:0.875rem;margin:0 0 14px;max-width:62ch}
@@ -279,10 +279,15 @@ function paintVote(){
     b.title = +b.dataset.v > 0 ? 'I like ' + nm : nm + ' isn’t for me';
   });
 }
+/* the New tags: the themes that came since your last visit (theme.js TAGS). They show for this one visit to the finder and
+   are gone the next time (or when you come back to it with Back); opening one takes its tag off at once. */
+const freshNow = new Set(ALL.map(s => s.id).filter(id => TT.newsActive && TT.newsActive('theme:' + id)));
+const untag = id => { freshNow.delete(id); document.querySelectorAll('.tfcard[data-id="' + id + '"] .tftag.new').forEach(t => t.remove()); };
+addEventListener('pageshow', e => { if (e.persisted) [...freshNow].forEach(untag); });
 const card = (id, list) => {
   const s = byId(id); if (!s) return '';
   const on = id === current();
-  const fresh = !!(TT.newsActive && TT.newsActive('theme:' + id));   // came since your last visit, and not opened yet (theme.js TAGS)
+  const fresh = freshNow.has(id);
   const thumbed = votes()[id] === 1;               // a theme you gave a thumbs up: a small thumb in the card's corner
   return '<button type="button" class="tfcard" data-id="' + id + '" data-list="' + list + '"' + (on ? ' aria-current="true"' : '') + '>' +
     '<span class="tfsw" style="background:' + s.swatch + (s.border ? ';box-shadow:inset 0 0 0 1px ' + s.border : '') + '"></span>' +
@@ -310,7 +315,7 @@ function render(){
   paintVote();
 }
 render();
-if (TT.themesSeen && !TT.preview) TT.themesSeen();      // you've been here: Home's tile loses its tag
+if (TT.themesSeen && !TT.preview) TT.themesSeen();      // you've been here: that's the last of the New tags, on Home's tile too
 /* (The owner, 27 November 2026: "Popular" read too much like "Most liked", so the most-used order is called Trending.)
    The strip cycles on its own (the owner, 27 November 2026): Trending, Most liked (once there are any thumbs), New, a step
    every 8 seconds with a soft fade (a plain swap with motion reduced). It waits while the pointer or the keyboard is on
@@ -397,7 +402,7 @@ ifr.addEventListener('load', () => { if (ifr.src && ifr.src !== 'about:blank'){ 
 function paint(){
   if (TT.newsSeen && !TT.preview){                  // opened: its New tag goes, on its cards too
     TT.newsSeen('theme:' + pv.id);
-    document.querySelectorAll('.tfcard[data-id="' + pv.id + '"] .tftag.new').forEach(t => t.remove());
+    untag(pv.id);
   }
   const s = byId(pv.id), list = LISTS[pv.list] || [pv.id], i = list.indexOf(pv.id);
   $('tfpvname').textContent = nameOf(s);
@@ -458,6 +463,6 @@ $('tfpvuse').onclick = () => {
 };
 })();
 </script>
-<script src="settings.js?v=20261215c"></script>
+<script src="settings.js?v=20261215d"></script>
 </body>
 </html>
