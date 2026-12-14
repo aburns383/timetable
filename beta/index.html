@@ -278,6 +278,9 @@ button{font:inherit;color:inherit}
 :is(.halfl,.halfr):not(.open) .blk-card{padding-left:10px;padding-right:10px}
 :is(.halfl,.halfr):not(.open) .s{padding-right:0;font-size:.875rem;overflow-wrap:anywhere;hyphens:auto}
 a.blk.ev{text-decoration:none;color:inherit}
+/* a class's event is a stronger shade of its subject's colour, so it stands out from the lessons */
+.blk.ev.subj:not(.past) .blk-card,.adb.subj{background:color-mix(in srgb,var(--c) calc(var(--tint) * 2.6),var(--paper))}
+.blk.ev.subj .blk-card :is(.s,.r),.adb.subj b{color:color-mix(in srgb,var(--c) 30%,var(--text))}
 /* an event's notes: their own line breaks, as many lines as the block has room for (fit() sets how many) */
 .blk.ev .blk-card>.m{flex:0 1 auto;min-height:0;white-space:pre-line;line-height:1.35;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
 /* all-day events: a row of their own between the day names and the lessons, each a card like a lesson's */
@@ -983,9 +986,9 @@ function eventsOn(date){
   if (viewing) return [];
   const day = ymd(date), me = String(email || 'here').toLowerCase(), slots = get('site.evslot', {}) || {}, imps = get('site.evimp', {}) || {}, cache = get('site.evcache', {}) || {};
   const mine = (get('site.events', []) || []).filter(e => e && e.day === day && (!e.user || String(e.user).toLowerCase() === me || e.user === 'here'));
-  return [...mine, ...(cache.pub || []), ...(cache.subj || [])].filter(e => e && e.day === day && e.title).map(e => {
+  return [...mine, ...(cache.pub || []), ...(cache.subj || []).map(e => ({ ...e, subj:true }))].filter(e => e && e.day === day && e.title).map(e => {
     const s = toMinutes(e.start), en = toMinutes(e.end);
-    return { title:e.title, notes:e.notes || '', colour:e.colour || EV_DEFAULT, s,
+    return { title:e.title, notes:e.notes || '', colour:e.colour || EV_DEFAULT, subj:!!e.subj, s,
              href:'/beta/calendar.html?day=' + day + '&ev=' + encodeURIComponent(e.title) + (e.start ? '&at=' + encodeURIComponent(e.start) : ''), e:s == null ? null : en != null && en > s ? en : s + 60,
              slot:slots[e.day + '|' + (e.start || '') + '|' + e.title] === 'replace' ? 'replace' : 'share',
              imp:!!imps[e.day + '|' + (e.start || '') + '|' + e.title] };
@@ -1060,7 +1063,7 @@ function html(ctx, cols, dates, T0, T1){
   /* the top row: all-day events, and important ones (with their time, not "All day") */
   const allDay = dates.map(d => eventsOn(d).filter(v => v.s == null || v.imp));
   if (allDay.some(a => a.length))
-    h += allDay.map(a => '<div class="adcol">' + a.map(v => '<a class="adb" href="' + esc(v.href) + '" style="--c:' + esc(v.colour) + '"><b>' + esc(v.title) + '</b><span>' + (v.s == null ? 'All day' : f(v.s)) + '</span></a>').join('') + '</div>').join('') + '<div></div><div></div>';   /* (the heading row's last cell already opened this row) */
+    h += allDay.map(a => '<div class="adcol">' + a.map(v => '<a class="adb' + (v.subj ? ' subj' : '') + '" href="' + esc(v.href) + '" style="--c:' + esc(v.colour) + '"><b>' + esc(v.title) + '</b><span>' + (v.s == null ? 'All day' : f(v.s)) + '</span></a>').join('') + '</div>').join('') + '<div></div><div></div>';   /* (the heading row's last cell already opened this row) */
   cols.forEach((c, k) => {
     const today = ctx.showingCurrentWeek && DAY_KEYS[c.i] === ctx.todayKey;
     h += '<div class="stcol' + (k === cols.length - 1 && cols.length > 1 ? ' end' : '') + '">';
@@ -1071,7 +1074,7 @@ function html(ctx, cols, dates, T0, T1){
       const tm = '<span class="t">' + f(x.s) + ' – ' + f(x.e) + '</span>';
       const hf = x.half ? ' half' + x.half : '';
       if (x.ev){ const v = x.ev;
-        h += '<a class="blk ev' + (past ? ' past' : '') + hf + '" href="' + esc(v.href) + '" style="--c:' + esc(v.colour) + ';' + at + ';--rw:5ch"><div class="blk-card"><span class="r">Event</span><span class="s">' + esc(v.title) + '</span>' +
+        h += '<a class="blk ev' + (v.subj ? ' subj' : '') + (past ? ' past' : '') + hf + '" href="' + esc(v.href) + '" style="--c:' + esc(v.colour) + ';' + at + ';--rw:5ch"><div class="blk-card"><span class="r">Event</span><span class="s">' + esc(v.title) + '</span>' +
              (v.notes ? '<span class="m">' + esc(v.notes) + '</span>' : '') + tm + '</div></a>'; continue; }
       if (x.ls){ h += '<div class="gap' + (past ? ' past' : '') + hf + '" style="' + at + '">' + x.ls.map(esc).join('<i></i>') + tm + '</div>'; continue; }
       if (x.asm){ h += '<div class="gap asm' + (past ? ' past' : '') + hf + '" style="' + at + '"><b>' + esc(x.asm) + '</b>' + tm + '</div>'; continue; }
