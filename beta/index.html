@@ -187,7 +187,7 @@ button{font:inherit;color:inherit}
 .blk{position:absolute;left:0;right:0;cursor:pointer;container-type:inline-size}
 .blk.open{z-index:20;cursor:default}
 .blk.closing{z-index:19}
-.blk-card{position:absolute;left:0;top:0;width:100%;min-height:100%;display:flex;flex-direction:column;border-radius:var(--r-card);padding:var(--sp-2) var(--sp-2);overflow:hidden;
+.blk-card{position:absolute;left:0;top:0;width:100%;min-height:100%;display:flex;flex-direction:column;border-radius:var(--r-card);padding:12px 14px;overflow:hidden;
   background:color-mix(in srgb,var(--c) calc(var(--tint) * 1.6),var(--paper));
   transition:width .28s var(--out),box-shadow .28s var(--out)}
 .blk-card>*{position:relative;z-index:1;flex-shrink:0}
@@ -196,22 +196,22 @@ button{font:inherit;color:inherit}
 .blk:not(.open):not(.closing) .blk-card{height:100%}
 .blk .s{display:block;font-weight:600;font-size:.9375rem;color:color-mix(in srgb,var(--c) 40%,var(--text));line-height:1.25;padding-right:calc(var(--rw,3ch) + 8px)}
 .blk .m{display:block;font-size:.8125rem;margin-top:4px;color:color-mix(in srgb,var(--text) 72%,var(--c));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.blk .r{position:absolute;top:10px;left:calc(var(--bw,100cqw) - 12px);translate:-100% 0;font-size:.8125rem;font-weight:600;color:color-mix(in srgb,var(--c) 40%,var(--text));font-variant-numeric:tabular-nums}
+.blk .r{position:absolute;top:12px;left:calc(var(--bw,100cqw) - 14px);translate:-100% 0;font-size:.8125rem;font-weight:600;color:color-mix(in srgb,var(--c) 40%,var(--text));font-variant-numeric:tabular-nums}
 .blk .t{display:block;margin-top:auto;padding-top:4px;font-size:.75rem;white-space:nowrap;color:color-mix(in srgb,var(--text) 64%,var(--c));font-variant-numeric:tabular-nums}
-.blk.snug:not(.open) .blk-card{padding-top:8px;padding-bottom:8px}
-.blk.snug:not(.open) .r{top:8px}
+.blk.snug:not(.open) .blk-card{padding-top:10px;padding-bottom:10px}
+.blk.snug:not(.open) .r{top:10px}
 .blk.notime:not(.open) .t{display:none}
 .blk.tight:not(.open) .m{display:none}
 .blk.tight:not(.open) .s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.blk.tight:not(.open) .blk-card{padding-top:8px;padding-bottom:8px}
-.blk.tight:not(.open) .r{top:8px}
+.blk.tight:not(.open) .blk-card{padding-top:10px;padding-bottom:10px}
+.blk.tight:not(.open) .r{top:10px}
 /* one-line blocks: the time gone is a tint along the bottom, not a line through the words */
 .blk.sm.now:not(.open) .blk-card::before{inset:auto auto 0 0;height:2px;width:var(--p);border:0;background:color-mix(in srgb,var(--c) 70%,#000)}
 .blk.sm .blk-card{flex-direction:row;align-items:center;gap:8px;padding:0 16px}
 .blk.sm .s{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:0}
 .blk.sm .t{margin:0;padding:0}
 .blk.sm :is(.m,.r){display:none}
-.blk.sm.open .blk-card{padding:8px 16px}
+.blk.sm.open .blk-card{padding:12px 16px}
 .blk.sm.open :is(.m,.r){display:block}
 .blk.sm.open .s{white-space:normal}
 /* over: softer; on now: the part already gone is veiled, a line where it is up to */
@@ -236,7 +236,7 @@ button{font:inherit;color:inherit}
 :is(.blk.open,.blk.closing) .blk-more .det{padding-top:4px;grid-template-columns:minmax(0,1fr)}
 :is(.blk.open,.blk.closing) .blk-meta .det{padding-top:0;grid-template-columns:minmax(0,1fr)}
 :is(.blk.open,.blk.closing) .blk-meta .det-row:first-child{padding-top:0}
-.stcol.end .blk .r{left:auto;right:12px;translate:none}
+.stcol.end .blk .r{left:auto;right:14px;translate:none}
 .stcol.end .blk-card{left:auto;right:0}
 .blk.up .blk-card{top:auto;bottom:0}
 .open.landed .blk-card>.r{visibility:hidden}
@@ -275,6 +275,7 @@ button{font:inherit;color:inherit}
 .halfl{right:calc(50% + 4px)!important}
 .halfr{left:calc(50% + 4px)!important}
 :is(.halfl,.halfr) .r{display:none}
+:is(.halfl,.halfr):not(.open) .blk-card{padding-left:10px;padding-right:10px}
 :is(.halfl,.halfr):not(.open) .s{padding-right:0;font-size:.875rem;overflow-wrap:anywhere;hyphens:auto}
 a.blk.ev{text-decoration:none;color:inherit}
 /* an event's notes: their own line breaks, as many lines as the block has room for (fit() sets how many) */
@@ -282,7 +283,7 @@ a.blk.ev{text-decoration:none;color:inherit}
 /* all-day events: a row of their own between the day names and the lessons, each a card like a lesson's */
 #grid.alldayrow{grid-template-rows:auto auto minmax(0,1fr)}
 .adcol{display:flex;flex-direction:column;gap:4px;margin-bottom:8px;min-width:0}
-.adb{display:flex;align-items:baseline;gap:8px;padding:8px;border-radius:var(--r-card);text-decoration:none;min-width:0;
+.adb{display:flex;align-items:baseline;gap:8px;padding:10px 14px;border-radius:var(--r-card);text-decoration:none;min-width:0;
   background:color-mix(in srgb,var(--c) calc(var(--tint) * 1.6),var(--paper))}
 .adb:hover{filter:brightness(.97)}
 .adb b{flex:1;min-width:0;font-size:.875rem;font-weight:600;color:color-mix(in srgb,var(--c) 40%,var(--text));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -980,13 +981,14 @@ function paintTerm(dates, L){
 const EV_DEFAULT = '#D3C1F5';
 function eventsOn(date){
   if (viewing) return [];
-  const day = ymd(date), me = String(email || 'here').toLowerCase(), slots = get('site.evslot', {}) || {}, cache = get('site.evcache', {}) || {};
+  const day = ymd(date), me = String(email || 'here').toLowerCase(), slots = get('site.evslot', {}) || {}, imps = get('site.evimp', {}) || {}, cache = get('site.evcache', {}) || {};
   const mine = (get('site.events', []) || []).filter(e => e && e.day === day && (!e.user || String(e.user).toLowerCase() === me || e.user === 'here'));
   return [...mine, ...(cache.pub || []), ...(cache.subj || [])].filter(e => e && e.day === day && e.title).map(e => {
     const s = toMinutes(e.start), en = toMinutes(e.end);
     return { title:e.title, notes:e.notes || '', colour:e.colour || EV_DEFAULT, s,
              href:'/beta/calendar.html?day=' + day + '&ev=' + encodeURIComponent(e.title) + (e.start ? '&at=' + encodeURIComponent(e.start) : ''), e:s == null ? null : en != null && en > s ? en : s + 60,
-             slot:slots[e.day + '|' + (e.start || '') + '|' + e.title] === 'replace' ? 'replace' : 'share' };
+             slot:slots[e.day + '|' + (e.start || '') + '|' + e.title] === 'replace' ? 'replace' : 'share',
+             imp:!!imps[e.day + '|' + (e.start || '') + '|' + e.title] };
   });
 }
 /* every block a day draws, in time order: breaks and free periods that touch
@@ -1055,9 +1057,10 @@ function html(ctx, cols, dates, T0, T1){
     const d = dates[k], today = ctx.showingCurrentWeek && (DAY_KEYS[c.i] === ctx.todayKey || DAY_KEYS[c.i] === ctx.aheadKey);
     return '<div class="dh' + (today ? ' today' : '') + '"><span class="d">' + DN[d.getDay()] + '</span><span class="n">' + d.getDate() + ' ' + MON[d.getMonth()] + '</span>' + '</div>';
   }).join('') + arrow(1) + '<div></div>';
-  const allDay = dates.map(d => eventsOn(d).filter(v => v.s == null));
+  /* the top row: all-day events, and important ones (with their time, not "All day") */
+  const allDay = dates.map(d => eventsOn(d).filter(v => v.s == null || v.imp));
   if (allDay.some(a => a.length))
-    h += allDay.map(a => '<div class="adcol">' + a.map(v => '<a class="adb" href="' + esc(v.href) + '" style="--c:' + esc(v.colour) + '"><b>' + esc(v.title) + '</b><span>All day</span></a>').join('') + '</div>').join('') + '<div></div><div></div>';   /* (the heading row's last cell already opened this row) */
+    h += allDay.map(a => '<div class="adcol">' + a.map(v => '<a class="adb" href="' + esc(v.href) + '" style="--c:' + esc(v.colour) + '"><b>' + esc(v.title) + '</b><span>' + (v.s == null ? 'All day' : f(v.s)) + '</span></a>').join('') + '</div>').join('') + '<div></div><div></div>';   /* (the heading row's last cell already opened this row) */
   cols.forEach((c, k) => {
     const today = ctx.showingCurrentWeek && DAY_KEYS[c.i] === ctx.todayKey;
     h += '<div class="stcol' + (k === cols.length - 1 && cols.length > 1 ? ' end' : '') + '">';
