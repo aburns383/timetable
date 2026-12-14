@@ -181,6 +181,7 @@ button{font:inherit;color:inherit}
 .dh .d{font-size:1.0625rem;color:var(--muted)}
 .dh .n{font-size:1.0625rem;font-weight:500;color:var(--text);font-variant-numeric:tabular-nums}
 .dh.today :is(.d,.n){color:var(--text);font-weight:700}
+.dh .wl{font-size:1.0625rem;color:var(--muted)}
 .stcol{position:relative;min-height:0}
 
 /* a lesson */
@@ -480,15 +481,14 @@ a.blk.ev{text-decoration:none;color:inherit}
 :root[data-contrast="soft"][data-mode="dark"]{--tint:17%}
 :root[data-contrast="strong"]{--tint:50%}
 :root[data-contrast="strong"][data-mode="dark"]{--tint:34%}
-.noroom .blk:not(.open) .blk-card>.r{display:none}
-.noroom .blk:not(.open) .s{padding-right:0}
 .noprog .blk.now:not(.open) .blk-card::before{display:none}
 /* Settings on a wide screen: two columns, so every option shows without scrolling; you (and your picture) across the top */
 @media (min-width:880px){
   .sheet{width:min(960px,calc(100vw - 40px));max-height:calc(100dvh - 32px)}
   .sbody{column-count:2;column-gap:16px}
   .sbody>*{break-inside:avoid}
-  .sbody>:is(.me,.pfpedit){column-span:all}
+  .sbody>:is(.me,.pfpedit,.sgrp:has(#colours)){column-span:all}
+  .sheet #colours{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 /* no lines between options: the rows' spacing and the section colour are enough */
 :is(.sheet,.panel) :is(.srow,.timerow,.lrow,.tmode)::before{display:none!important}
@@ -584,11 +584,11 @@ a.blk.ev{text-decoration:none;color:inherit}
           <div class="seg" id="conseg" role="group" aria-label="Contrast"><button type="button" data-v="soft">Soft</button><button type="button" data-v="normal">Normal</button><button type="button" data-v="strong">Strong</button></div>
         </div>
         <div class="srow"><span class="sic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V5a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v15M3 20h18"/><circle cx="15" cy="12.5" r=".9" fill="currentColor"/></svg></span>
-          <div class="st"><b>Room on each lesson</b><small>It’s always in the details</small></div>
-          <button class="tog" type="button" role="switch" data-p="tt.room" aria-label="Room on each lesson"></button>
+          <div class="st"><b>Room on each lesson</b><small id="roomhint"></small></div>
+          <div class="seg" id="roomseg" role="group" aria-label="Room on each lesson"><button type="button" data-v="building">CR1007</button><button type="button" data-v="number">.118</button><button type="button" data-v="full">Both</button></div>
         </div>
         <div class="srow"><span class="sic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span>
-          <div class="st"><b>Week letter</b><small>The A or B after the week</small></div>
+          <div class="st"><b>Week letter</b><small>The A or B after the week and each day</small></div>
           <button class="tog" type="button" role="switch" data-p="tt.wkletter" aria-label="Week letter"></button>
         </div>
         <div class="srow"><span class="sic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16"/><circle cx="9" cy="12" r="2.4" fill="currentColor"/></svg></span>
@@ -621,7 +621,8 @@ let email = (creds && creds.email) || get(LS.email, '');
 const signedIn = () => !!(creds && creds.email && creds.password);
 /* signed in or out on the main site in another tab: start again */
 addEventListener('storage', e => { if (e.key === LS.creds || e.key === LS.compass) location.reload(); });
-const roomMode = 'number';       /* rooms show as 118; the full CR1007.118 is in the details */
+/* Settings → Room on each lesson: CR1007 (building), 118 (room) or CR1007.118 (both); the full one is always in the details */
+const roomMode = () => { const v = get('site.tt.roomshow', 'number'); return v === 'building' || v === 'full' ? v : 'number'; };
 /* do you share your timetable (api/_shared.js)? true, false, or null: not known. The main site's own record (msc.sharing) */
 let sharing = get('msc.sharing', null);
 function setSharing(v){ sharing = v === true || v === false ? v : null; set('msc.sharing', sharing); }
@@ -730,7 +731,7 @@ function splitRoom(r){
   if (dot === -1) return { building:s, number:s, full:s };
   return { building:s.slice(0, dot).trim() || s, number:s.slice(dot + 1).trim() || s, full:s };
 }
-const roomLabel = e => { const p = splitRoom(e.rawRoom || e.room); return p.full ? p[roomMode] : ''; };
+const roomLabel = e => { const p = splitRoom(e.rawRoom || e.room); return p.full ? p[roomMode()] : ''; };
 function nameFromEmail(e){
   const parts = String(e || '').split('@')[0].split('.');
   if (parts.length < 2) return '';
@@ -1103,7 +1104,7 @@ function html(ctx, cols, dates, T0, T1){
   const pos = (s, e) => 'top:calc(' + pc(s) + ' + 4px);height:calc(' + pc(e) + ' - ' + pc(s) + ' - 8px)';
   let h = arrow(-1) + cols.map((c, k) => {
     const d = dates[k], today = ctx.showingCurrentWeek && (DAY_KEYS[c.i] === ctx.todayKey || DAY_KEYS[c.i] === ctx.aheadKey);
-    return '<div class="dh' + (today ? ' today' : '') + '"><span class="d">' + DN[d.getDay()] + '</span><span class="n">' + d.getDate() + ' ' + MON[d.getMonth()] + '</span>' + '</div>';
+    return '<div class="dh' + (today ? ' today' : '') + '"><span class="d">' + DN[d.getDay()] + '</span><span class="n">' + d.getDate() + ' ' + MON[d.getMonth()] + '</span>' + (ctx.week && pref('tt.wkletter') ? '<span class="wl">' + String(ctx.week).toUpperCase() + '</span>' : '') + '</div>';
   }).join('') + arrow(1) + '<div></div>';
   /* the top row: all-day events, and important ones (with their time, not "All day") */
   const allDay = dates.map(d => eventsOn(d).filter(v => v.s == null || v.imp));
@@ -1284,7 +1285,6 @@ const pref = k => get('site.' + k, true) !== false;
 function applyPrefs(){
   const r = document.documentElement, c = get('site.contrast', 'normal');
   if (c === 'normal') delete r.dataset.contrast; else r.dataset.contrast = c;
-  r.classList.toggle('noroom', !pref('tt.room'));
   r.classList.toggle('noprog', !pref('tt.progress'));
 }
 applyPrefs();
@@ -1298,6 +1298,8 @@ function paintSettings(){
   /* the timetable's own */
   const con = get('site.contrast', 'normal');
   $('conseg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === con)));
+  $('roomseg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === roomMode())));
+  $('roomhint').textContent = 'Shows as ' + { building:'CR1007', number:'118', full:'CR1007.118' }[roomMode()];
   $('ttprefs').querySelectorAll('.tog').forEach(t => t.setAttribute('aria-checked', String(pref(t.dataset.p))));
   /* dark mode */
   const m = get('site.mode', 'auto');
@@ -1414,6 +1416,7 @@ $('colours').addEventListener('input', e => {
 });
 $('colours').addEventListener('change', paintSettings);
 $('conseg').onclick = e => { const b = e.target.closest('button'); if (!b) return; set('site.contrast', b.dataset.v); applyPrefs(); paintSettings(); };
+$('roomseg').onclick = e => { const b = e.target.closest('button'); if (!b) return; set('site.tt.roomshow', b.dataset.v); paintSettings(); render(); };
 $('ttprefs').querySelectorAll('.tog').forEach(t => t.onclick = () => { set('site.' + t.dataset.p, !pref(t.dataset.p)); applyPrefs(); paintSettings(); render(); });
 $('resetcolours').onclick = () => { colours = {}; set('site.colours', colours); paintSettings(); render(); };
 /* signing out here signs out of the main site too: it's the same login */

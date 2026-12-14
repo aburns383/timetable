@@ -244,9 +244,10 @@ select.fin{appearance:auto}
 :is(.sheet,.panel) .me{--gc:var(--sc6)}
 :is(.sheet,.panel) .me .btn:not(.danger){background:color-mix(in srgb,var(--gc) 18%,var(--paper));color:color-mix(in srgb,var(--gc) 72%,var(--text))}
 /* Settings on a wide screen: two columns, so every option shows without scrolling; you (and your picture) across the top */
+/* (only with more than one section: with just Account, as in Networking, one column is enough) */
 @media (min-width:880px){
-  .sheet{width:min(960px,calc(100vw - 40px));max-height:calc(100dvh - 32px)}
-  .sbody{column-count:2;column-gap:16px}
+  .sheet:has(.sbody>.sgrp~.sgrp){width:min(960px,calc(100vw - 40px));max-height:calc(100dvh - 32px)}
+  .sbody:has(>.sgrp~.sgrp){column-count:2;column-gap:16px}
   .sbody>*{break-inside:avoid}
   .sbody>:is(.me,.pfpedit){column-span:all}
 }

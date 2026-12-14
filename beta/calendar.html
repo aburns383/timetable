@@ -78,6 +78,11 @@
 .fe.more{background:var(--fill);color:var(--muted);align-items:center}
 /* when the slices get thin, the time goes, then the padding */
 .mev.n3 .fe small,.mev.n4 .fe small{display:none}
+/* the notes under the time: as many lines as there is room for (more with fewer events in the day) */
+.fe .nt{font-style:normal;font-size:.6875rem;line-height:1.3;margin-top:3px;color:color-mix(in srgb,var(--text) 70%,var(--c));white-space:pre-line;overflow:hidden;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;max-width:100%;flex:none}
+.mev:is(.n3,.n4) .fe .nt{display:none}
+.fe:has(.nt)>*{flex-shrink:0}   /* the notes give up lines, not the title and time */
 .mev.n4 .fe{padding-block:0;border-radius:5px}
 .mev.n4 .fe b{font-size:.75rem}
 .mnote{margin:8px 48px 0;font-size:.75rem;color:var(--muted)}
@@ -144,7 +149,7 @@
 /* notes: the whole width under both columns */
 .panel .evnotesgrp{--gc:var(--sc6)}
 #subjseg{margin-left:0}
-.evnotesgrp textarea.fin{display:block;width:100%;min-height:110px;resize:vertical}
+.evnotesgrp textarea.fin{display:block;width:100%;min-height:84px;resize:vertical}
 @media (max-width:700px){ .edgrid{grid-template-columns:minmax(0,1fr)} }
 .edfoot .grow{flex:1}
 @media (max-width:860px){
@@ -157,7 +162,7 @@
   .fe{padding:1px 4px;border-radius:4px}
   .mcell.has .fe:first-child{padding-top:16px}
   .fe b,.fe.one b{font-size:.625rem;-webkit-line-clamp:2}
-  .fe small{display:none}
+  .fe small,.fe .nt{display:none}
   .mnote{margin-inline:0}
 }
 /* ══ under the calendar: the modules, as Studio's tiles ══ */
@@ -348,12 +353,24 @@ site.extraSettings = body => {
 };
 const MAXSHOW = 4;
 const arrow = d => `<button class="arrow" type="button" data-d="${d}" aria-label="${d < 0 ? 'Last' : 'Next'} month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d < 0 ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'}"/></svg></button>`;
+/* each event's notes: only whole lines, as many as its box has room for */
+function fitNotes(){
+  for (const nt of document.querySelectorAll('#mgrid .fe .nt')){
+    const fe = nt.parentElement; nt.style.display = '';
+    fe.style.justifyContent = 'flex-start';      /* centred, it would spill out of the top too, where scrollHeight can't see it */
+    let n = 8; nt.style.webkitLineClamp = n;
+    while (n > 0 && fe.scrollHeight > fe.clientHeight + 1) nt.style.webkitLineClamp = --n;
+    if (!n) nt.style.display = 'none';
+    fe.style.justifyContent = '';
+  }
+}
+addEventListener('resize', () => { clearTimeout(fitNotes.t); fitNotes.t = setTimeout(fitNotes, 100); });
 function fill(evs){
   if (!evs.length) return '';
   const shown = evs.length > MAXSHOW ? evs.slice(0, MAXSHOW - 1) : evs, n = Math.min(evs.length, MAXSHOW);
   return `<span class="mev n${n}">` + shown.map(e =>
     `<span class="fe ${evs.length === 1 ? 'one' : ''} ${e.kind === 'bday' ? 'bday' : ''}" ${e.kind === 'bday' ? '' : `data-ev="${esc(e.id)}" data-kind="${e.kind}"`} style="--c:${esc(e.colour)}" title="${esc(e.title + ' · ' + (e.kind === 'bday' ? 'Birthday' : evTime(e)))}">` +
-    `<b>${esc(e.title)}</b>${e.kind === 'bday' ? '' : `<small>${esc(evTime(e))}</small>`}</span>`).join('') +
+    `<b>${esc(e.title)}</b>${e.kind === 'bday' ? '' : `<small>${esc(evTime(e))}</small>`}${e.kind !== 'bday' && e.notes ? `<i class="nt">${esc(e.notes)}</i>` : ''}</span>`).join('') +
     (evs.length > MAXSHOW ? `<span class="fe more"><b>+${evs.length - shown.length} more</b></span>` : '') + `</span>`;
 }
 /* events that arrive after the month is drawn (public, class, birthdays) fade in, not pop in.
@@ -388,6 +405,7 @@ function render(){
   const g = $('mgrid');
   g.style.setProperty('--rows', weeks);
   g.innerHTML = h;
+  fitNotes();
   $('title').innerHTML = `<b>${MONTHS[first.getMonth()]} <span class="yr">${first.getFullYear()}</span></b>`;
   $('today').hidden = monthOff === 0;
   $('mnote').textContent = !signedIn ? 'Sign in on the timetable page to see your subjects’ events, public events and everyone’s birthdays.' : '';
@@ -465,10 +483,6 @@ function openEvent(id, { day, kind, fresh } = {}){
       ${opt('year', ICON.group, 'My year group', !signedIn ? 'Sign in on the timetable page first' : myGrad ? 'Everyone in ' + G(myGrad) + ' sees it' : 'Only students have a year group', (lockKind && !(k === 'year' || k === 'all')) || !signedIn || !myGrad)}
       ${opt('all', ICON.globe, 'Everyone', !signedIn ? 'Sign in on the timetable page first' : 'Everyone signed in to MSCU sees it', (lockKind && !(k === 'year' || k === 'all')) || !signedIn)}
     </div></section>
-    <section class="sgrp"><h3 class="slabel">Importance</h3><div class="group">
-      <div class="timerow slotrow"><div class="seg" id="evimp" role="group" aria-label="Importance"><button type="button" data-i="0">Basic</button><button type="button" data-i="1">Important</button></div>
-        <small id="impnote"></small></div>
-    </div></section>
     <section class="sgrp colonly"><h3 class="slabel">Colour</h3><div class="group colours">
       <div class="swatches" id="evcol">${EV_COLOURS.map(c => `<button class="swatch" type="button" data-c="${c}" style="--c:${c}" aria-label="Colour ${c}"></button>`).join('')}<label class="swatch pick" title="Pick any colour"><input type="color" id="evpick" aria-label="Pick any colour"></label></div>
       <div class="hexrow"><input class="fin" id="evhex" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Hex colour" placeholder="#RRGGBB"><span class="prev" id="evprev"></span></div>
@@ -482,6 +496,10 @@ function openEvent(id, { day, kind, fresh } = {}){
         <select class="fin" id="evpb" aria-label="To period">${perOpts()}</select></div>
       <div class="timerow slotrow" id="slotrow"><span>On the timetable</span><div class="seg" id="evslot" role="group" aria-label="On the timetable"><button type="button" data-s="share">Share</button><button type="button" data-s="replace">Replace</button></div>
         <small id="slotnote"></small></div>
+    </div></section>
+    <section class="sgrp"><h3 class="slabel">Importance</h3><div class="group">
+      <div class="timerow slotrow"><div class="seg" id="evimp" role="group" aria-label="Importance"><button type="button" data-i="0">Basic</button><button type="button" data-i="1">Important</button></div>
+        <small id="impnote"></small></div>
     </div></section>
     </div></div>
     <section class="sgrp evnotesgrp"><h3 class="slabel">Notes</h3><textarea class="fin" id="evnotes" maxlength="600" placeholder="Room, what to bring, what’s on it…"></textarea></section>
