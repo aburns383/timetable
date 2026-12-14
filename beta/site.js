@@ -181,9 +181,9 @@
           <div class="st"><b id="sititle"></b><small id="sihint"></small></div>
           <button class="btn" type="button" id="signout">Sign out</button><a class="btn primary" id="signin" href="/?signin">Sign in</a>
         </div>
-        <div class="srow"><span class="sic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></span>
-          <div class="st"><b>Dark mode</b><small id="modehint"></small></div>
-          <div class="seg" id="modeseg" role="group" aria-label="Dark mode"><button type="button" data-v="light">Off</button><button type="button" data-v="auto">Auto</button><button type="button" data-v="dark">On</button></div>
+        <div class="srow"><span class="sic" aria-hidden="true"><svg id="modeic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></span>
+          <div class="st"><b id="modename">Dark mode</b><small id="modehint"></small></div>
+          <div class="seg" id="modeseg" role="group" aria-label="Appearance"><button type="button" data-v="light">Light</button><button type="button" data-v="auto">Auto</button><button type="button" data-v="dark">Dark</button></div>
         </div>
       </div>
     </section>
@@ -201,7 +201,11 @@
       $('pfpini').textContent = u ? '' : (site.name || '?').charAt(0).toUpperCase();
       const m = get('site.mode', 'auto');
       $('modeseg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === m)));
-      $('modehint').textContent = m === 'auto' ? 'Follows your device' : m === 'dark' ? 'Always dark' : 'Always light';
+      /* the row says what is showing: Light mode (a sun) or Dark mode (a moon); Auto adds that it follows the device */
+    const dk = m === 'dark' || (m === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+    $('modename').textContent = dk ? 'Dark mode' : 'Light mode';
+    $('modeic').innerHTML = dk ? '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>' : '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>';
+    $('modehint').textContent = m === 'auto' ? 'Follows your device' : ''; $('modehint').hidden = m !== 'auto';
       $('sititle').textContent = signedIn ? 'Signed in' : 'Not signed in';
       $('sihint').textContent = signedIn ? 'With your school account' : 'Sign in with your school account on the main site';
       $('signout').hidden = !signedIn; $('signin').hidden = signedIn;
