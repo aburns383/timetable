@@ -30,8 +30,15 @@
 .pc.r2{grid-row:span 2}
 .pc.c2{grid-column:span 2}
 .pcin{display:flex;flex-direction:column;gap:10px;min-width:0}
+/* a two-wide card uses its width: name and about on the left, the facts and links on the right */
+.pc.c2 .pcin{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"hd fa" "ab li";gap:10px 22px;align-items:start}
+.pc.c2 .pchd{grid-area:hd}
+.pc.c2 .about{grid-area:ab}
+.pc.c2 .facts{grid-area:fa;padding-top:4px}
+.pc.mine.c2 .facts{padding-right:44px}   /* clear of the Edit button */
+.pc.c2 .links{grid-area:li}
 .pc.mine .pchd{gap:16px}
-.pc.mine .av{width:84px;height:84px;font-size:2rem}
+.pc.mine .av{width:72px;height:72px;font-size:1.75rem}
 .pc.mine .pcname b{font-size:1.5rem;white-space:normal}
 .pc.mine .pcname span{font-size:.9375rem}
 .pc.mine .about,.pc.mine .fact .val{font-size:.9375rem}
