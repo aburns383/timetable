@@ -50,6 +50,10 @@
 /* a day with events: they take the whole day, edge to edge, and the date sits over the first in its corner */
 .mcell.has{background:color-mix(in srgb,var(--c0) calc(var(--tint) * 1.6),var(--paper));box-shadow:none}
 .mcell.has .mtop{position:relative;z-index:2}
+.mcell.fresh{animation:cellIn .35s ease}
+.mcell.fresh .mev{animation:evIn .35s ease}
+@keyframes cellIn{from{background-color:var(--fill)}}
+@keyframes evIn{from{opacity:0}}
 .mcell.has .mnum,.mcell.has .mwk{color:color-mix(in srgb,var(--c0) 20%,var(--text))}
 .mcell.has .mev{position:absolute;inset:0;z-index:1;gap:0}
 .mcell.has .fe{border-radius:0}
@@ -299,8 +303,13 @@ function fill(evs){
     `<b>${esc(e.title)}</b>${e.kind === 'bday' ? '' : `<small>${esc(evTime(e))}</small>`}</span>`).join('') +
     (evs.length > MAXSHOW ? `<span class="fe more"><b>+${evs.length - shown.length} more</b></span>` : '') + `</span>`;
 }
+/* events that arrive after the month is drawn (public, class, birthdays) fade in, not pop in.
+   Only on the same month: moving to another month draws it all at once */
+let drawnMonth = null, drawnDays = new Map();
 function render(){
   const now = new Date(), first = new Date(now.getFullYear(), now.getMonth() + monthOff, 1);
+  const monthKey = first.getFullYear() + '-' + first.getMonth(), sameMonth = monthKey === drawnMonth, before = drawnDays;
+  drawnMonth = monthKey; drawnDays = new Map();
   const ws = weekStart(), lead = (first.getDay() - ws + 7) % 7, last = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
   const start = addDays(first, -lead), weeks = Math.ceil((lead + last) / 7);
   let h = arrow(-1) + [0,1,2,3,4,5,6].map(k => DOW[(k + ws) % 7]).map(n => `<div class="mdow">${n}</div>`).join('') + arrow(1);
@@ -314,8 +323,10 @@ function render(){
         wk = tw ? `Week ${tw.week}${letter}` : tw === false ? 'Holidays' : letter ? 'Week ' + letter : '';
       }
       const tint = !inTerm(d) ? 'hol' : weekend ? 'wkend' : { A:'wa', B:'wb' }[abWeek(d)] || '';
-      const evs = eventsOn(day);
-      h += `<button class="mcell ${d.getMonth() !== first.getMonth() ? 'out' : ''} ${tint} ${day === ymd(now) ? 'today' : ''} ${evs.length ? 'has' : ''}" type="button" data-day="${day}"${evs.length ? ` style="--c0:${esc(evs[0].colour)}"` : ''}>` +
+      const evs = eventsOn(day), sig = evs.map(e => e.id || e.title).join('|');
+      drawnDays.set(day, sig);
+      const fresh = sameMonth && sig && before.get(day) !== sig;
+      h += `<button class="mcell ${fresh ? 'fresh' : ''} ${d.getMonth() !== first.getMonth() ? 'out' : ''} ${tint} ${day === ymd(now) ? 'today' : ''} ${evs.length ? 'has' : ''}" type="button" data-day="${day}"${evs.length ? ` style="--c0:${esc(evs[0].colour)}"` : ''}>` +
            `<span class="mtop"><span class="mnum">${d.getDate()}</span>${wk ? `<span class="mwk">${wk}</span>` : ''}</span>${fill(evs)}</button>`;
     }
     h += '<div></div>';
