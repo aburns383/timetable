@@ -322,10 +322,10 @@ button{font:inherit;color:inherit}
 .gap.asm{background:color-mix(in srgb,#96cbff 70%,var(--paper));color:#123660}
 [data-mode="dark"] .gap.asm{background:color-mix(in srgb,#96cbff 26%,var(--paper));color:#cfe6ff}
 .gap.asm b{font-weight:600}
-/* phones: one day, no arrows (the day switch carries it) */
+/* phones: one day, its heading between two arrows that go a day back or forward (as the week's on a computer) */
 @media (max-width:860px){
-  #grid{grid-template-columns:0 minmax(0,1fr) 0;column-gap:0}
-  .starrow{visibility:hidden;width:0;overflow:hidden}
+  #grid{grid-template-columns:32px minmax(0,1fr) 32px;column-gap:var(--sp-1)}
+  .dayswitch{display:none!important}
   .dh{padding:8px 4px 8px;margin-bottom:8px}
   .blk.open .blk-card{width:var(--bw,100cqw)}
   :is(.blk.open,.blk.closing) .blk-card{grid-template-columns:minmax(0,1fr) minmax(0,auto)}
@@ -858,9 +858,10 @@ async function load(opts = {}){
 
 /* ═══ render ═══ */
 let weekOff = 0, viewBase = null;
-let mobileDay = (d => d === 0 || d === 6 ? 0 : d - 1)(new Date().getDay());
+const todayIdx = () => (d => d === 0 || d === 6 ? 0 : d - 1)(new Date().getDay());
+let mobileDay = todayIdx(), homeDay = mobileDay;
 const phone = matchMedia('(max-width:860px)');
-const arrow = d => '<button class="starrow" type="button" data-d="' + d + '" aria-label="' + (d < 0 ? 'Previous' : 'Next') + ' week">' +
+const arrow = d => '<button class="starrow" type="button" data-d="' + d + '" aria-label="' + (d < 0 ? 'Previous' : 'Next') + (phone.matches ? ' day' : ' week') + '">' +
   '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' +
   (d < 0 ? 'M10 3 5 8l5 5' : 'M6 3l5 5-5 5') + '"/></svg></button>';
 
@@ -886,7 +887,9 @@ function goHome(){
   homeOff = entries.length ? (nextWithLessons(0, 1) ?? 0) : 0;
   weekOff = homeOff;
   /* phones: in a later week, the first day with lessons */
+  mobileDay = todayIdx();
   if (homeOff !== 0){ const w = weekAt(homeOff), k = w.cycles.findIndex((c, i) => items(c, w.days[i]).length); if (k >= 0) mobileDay = k; }
+  homeDay = mobileDay;
 }
 function render(){
   const now = new Date(), nowMin = now.getHours() * 60 + now.getMinutes();
@@ -899,7 +902,7 @@ function render(){
   const aheadKey = ahead ? DAY_KEYS[(ref.getDay() + 6) % 7] : null;
 
   paintTerm(days, cycleStart ? week : '');
-  $('today').hidden = weekOff === homeOff;
+  $('today').hidden = weekOff === homeOff && (!phone.matches || mobileDay === homeDay);
   $('sub').textContent = loading && entries.length ? 'Loading…' : staleNote;
 
   const ds = $('dayswitch');
@@ -1087,8 +1090,25 @@ function closeAll(){
   });
   openKey = null;
 }
+/* phones: a day back or forward; past Friday is the next Monday, and weeks with no lessons (the holidays) are passed over */
+function stepDay(dir){
+  dir = dir < 0 ? -1 : 1;
+  let d = mobileDay + dir, w = weekOff;
+  if (d < 0 || d > 4){
+    const to = entries.length ? nextWithLessons(weekOff + dir, dir) : null;
+    if (to === null) return;
+    w = to; d = dir > 0 ? 0 : 4;
+  }
+  closeAll(); weekOff = w; mobileDay = d; render(); slideDay(dir);
+}
+/* the new day slides in from the side it is on: 200 ms */
+function slideDay(dir){
+  if (dir && !noMotion()) $('grid').querySelectorAll('.stcol').forEach(c => c.animate(
+    [{ transform:'translateX(' + (dir * 28) + 'px)', opacity:0 }, { transform:'none', opacity:1 }], { duration:200, easing:'cubic-bezier(.32,.72,0,1)' }));
+}
 /* the arrows pass over weeks with no lessons (the holidays) */
 function toggleWeek(dir){
+  if (phone.matches) return stepDay(dir);
   dir = dir < 0 ? -1 : 1;
   const to = entries.length ? nextWithLessons(weekOff + dir, dir) : null;
   if (to === null) return;
@@ -1119,12 +1139,9 @@ document.addEventListener('click', e => { if (openKey && !e.target.closest('#gri
 $('dayswitch').addEventListener('click', e => {
   const b = e.target.closest('[data-i]'); if (!b) return;
   const to = +b.dataset.i, dir = Math.sign(to - mobileDay);
-  closeAll(); mobileDay = to; render();
-  /* the new day slides in from the side it is on: 200 ms */
-  if (dir && !noMotion()) $('grid').querySelectorAll('.stcol').forEach(c => c.animate(
-    [{ transform:'translateX(' + (dir * 28) + 'px)', opacity:0 }, { transform:'none', opacity:1 }], { duration:200, easing:'cubic-bezier(.32,.72,0,1)' }));
+  closeAll(); mobileDay = to; render(); slideDay(dir);
 });
-$('today').onclick = () => { closeAll(); weekOff = homeOff; render(); };
+$('today').onclick = () => { closeAll(); weekOff = homeOff; mobileDay = homeDay; render(); };
 addEventListener('keydown', e => {
   if (e.key === 'Escape' && openKey) closeAll();
   if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !e.target.closest('input,textarea')) toggleWeek(e.key === 'ArrowLeft' ? -1 : 1);
