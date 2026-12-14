@@ -35,6 +35,15 @@
 .mcell.wkend{--mc:#FF9F0A}
 .mcell.hol{--mc:#30C05A;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--mc) 15%,var(--paper)) 0 8px,color-mix(in srgb,var(--mc) 7%,var(--paper)) 8px 16px)}
 .mcell.today{box-shadow:inset 0 0 0 3px var(--mc)}
+/* a day with events: they take the whole day, edge to edge, and the date sits over the first in its corner */
+.mcell.has{background:var(--paper);box-shadow:none}
+.mcell.has .mtop{position:relative;z-index:2}
+.mcell.has .mnum,.mcell.has .mwk{color:color-mix(in srgb,var(--c0) 45%,var(--text))}
+.mcell.has .mev{position:absolute;inset:0;z-index:1;gap:2px}
+.mcell.has .fe{border-radius:0}
+.mcell.has .fe:first-child{padding-top:22px}
+.mcell.has .fe.one{padding-top:4px}
+.mcell.has.today::after{content:"";position:absolute;inset:0;z-index:3;border-radius:inherit;box-shadow:inset 0 0 0 3px color-mix(in srgb,var(--c0) 75%,var(--text));pointer-events:none}
 .mtop{flex:none;display:flex;align-items:baseline;gap:6px}
 .mnum{font:600 .9375rem/1.2 var(--display);font-variant-numeric:tabular-nums;color:color-mix(in srgb,var(--mc) 55%,var(--text))}
 .mcell.today .mnum{font-weight:800}
@@ -68,6 +77,7 @@ div.evitem{cursor:default}
   .mwk{display:none}
   .mnum{font-size:.8125rem}
   .fe{padding:1px 4px;border-radius:4px}
+  .mcell.has .fe:first-child{padding-top:18px}
   .fe b,.fe.one b{font-size:.625rem;-webkit-line-clamp:2}
   .fe small{display:none}
   .mnote{margin-inline:0}
@@ -213,8 +223,9 @@ function render(){
         wk = tw ? `Week ${tw.week}${letter}` : tw === false ? 'Holidays' : letter ? 'Week ' + letter : '';
       }
       const tint = weekend ? 'wkend' : !inTerm(d) ? 'hol' : { A:'wa', B:'wb' }[abWeek(d)] || '';
-      h += `<button class="mcell ${d.getMonth() !== first.getMonth() ? 'out' : ''} ${tint} ${day === ymd(now) ? 'today' : ''}" type="button" data-day="${day}">` +
-           `<span class="mtop"><span class="mnum">${d.getDate()}</span>${wk ? `<span class="mwk">${wk}</span>` : ''}</span>${fill(eventsOn(day))}</button>`;
+      const evs = eventsOn(day);
+      h += `<button class="mcell ${d.getMonth() !== first.getMonth() ? 'out' : ''} ${tint} ${day === ymd(now) ? 'today' : ''} ${evs.length ? 'has' : ''}" type="button" data-day="${day}"${evs.length ? ` style="--c0:${esc(evs[0].colour)}"` : ''}>` +
+           `<span class="mtop"><span class="mnum">${d.getDate()}</span>${wk ? `<span class="mwk">${wk}</span>` : ''}</span>${fill(evs)}</button>`;
     }
     h += '<div></div>';
   }
