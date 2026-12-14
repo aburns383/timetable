@@ -239,7 +239,7 @@ function cardHtml(c){
     (accs(c).length || (c.shares && !isMe) ? `<div class="links">${accs(c).map(x => accHtml(x, c)).join('')}` +
       (c.shares && !isMe ? `<a class="tt" href="/beta/?user=${esc(encodeURIComponent(c.email.split('@')[0]))}" title="They share their timetable">Open timetable</a>` : '') + `</div>` : '') +
     (isMe && c.unlisted ? `<span class="hiddenme">Hidden from the list: only you can see this</span>` : '') +
-    (mod && !isMe && !c.bare ? `<div class="pmod">${c.pfp ? `<button type="button" data-drop="pic" data-who="${esc(c.email)}">Remove picture</button>` : ''}<button type="button" data-drop="card" data-who="${esc(c.email)}">Remove card</button></div>` : '') +
+    (mod && !isMe && c.pfp ? `<div class="pmod">${c.pfp ? `<button type="button" data-drop="pic" data-who="${esc(c.email)}">Remove picture</button>` : ''}</div>` : '') +
     `</div></article>`;
 }
 function render(){

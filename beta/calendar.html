@@ -108,6 +108,10 @@
 .timerow{display:flex;align-items:center;gap:8px;padding:8px 16px;position:relative}
 .timerow::before{content:"";position:absolute;top:0;right:0;left:14px;height:1px;background:var(--sep)}
 .timerow .fin{flex:1}
+/* on the timetable: share the slot with the lesson, or take its place */
+.slotrow{flex-wrap:wrap}
+.slotrow .seg{flex:1;min-width:220px}
+.slotrow small{flex-basis:100%;font-size:.75rem;color:var(--muted)}
 .timerow span{font-size:.8125rem;color:var(--muted)}
 .timerow select.fin{flex:1;width:auto}
 .daterow::before{display:none}
@@ -223,7 +227,7 @@ const G = g => g ? 'G' + String(g).slice(2) : '';
 async function loadSubjectEvents(){
   if (!signedIn || !courses.length) return;
   try { const d = await call('/api/calendar', { query:{ subject:1, courses:courses.map(c => c.key).join('|') } });
-        subjectEvents = (d.events || []).filter(e => e && e.id && e.day); } catch {}
+        subjectEvents = (d.events || []).filter(e => e && e.id && e.day); cacheForTimetable(); } catch {}
   render();
 }
 /* public events: for everyone, or for one year group (/api/calendar, visibility 'all' or 'year') */
@@ -236,6 +240,7 @@ async function loadPublic(){
     publicEvents = (d.events || []).filter(e => e && (e.visibility === 'all' || e.visibility === 'year') && (e.repeat || 'none') === 'none' && /^\d{4}-\d{2}-\d{2}/.test(e.start || ''))
       .map(e => ({ id:e.id, title:e.title, day:e.start.slice(0, 10), start:e.allDay ? null : timeOf(e.start), end:e.allDay ? null : timeOf(e.end),
                    notes:e.notes || '', colour:e.hex || NAMED[e.colour] || NAMED.blue, mine:!!e.mine, owner:e.owner, vis:e.visibility, grad:e.grad }));
+    cacheForTimetable();
   } catch {}
   render();
 }
@@ -256,6 +261,14 @@ function eventsOn(day){
     .sort((a, b) => (a.start || '').localeCompare(b.start || ''));
   return [...bd, ...evs];
 }
+/* how an event sits on the timetable, kept by its day, start and name (so it works for every kind of event) */
+const slotKey = e => e.day + '|' + (e.start || '') + '|' + e.title;
+const slotOf = e => (get('site.evslot', {}) || {})[slotKey(e)] === 'replace' ? 'replace' : 'share';
+const setSlot = (e, v) => { const m = get('site.evslot', {}) || {}; if (v === 'replace') m[slotKey(e)] = v; else delete m[slotKey(e)]; set('site.evslot', m); };
+/* the timetable page draws public and class events too: it reads them from here */
+const cacheForTimetable = () => set('site.evcache', {
+  pub:publicEvents.map(e => ({ title:e.title, day:e.day, start:e.start, end:e.end, notes:e.notes, colour:e.colour })),
+  subj:subjectEvents.filter(e => myKeys.has(e.course)).map(e => ({ title:e.title, day:e.day, start:e.start, end:e.end, notes:e.notes, colour:colourFor(subjectOf(e.course)) })) });
 const findEvent = (id, kind) => (kind === 'subject' ? subjectEvents : kind === 'public' ? publicEvents : personal).find(e => e.id === id);
 
 /* ═══ the month ═══ */
@@ -371,6 +384,7 @@ function openEvent(id, { day, kind, fresh } = {}){
   let pers = site.periodsOn(cycleDayFor(toDate(day), cycleStart) || '');
   const perOpts = () => pers.map(p => `<option value="${esc(p.n)}">Period ${esc(p.n)}</option>`).join('');
   let tmode = old && old.per && pers.length ? 'per' : old && old.start ? 'time' : 'all';
+  let slot = old ? slotOf(old) : 'share';
   const opt = (key, icon, title, sub, off) => `<button class="srow" type="button" role="radio" data-k="${key}" ${off ? 'disabled' : ''}><span class="sic">${icon}</span><div class="st"><b>${title}</b><small>${sub}</small></div><span class="tick"></span></button>`;
   const lockKind = !isNew;
   $('evtitle').textContent = isNew ? 'New event' : 'Edit event';
@@ -391,6 +405,8 @@ function openEvent(id, { day, kind, fresh } = {}){
       <div class="timerow" id="timerow"><input class="fin" type="time" id="evstart" aria-label="From"><span>to</span><input class="fin" type="time" id="evend" aria-label="To"></div>
       <div class="timerow" id="perrow"><select class="fin" id="evpa" aria-label="From period">${perOpts()}</select><span>to</span>
         <select class="fin" id="evpb" aria-label="To period">${perOpts()}</select></div>
+      <div class="timerow slotrow" id="slotrow"><span>On the timetable</span><div class="seg" id="evslot" role="group" aria-label="On the timetable"><button type="button" data-s="share">Share the slot</button><button type="button" data-s="replace">Replace the lesson</button></div>
+        <small id="slotnote"></small></div>
     </div></section>
     <section class="sgrp"><h3 class="slabel">Notes</h3><textarea class="fin" id="evnotes" maxlength="600" placeholder="Room, what to bring, what’s on it…"></textarea></section>
     <section class="sgrp colonly"><h3 class="slabel">Colour</h3><div class="group colours">
@@ -425,7 +441,11 @@ function openEvent(id, { day, kind, fresh } = {}){
     body.querySelectorAll('#evtmode button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === tmode)));
     $('timerow').hidden = tmode !== 'time';
     $('perrow').hidden = tmode !== 'per';
+    $('slotrow').hidden = tmode === 'all';
+    body.querySelectorAll('#evslot button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === slot)));
+    $('slotnote').textContent = slot === 'replace' ? 'The event takes the lesson’s place.' : 'The lesson and the event each take half of the slot.';
   };
+  body.querySelectorAll('#evslot button').forEach(b => b.onclick = () => { slot = b.dataset.s; paint(); });
   body.querySelectorAll('#evkind [data-k]').forEach(b => b.onclick = () => { if (!b.disabled){ k = b.dataset.k; paint(); } });
   $('evsub').onchange = paint;
   body.querySelectorAll('#evtmode button').forEach(b => b.onclick = () => { if (b.disabled) return; tmode = b.dataset.t; paint(); if (tmode === 'time' && !$('evstart').value) $('evstart').focus(); });
@@ -479,6 +499,8 @@ function openEvent(id, { day, kind, fresh } = {}){
     if (tmode === 'time' && !st){ $('everr').textContent = 'Pick a start time, or choose All day.'; return; }
     if (ev.end && ev.end <= ev.start){ $('everr').textContent = 'The end time is before the start.'; return; }
     $('evsave').disabled = true; $('everr').textContent = '';
+    if (old) setSlot(old, 'share');
+    if (ev.start) setSlot(ev, slot);
     try {
       if (k === 'subject'){
         ev.course = $('evsub').value;

@@ -271,6 +271,16 @@ button{font:inherit;color:inherit}
 .gap{position:absolute;left:0;right:0;border-radius:var(--r-card);background:var(--fill);display:flex;flex-wrap:wrap;align-content:center;align-items:center;justify-content:center;gap:4px 8px;
   font-size:.75rem;color:var(--muted);font-weight:500;overflow:hidden}
 .gap i{width:3px;height:3px;border-radius:50%;background:currentColor}
+/* calendar events on the timetable. One that shares a lesson's slot: the lesson on the left half, the event on the right */
+.halfl{right:calc(50% + 4px)!important}
+.halfr{left:calc(50% + 4px)!important}
+:is(.halfl,.halfr) .r{display:none}
+:is(.halfl,.halfr):not(.open) .s{padding-right:0;font-size:.875rem;overflow-wrap:anywhere;hyphens:auto}
+a.blk.ev{text-decoration:none;color:inherit}
+/* an all-day event: a small solid tag under the day's name */
+.dh{position:relative}
+.dh .dev{position:absolute;left:8px;right:8px;top:calc(100% - 8px);padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--c) calc(var(--tint) * 1.6),var(--paper));
+  color:color-mix(in srgb,var(--c) 40%,var(--text));font-size:.75rem;font-weight:600;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:none;max-width:100%}
 .gap .t{flex-basis:100%;text-align:center;font-weight:400;font-size:.71875rem;white-space:nowrap;font-variant-numeric:tabular-nums}
 .gap.sm .t{flex-basis:auto}
 .gap.past{opacity:.6}
@@ -959,6 +969,18 @@ function paintTerm(dates, L){
                         : tw === false ? '<b>Holidays</b>' + range : '<b>Week ' + L + '</b>' + range;
 }
 
+/* calendar events (the Calendar page keeps them): your own, and the public and class ones it last loaded */
+const EV_DEFAULT = '#D3C1F5';
+function eventsOn(date){
+  if (viewing) return [];
+  const day = ymd(date), me = String(email || 'here').toLowerCase(), slots = get('site.evslot', {}) || {}, cache = get('site.evcache', {}) || {};
+  const mine = (get('site.events', []) || []).filter(e => e && e.day === day && (!e.user || String(e.user).toLowerCase() === me || e.user === 'here'));
+  return [...mine, ...(cache.pub || []), ...(cache.subj || [])].filter(e => e && e.day === day && e.title).map(e => {
+    const s = toMinutes(e.start), en = toMinutes(e.end);
+    return { title:e.title, notes:e.notes || '', colour:e.colour || EV_DEFAULT, s, e:s == null ? null : en != null && en > s ? en : s + 60,
+             slot:slots[e.day + '|' + (e.start || '') + '|' + e.title] === 'replace' ? 'replace' : 'share' };
+  });
+}
 /* every block a day draws, in time order: breaks and free periods that touch
    merge into one bar, a double lesson into one block; the day starts at the first lesson */
 function items(cyc, date){
@@ -992,6 +1014,23 @@ function items(cyc, date){
     else out.push(x);
   }
   for (let i = 0; i < out.length - 1; i++){ const gap = out[i + 1].s - out[i].e; if (gap > 0 && gap <= 10) out[i].drawEnd = out[i + 1].s; }
+  /* events with a time: one that replaces takes the lesson's place (what is left of the lesson stays);
+     one that shares halves the slot with whatever is there */
+  const evs = eventsOn(date).filter(v => v.s != null);
+  for (const v of evs.filter(v => v.slot === 'replace')){
+    for (let i = out.length - 1; i >= 0; i--){
+      const x = out[i]; if ((x.drawEnd || x.e) <= v.s || x.s >= v.e) continue;
+      const keep = [x.s < v.s ? { ...x, e:v.s, drawEnd:null } : null, x.e > v.e ? { ...x, s:v.e } : null].filter(y => y && y.e - y.s >= 10);
+      out.splice(i, 1, ...keep);
+    }
+  }
+  for (const v of evs){
+    const under = out.filter(x => !x.ev && x.s < v.e && (x.drawEnd || x.e) > v.s);
+    const half = v.slot === 'share' && under.length ? 'r' : '';
+    if (half) under.forEach(x => { x.half = 'l'; });
+    out.push({ s:v.s, e:v.e, ev:v, half });
+  }
+  out.sort((a, b) => a.s - b.s);
   return out;
 }
 
@@ -1006,7 +1045,8 @@ function html(ctx, cols, dates, T0, T1){
   const pos = (s, e) => 'top:calc(' + pc(s) + ' + 4px);height:calc(' + pc(e) + ' - ' + pc(s) + ' - 8px)';
   let h = arrow(-1) + cols.map((c, k) => {
     const d = dates[k], today = ctx.showingCurrentWeek && (DAY_KEYS[c.i] === ctx.todayKey || DAY_KEYS[c.i] === ctx.aheadKey);
-    return '<div class="dh' + (today ? ' today' : '') + '"><span class="d">' + DN[d.getDay()] + '</span><span class="n">' + d.getDate() + ' ' + MON[d.getMonth()] + '</span></div>';
+    return '<div class="dh' + (today ? ' today' : '') + '"><span class="d">' + DN[d.getDay()] + '</span><span class="n">' + d.getDate() + ' ' + MON[d.getMonth()] + '</span>' +
+      eventsOn(d).filter(v => v.s == null).map(v => '<a class="dev" href="/beta/calendar.html" style="--c:' + esc(v.colour) + '" title="' + esc(v.title) + '">' + esc(v.title) + '</a>').join('') + '</div>';
   }).join('') + arrow(1) + '<div></div>';
   cols.forEach((c, k) => {
     const today = ctx.showingCurrentWeek && DAY_KEYS[c.i] === ctx.todayKey;
@@ -1016,11 +1056,15 @@ function html(ctx, cols, dates, T0, T1){
       const past = today ? x.e <= nowMin : beforeToday(dates[k]);
       const cur = today && x.s <= nowMin && nowMin < x.e;
       const tm = '<span class="t">' + f(x.s) + ' – ' + f(x.e) + '</span>';
-      if (x.ls){ h += '<div class="gap' + (past ? ' past' : '') + '" style="' + at + '">' + x.ls.map(esc).join('<i></i>') + tm + '</div>'; continue; }
-      if (x.asm){ h += '<div class="gap asm' + (past ? ' past' : '') + '" style="' + at + '"><b>' + esc(x.asm) + '</b>' + tm + '</div>'; continue; }
+      const hf = x.half ? ' half' + x.half : '';
+      if (x.ev){ const v = x.ev;
+        h += '<a class="blk ev' + (past ? ' past' : '') + hf + '" href="/beta/calendar.html" style="--c:' + esc(v.colour) + ';' + at + ';--rw:5ch"><div class="blk-card"><span class="r">Event</span><span class="s">' + esc(v.title) + '</span>' +
+             (v.notes ? '<span class="m">' + esc(v.notes) + '</span>' : '') + tm + '</div></a>'; continue; }
+      if (x.ls){ h += '<div class="gap' + (past ? ' past' : '') + hf + '" style="' + at + '">' + x.ls.map(esc).join('<i></i>') + tm + '</div>'; continue; }
+      if (x.asm){ h += '<div class="gap asm' + (past ? ' past' : '') + hf + '" style="' + at + '"><b>' + esc(x.asm) + '</b>' + tm + '</div>'; continue; }
       const e = x.lesson, room = roomLabel(e), id = d2k(dates[k]) + '|' + x.s;
       const p = cur ? Math.round((nowMin - x.s) / (x.e - x.s) * 100) : 0;
-      h += '<div class="blk' + (past ? ' past' : '') + (cur ? ' now' : '') + (openKey === id ? ' open settled landed' : '') + '"' +
+      h += '<div class="blk' + hf + (past ? ' past' : '') + (cur ? ' now' : '') + (openKey === id ? ' open settled landed' : '') + '"' +
            ' data-k="' + id + '" style="--c:' + esc(colourFor(e.subject)) + ';' + at + ';--rw:' + room.length + 'ch;--p:' + p + '%">' +
            '<div class="blk-card"><span class="r">' + esc(room) + '</span><span class="s">' + esc(e.subject) + '</span><span class="m">' + esc(e.teacher) + '</span>' + tm +
            detailHtml(e, cur ? x.e - nowMin : null) + '</div></div>';
@@ -1418,6 +1462,7 @@ if (own) apply(own.payload);
 render();
 if (compass && navigator.onLine !== false && (!own || Date.now() - own.at > 20 * 60 * 1000)) load();
 setInterval(render, 30000);
+addEventListener('storage', e => { if (/^site\.ev/.test(e.key || '')) render(); });
 /* a link from Networking (?user=<username>): open their timetable, by their name if the list has it */
 (async () => {
   const u = (new URLSearchParams(location.search).get('user') || '').trim().toLowerCase();
