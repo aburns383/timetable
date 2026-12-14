@@ -13,6 +13,7 @@
  * doesn't count as a function of its own: the Hobby plan allows twelve.
  *
  * GET  /api/calendar?subject=1&courses=physics yr11|chemistry yr11  → { events:[…] }
+ * GET  /api/calendar?subject=1&every=1                               → every course's events (the beta's "All subjects")
  * POST /api/calendar?subject=1 {action:'save', event}                → { id }
  * POST /api/calendar?subject=1 {action:'delete', id}                 → { ok:true }
  *
@@ -124,9 +125,9 @@ async function viaCalendar(req, res, me) {
     return (data || []).map(r => ({ row: r, ev: fromCal(r) }));
   };
   if (req.method === "GET") {
-    const courses = new Set(String(req.query.courses || "").split("|").map(course).filter(Boolean));
-    if (!courses.size) return res.status(200).json({ events: [] });
-    try { return res.status(200).json({ events: (await all()).map(x => x.ev).filter(e => courses.has(e.course)).sort((a, b) => a.day.localeCompare(b.day)) }); }
+    const every = !!req.query.every, courses = new Set(String(req.query.courses || "").split("|").map(course).filter(Boolean));
+    if (!every && !courses.size) return res.status(200).json({ events: [] });
+    try { return res.status(200).json({ events: (await all()).map(x => x.ev).filter(e => every || courses.has(e.course)).sort((a, b) => a.day.localeCompare(b.day)) }); }
     catch (e) { console.error("subjectcal (calendar) read:", e.message); return res.status(502).json({ error: why(e, "load subject events") }); }
   }
   const email = String(me.email).toLowerCase();
@@ -196,11 +197,10 @@ export async function subjectHandler(req, res) {
   if (!(await hasTable())) return viaCalendar(req, res, me);
 
   if (req.method === "GET") {
-    const courses = [...new Set(String(req.query.courses || "").split("|").map(course).filter(Boolean))].slice(0, MAX_COURSES);
-    if (!courses.length) return res.status(200).json({ events: [] });
-    let q = db.from("subject_event")
-      .select("*")
-      .in("course", courses);
+    const every = !!req.query.every, courses = [...new Set(String(req.query.courses || "").split("|").map(course).filter(Boolean))].slice(0, MAX_COURSES);
+    if (!every && !courses.length) return res.status(200).json({ events: [] });
+    let q = db.from("subject_event").select("*");
+    if (!every) q = q.in("course", courses);
     if (await keepsRemovals()) q = q.is("deleted_at", null);
     const { data, error } = await q.order("day", { ascending: true }).limit(2000);
     if (error) { console.error("subjectcal read:", error.message); return res.status(502).json({ error: why(error, "load subject events") }); }

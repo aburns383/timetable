@@ -140,6 +140,7 @@
 .edgrid textarea.fin{min-height:60px}
 /* notes: the whole width under both columns */
 .panel .evnotesgrp{--gc:var(--sc6)}
+#subjseg{margin-left:0}
 .evnotesgrp textarea.fin{display:block;width:100%;min-height:110px;resize:vertical}
 @media (max-width:700px){ .edgrid{grid-template-columns:minmax(0,1fr)} }
 .edfoot .grow{flex:1}
@@ -234,8 +235,9 @@ const NAMED = { blue:'#0A84FF', green:'#30C05A', red:'#FF3B30', orange:'#FF9F0A'
 const G = g => g ? 'G' + String(g).slice(2) : '';
 /* a failed load just leaves those events out: no message on the page */
 async function loadSubjectEvents(){
-  if (!signedIn || !courses.length) return;
-  try { const d = await call('/api/calendar', { query:{ subject:1, courses:courses.map(c => c.key).join('|') } });
+  const every = shows().subj === 'all';
+  if (!signedIn || (!courses.length && !every)) return;
+  try { const d = await call('/api/calendar', { query:every ? { subject:1, every:1 } : { subject:1, courses:courses.map(c => c.key).join('|') } });
         subjectEvents = (d.events || []).filter(e => e && e.id && e.day); cacheForTimetable(); } catch {}
   render();
 }
@@ -263,10 +265,11 @@ async function loadBirthdays(){
 }
 birthdays = signedIn ? get('site.bdays', []) || [] : [];
 function eventsOn(day){
-  const bd = birthdays.filter(b => b.md === day.slice(5)).map(b => ({ id:'bd:' + b.email, kind:'bday', title:b.name + '’s Birthday', full:b.name, colour:BDAY }));
-  const evs = [...personal.filter(e => e.day === day && (!e.user || e.user === me)).map(e => ({ ...e, kind:'personal', colour:e.colour || EV_COLOURS[0] })),
-               ...publicEvents.filter(e => e.day === day).map(e => ({ ...e, kind:'public' })),
-               ...subjectEvents.filter(e => e.day === day && myKeys.has(e.course)).map(e => ({ ...e, kind:'subject', colour:colourFor(subjectOf(e.course)) }))]
+  const v = shows();
+  const bd = (v.bday ? birthdays : []).filter(b => b.md === day.slice(5)).map(b => ({ id:'bd:' + b.email, kind:'bday', title:b.name + '’s Birthday', full:b.name, colour:BDAY }));
+  const evs = [...personal.filter(e => v.own && e.day === day && (!e.user || e.user === me)).map(e => ({ ...e, kind:'personal', colour:e.colour || EV_COLOURS[0] })),
+               ...publicEvents.filter(e => e.day === day && (e.mine || (e.vis === 'year' ? v.year : v.all))).map(e => ({ ...e, kind:'public' })),
+               ...subjectEvents.filter(e => e.day === day && v.subj !== 'off' && (v.subj === 'all' || myKeys.has(e.course))).map(e => ({ ...e, kind:'subject', colour:colourFor(subjectOf(e.course)) }))]
     .sort((a, b) => (a.start || '').localeCompare(b.start || ''));
   return [...bd, ...evs];
 }
@@ -279,13 +282,16 @@ const setImp = (e, v) => { const m = get('site.evimp', {}) || {}; if (v) m[slotK
 const setSlot = (e, v) => { const m = get('site.evslot', {}) || {}; if (v === 'replace') m[slotKey(e)] = v; else delete m[slotKey(e)]; set('site.evslot', m); };
 /* the timetable page draws public and class events too: it reads them from here */
 const cacheForTimetable = () => set('site.evcache', {
-  pub:publicEvents.map(e => ({ title:e.title, day:e.day, start:e.start, end:e.end, notes:e.notes, colour:e.colour })),
-  subj:subjectEvents.filter(e => myKeys.has(e.course)).map(e => ({ title:e.title, day:e.day, start:e.start, end:e.end, notes:e.notes, colour:colourFor(subjectOf(e.course)) })) });
+  pub:publicEvents.filter(e => e.mine || (e.vis === 'year' ? shows().year : shows().all)).map(e => ({ title:e.title, day:e.day, start:e.start, end:e.end, notes:e.notes, colour:e.colour })),
+  subj:subjectEvents.filter(e => shows().subj !== 'off' && myKeys.has(e.course)).map(e => ({ title:e.title, day:e.day, start:e.start, end:e.end, notes:e.notes, colour:colourFor(subjectOf(e.course)) })) });
 const findEvent = (id, kind) => (kind === 'subject' ? subjectEvents : kind === 'public' ? publicEvents : personal).find(e => e.id === id);
 
 /* ═══ the month ═══ */
 let monthOff = 0;
 const DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+/* Settings → Show on the calendar: which events show (the timetable follows it too, with only your own subjects there) */
+const SHOW_DEFAULT = { subj:'mine', year:true, all:true, bday:true, own:true };
+const shows = () => ({ ...SHOW_DEFAULT, ...(get('site.calshow', {}) || {}) });
 /* Settings → Week starts on: Monday (1) or Sunday (0) */
 const weekStart = () => +get('site.wkstart', 1) === 0 ? 0 : 1;
 site.extraSettings = body => {
@@ -293,11 +299,25 @@ site.extraSettings = body => {
     <div class="srow"><span class="sic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span>
       <div class="st"><b>Week starts on</b><small>The first column of the month</small></div>
       <div class="seg" id="wkseg" role="group" aria-label="Week starts on"><button type="button" data-s="1">Monday</button><button type="button" data-s="0">Sunday</button></div>
-    </div></div></section>`);
+    </div></div></section>
+    <section class="sgrp"><h3 class="slabel">Show on the calendar</h3><div class="group" id="showgrp">
+      <div class="srow stack"><div class="st"><b>Class events</b><small id="subjhint"></small></div>
+        <div class="seg" id="subjseg" role="group" aria-label="Class events"><button type="button" data-v="mine">My subjects</button><button type="button" data-v="all">All subjects</button><button type="button" data-v="off">None</button></div></div>
+      ${[['year', 'My year group’s events', 'Shared with your year group'], ['all', 'Everyone’s events', 'Shared with the whole school'], ['bday', 'Birthdays', 'From Networking cards'], ['own', 'My own events', 'The ones only you see']]
+        .map(([k, t, sub]) => `<div class="srow"><div class="st"><b>${t}</b><small>${sub}</small></div><button class="tog" type="button" role="switch" data-k="${k}" aria-label="${t}"></button></div>`).join('')}
+    </div></section>`);
   const seg = body.querySelector('#wkseg');
   const paint = () => seg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.s === weekStart())));
   seg.onclick = e => { const b = e.target.closest('button'); if (!b) return; set('site.wkstart', +b.dataset.s); paint(); render(); };
-  return paint;
+  const sg = body.querySelector('#subjseg'), grp = body.querySelector('#showgrp');
+  const paintShow = () => { const v = shows();
+    sg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v.subj)));
+    body.querySelector('#subjhint').textContent = v.subj === 'all' ? 'Every subject’s, even ones you don’t take' : v.subj === 'off' ? 'Hidden' : 'Only the subjects you take';
+    grp.querySelectorAll('.tog').forEach(t => t.setAttribute('aria-checked', String(!!v[t.dataset.k]))); };
+  sg.onclick = e => { const b = e.target.closest('button'); if (!b) return; const was = shows().subj; set('site.calshow', { ...shows(), subj:b.dataset.v }); paintShow(); render();
+    if ((was === 'all') !== (b.dataset.v === 'all')) loadSubjectEvents(); else cacheForTimetable(); };
+  grp.querySelectorAll('.tog').forEach(t => t.onclick = () => { const v = shows(); set('site.calshow', { ...v, [t.dataset.k]:!v[t.dataset.k] }); paintShow(); render(); cacheForTimetable(); });
+  return () => { paint(); paintShow(); };
 };
 const MAXSHOW = 4;
 const arrow = d => `<button class="arrow" type="button" data-d="${d}" aria-label="${d < 0 ? 'Last' : 'Next'} month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d < 0 ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'}"/></svg></button>`;

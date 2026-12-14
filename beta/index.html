@@ -985,7 +985,8 @@ const EV_DEFAULT = '#D3C1F5';
 function eventsOn(date){
   if (viewing) return [];
   const day = ymd(date), me = String(email || 'here').toLowerCase(), slots = get('site.evslot', {}) || {}, imps = get('site.evimp', {}) || {}, cache = get('site.evcache', {}) || {};
-  const mine = (get('site.events', []) || []).filter(e => e && e.day === day && (!e.user || String(e.user).toLowerCase() === me || e.user === 'here'));
+  const own = ((get('site.calshow', {}) || {}).own) !== false;
+  const mine = (own ? get('site.events', []) || [] : []).filter(e => e && e.day === day && (!e.user || String(e.user).toLowerCase() === me || e.user === 'here'));
   return [...mine, ...(cache.pub || []), ...(cache.subj || []).map(e => ({ ...e, subj:true }))].filter(e => e && e.day === day && e.title).map(e => {
     const s = toMinutes(e.start), en = toMinutes(e.end);
     return { title:e.title, notes:e.notes || '', colour:e.colour || EV_DEFAULT, subj:!!e.subj, s,
