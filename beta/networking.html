@@ -6,6 +6,13 @@
 <title>Networking · MSC Unofficial</title>
 <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png">
 <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<meta name="theme-color" content="#ffffff">
+<script>
+/* the phone's status bar takes the page's background: white, or black in dark mode, following the site's own mode */
+(() => { const m = document.querySelector('meta[name="theme-color"]');
+  const paint = () => { m.content = document.documentElement.dataset.mode === 'dark' ? '#000000' : '#ffffff'; };
+  paint(); new MutationObserver(paint).observe(document.documentElement, { attributes:true, attributeFilter:['data-mode'] }); })();
+</script>
 <!--
   The Networking module: one coloured block per student who has added a card,
   like the lessons on the timetable, with what others need to get in touch:
@@ -22,7 +29,7 @@
 <script src="/pfp.js?v=20261215l"></script>
 <link rel="stylesheet" href="/beta/site.css">
 <style>
-.tools{display:flex;gap:8px;align-items:center;margin:4px 0 14px}
+.tools{display:flex;gap:8px;align-items:center;margin:4px 0 16px}
 .tools{flex-wrap:wrap}
 .tools .fin{max-width:320px}
 .tools select.fin{width:auto;flex:none}
@@ -30,17 +37,17 @@
 /* a grid of equal squares: a card that needs more room takes 1×2, then 2×2 (layout() measures them); yours is always 2×2 and first */
 /* room for the scroll bar is always kept, so the grid never moves when a filter makes the page shorter or longer */
 html{overflow-y:scroll;scrollbar-gutter:stable}
-.cards{--cell:220px;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));grid-auto-rows:var(--cell);grid-auto-flow:row dense;gap:8px}
+.cards{--cell:220px;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));grid-auto-rows:var(--cell);grid-auto-flow:row dense;gap:var(--sp-2)}
 .cards .pc{overflow:hidden}
 .pc.r2{grid-row:span 2}
 .pc.c2{grid-column:span 2}
-.pcin{display:flex;flex-direction:column;gap:10px;min-width:0}
+.pcin{display:flex;flex-direction:column;gap:8px;min-width:0}
 /* a two-wide card uses its width: name and about on the left, the facts and links on the right */
-.pc.c2 .pcin{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"hd fa" "ab li";gap:10px 22px;align-items:start}
+.pc.c2 .pcin{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"hd fa" "ab li";gap:8px 24px;align-items:start}
 .pc.c2 .pchd{grid-area:hd}
 .pc.c2 .about{grid-area:ab}
 .pc.c2 .facts{grid-area:fa;padding-top:4px}
-.pc.mine.c2 .facts{padding-right:44px}   /* clear of the Edit button */
+.pc.mine.c2 .facts{padding-right:48px}   /* clear of the Edit button */
 .pc.c2 .links{grid-area:li}
 .pc.mine .pchd{gap:16px}
 .pc.mine .av{width:72px;height:72px;font-size:1.75rem}
@@ -50,31 +57,31 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 .pc.mine .fact .lbl{font-size:.71875rem}
 .tools .tglbtn[aria-pressed="true"]{background:var(--violet-soft);color:var(--violet-ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--violet) 40%,transparent)}
 @media (max-width:520px){ .cards{grid-template-columns:repeat(2,minmax(0,1fr))} .pc.mine .av{width:64px;height:64px} }
-.pc{--ink:color-mix(in srgb,var(--c) 40%,var(--text));position:relative;display:flex;flex-direction:column;gap:10px;padding:14px 14px 12px;border-radius:10px;min-width:0;
+.pc{--ink:color-mix(in srgb,var(--c) 40%,var(--text));position:relative;display:flex;flex-direction:column;gap:var(--sp-2);padding:var(--sp-3);border-radius:var(--r-card);min-width:0;
   background:color-mix(in srgb,var(--c) calc(var(--tint) * 1.6),var(--paper));color:var(--text)}
 [data-mode="dark"] .pc{--ink:color-mix(in srgb,var(--c) 35%,var(--text))}
 .pc.mine{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--c) 70%,var(--text))}
-.pchd{display:flex;align-items:center;gap:12px;min-width:0}
+.pchd{display:flex;align-items:center;gap:16px;min-width:0}
 .pc .av.gen{box-shadow:0 0 0 2px color-mix(in srgb,var(--paper) 75%,transparent)}
 .pc .av{width:52px;height:52px;font-size:1.25rem;background:color-mix(in srgb,var(--c) 70%,#000);color:#fff}
 .pcname{min-width:0;display:flex;flex-direction:column;gap:1px}
 /* the whole name shows: a long one wraps onto a second line, never cut off */
-.pcname b{font:600 1.0625rem/1.2 var(--display);letter-spacing:-.01em;color:var(--ink);overflow-wrap:anywhere}
+.pcname b{font:600 1.0625rem/1.2 var(--ui);letter-spacing:-.01em;color:var(--ink);overflow-wrap:anywhere}
 .pcname span{font-size:.8125rem;color:color-mix(in srgb,var(--text) 72%,var(--c))}
 .pc .about{margin:0;font-size:.8125rem;line-height:1.4;overflow-wrap:anywhere;white-space:pre-line}
 /* the facts sit side by side, as many to a line as fit */
-.facts{display:flex;flex-wrap:wrap;gap:6px 18px}
+.facts{display:flex;flex-wrap:wrap;gap:8px 16px}
 .fact{min-width:0;max-width:100%}
 .fact.wide{grid-column:1/-1}
-.fact .lbl{font-size:.65625rem;font-weight:600;color:color-mix(in srgb,var(--text) 62%,var(--c));text-transform:uppercase;letter-spacing:.06em}
+.fact .lbl{font-size:.75rem;font-weight:500;color:color-mix(in srgb,var(--text) 62%,var(--c))}
 .fact .val{font-size:.8125rem;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fact a,.links a{color:var(--ink);text-decoration:none;font-weight:500}
 .fact a:hover,.links a:hover{text-decoration:underline}
-.links{display:flex;flex-wrap:wrap;gap:6px}
+.links{display:flex;flex-wrap:wrap;gap:8px}
 .links :is(a,button).ic{display:grid;place-items:center;width:30px;height:30px;padding:0;border-radius:50%} .links .ic svg{width:17px;height:17px}
-.links :is(a,button){display:inline-block;border:0;font-family:inherit;font-weight:500;color:var(--ink);cursor:pointer;max-width:100%;padding:4px 9px;border-radius:7px;font-size:.75rem;background:color-mix(in srgb,var(--paper) 60%,transparent);
+.links :is(a,button){display:inline-block;border:0;font-family:inherit;font-weight:500;color:var(--ink);cursor:pointer;max-width:100%;padding:4px 8px;border-radius:7px;font-size:.75rem;background:color-mix(in srgb,var(--paper) 60%,transparent);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pc .edit{position:absolute;top:10px;right:10px;padding:4px 9px;font-size:.75rem;background:color-mix(in srgb,var(--paper) 60%,transparent);color:var(--ink)}
+.pc .edit{position:absolute;top:10px;right:10px;padding:4px 8px;font-size:.75rem;background:color-mix(in srgb,var(--paper) 60%,transparent);color:var(--ink)}
 .pc.bare .about{display:none}
 .swatch.pick{position:relative;overflow:hidden;cursor:pointer;background:conic-gradient(#ff453a,#ffd60a,#30d158,#64d2ff,#0a84ff,#bf5af2,#ff453a)}
 .swatch.pick[aria-pressed="true"]{background:var(--c)}
@@ -83,30 +90,31 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 .hexrow .fin{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;text-transform:uppercase}
 .hexrow .fin[aria-invalid="true"]{border-color:var(--red)}
 .hexrow .prev{flex:none;width:34px;height:34px;border-radius:8px;box-shadow:inset 0 0 0 1px var(--sep)}
-.addcard{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:170px;border:2px dashed color-mix(in srgb,var(--violet) 40%,transparent);
+.addcard{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:170px;border:2px dashed color-mix(in srgb,var(--violet) 40%,transparent);
   border-radius:10px;background:var(--violet-soft);color:var(--violet-ink);font-weight:600;font-size:.9375rem}
 .addcard svg{width:26px;height:26px}
 .addcard small{font-weight:400;font-size:.75rem;color:var(--muted)}
 .addcard:hover{background:color-mix(in srgb,var(--violet) 16%,var(--paper))}
-.empty{grid-column:1/-1;padding:60px 0;text-align:center;color:var(--muted)}
-.empty .btn{margin-top:12px}
+.empty{grid-column:1/-1;padding:64px 0;text-align:center;color:var(--muted)}
+.empty .btn{margin-top:16px}
+.pc.skel{background:var(--fill);box-shadow:none}
 /* the editor */
-.mehd{display:flex;align-items:center;gap:12px}
+.mehd{display:flex;align-items:center;gap:16px}
 .mehd .av{width:52px;height:52px;font-size:1.25rem}
-.mehd b{display:block;font:600 1.0625rem/1.2 var(--display)}
+.mehd b{display:block;font:600 1.0625rem/1.2 var(--ui)}
 .mehd i{font-size:.8125rem;color:var(--muted)}
 .panel .pbody{gap:0}
-.panel .me{padding:6px 4px 18px}
+.panel .me{padding:8px 4px 16px}
 .panel .pfp .av{width:100%;height:100%;font-size:1.875rem;background:none}
-.panel .mename .lnk{align-self:flex-start;margin-top:2px}
+.panel .mename .lnk{align-self:flex-start;margin-top:4px}
 .panel .srow .rowin{flex:none;width:auto;min-width:150px}
-.panel .srow.stack textarea{flex-basis:100%;margin-top:6px}
+.panel .srow.stack textarea{flex-basis:100%;margin-top:8px}
 .panel .srow.stack .st{flex-basis:100%}
-.lgroup{padding:6px 14px}
-.lgroup .lrow{padding:6px 0}
+.lgroup{padding:8px 16px}
+.lgroup .lrow{padding:8px 0}
 .lgroup .lrow+.lrow{border-top:1px solid var(--sep)}
 .lempty{padding:8px 0}
-.colours{padding:12px 14px}
+.colours{padding:16px 16px}
 .panel .btnrow{margin-top:4px}
 .lrow{display:grid;grid-template-columns:5.5em minmax(0,1fr);align-items:center;gap:8px;font-size:.875rem}
 .lrow .x{width:34px;height:34px;padding:0;background:none;color:var(--muted)}
@@ -191,9 +199,12 @@ function render(){
   const box = $('cards');
   $('tools').hidden = !signedIn || !loaded;
   if (!signedIn){
-    box.innerHTML = `<div class="empty">Sign in with your school account to see everyone’s cards and add your own.<br><a class="btn primary" href="/?signin">Sign in</a></div>`; return;
+    box.innerHTML = `<div class="empty blank"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="17" r="6.5"/><circle cx="33" cy="19" r="5"/><path d="M5 39c1.2-7 6.2-10.5 13-10.5S29.8 32 31 39M30 29.5c6 0 10.6 3 12 9.5"/></svg>Sign in to see everyone’s cards.<a class="btn primary" href="/?signin">Sign in</a></div>`; return;
   }
-  if (!loaded){ box.innerHTML = `<div class="empty">${esc(loadErr || 'Loading…')}</div>`; return; }
+  if (!loaded && loadErr){ box.innerHTML = `<div class="empty">${esc(loadErr)}</div>`; return; }
+  /* loading: grey cards in the grid's own shape (yours first and 2 wide), not a blank page */
+  if (!loaded){ box.innerHTML = Array.from({ length:12 }, (_, i) => `<div class="pc skel${i ? '' : ' c2'}" aria-hidden="true"></div>`).join(''); box.setAttribute('aria-busy', 'true'); return; }
+  box.removeAttribute('aria-busy');
   const q = $('q').value.trim().toLowerCase(), m = mine();
   $('count').textContent = cards.length ? '· ' + cards.length + (cards.length === 1 ? ' student' : ' students') : '';
   fillYears();
@@ -218,8 +229,8 @@ function layout(){
   const cw = (box.clientWidth - gap * (cols - 1)) / cols;
   if (!(cw > 0)) return;
   box.style.setProperty('--cell', cw.toFixed(1) + 'px');
-  const rowsFor = el => { const pad = 26, h = el.querySelector('.pcin').scrollHeight + pad; return Math.max(1, Math.ceil((h + gap) / (cw + gap))); };
-  box.querySelectorAll('.pc').forEach(el => {
+  const rowsFor = el => { const pad = 32, h = el.querySelector('.pcin').scrollHeight + pad; return Math.max(1, Math.ceil((h + gap) / (cw + gap))); };
+  box.querySelectorAll('.pc:not(.skel)').forEach(el => {
     const mineCard = el.classList.contains('mine');
     /* yours is two wide, and only as tall as it needs */
     el.classList.toggle('c2', mineCard && cols > 1); el.classList.remove('r2'); el.style.gridRow = '';
@@ -355,6 +366,7 @@ site.onchange = () => { const m = mine(); if (m){ m.pfp = pfp(); if (m.pfp) dele
 render();
 load();
 })();
+site.offlineStrip('You’re offline. Cards will load when you’re back online.');
 </script>
 </body>
 </html>

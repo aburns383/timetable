@@ -122,7 +122,22 @@
   };
   /* the timetable's subject colours (light or dark), for anything that wants a default from them */
   const subjectColours = () => Object.values(CAT[document.documentElement.dataset.mode === 'dark' ? 'dark' : 'light']);
-  window.site = { get, set, esc, signedIn, email, name: nameFromEmail(email), nameFromEmail, pfp, avatar, call, courses, courseKey, cycleStart, colourFor, hash, subjectColours, periodsOn };
+
+  /* ═══ offline: a strip at the top while there is no network; the page shows what this device saved.
+     The service worker (/sw.js) keeps the pages themselves, so they open with no network too. ═══ */
+  function offlineStrip(text){
+    const el = document.createElement('div');
+    el.className = 'offline'; el.setAttribute('role', 'status'); el.hidden = true;
+    el.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 2l12 12M5.2 8.6a4 4 0 0 1 2.3-1.1M2.4 5.8A8 8 0 0 1 5 4.3M10.4 7.9a4 4 0 0 1 .7.6M8.6 4.1a8 8 0 0 1 5 1.7M6.9 11.1a1.5 1.5 0 0 1 2.2 0"/></svg><span></span>';
+    const paint = () => { el.querySelector('span').textContent = typeof text === 'function' ? text() : text; el.hidden = navigator.onLine !== false; };
+    document.body.prepend(el); paint();
+    addEventListener('online', paint); addEventListener('offline', paint);
+    return paint;
+  }
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)))
+    addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+  
+  window.site = { offlineStrip, get, set, esc, signedIn, email, name: nameFromEmail(email), nameFromEmail, pfp, avatar, call, courses, courseKey, cycleStart, colourFor, hash, subjectColours, periodsOn };
 
   /* the header's "you" chip */
   const paintWho = () => { const w = document.getElementById('who');

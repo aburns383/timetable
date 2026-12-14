@@ -6,6 +6,13 @@
 <title>Calendar · MSC Unofficial</title>
 <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png">
 <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<meta name="theme-color" content="#ffffff">
+<script>
+/* the phone's status bar takes the page's background: white, or black in dark mode, following the site's own mode */
+(() => { const m = document.querySelector('meta[name="theme-color"]');
+  const paint = () => { m.content = document.documentElement.dataset.mode === 'dark' ? '#000000' : '#ffffff'; };
+  paint(); new MutationObserver(paint).observe(document.documentElement, { attributes:true, attributeFilter:['data-mode'] }); })();
+</script>
 <!--
   The Calendar module: the old beta's month (beta/archive/index.html, renderMonth)
   on Studio's look. Each day is tinted by its week (A blue, B red), weekends warm,
@@ -25,12 +32,12 @@
 /* the month fills the window: the page is one screen tall, the weeks share what is left under the header */
 .page{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
 .month{flex:1;min-height:0;display:flex;flex-direction:column;padding-block:0 4px}
-.mgrid{flex:1;display:grid;grid-template-columns:36px repeat(7,minmax(0,1fr)) 36px;grid-template-rows:auto repeat(var(--rows,6),minmax(96px,1fr));gap:6px 8px}
+.mgrid{flex:1;display:grid;grid-template-columns:36px repeat(7,minmax(0,1fr)) 36px;grid-template-rows:auto repeat(var(--rows,6),minmax(96px,1fr));gap:var(--sp-2)}
 .arrow{width:32px;height:32px;border:0;border-radius:50%;background:none;display:grid;place-items:center;color:var(--muted);align-self:center;padding:0}
 .arrow:hover{background:var(--fill);color:var(--text)}
 .arrow svg{width:16px;height:16px}
-.mdow{text-align:center;font:500 .8125rem/1 var(--display);color:var(--muted);padding:10px 0 6px}
-.mcell{--mc:#8E8E93;position:relative;min-height:0;border:0;border-radius:10px;padding:6px 7px 7px;
+.mdow{text-align:center;font:500 .8125rem/1 var(--ui);color:var(--muted);padding:8px 0 8px}
+.mcell{--mc:#8E8E93;position:relative;min-height:0;border:0;border-radius:var(--r-card);padding:var(--sp-2);
   background:color-mix(in srgb,var(--mc) 13%,var(--paper));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--mc) 20%,transparent);
   display:flex;flex-direction:column;gap:4px;text-align:left;overflow:hidden;color:inherit;font:inherit}
 .mcell:hover{filter:brightness(.97)}
@@ -45,16 +52,16 @@
 .mcell.has .mnum,.mcell.has .mwk{color:color-mix(in srgb,var(--c0) 20%,var(--text))}
 .mcell.has .mev{position:absolute;inset:0;z-index:1;gap:0}
 .mcell.has .fe{border-radius:0}
-.mcell.has .fe:first-child{padding-top:22px}
+.mcell.has .fe:first-child{padding-top:24px}
 .mcell.has .fe.one{padding-top:4px}
 .mcell.has.today::after{content:"";position:absolute;inset:0;z-index:3;border-radius:inherit;box-shadow:inset 0 0 0 3px color-mix(in srgb,var(--c0) 75%,var(--text));pointer-events:none}
-.mtop{flex:none;display:flex;align-items:baseline;gap:6px}
-.mnum{font:600 .9375rem/1.2 var(--display);font-variant-numeric:tabular-nums;color:color-mix(in srgb,var(--mc) 55%,var(--text))}
+.mtop{flex:none;display:flex;align-items:baseline;gap:8px}
+.mnum{font:600 .9375rem/1.2 var(--ui);font-variant-numeric:tabular-nums;color:color-mix(in srgb,var(--mc) 55%,var(--text))}
 .mcell.today .mnum{font-weight:800}
 .mwk{font-size:.6875rem;font-weight:600;color:color-mix(in srgb,var(--mc) 50%,var(--text));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* the day's events fill the rest of it, shared out evenly */
-.mev{flex:1;min-height:0;display:flex;flex-direction:column;gap:3px}
-.fe{flex:1 1 0;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:1px;padding:2px 8px;border-radius:7px;overflow:hidden;
+.mev{flex:1;min-height:0;display:flex;flex-direction:column;gap:4px}
+.fe{flex:1 1 0;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:1px;padding:4px 8px;border-radius:7px;overflow:hidden;
   background:color-mix(in srgb,var(--c) calc(var(--tint) * 1.6),var(--paper));color:color-mix(in srgb,var(--c) 18%,var(--text))}
 .fe b{font-size:.8125rem;font-weight:600;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fe small{font-size:.6875rem;line-height:1.2;color:color-mix(in srgb,var(--text) 82%,var(--c));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
@@ -65,25 +72,25 @@
 .mev.n3 .fe small,.mev.n4 .fe small{display:none}
 .mev.n4 .fe{padding-block:0;border-radius:5px}
 .mev.n4 .fe b{font-size:.75rem}
-.mnote{margin:6px 44px 0;font-size:.75rem;color:var(--muted)}
+.mnote{margin:8px 48px 0;font-size:.75rem;color:var(--muted)}
 .mnote:empty{display:none}
 /* the panel: a day's events, each in full, and the editor, in the Settings sheet's grouped rows */
-.panel .pbody{gap:0;padding-top:6px}
-.daysub{margin:-2px 0 16px;font-size:.8125rem;color:var(--muted)}
-.evcard{--ink:color-mix(in srgb,var(--c) 22%,var(--text));margin:0 0 10px;padding:14px 14px 12px;border-radius:12px;
+.panel .pbody{gap:0;padding-top:8px}
+.daysub{margin:-4px 0 16px;font-size:.8125rem;color:var(--muted)}
+.evcard{--ink:color-mix(in srgb,var(--c) 22%,var(--text));margin:0 0 var(--sp-2);padding:var(--sp-3) var(--sp-3);border-radius:var(--r-card);
   background:color-mix(in srgb,var(--c) calc(var(--tint) * 1.6),var(--paper))}
-.evcard h3{margin:0;font:600 1.0625rem/1.25 var(--display);letter-spacing:-.01em;color:var(--ink);overflow-wrap:anywhere}
-.evmeta{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:.8125rem;color:color-mix(in srgb,var(--text) 78%,var(--c))}
-.evmeta span{display:inline-flex;align-items:center;gap:5px}
+.evcard h3{margin:0;font:600 1.0625rem/1.25 var(--ui);letter-spacing:-.01em;color:var(--ink);overflow-wrap:anywhere}
+.evmeta{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font-size:.8125rem;color:color-mix(in srgb,var(--text) 78%,var(--c))}
+.evmeta span{display:inline-flex;align-items:center;gap:4px}
 .evmeta svg{width:14px;height:14px;flex:none}
 .evnotes{margin:8px 0 0;font-size:.8125rem;line-height:1.45;white-space:pre-line;overflow-wrap:anywhere}
-.evacts{display:flex;gap:6px;margin-top:10px}
-.evacts .btn{padding:5px 11px;font-size:.78125rem;background:color-mix(in srgb,var(--paper) 65%,transparent);color:var(--ink)}
-.evadd{margin-top:6px}
+.evacts{display:flex;gap:8px;margin-top:8px}
+.evacts .btn{padding:4px 8px;font-size:.78125rem;background:color-mix(in srgb,var(--paper) 65%,transparent);color:var(--ink)}
+.evadd{margin-top:8px}
 /* the editor */
-.edhead{display:flex;flex-direction:column;gap:4px;margin:0 0 14px;padding:12px 14px;border-radius:12px;
+.edhead{display:flex;flex-direction:column;gap:4px;margin:0 0 var(--sp-3);padding:var(--sp-3) var(--sp-3);border-radius:var(--r-card);
   background:color-mix(in srgb,var(--c) calc(var(--tint) * 1.6),var(--paper));transition:background .2s}
-.edhead input{width:100%;border:0;background:none;padding:0;font:600 1.25rem/1.25 var(--display);letter-spacing:-.015em;color:color-mix(in srgb,var(--c) 22%,var(--text))}
+.edhead input{width:100%;border:0;background:none;padding:0;font:600 1.25rem/1.25 var(--ui);letter-spacing:-.015em;color:color-mix(in srgb,var(--c) 22%,var(--text))}
 .edhead input::placeholder{color:color-mix(in srgb,var(--c) 30%,var(--muted))}
 .edhead input:focus{outline:0}
 .edhead span{font-size:.8125rem;color:color-mix(in srgb,var(--text) 72%,var(--c))}
@@ -95,42 +102,42 @@
 .audgrp .srow[disabled]:hover{background:none}
 .tick{flex:none;width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--text) 25%,transparent)}
 .audgrp .srow[aria-checked="true"] .tick{box-shadow:inset 0 0 0 6px var(--violet)}
-.audgrp .sub{padding:0 14px 12px 56px}
+.audgrp .sub{padding:0 16px 16px 56px}
 .audgrp .sub .fin{display:block;width:100%}
-.timerow{display:flex;align-items:center;gap:8px;padding:10px 14px;position:relative}
+.timerow{display:flex;align-items:center;gap:8px;padding:8px 16px;position:relative}
 .timerow::before{content:"";position:absolute;top:0;right:0;left:14px;height:1px;background:var(--sep)}
 .timerow .fin{flex:1}
 .timerow span{font-size:.8125rem;color:var(--muted)}
 .timerow select.fin{flex:1;width:auto}
 .daterow::before{display:none}
 .daterow span{min-width:34px}
-.tmode{padding:10px 14px}
+.tmode{padding:8px 16px}
 .tmode .seg{width:100%}
 .sgrp textarea.fin{width:100%;display:block}
-.colours{padding:12px 14px}
+.colours{padding:16px 16px}
 .swatch.pick{position:relative;overflow:hidden;cursor:pointer;background:conic-gradient(#ff453a,#ffd60a,#30d158,#64d2ff,#0a84ff,#bf5af2,#ff453a)}
 .swatch.pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}
-.hexrow{display:flex;gap:8px;align-items:center;margin-top:10px;max-width:190px}
+.hexrow{display:flex;gap:8px;align-items:center;margin-top:8px;max-width:190px}
 .hexrow .fin{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;text-transform:uppercase}
 .hexrow .fin[aria-invalid="true"]{border-color:var(--red)}
 .hexrow .prev{flex:none;width:34px;height:34px;border-radius:8px;box-shadow:inset 0 0 0 1px var(--sep)}
 .edfoot{display:flex;gap:8px;align-items:center;margin-top:4px}
 /* the editor is wide enough for two columns: who sees it on the left; time, notes and colour on the right */
 .panel.wide{width:min(820px,calc(100vw - 20px))}
-.edgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 18px}
-.edgrid .sgrp{margin-bottom:14px}
+.edgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 16px}
+.edgrid .sgrp{margin-bottom:16px}
 .edgrid textarea.fin{min-height:60px}
 @media (max-width:700px){ .edgrid{grid-template-columns:minmax(0,1fr)} }
 .edfoot .grow{flex:1}
 @media (max-width:860px){
-  .mgrid{grid-template-columns:0 repeat(7,minmax(0,1fr)) 0;gap:4px 3px}
+  .mgrid{grid-template-columns:0 repeat(7,minmax(0,1fr)) 0;gap:4px 4px}
   .mgrid>.arrow{visibility:hidden;width:0}
   .mgrid{grid-template-rows:auto repeat(var(--rows,6),minmax(64px,1fr))}
-  .mcell{padding:4px;border-radius:8px}
+  .mcell{padding:var(--sp-1);border-radius:var(--r-ctl)}
   .mwk{display:none}
   .mnum{font-size:.8125rem}
   .fe{padding:1px 4px;border-radius:4px}
-  .mcell.has .fe:first-child{padding-top:18px}
+  .mcell.has .fe:first-child{padding-top:16px}
   .fe b,.fe.one b{font-size:.625rem;-webkit-line-clamp:2}
   .fe small{display:none}
   .mnote{margin-inline:0}
@@ -500,6 +507,7 @@ loadSubjectEvents();
 loadPublic();
 loadBirthdays();
 })();
+site.offlineStrip('You’re offline. Showing the events saved on this device.');
 </script>
 </body>
 </html>
