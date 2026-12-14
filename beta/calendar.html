@@ -492,7 +492,7 @@ function openEvent(id, { day, kind, fresh } = {}){
         personal = old ? personal.map(e => e.id === id ? rec : e) : personal.concat(rec);
         savePersonal();
       }
-      render(); showPanel(false);   /* saved: back to the month */
+      render(); showPanel(false); site.toast(isNew ? 'Event added' : 'Event saved');   /* saved: back to the month */
     } catch (err) { $('everr').textContent = err.message; $('evsave').disabled = false; }
   };
   paint();

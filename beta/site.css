@@ -166,10 +166,45 @@ select.fin{appearance:auto}
 @media (prefers-reduced-motion:reduce){ .skel{animation:none} }
 /* empty and signed-out: a large quiet icon and one short line */
 .blank{display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);padding:var(--sp-5) var(--sp-3);text-align:center;color:var(--muted);font-size:.9375rem}
-.blank svg{width:56px;height:56px;color:color-mix(in srgb,var(--muted) 55%,transparent);margin-bottom:var(--sp-1)}
+.blank svg{flex:none;width:56px;height:56px;color:color-mix(in srgb,var(--muted) 55%,transparent);margin-bottom:var(--sp-1)}
 .blank .btn{margin-top:var(--sp-2)}
 /* offline: a strip at the top; the page shows what was saved on this device */
 .offline{position:sticky;top:0;z-index:60;display:flex;align-items:center;justify-content:center;gap:var(--sp-2);padding:var(--sp-2) var(--sp-3);
   background:color-mix(in srgb,var(--text) 88%,transparent);color:var(--bg);font-size:.8125rem;font-weight:500;text-align:center;
   -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .offline svg{width:15px;height:15px;flex:none}
+
+/* ═══ motion: 150–300 ms, ease-out with no overshoot, transform and opacity only ═══ */
+/* moving between Timetable, Calendar and Networking: a crossfade with an 8px slide */
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:vtOut .18s var(--out) both}
+::view-transition-new(root){animation:vtIn .26s var(--out) both}
+@keyframes vtOut{to{opacity:0;transform:translateY(-8px)}}
+@keyframes vtIn{from{opacity:0;transform:translateY(8px)}}
+/* segmented controls: the highlight slides to the chosen one (iOS) */
+.seg,.dayswitch{position:relative;isolation:isolate}
+.segind{position:absolute;z-index:-1;top:4px;bottom:4px;left:0;border-radius:7px;background:var(--paper);box-shadow:0 0 0 .5px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.12);
+  transition:transform .25s var(--out);pointer-events:none}
+[data-mode="dark"] .segind{background:#636366;box-shadow:none}
+:is(.seg,.dayswitch).slid button[aria-pressed="true"]{background:none!important;box-shadow:none!important}
+/* after an action: a short note slides down from the top, its tick fills in, and it goes after 2 s */
+.toast{position:fixed;top:max(12px,env(safe-area-inset-top));left:50%;z-index:90;display:flex;align-items:center;gap:8px;padding:8px 16px 8px 8px;border-radius:999px;
+  background:var(--paper);color:var(--text);font-size:.875rem;font-weight:500;box-shadow:0 8px 30px rgba(0,0,0,.16),0 0 0 .5px rgba(0,0,0,.08);
+  transform:translate(-50%,-150%);opacity:0;transition:transform .28s var(--out),opacity .2s var(--out);pointer-events:none}
+.toast.on{transform:translate(-50%,0);opacity:1}
+.toast svg{width:22px;height:22px;flex:none}
+.toast circle{fill:var(--violet);transform-origin:center;transform:scale(.4);opacity:0;transition:transform .25s var(--out) .06s,opacity .15s .06s}
+.toast path{stroke:#fff;stroke-dasharray:14;stroke-dashoffset:14;transition:stroke-dashoffset .22s var(--out) .22s}
+.toast.on circle{transform:none;opacity:1}
+.toast.on path{stroke-dashoffset:0}
+/* reduced motion: everything above, and every other animation, is instant */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:1ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:1ms!important;transition-delay:0s!important;scroll-behavior:auto!important}
+  ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
+}
+
+/* the page title: large at the top, smaller as you scroll (tied to the scroll position, site.js) */
+.topbar.collapse{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);margin-inline:-20px;padding-inline:20px}
+:root[data-mode="light"] .topbar.collapse{background:color-mix(in srgb,#fff 78%,transparent)}
+.topbar.collapse h1{transform-origin:left center;will-change:transform}
+@media (max-width:860px){ .topbar.collapse{margin-inline:-16px;padding-inline:16px} }

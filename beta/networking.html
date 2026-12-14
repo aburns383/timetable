@@ -354,7 +354,7 @@ function openEditor(){
     const bd = $('nbd').value;
     if (bd && (+bd.slice(0, 4) > new Date().getFullYear() - 8 || +bd.slice(0, 4) < new Date().getFullYear() - 30)){ $('nerr').textContent = 'Check the year of your birthday.'; return; }
     $('nsave').disabled = true; $('nerr').textContent = '';
-    try { await save({ grad:+$('ngrad').value || null, birthday:bd, about:$('nabout').value.trim(), accounts, colour:given() }); showPanel(false); }
+    try { await save({ grad:+$('ngrad').value || null, birthday:bd, about:$('nabout').value.trim(), accounts, colour:given() }); showPanel(false); site.toast('Card saved'); }
     catch (err) { $('nerr').textContent = err.message; $('nsave').disabled = false; }
   };
   paintCol();

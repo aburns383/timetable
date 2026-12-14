@@ -137,7 +137,61 @@
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)))
     addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
   
-  window.site = { offlineStrip, get, set, esc, signedIn, email, name: nameFromEmail(email), nameFromEmail, pfp, avatar, call, courses, courseKey, cycleStart, colourFor, hash, subjectColours, periodsOn };
+
+  /* ═══ motion helpers ═══ */
+  const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* a segmented control's highlight: one element that slides to the chosen button. A control drawn again
+     (the day switch is) starts from where its highlight last was */
+  function placeInd(seg){
+    const on = seg.querySelector(':scope > button[aria-pressed="true"]');
+    let ind = seg.querySelector(':scope > .segind');
+    if (!on || !on.offsetWidth){ if (!seg._ro && 'ResizeObserver' in window){ seg._ro = new ResizeObserver(() => placeInd(seg)); seg._ro.observe(seg); } return; }
+    const fresh = !ind;
+    if (fresh){ ind = document.createElement('span'); ind.className = 'segind'; ind.setAttribute('aria-hidden', 'true'); seg.prepend(ind); }
+    const x = on.offsetLeft, w = on.offsetWidth;
+    if (fresh){
+      ind.style.transition = 'none'; ind.style.width = w + 'px';
+      ind.style.transform = 'translateX(' + (seg.dataset.ix !== undefined ? seg.dataset.ix : x) + 'px)';
+      ind.offsetWidth; ind.style.transition = '';
+    }
+    ind.style.width = w + 'px'; ind.style.transform = 'translateX(' + x + 'px)';
+    seg.dataset.ix = x; seg.classList.add('slid');
+    if (!seg._ro && 'ResizeObserver' in window){ seg._ro = new ResizeObserver(() => placeInd(seg)); seg._ro.observe(seg); }
+  }
+  new MutationObserver(ms => {
+    const segs = new Set();
+    for (const m of ms){
+      const t = m.target.nodeType === 1 ? m.target : null;
+      if (t && t.matches('.seg,.dayswitch')) segs.add(t);
+      else if (t && t.closest && t.closest('.seg,.dayswitch')) segs.add(t.closest('.seg,.dayswitch'));
+      for (const n of m.addedNodes || []) if (n.nodeType === 1 && !n.classList.contains('segind')){
+        if (n.matches('.seg,.dayswitch')) segs.add(n);
+        n.querySelectorAll && n.querySelectorAll('.seg,.dayswitch').forEach(x => segs.add(x));
+      }
+    }
+    segs.forEach(placeInd);
+  }).observe(document.documentElement, { subtree:true, childList:true, attributes:true, attributeFilter:['aria-pressed'] });
+  addEventListener('DOMContentLoaded', () => document.querySelectorAll('.seg,.dayswitch').forEach(placeInd));
+  /* after an action: a short note from the top, gone after 2 s */
+  let toastEl = null, toastTimer = 0;
+  function toast(msg){
+    if (!toastEl){ toastEl = document.createElement('div'); toastEl.className = 'toast'; toastEl.setAttribute('role', 'status'); document.body.append(toastEl); }
+    toastEl.innerHTML = '<svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="11"/><path d="M6.5 11.5l3 3 6-6.5" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span>';
+    toastEl.querySelector('span').textContent = msg;
+    toastEl.classList.remove('on'); toastEl.offsetWidth; toastEl.classList.add('on');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('on'), 2000);
+  }
+  
+  /* the large page title shrinks as you scroll: scale only, each frame from the scroll position */
+  addEventListener('DOMContentLoaded', () => {
+    const bar = document.querySelector('.topbar'), h1 = bar && bar.querySelector('h1');
+    if (!h1) return;
+    bar.classList.add('collapse');
+    let raf = 0;
+    const paint = () => { raf = 0; const k = Math.min(1, Math.max(0, scrollY / 72)); h1.style.transform = k ? 'scale(' + (1 - .28 * k).toFixed(3) + ')' : ''; };
+    addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(paint); }, { passive:true }); paint();
+  });
+  window.site = { toast, reducedMotion, offlineStrip, get, set, esc, signedIn, email, name: nameFromEmail(email), nameFromEmail, pfp, avatar, call, courses, courseKey, cycleStart, colourFor, hash, subjectColours, periodsOn };
 
   /* the header's "you" chip */
   const paintWho = () => { const w = document.getElementById('who');
