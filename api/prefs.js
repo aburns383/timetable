@@ -12,8 +12,11 @@
  * then reject the whole payload, stopping every other setting from syncing.
  *
  * Networking cards (the new site's Networking page, andre/networking.html) ride here too:
- *   GET    /api/prefs?card   → { me, cards: [{ email, name, year, birthday, pfp, about, links, colour, updated_at }, …] }
- *   PUT    /api/prefs?card   body { year, birthday, pfp, about, links, colour }  → { ok, card }
+ *   GET    /api/prefs?card   → { me, grad, cards: [{ email, name, grad, birthday, pfp, about, links, colour, bare, updated_at }, …] }
+ *   PUT    /api/prefs?card   body { grad, birthday, pfp, about, links, colour }  → { ok, card }
+ * grad is the graduating year (2027, shown as G27): it never changes, unlike Year 11.
+ * Everyone who uses the site is listed; someone who hasn't made a card yet comes
+ * as { email, name, grad, bare:true }.
  *   DELETE /api/prefs?card   → { ok }   (your own card)
  * Each card is a row of the prefs table keyed "card:<email>", so no new table is
  * needed; the theme counts in leaderboard.js leave those rows out. Only people
@@ -34,6 +37,8 @@
  *   );
  */
 
+import { displayNames, withName, rosterList } from "./_names.js";
+import { schoolYear } from "./_session.js";
 import { db, whoami } from "./_supabase.js";
 
 const ORIGINS = String(process.env.ALLOWED_ORIGIN || "")
@@ -51,7 +56,6 @@ const SUBJECT_RE = /^[a-z0-9][a-z0-9_-]{0,31}$/i;
 
 /* ── networking cards ── */
 const CARD = "card:";
-const CARD_COLOURS = new Set(["#FF375F", "#FF9F0A", "#FFCC00", "#30C05A", "#30B0C7", "#0A84FF", "#5E5CE6", "#AF52DE", "#A2845E"]);
 const titleCase = s => String(s).split(/[-\s]+/).filter(Boolean).map(p => p.charAt(0).toUpperCase() + p.slice(1).toLowerCase()).join(" ");
 function nameOf(email) {
   const parts = String(email).split("@")[0].split(".");
@@ -59,11 +63,13 @@ function nameOf(email) {
 }
 const httpsUrl = (v, max) => typeof v === "string" && v.length <= max && /^https:\/\/[^\s"'<>]+$/i.test(v.trim()) ? v.trim() : "";
 const text = (v, max) => typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f]+/g, " ").trim().slice(0, max) : "";
+/* the graduating year of someone in Year 7–12 now */
+const gradOf = y => /^(7|8|9|10|11|12)$/.test(String(y ?? "")) ? schoolYear() + 12 - Number(y) : null;
 /* what's kept from what was sent: anything else is dropped, and an empty field is just left out */
 function cleanCard(b, me) {
   const out = { name: nameOf(me.email), email: me.email };
-  const year = String(b.year || me.year || "").trim();
-  if (/^(7|8|9|10|11|12)$/.test(year)) out.year = year;
+  const sy = schoolYear(), g = Number(b.grad) || gradOf(me.year);
+  if (Number.isInteger(g) && g >= sy - 1 && g <= sy + 6) out.grad = g;
   const bd = String(b.birthday || "");
   if (/^\d{4}-\d{2}-\d{2}$/.test(bd)) {
     const d = new Date(bd + "T00:00:00Z"), y = +bd.slice(0, 4), now = new Date().getUTCFullYear();
@@ -74,16 +80,38 @@ function cleanCard(b, me) {
   const links = (Array.isArray(b.links) ? b.links : []).slice(0, 6)
     .map(l => ({ label: text(l && l.label, 40), url: httpsUrl(l && l.url, 300) })).filter(l => l.url);
   if (links.length) out.links = links;
-  if (CARD_COLOURS.has(b.colour)) out.colour = b.colour;
+  if (typeof b.colour === "string" && /^#[0-9a-f]{6}$/i.test(b.colour)) out.colour = b.colour.toUpperCase();   /* one of the swatches, or any hex */
   return out;
 }
 async function cards(req, res, me) {
   if (req.method === "GET") {
-    const { data, error } = await db.from("prefs").select("email, data, updated_at").like("email", CARD + "%").limit(3000);
-    if (error) { console.error("cards GET:", error.message); return res.status(502).json({ error: "Couldn't read the cards." }); }
-    const list = (data || []).map(r => ({ ...(r.data || {}), email: r.email.slice(CARD.length), updated_at: r.updated_at }))
-      .sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")));
-    return res.status(200).json({ me: me.email, year: me.year, cards: list });
+    /* everyone who uses the site has a card: their own if they made one, else a bare one
+       (name, email, year). "Uses the site" = has synced settings (a prefs row) or an onboarding row. */
+    const [cardsQ, prefsQ, onbQ, names, roster] = await Promise.all([
+      db.from("prefs").select("email, data, updated_at").like("email", CARD + "%").limit(5000),
+      db.from("prefs").select("email").not("email", "like", CARD + "%").limit(5000),
+      db.from("onboarding").select("email").limit(5000),
+      displayNames().catch(() => new Map()),
+      rosterList().catch(() => [])
+    ]);
+    if (cardsQ.error) { console.error("cards GET:", cardsQ.error.message); return res.status(502).json({ error: "Couldn't read the cards." }); }
+    const years = new Map((roster || []).map(r => [String(r.email).toLowerCase(), r.year]));
+    const out = new Map();
+    for (const r of cardsQ.data || []) {
+      const email = r.email.slice(CARD.length).toLowerCase();
+      out.set(email, { ...(r.data || {}), email, updated_at: r.updated_at });
+    }
+    for (const r of [...(prefsQ.data || []), ...(onbQ.data || [])]) {
+      const email = String(r.email || "").toLowerCase();
+      if (email.includes("@") && !out.has(email)) out.set(email, { email, bare: true });
+    }
+    if (!out.has(me.email.toLowerCase())) out.set(me.email.toLowerCase(), { email: me.email.toLowerCase(), bare: true });
+    const list = [...out.values()].map(c => {
+      const { year, ...rest } = c, grad = c.grad || gradOf(year) || gradOf(years.get(c.email));
+      return { ...rest, name: withName(names, c.email, nameOf(c.email)), ...(grad ? { grad } : {}) };
+    }).sort((a, b) => String(a.name).localeCompare(String(b.name)));
+    res.setHeader("Cache-Control", "private, no-store");
+    return res.status(200).json({ me: me.email, grad: gradOf(me.year), cards: list });
   }
   if (req.method === "PUT") {
     let body = req.body;

@@ -9,7 +9,9 @@
 <!--
   The Networking module: one coloured block per student who has added a card,
   like the lessons on the timetable, with what others need to get in touch:
-  name, year, age, birthday, email, a few words and links.
+  name, graduating year (G27), age, birthday, email, a few words and links.
+  Everyone who uses the site has one: a bare one (name, email, G year) until
+  they edit it.
   Your name and email come from your school sign-in (the server sets them),
   your picture from Settings (site.pfp). Cards are kept by /api/prefs?card,
   and the Calendar shows the birthdays on them.
@@ -42,6 +44,14 @@
 .links a{display:inline-block;max-width:100%;padding:4px 9px;border-radius:7px;font-size:.75rem;background:color-mix(in srgb,var(--paper) 60%,transparent);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pc .edit{position:absolute;top:10px;right:10px;padding:4px 9px;font-size:.75rem;background:color-mix(in srgb,var(--paper) 60%,transparent);color:var(--ink)}
+.pc.bare .about{display:none}
+.swatch.pick{position:relative;overflow:hidden;cursor:pointer;background:conic-gradient(#ff453a,#ffd60a,#30d158,#64d2ff,#0a84ff,#bf5af2,#ff453a)}
+.swatch.pick[aria-pressed="true"]{background:var(--c)}
+.swatch.pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}
+.hexrow{display:flex;gap:8px;align-items:center;margin-top:8px;max-width:180px}
+.hexrow .fin{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;text-transform:uppercase}
+.hexrow .fin[aria-invalid="true"]{border-color:var(--red)}
+.hexrow .prev{flex:none;width:34px;height:34px;border-radius:8px;box-shadow:inset 0 0 0 1px var(--sep)}
 .addcard{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:170px;border:2px dashed color-mix(in srgb,var(--violet) 40%,transparent);
   border-radius:10px;background:var(--violet-soft);color:var(--violet-ink);font-weight:600;font-size:.9375rem}
 .addcard svg{width:26px;height:26px}
@@ -89,9 +99,14 @@ const { esc, call, signedIn, avatar, pfp } = site;
 const $ = id => document.getElementById(id);
 const COLOURS = ['#FF375F','#FF9F0A','#FFCC00','#30C05A','#30B0C7','#0A84FF','#5E5CE6','#AF52DE','#A2845E'];
 const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-const colourOf = c => COLOURS.includes(c.colour) ? c.colour : COLOURS[site.hash(c.email || c.name || '') % COLOURS.length];
-let cards = [], meEmail = site.email, myYear = '', loadErr = '', loaded = false;
+const HEX = /^#[0-9a-f]{6}$/i;
+const colourOf = c => HEX.test(c.colour || '') ? c.colour : COLOURS[site.hash(c.email || c.name || '') % COLOURS.length];
+let cards = [], meEmail = site.email, myGrad = null, loadErr = '', loaded = false;
 const mine = () => cards.find(c => c.email === meEmail);
+const made = c => c && !c.bare;
+const G = g => g ? 'G' + String(g).slice(2) : '';
+/* G27 is in Year 12 in 2027's school year, Year 11 the year before, … */
+const yearIn = g => { const y = 12 - (g - new Date().getFullYear()); return y >= 7 && y <= 12 ? 'Year ' + y : ''; };
 
 function age(bd){
   const [y, m, d] = bd.split('-').map(Number), now = new Date();
@@ -103,14 +118,14 @@ const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } ca
 function cardHtml(c){
   const isMe = c.email === meEmail, pic = isMe ? pfp() || c.pfp : c.pfp;
   const facts = [
-    c.year ? ['Year', esc(c.year)] : null,
+    c.grad ? ['Graduates', esc(G(c.grad))] : null,
     c.birthday ? ['Age', esc(age(c.birthday))] : null,
     c.birthday ? ['Birthday', esc(bdText(c.birthday))] : null,
     ['Email', `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>`, true]
   ].filter(Boolean);
-  return `<article class="pc ${isMe ? 'mine' : ''}" style="--c:${colourOf(c)}">` +
+ return `<article class="pc ${isMe ? 'mine' : ''} ${c.bare ? 'bare' : ''}" style="--c:${colourOf(c)}">` +
     (isMe ? `<button class="btn edit" type="button" data-edit>Edit</button>` : '') +
-    `<div class="pchd">${avatar(pic, c.name)}<div class="pcname"><b>${esc(c.name)}</b><span>${c.year ? 'Year ' + esc(c.year) : 'Student'}${isMe ? ' · You' : ''}</span></div></div>` +
+    `<div class="pchd">${avatar(pic, c.name)}<div class="pcname"><b>${esc(c.name)}</b><span>${c.grad ? esc(G(c.grad)) : 'Student'}${isMe ? ' · You' : ''}</span></div></div>` +
     (c.about ? `<p class="about">${esc(c.about)}</p>` : '') +
     `<div class="facts">${facts.map(([l, v, w]) => `<div class="fact ${w ? 'wide' : ''}"><div class="lbl">${l}</div><div class="val">${v}</div></div>`).join('')}</div>` +
     (c.links && c.links.length ? `<div class="links">${c.links.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer nofollow" title="${esc(l.url)}">${esc(l.label || host(l.url))}</a>`).join('')}</div>` : '') +
@@ -124,13 +139,12 @@ function render(){
   }
   if (!loaded){ box.innerHTML = `<div class="empty">${esc(loadErr || 'Loading…')}</div>`; return; }
   const q = $('q').value.trim().toLowerCase(), m = mine();
-  $('mybtn').textContent = m ? 'Edit your card' : '+ Add your card';
+  $('mybtn').textContent = 'Edit your card';
   $('count').textContent = cards.length ? '· ' + cards.length + (cards.length === 1 ? ' student' : ' students') : '';
-  const list = cards.filter(c => !q || [c.name, c.email, c.year && 'year ' + c.year, c.about, ...(c.links || []).map(l => l.label + ' ' + l.url)].join(' ').toLowerCase().includes(q));
+  const list = cards.filter(c => !q || [c.name, c.email, G(c.grad), c.about, ...(c.links || []).map(l => l.label + ' ' + l.url)].join(' ').toLowerCase().includes(q));
   /* yours first, then everyone by name */
   list.sort((a, b) => (b.email === meEmail) - (a.email === meEmail) || String(a.name).localeCompare(String(b.name)));
-  box.innerHTML = (m || q ? '' : `<button class="addcard" type="button" data-edit><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add your card<small>So others can get in touch</small></button>`) +
-    list.map(cardHtml).join('') + (!list.length && q ? `<div class="empty">No one matches “${esc(q)}”.</div>` : '');
+  box.innerHTML = list.map(cardHtml).join('') + (!list.length && q ? `<div class="empty">No one matches “${esc(q)}”.</div>` : '');
   box.querySelectorAll('[data-edit]').forEach(b => b.onclick = openEditor);
 }
 $('q').addEventListener('input', render);
@@ -140,17 +154,17 @@ async function load(){
   if (!signedIn){ render(); return; }
   try {
     const d = await call('/api/prefs', { query:{ card:'' } });
-    cards = (d.cards || []).filter(c => c && c.email); meEmail = d.me || meEmail; myYear = d.year || ''; loaded = true;
+    cards = (d.cards || []).filter(c => c && c.email); meEmail = (d.me || meEmail).toLowerCase(); myGrad = d.grad || null; loaded = true;
     /* your picture follows Settings */
     const m = mine();
-    if (m && (m.pfp || '') !== pfp()) save({ ...m, pfp:pfp() }).catch(() => {});
+    if (made(m) && (m.pfp || '') !== pfp()) save({ ...m, pfp:pfp() }).catch(() => {});
   } catch (err) { loadErr = 'The cards couldn’t load: ' + err.message; }
   render();
 }
 async function save(card){
   const d = await call('/api/prefs', { query:{ card:'' }, method:'PUT',
-    body:{ year:card.year, birthday:card.birthday, pfp:pfp(), about:card.about, links:card.links, colour:card.colour } });
-  cards = cards.filter(c => c.email !== meEmail).concat({ ...d.card, email:meEmail });
+    body:{ grad:card.grad, birthday:card.birthday, pfp:pfp(), about:card.about, links:card.links, colour:card.colour } });
+  cards = cards.filter(c => c.email !== meEmail).concat({ ...d.card, email:meEmail, name:(mine() || {}).name || d.card.name });
   try { site.set('site.bdays', null); } catch {}
   render();
 }
@@ -161,25 +175,27 @@ $('pclose').onclick = () => showPanel(false);
 $('scrim').onclick = () => showPanel(false);
 addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('popen')) showPanel(false); });
 function openEditor(){
-  const old = mine(), c = old || { year:myYear, links:[] };
+  const m = mine(), old = made(m) ? m : null, c = old || { grad:(m && m.grad) || myGrad, links:[] };
   let colour = old ? colourOf(old) : COLOURS[site.hash(meEmail) % COLOURS.length];
   let links = (c.links || []).map(l => ({ ...l }));
-  $('ptitle').textContent = old ? 'Edit your card' : 'Add your card';
+  $('ptitle').textContent = 'Edit your card';
   $('pbody').innerHTML = `
     <div class="mehd">${avatar(pfp(), site.name)}<div><b>${esc(site.name)}</b><i>${esc(meEmail)}</i></div></div>
     <p class="note">Your name, email and picture come from Settings. <button class="lnk" type="button" data-settings2>Change your picture</button></p>
-    <div class="fld two"><label for="nyear">Year</label><label for="nbd">Birthday</label>
-      <select class="fin" id="nyear"><option value="">—</option>${[7,8,9,10,11,12].map(y => `<option value="${y}">Year ${y}</option>`).join('')}</select>
+    <div class="fld two"><label for="ngrad">Graduating</label><label for="nbd">Birthday</label>
+      <select class="fin" id="ngrad"><option value="">—</option>${[-1,0,1,2,3,4,5,6].map(k => new Date().getFullYear() + k).map(g => `<option value="${g}">${G(g)}${yearIn(g) ? ' · ' + yearIn(g) : ''}</option>`).join('')}</select>
       <input class="fin" id="nbd" type="date"></div>
     <p class="note">Your age shows from your birthday, and your birthday shows on everyone’s Calendar.</p>
     <div class="fld"><label for="nabout">About you</label><textarea class="fin" id="nabout" maxlength="280" placeholder="Subjects, clubs, what you’re into, the best way to reach you…"></textarea></div>
     <div class="fld"><span class="lbl2">Links</span><div id="nlinks" class="fld"></div>
       <button class="btn" type="button" id="naddlink">+ Add a link</button></div>
-    <div class="fld"><span class="lbl2">Colour</span><div class="swatches" id="ncol">${COLOURS.map(x => `<button class="swatch" type="button" data-c="${x}" style="--c:${x}" aria-label="Colour ${x}"></button>`).join('')}</div></div>
+    <div class="fld"><span class="lbl2">Colour</span><div class="swatches" id="ncol">${COLOURS.map(x => `<button class="swatch" type="button" data-c="${x}" style="--c:${x}" aria-label="Colour ${x}"></button>`).join('')}` +
+      `<label class="swatch pick" title="Any colour"><input type="color" id="npick" aria-label="Pick any colour"></label></div>
+      <div class="hexrow"><input class="fin" id="nhex" maxlength="7" spellcheck="false" autocomplete="off" placeholder="#6B4FD0" aria-label="Hex colour"><span class="prev" id="nprev"></span></div></div>
     <p class="err" id="nerr" role="alert"></p>
-    <div class="btnrow">${old ? '<button class="btn danger" type="button" id="ndel">Delete card</button>' : ''}<span class="grow"></span>
+    <div class="btnrow">${old ? '<button class="btn danger" type="button" id="ndel">Clear card</button>' : ''}<span class="grow"></span>
       <button class="btn" type="button" id="ncancel">Cancel</button><button class="btn primary" type="button" id="nsave">Save</button></div>`;
-  $('nyear').value = c.year || '';
+  $('ngrad').value = c.grad || '';
   $('nbd').value = c.birthday || '';
   $('nbd').max = (new Date().getFullYear() - 8) + '-12-31';
   $('nabout').value = c.about || '';
@@ -192,14 +208,25 @@ function openEditor(){
   $('nlinks').addEventListener('input', e => { const t = e.target; if (t.dataset.i) links[+t.dataset.i][t.dataset.k] = t.value; });
   $('nlinks').addEventListener('click', e => { const x = e.target.closest('[data-x]'); if (x){ links.splice(+x.dataset.x, 1); paintLinks(); } });
   $('naddlink').onclick = () => { links.push({ label:'', url:'' }); paintLinks(); $('nlinks').querySelector('.lrow:last-child input').focus(); };
-  const paintCol = () => $('ncol').querySelectorAll('.swatch').forEach(s => s.setAttribute('aria-pressed', String(s.dataset.c === colour)));
-  $('ncol').onclick = e => { const s = e.target.closest('.swatch'); if (s){ colour = s.dataset.c; paintCol(); } };
+  const paintCol = (fromHex) => {
+    const custom = !COLOURS.includes(colour);
+    $('ncol').querySelectorAll('.swatch[data-c]').forEach(s => s.setAttribute('aria-pressed', String(s.dataset.c === colour)));
+    const pk = $('ncol').querySelector('.pick'); pk.setAttribute('aria-pressed', String(custom)); pk.style.setProperty('--c', colour);
+    $('npick').value = colour.toLowerCase(); $('nprev').style.background = colour;
+    if (!fromHex) $('nhex').value = colour.toUpperCase();
+  };
+  $('ncol').onclick = e => { const s = e.target.closest('.swatch[data-c]'); if (s){ colour = s.dataset.c; paintCol(); } };
+  $('npick').oninput = () => { colour = $('npick').value.toUpperCase(); paintCol(); };
+  $('nhex').oninput = () => { let v = $('nhex').value.trim(); if (v && v[0] !== '#') v = '#' + v;
+    if (/^#[0-9a-f]{3}$/i.test(v)) v = '#' + [...v.slice(1)].map(x => x + x).join('');
+    const ok = HEX.test(v); $('nhex').setAttribute('aria-invalid', String(!ok && !!$('nhex').value)); if (ok){ colour = v.toUpperCase(); paintCol(true); } };
   $('pbody').querySelector('[data-settings2]').onclick = () => { showPanel(false); site.openSettings(); };
   $('ncancel').onclick = () => showPanel(false);
   if (old) $('ndel').onclick = async () => {
     const b = $('ndel');
-    if (!b.dataset.armed){ b.dataset.armed = '1'; b.textContent = 'Tap again to delete'; setTimeout(() => { delete b.dataset.armed; b.textContent = 'Delete card'; }, 3000); return; }
-    try { await call('/api/prefs', { query:{ card:'' }, method:'DELETE' }); cards = cards.filter(x => x.email !== meEmail); showPanel(false); render(); }
+    if (!b.dataset.armed){ b.dataset.armed = '1'; b.textContent = 'Tap again to delete'; setTimeout(() => { delete b.dataset.armed; b.textContent = 'Clear card'; }, 3000); return; }
+    try { await call('/api/prefs', { query:{ card:'' }, method:'DELETE' });
+          cards = cards.map(x => x.email === meEmail ? { email:x.email, name:x.name, grad:myGrad || x.grad, bare:true } : x); showPanel(false); render(); }
     catch (err) { $('nerr').textContent = err.message; }
   };
   $('nsave').onclick = async () => {
@@ -209,15 +236,15 @@ function openEditor(){
     const bd = $('nbd').value;
     if (bd && (+bd.slice(0, 4) > new Date().getFullYear() - 8 || +bd.slice(0, 4) < new Date().getFullYear() - 30)){ $('nerr').textContent = 'Check the year of your birthday.'; return; }
     $('nsave').disabled = true; $('nerr').textContent = '';
-    try { await save({ year:$('nyear').value, birthday:bd, about:$('nabout').value.trim(), links:clean, colour }); showPanel(false); }
+    try { await save({ grad:+$('ngrad').value || null, birthday:bd, about:$('nabout').value.trim(), links:clean, colour }); showPanel(false); }
     catch (err) { $('nerr').textContent = err.message; $('nsave').disabled = false; }
   };
   paintLinks(); paintCol();
   showPanel(true);
-  setTimeout(() => $('nyear').focus({ preventScroll:true }), 60);
+  setTimeout(() => $('ngrad').focus({ preventScroll:true }), 60);
 }
 
-site.onchange = () => { render(); const m = mine(); if (m && (m.pfp || '') !== pfp()) save({ ...m }).catch(() => {}); };
+site.onchange = () => { render(); const m = mine(); if (made(m) && (m.pfp || '') !== pfp()) save({ ...m }).catch(() => {}); };
 render();
 load();
 })();
