@@ -446,6 +446,8 @@ html[data-motion="reduced"] .saulnote{animation:none}
 @keyframes mscnote{from{opacity:0;transform:translateY(10px)}}
 html[data-motion="reduced"] .mscnote{animation:none}
 .staffnote .mscnoteb p+p{margin-top:8px}
+.sharenote .mscnotea{margin:6px 0 0}
+.mscnotef{display:flex;flex-wrap:wrap;gap:8px}
 
 /* who sees what (theme.js markWho, the owner, 25 November 2026). Years 7 to 9: no links to the game pages they don't
    see (games.js hides the games themselves; the pages send them back to Games). Staff: no student forum (the server

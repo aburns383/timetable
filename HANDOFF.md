@@ -7735,4 +7735,12 @@ The owner: "transfer some of the features from the beta page to the main setting
 - Signing out away from the timetable now reloads the page, and clears the picture, sharing and free periods kept on the device.
 - **Checked** with a stand-in server: every button on the timetable, Home and Networking; signed out; staff; a refused link; the device changing to dark; all 48 looks light and the current ones dark; phones. Not checked: a real sign-in, a real Compass link, Safari.
 
-- Next free stamp: fetch first, then take the one after `ASSET_V` in origin's theme.js (`20261215p` is used, by 8.285); the cache is v197, next v198.
+## 8.286 "Please share your timetable" is a note, not the greeting (version `20261215q`, `CACHE_VERSION` v198)
+
+The owner: "make the please share your timetables a notice from msc unofficial that can be dismissed and turn the greetings back to normal, I think this is too invasive at the moment. Also add a little note that you go settings -> share with others to enable it."
+
+- Home's greeting is the usual one again (`setHello` in home.html; `PLEA` is gone).
+- `shareNote` in theme.js: the same corner card as a moderator's reply ("A message from MSC Unofficial"), on Home only, four seconds in. Open Settings or Dismiss, and either one puts it away for good (`tt.sharenote`, kept with the account). Turning sharing on takes it down too.
+- Who sees it (the owner: "only show it to people who havent already shared their timetables but have done the induction"): signed in, known not to share (`msc.sharing` is false, not just unknown), and through the timetable's first-run tour (`Tour.seen('home')`, its last step; Skip counts). Not staff. Saying "not now" to the sharing question earlier doesn't hide it, so the note says it's only if you're happy to. It waits for the tour, an open box or another note, and doesn't take the keyboard. No requests of its own.
+
+- Next free stamp: fetch first, then take the one after `ASSET_V` in origin's theme.js (`20261215q` is used, by 8.286); the cache is v198, next v199.

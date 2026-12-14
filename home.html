@@ -7,18 +7,18 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Caveat:wght@500;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;700&family=Patrick+Hand&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261215p">
-<script src="theme.js?v=20261215p"></script>
-<script src="icons.js?v=20261215p"></script>
+<link rel="stylesheet" href="theme.css?v=20261215q">
+<script src="theme.js?v=20261215q"></script>
+<script src="icons.js?v=20261215q"></script>
 <script src="study.js"></script>
 <script src="tour.js"></script>
 <script src="suggest.js"></script>
 <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/images/favicon-192.png">
 <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
-<link rel="stylesheet" href="site.css?v=20261215p">
-<link rel="stylesheet" href="settings.css?v=20261215p">
-<link rel="stylesheet" href="poll.css?v=20261215p">
+<link rel="stylesheet" href="site.css?v=20261215q">
+<link rel="stylesheet" href="settings.css?v=20261215q">
+<link rel="stylesheet" href="poll.css?v=20261215q">
 </head>
 <body>
 <div class="wrap hub">
@@ -295,9 +295,7 @@ function card(lbl, l, extra){
       (extra ? '<span class="mwhen">' + esc(extra) + '</span>' : '') + '</div></div>';
 }
 /* the greeting and the date, each with a shorter version for when the full one won't fit (fitHello) */
-/* for now the greeting is a request to everyone (the owner, 14 December 2026); the usual greeting is kept below */
-const PLEA = 'PLEASE SHARE YOUR TIMETABLES 🙏', PLEA_SHORT = 'SHARE YOUR TIMETABLES 🙏';
-function setHello(full, short){ const h = $('hello'); full = PLEA; short = PLEA_SHORT; h.dataset.full = full; h.dataset.short = short || full; h.textContent = full; }
+function setHello(full, short){ const h = $('hello'); h.dataset.full = full; h.dataset.short = short || full; h.textContent = full; }
 function setSub(full, short){ const h = $('hubsub'); h.dataset.full = full; h.dataset.short = short || full; h.textContent = full; }
 const DAY3 = d => DAYS[d.getDay()].slice(0, 3);
 const MON3 = d => MONTHS[d.getMonth()].slice(0, 3);
@@ -910,9 +908,9 @@ if (!signedIn){
 }
 loadForum();
 </script>
-<script src="settings.js?v=20261215p"></script>
-<script src="poll.js?v=20261215p"></script>
-<script src="extra.js?v=20261215p"></script>
+<script src="settings.js?v=20261215q"></script>
+<script src="poll.js?v=20261215q"></script>
+<script src="extra.js?v=20261215q"></script>
 <script>
 /* ── Today: the daily games, and where you are with them ─────────────
    From what the games remember (games.js markDay, synced with your account),

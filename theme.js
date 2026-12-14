@@ -30,7 +30,7 @@ const set = (k, v) => {
 
 /* the version on the shared files this script loads itself (each theme's
    stylesheet in /skins, fx.js and its scenes); the pages carry the same one */
-const ASSET_V = '20261215p';
+const ASSET_V = '20261215q';
 
 /* Every theme, in the picker's order; `custom` last so it lands bottom-right.
    css:  its stylesheet, /skins/<css>.css (Plain, Classic and Glass are in theme.css)
@@ -1017,6 +1017,7 @@ function tookShare(d){
   if (!hasCreds() || !('sharing' in d)) return;
   set('msc.sharing', d.sharing === true || d.sharing === false ? d.sharing : null);
   if (d.sharing !== true) forgetKeys('msc.free');    // other people's free periods: only while you share
+  else { const n = document.querySelector('.sharenote'); if (n) n.remove(); }
 }
 /* How each of these is done. The timetable page keeps its own copy of all of it, so it passes its own ways (index.html
    renderYou); every other page uses these. Each answers with what went wrong, or nothing. */
@@ -1727,6 +1728,29 @@ function staffNote(w){
     try { b.focus({ preventScroll:true }); } catch {}
   }, 1500);
 }
+
+/* students who've been through the timetable's first-run tour (tour.js: its last step is 'home', and Skip counts) and are known
+   not to share, on Home, until it's closed or they do: a request to share your timetable, as a small note in the corner (the
+   owner, 14 December 2026; it was Home's greeting for an evening, which was too much). Closing it is remembered with the
+   account (tt.sharenote). It waits for the tour, an open box or another note, and never takes the keyboard. */
+if (PG === 'home' && !PREVIEW) (function shareNote(){
+  const done = () => !hasCreds() || get('tt.sharenote', false) || get('msc.sharing', null) !== false || !(window.Tour && window.Tour.seen('home'));
+  let tries = 0;
+  const show = () => {
+    const w = who(); if (done() || (w && w.staff)) return;
+    if (!w || document.querySelector('.mscnote,.tourveil,dialog[open]')){ if (++tries < 60) setTimeout(show, 2000); return; }
+    const n = document.createElement('div');
+    n.className = 'mscnote sharenote'; n.setAttribute('role', 'status'); n.setAttribute('aria-labelledby', 'sharenoteh');
+    n.innerHTML = '<p class="mscnoteh" id="sharenoteh">A message from MSC Unofficial</p>' +
+      '<div class="mscnoteb"><p>Please share your timetable, if you\u2019re happy to. Once you do, you can see the timetables of everyone else who shares theirs.</p>' +
+      '<p class="mscnotea">To turn it on, go to Settings \u2192 Share with others. You can turn it off again there.</p></div>' +
+      '<div class="mscnotef"><button type="button" class="btn primary">Open Settings</button><button type="button" class="btn">Dismiss</button></div>';
+    document.body.appendChild(n); solidBg(n);
+    const [go, no] = n.querySelectorAll('button'), close = () => { n.remove(); set('tt.sharenote', true); };
+    no.onclick = close; go.onclick = () => { close(); if (window.openSettings) window.openSettings(); else location.href = './'; };
+  };
+  setTimeout(show, 4000);
+})();
 
 /* A list or menu floating over the page (suggestions, pickers): when the theme's panel colour is see-through (the glass
    and translucent themes), it gets a solid backing of that same colour laid over white (light text: near-black), so
