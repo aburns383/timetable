@@ -174,22 +174,22 @@ html[data-fx="on"][data-skin="skeuo"] .btn.primary{animation:skbreathe 1.5s ease
 @supports not selector(::-webkit-scrollbar){ html[data-skin="skeuo"]{scrollbar-color:#4a8be8 #cfd2d6} }
 
 /* ── Home: icons on the desk ── */
-[data-skin="skeuo"] .qtile{background:none;border:0;box-shadow:none;align-items:center;justify-content:center;gap:8px;text-align:center;padding:8px 2px}
+[data-skin="skeuo"] .qtile{background:none;border:0;box-shadow:none;padding:6px 10px}
 :root[data-skin="skeuo"] .qtile:hover{background:none;box-shadow:none;transform:none}
-[data-skin="skeuo"] .qtile .ico{--ib:var(--tc,var(--accent));display:flex;align-items:center;justify-content:center;width:3.75rem;height:3.75rem;border-radius:23%;color:#fff!important;text-shadow:none;
+[data-skin="skeuo"] .qtile .ico{--ib:var(--tc,var(--accent));display:flex;align-items:center;justify-content:center;width:3.1rem;height:3.1rem;border-radius:23%;color:#fff!important;text-shadow:none;
   background:radial-gradient(130% 90% at 50% -12%,rgba(255,255,255,.72) 0 49%,rgba(255,255,255,0) 50%),
              linear-gradient(180deg,color-mix(in srgb,var(--ib) 64%,#fff),var(--ib) 52%,color-mix(in srgb,var(--ib) 74%,#000));
   box-shadow:0 1px 1px rgba(0,0,0,.5),0 5px 7px rgba(0,0,0,.4),0 14px 16px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(0,0,0,.25);
   transition:transform .2s cubic-bezier(.3,1.7,.5,1),filter .1s,box-shadow .2s}
 html[data-skin="skeuo"][data-tileicons="accent"] .qtile .ico{--ib:var(--accent)}
-[data-skin="skeuo"] .qtile .ico .ph{width:2.05rem;height:2.05rem;filter:drop-shadow(0 -1px 0 rgba(0,0,0,.3))}
-[data-skin="skeuo"] .qtile .ico .ie{font-size:2rem}
+[data-skin="skeuo"] .qtile .ico .ph{width:1.7rem;height:1.7rem;filter:drop-shadow(0 -1px 0 rgba(0,0,0,.3))}
+[data-skin="skeuo"] .qtile .ico .ie{font-size:1.7rem}
 [data-skin="skeuo"] .qtile:hover .ico{transform:translateY(-4px);box-shadow:0 1px 1px rgba(0,0,0,.4),0 9px 10px rgba(0,0,0,.34),0 22px 22px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(0,0,0,.25)}
 [data-skin="skeuo"] .qtile:active .ico{transform:translateY(1px) scale(.95);filter:brightness(.72);transition-duration:.05s}
-[data-skin="skeuo"] .qtile .tname{color:var(--sk-on);text-shadow:var(--sk-onsh);font-weight:700;font-size:.8125rem;white-space:normal;line-height:1.15}
-@media (max-width:560px){ [data-skin="skeuo"] .qtile .ico{width:3.1rem;height:3.1rem} [data-skin="skeuo"] .qtile .ico .ph{width:1.7rem;height:1.7rem} [data-skin="skeuo"] .qtile .tname{font-size:.71875rem} }
-@container hubnav (max-width:19em){ [data-skin="skeuo"] .qtile{flex-direction:row;justify-content:flex-start;text-align:left} [data-skin="skeuo"] .qtile .ico{width:2.4rem;height:2.4rem} [data-skin="skeuo"] .qtile .ico .ph{width:1.3rem;height:1.3rem} }
-[data-skin="skeuo"] .tilepill{top:2px;right:calc(50% - 2.6rem)}
+[data-skin="skeuo"] .qtile .tname{color:var(--sk-on);text-shadow:var(--sk-onsh);font-weight:700;font-size:.9375rem;white-space:normal;line-height:1.15}
+@media (max-width:560px){ [data-skin="skeuo"] .qtile{padding:4px 2px} [data-skin="skeuo"] .qtile .ico{width:2.5rem;height:2.5rem} [data-skin="skeuo"] .qtile .ico .ph{width:1.4rem;height:1.4rem} [data-skin="skeuo"] .qtile .tname{font-size:.71875rem} }
+@container hubnav (max-width:17em){ [data-skin="skeuo"] .qtile{flex-direction:row;justify-content:flex-start;text-align:left} [data-skin="skeuo"] .qtile .ico{width:2.4rem;height:2.4rem} [data-skin="skeuo"] .qtile .ico .ph{width:1.3rem;height:1.3rem} }
+[data-skin="skeuo"] .tilepill{top:0;right:auto;left:calc(10px + 2.2rem)} @media (max-width:560px){ [data-skin="skeuo"] .tilepill{left:auto;right:calc(50% - 2.1rem)} }
 /* today's games: two cards */
 [data-skin="skeuo"] .tday{background:var(--tx-paper),var(--panel);border-radius:8px;transition:transform .16s cubic-bezier(.3,1.5,.5,1),box-shadow .16s}
 :root[data-skin="skeuo"] .tday:hover{background:var(--tx-paper),var(--panel);transform:translateY(-3px) rotate(-.4deg)}

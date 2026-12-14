@@ -186,7 +186,7 @@ if (navigator.getBattery) navigator.getBattery().then(b => {
 
 /* ═══════════════ transitions ═══════════════ */
 const NAMES = { home:'Home', timetable:'Timetable', calendar:'Calendar', free:'Free periods', revision:'Revision', resources:'Resources',
-                games:'Games', finder:'Finder', mahjong:'Mahjong', notes:'Notes', hkmahjong:'Mahjong' };
+                games:'Games', finder:'Networking', mahjong:'Mahjong', notes:'Notes', hkmahjong:'Mahjong' };
 FX.NAMES = NAMES;
 const pageOf = url => { try { let f = new URL(url, location.href).pathname.split('/').pop().replace(/\.html$/, ''); if (!f || f === 'index') f = 'timetable'; if (f === 'poll') f = 'home'; return f; } catch { return ''; } };
 const layer = (cls, html) => { const d = document.createElement('div'); d.className = 'fx-layer ' + (cls || ''); d.setAttribute('aria-hidden', 'true'); if (html) d.innerHTML = html; root.appendChild(d); return d; };

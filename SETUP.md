@@ -3152,6 +3152,36 @@ else changes. Until it's run, there's no edit button.
 alter table forum_post add column if not exists edited_at timestamptz;
 ```
 
+## Networking cards (`api/prefs.js`, `?card`)
+
+The cards people make on the Networking page (finder.html, once the Student finder) and the beta's Networking page. They used to be extra rows of `prefs`, keyed
+`card:<email>`, which looked like users; this gives them a table of their own. Until step 1 is run the site keeps them
+where they were, so nothing breaks in between. **Deploy the code first, then run these.**
+
+Step 1 makes the table and copies the cards into it. It deletes nothing, and is safe to run again.
+
+```sql
+create table if not exists networking_card (
+  email      text primary key,
+  data       jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+alter table networking_card enable row level security;   -- no policies: only the server (service role) reads or writes
+insert into networking_card (email, data, updated_at)
+  select substr(email, 6), data, coalesce(updated_at, now()) from prefs where email like 'card:%'
+  on conflict (email) do update set data = excluded.data, updated_at = excluded.updated_at
+    where excluded.updated_at > networking_card.updated_at;
+select (select count(*) from prefs where email like 'card:%') as old_rows, (select count(*) from networking_card) as cards;
+```
+
+`cards` should be at least `old_rows`, and Networking should still show them. Then step 2 takes the old rows out of
+`prefs`. It only touches rows that start with `card:` and have already been copied; nobody's settings are changed.
+
+```sql
+delete from prefs p where p.email like 'card:%'
+  and exists (select 1 from networking_card n where n.email = substr(p.email, 6) and n.updated_at >= p.updated_at);
+```
+
 ## Security checklist
 
 What the code does is in HANDOFF.md ("Security and privacy pass"). These are the things only the owner can do.

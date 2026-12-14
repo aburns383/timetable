@@ -7623,4 +7623,24 @@ Each theme used to keep its tag until its own preview was opened.
 - `newsRead()` goes by the latest date in NEWS, not the first entry's: `themes7` is dated 2026-11-29 above an entry of 2026-12-12, so
   the What's new dot could not clear. The entry itself is the owner's and is as they wrote it.
 
-- Next free stamp: `20261215e` / v190.
+### 8.277 Networking on the main site, its own table, and Home three by three (14 December 2026, stamp `20261215f`, v190)
+
+The owner: take the Beta tile off Home; bring the Student finder back with the beta's Networking page built into it, renamed Networking;
+keep its cards in a table of their own; and three rows of three on Home, "but make the cards shorter so its roughly the same height as
+before".
+- **Networking** is still `finder.html` with `data-pg="finder"` (every theme, link and old bookmark depends on that name). Nothing typed:
+  the cards people have filled in (yours first, year buttons, a sort). Typing searches students as before, and cards by their words. Only
+  filled-in cards are listed. One call, kept ten minutes in `sessionStorage` `msc.cards`; a picture that won't load becomes the letter.
+- **The cards' own table:** `networking_card` (SETUP.md, "Networking cards"). They used to be `card:<email>` rows in `prefs`, which read
+  as made-up users. `api/prefs.js` uses the old rows until the table exists, and removing a card removes both copies. The SQL is the
+  owner's to run, after this is live: step 1 copies, step 2 clears the old rows that were copied. The beta page uses the same API.
+- **Home:** nine tiles, three by three, `--qtile-h` (site.css): three rows as tall as two used to be, the icon beside the name, and over
+  it on a phone. With very large text, two columns. Bauhaus' shapes and Deconstructivism's letterings are dealt out so that no column is
+  all one. De Stijl, Editorial, Swiss, Terminal, XP, Cyberpunk, Vectorheart and Acid keep layouts of their own; Cyberpunk's table has two
+  columns (the owner's picture). The beta is linked from the foot of Home and, in Studio and Apple, under the timetable page's tiles.
+- **The name as art:** Cyberpunk's curve is NET over WORKING (`tools/grunge/arc.mjs`, then `props2.py arc`) and its plate `w-finder.svg`
+  (`words.mjs`, `words.py`); Vectorheart and Acid break it NET / WORKING (a `<wbr>` in the page's h1).
+- `themes7`'s date in NEWS is the owner's change (13 December).
+- Not tested: a real phone, Safari, Firefox, the real database.
+
+- Next free stamp: `20261215g` / v191.

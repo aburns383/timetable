@@ -7,7 +7,7 @@
    the top right with the rest; your class is the heavy red one on top. A bar is one shape, its turn included (::after, cut to
    it), so the whole length lights up and can be pressed. --p: a bar and the gap under it. --b: where the first link's bar
    turns (its lower edge); each one below turns .4142 of a pitch later, which keeps the gaps even round the bend. */
-H{--p:clamp(46px,calc(var(--vp-vh) * .0625),74px);--q:calc(var(--p) * .13);--t:calc(var(--p) - var(--q));--b:clamp(228px,calc(var(--vp-vw) * .47),1600px);--run:calc(var(--vp-vw) + 400px);--vh-ux:.7071;--vh-uy:-.7071}
+H{--p:clamp(44px,calc(var(--vp-vh) * .0565),74px);--q:calc(var(--p) * .13);--t:calc(var(--p) - var(--q));--b:clamp(228px,calc(var(--vp-vw) * .47),1600px);--run:calc(var(--vp-vw) + 400px);--vh-ux:.7071;--vh-uy:-.7071}
 H body::before,H body::after{display:none!important}
 H .wrap.hub{overflow:clip;max-width:none;display:grid;grid-template-columns:minmax(0,1fr);min-height:var(--vp-vh);align-content:start;padding:0 max(var(--vp-g),env(safe-area-inset-right,0px)) 60px max(var(--vp-g),env(safe-area-inset-left,0px))}
 H .hubrest{display:contents}
@@ -32,6 +32,7 @@ H .qtile:nth-child(5 of :not([hidden])){--i:4;--bar:var(--vh-grey);--on:var(--te
 H .qtile:nth-child(6 of :not([hidden])){--i:5;--bar:var(--vh-ink);--on:var(--vh-on-ink)}
 H .qtile:nth-child(7 of :not([hidden])){--i:6;--bar:var(--vh-red);--on:var(--vh-on-red)}
 H .qtile:nth-child(8 of :not([hidden])){--i:7;--bar:var(--vh-paper);--on:var(--text)}
+H .qtile:nth-child(9 of :not([hidden])){--i:8;--bar:var(--vh-ink);--on:var(--vh-on-ink)}
 H .qtile{flex-direction:row;gap:clamp(12px,calc(var(--p) * .26),20px);justify-content:flex-start;text-align:left}
 H .qtile::before{content:none!important}
 H .qtile .ico{color:inherit!important;font-size:1rem}
@@ -56,8 +57,8 @@ H .hubnow::before{content:"";position:absolute;width:calc(var(--h) * 1.5);height
 H .qtiles::before,H .qtiles::after{content:"";position:absolute;left:calc(var(--vp-g) * -1);width:calc(var(--xo) + var(--run));height:var(--run);background:var(--vh-ink);pointer-events:none;
   clip-path:polygon(0 100%,var(--xo) 100%,100% 0,calc(100% - var(--h) * 1.4142) 0,calc(var(--xo) - var(--h) * .4142) calc(100% - var(--h)),0 calc(100% - var(--h)))}
 H .qtiles{position:relative;counter-reset:none}
-H .qtiles::before{--h:8px;bottom:calc(var(--q) * -1 + 2px);--xo:calc(var(--b) + var(--last,7) * var(--p) * .4142 + var(--q) * .8284 + 3px)}
-H .qtiles::after{--h:3px;bottom:calc(var(--q) * -1 - 11px);--xo:calc(var(--b) + var(--last,7) * var(--p) * .4142 + var(--q) * .8284 + 14px)}
+H .qtiles::before{--h:8px;bottom:calc(var(--q) * -1 + 2px);--xo:calc(var(--b) + var(--last,8) * var(--p) * .4142 + var(--q) * .8284 + 3px)}
+H .qtiles::after{--h:3px;bottom:calc(var(--q) * -1 - 11px);--xo:calc(var(--b) + var(--last,8) * var(--p) * .4142 + var(--q) * .8284 + 14px)}
 /* today's games: in the corner the bars leave free; on a narrower window, a row under them */
 H .hubnav{position:relative;margin-bottom:22px}
 H .hubtoday:not([hidden]){margin:34px 0 0;gap:0 24px}
@@ -235,6 +236,7 @@ FP .fpanel{background:none;box-shadow:none;border-top:4px solid var(--vh-ink);pa
 
 /* (the rules above give things a display: what the page hides stays hidden) */
 H [hidden],TI [hidden],CA [hidden],FP [hidden]{display:none!important}
+H .qtiles:not(:has(>:nth-child(9 of :not([hidden])))){--last:7}
 H .qtiles:not(:has(>:nth-child(8 of :not([hidden])))){--last:6}
 H .qtiles:not(:has(>:nth-child(7 of :not([hidden])))){--last:5}
 
@@ -346,9 +348,9 @@ RSF .subjcard{transition:translate .22s ease}
   RS .subjcard:is(:hover,:focus-visible){translate:8px 0}
 }
 
-/* Student finder: a target, and the search is the dart. */
-FI{--ts:min(calc(var(--vp-vw) * .105),calc(var(--vp-vh) * .16),210px);--R:min(calc(var(--vp-vh) * .62),calc(var(--vp-vw) * .34));--fh:clamp(68px,calc(var(--vp-vh) * .11),104px)}
-FI .pagehead h1{max-width:7em;text-wrap:balance}
+/* Networking (finder.html): a target, and the search is the dart. */
+FI{--ts:min(calc(var(--vp-vw) * .084),calc(var(--vp-vh) * .16),210px);--R:min(calc(var(--vp-vh) * .62),calc(var(--vp-vw) * .34));--fh:clamp(68px,calc(var(--vp-vh) * .11),104px)}
+FI .pagehead h1{width:min-content;white-space:normal;overflow-wrap:normal;word-break:normal}
 FI .fsearch{position:relative;isolation:isolate;z-index:1;margin:clamp(24px,calc(var(--vp-vh) * .05),56px) 0 16px calc(var(--vp-g) * -1);width:calc(var(--vp-vw) * .74);height:var(--fh);padding:0;background:var(--vh-red);clip-path:none;filter:none}
 FI .fsearch{background:none}
 FI .fsearch::after{content:"";position:absolute;z-index:-1;inset:0;background:var(--vh-red);clip-path:polygon(0 0,calc(100% - var(--fh) / 2) 0,100% 50%,calc(100% - var(--fh) / 2) 100%,0 100%)}
@@ -357,14 +359,15 @@ FI .fsearch::before{content:"";position:absolute;z-index:-2;width:calc(var(--R) 
 FI .fsearch input#q{position:relative;flex:1;height:100%;width:100%;padding:0 calc(var(--fh) * .8) 0 var(--vp-g)!important;border:0!important;background:none!important;color:var(--vh-on-red)!important;box-shadow:none!important;outline-offset:-8px;font:800 clamp(1.25rem,calc(var(--vp-vw) * .028),2.75rem)/1 var(--font-display)}
 FI .fsearch input#q::placeholder{color:var(--vh-on-red);opacity:1}
 FI .fsearch input#q:focus{outline:3px solid var(--vh-on-red);outline-offset:-9px}
-FI :is(.fyears,.fmsg,.flist,.fnote){position:relative;z-index:2;max-width:calc(var(--vp-vw) * .42)}
+FI :is(.fyears,.fmsg,.fcardbar,.flist,.fnote){position:relative;z-index:2;max-width:calc(var(--vp-vw) * .42)}
 FI .fmsg{color:var(--text);font-weight:600} FI .fnote{color:var(--text)}
 FI .flist{gap:0;border-top:4px solid var(--vh-ink)} FI .flist:empty{display:none}
 FI .frow{background:none;border:0;border-bottom:2px solid var(--vh-ink);border-radius:0;box-shadow:none;clip-path:none;padding:12px 0}
+FI .frow.hascard{padding-left:56px} FI .fav{left:0;top:12px;border-radius:0} FI .fbits{color:var(--text)}
 FI .fname{font:800 1.25rem/1.15 var(--font-display)} FI :is(.fyear,.fmail){color:var(--text)}
 @media (max-width:900px){
   FI{--R:min(calc(var(--vp-vw) * .62),calc(var(--vp-vh) * .34))}
-  FI .fsearch{width:calc(var(--vp-vw) * .86);margin-top:calc(var(--R) * .62)} FI :is(.fyears,.fmsg,.fnote){max-width:none} FI .flist{max-width:none}
+  FI .fsearch{width:calc(var(--vp-vw) * .86);margin-top:calc(var(--R) * .82)} FI :is(.fyears,.fmsg,.fcardbar,.fnote){max-width:none} FI .flist{max-width:none}
   FI .fyears{margin-top:calc(var(--R) - var(--fh) / 2 + 14px)} FI .fsearch input#q{font-size:1.0625rem}
 }
 

@@ -156,34 +156,34 @@ html.zen[data-skin="destijl"] :is(.topbar,.hubbar,.pagehead)::before,html.zen[da
   padding:0 var(--ds-w);border:0;border-bottom:var(--ds-w) solid var(--ds-k);margin:0}
 :root[data-skin="destijl"] .qtile{height:auto;min-height:0;background:var(--panel);border:0;border-radius:0;box-shadow:none;transition:background .12s;padding:14px 16px}
 [data-skin="destijl"] .qtile:nth-child(1){grid-column:span 2;grid-row:span 2}
-[data-skin="destijl"] .qtile:nth-child(4){grid-column:span 2}
 :root[data-skin="destijl"] .qtile:hover{transform:none;box-shadow:none;background:var(--panel-2)}
-[data-skin="destijl"] .qtile .tname{font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:.8125rem}
+[data-skin="destijl"] .qtile .tname{font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:.8125rem;white-space:normal;line-height:1.2}
 [data-skin="destijl"] .qtile:nth-child(1) .tname{font-size:1rem;letter-spacing:.05em}
 [data-skin="destijl"] .qtile:nth-child(1) .ico .ph{width:3rem;height:3rem}
 html:root[data-skin="destijl"]:not([data-tileicons="accent"]) .qtile .ico{color:var(--text)}
 html:root[data-skin="destijl"][data-tileicons="accent"] .qtile .ico{color:var(--accent)}
 /* the colour planes: the timetable red, revision blue, games yellow */
 :root[data-skin="destijl"] .qtile:nth-child(1){background:var(--ds-red);color:#fff}
-:root[data-skin="destijl"] .qtile:nth-child(4){background:var(--ds-blu);color:#fff}
-:root[data-skin="destijl"] .qtile:nth-child(6){background:var(--ds-yel);color:#111}
-html:root[data-skin="destijl"] .qtiles .qtile:is(:nth-child(1),:nth-child(4)) .ico{color:#fff}
-html:root[data-skin="destijl"] .qtiles .qtile:nth-child(6) .ico{color:#111}
-:root[data-skin="destijl"] .qtile:is(:nth-child(1),:nth-child(4),:nth-child(6)):hover{background:var(--ds-k);color:#fff}
-html:root[data-skin="destijl"] .qtiles .qtile:is(:nth-child(1),:nth-child(4),:nth-child(6)):hover .ico{color:#fff}
+:root[data-skin="destijl"] .qtile:nth-child(5){background:var(--ds-blu);color:#fff}
+:root[data-skin="destijl"] .qtile:nth-child(7){background:var(--ds-yel);color:#111}
+html:root[data-skin="destijl"] .qtiles .qtile:is(:nth-child(1),:nth-child(5)) .ico{color:#fff}
+html:root[data-skin="destijl"] .qtiles .qtile:nth-child(7) .ico{color:#111}
+:root[data-skin="destijl"] .qtile:is(:nth-child(1),:nth-child(5),:nth-child(7)):hover{background:var(--ds-k);color:#fff}
+html:root[data-skin="destijl"] .qtiles .qtile:is(:nth-child(1),:nth-child(5),:nth-child(7)):hover .ico{color:#fff}
 [data-skin="destijl"] .tilepill{border-radius:0;background:var(--ds-k);color:#fff;top:0;right:0}
 [data-skin="destijl"] .tday{position:relative}
 [data-skin="destijl"] .tday .newpill{position:absolute;top:0;right:0}
+@media (min-width:561px) and (max-width:760px){ :root[data-skin="destijl"] .qtile{padding:10px 6px 9px 8px} [data-skin="destijl"] .qtile .tname{font-size:.625rem;letter-spacing:0;overflow-wrap:normal} }
 @media (max-width:560px){
   [data-skin="destijl"] .qtiles{grid-template-columns:repeat(4,minmax(0,1fr))}
-  :root[data-skin="destijl"] .qtile{align-items:flex-start;justify-content:space-between;text-align:left;padding:9px 8px 8px}
-  [data-skin="destijl"] .qtile .tname{font-size:.625rem;letter-spacing:.03em;line-height:1.2}
+  :root[data-skin="destijl"] .qtile{align-items:flex-start;justify-content:space-between;text-align:left;padding:9px 6px 8px 7px}
+  [data-skin="destijl"] .qtile .tname{font-size:.625rem;letter-spacing:0;line-height:1.2;overflow-wrap:normal}
   [data-skin="destijl"] .qtile:nth-child(1) .tname{font-size:.8125rem}
   [data-skin="destijl"] .qtile:nth-child(1) .ico .ph{width:2.5rem;height:2.5rem}
   [data-skin="destijl"] :is(.tilepill,.tday .newpill){top:0;right:0;padding:1px 4px;font-size:.5rem;letter-spacing:.06em}
 }
 @container hubnav (max-width:19em){ [data-skin="destijl"] .qtiles{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto}
-  [data-skin="destijl"] .qtile:nth-child(n){grid-row:auto} [data-skin="destijl"] .qtile:is(:nth-child(1),:nth-child(4)){grid-column:1 / -1}
+  [data-skin="destijl"] .qtile:nth-child(n){grid-row:auto} [data-skin="destijl"] .qtile:nth-child(1){grid-column:1 / -1} [data-skin="destijl"] .qtiles .qtile:last-child{grid-column:auto}
   [data-skin="destijl"] .qtile:nth-child(1) .ico .ph{width:1.375rem;height:1.375rem} [data-skin="destijl"] .qtile:nth-child(1) .tname{font-size:.8125rem} }
 /* today's daily games: one strip of cells under the tiles */
 [data-skin="destijl"] .hubtoday{gap:var(--ds-w);background:var(--ds-k);padding:0 var(--ds-w);border:0;border-bottom:var(--ds-w) solid var(--ds-k)}

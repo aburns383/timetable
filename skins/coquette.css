@@ -213,19 +213,21 @@ html.zen[data-skin="coquette"] body::before,html.zen[data-skin="coquette"] body:
 /* ── Home's tiles: note cards, each icon in an oval frame ── */
 [data-skin="coquette"] :is(.qtile,.tday,.gamecard,.tile,.game){background:var(--cq-paper);border:1px solid var(--cq-edge);border-radius:6px;box-shadow:var(--shadow)}
 :root[data-skin="coquette"] :is(.qtile,.tday,.gamecard,.tile,.game):hover{transform:translateY(-2px);box-shadow:var(--shadow-hi);background:var(--cq-paper)}
-[data-skin="coquette"] .qtile{align-items:center;justify-content:center;gap:10px;text-align:center;height:auto;min-height:calc(var(--tile-h) + 1.75rem);padding:14px 8px 12px}
+[data-skin="coquette"] .qtile{gap:16px;height:auto;min-height:calc(var(--qtile-h) + 1.1rem);padding:7px 20px}
+@media (min-width:561px) and (max-width:760px){ [data-skin="coquette"] .qtile{gap:8px;padding:7px 10px} }
 [data-skin="coquette"] .qtile .ico{display:flex;align-items:center;justify-content:center;width:3.25rem;height:3.9rem;background:var(--cq-oval) center/contain no-repeat}
 [data-skin="coquette"] .qtile .ico .ph{width:1.5rem;height:1.5rem}
+@media (min-width:561px) and (max-width:760px){ [data-skin="coquette"] .qtile .ico{width:2.5rem;height:3rem} }
 [data-skin="coquette"] .qtile .ico .ie{font-size:1.375rem}
 [data-skin="coquette"] .qtile .tname{font:500 1rem/1.2 "Playfair Display",Georgia,serif;white-space:normal}
 :root[data-skin="coquette"] .qtile:hover .tname{font-style:italic}
 @media (max-width:560px){
-  [data-skin="coquette"] .qtile{min-height:0;padding:9px 2px 8px;gap:5px}
-  [data-skin="coquette"] .qtile .ico{width:2.5rem;height:3rem}
-  [data-skin="coquette"] .qtile .ico .ph{width:1.2rem;height:1.2rem}
+  [data-skin="coquette"] .qtile{min-height:var(--qtile-h);padding:6px 2px;gap:4px}
+  [data-skin="coquette"] .qtile .ico{width:2.1rem;height:2.5rem}
+  [data-skin="coquette"] .qtile .ico .ph{width:1.05rem;height:1.05rem}
   [data-skin="coquette"] .qtile .tname{font-size:.75rem;line-height:1.15}
 }
-@container hubnav (max-width:19em){
+@container hubnav (max-width:17em){
   [data-skin="coquette"] .qtile{flex-direction:row;justify-content:flex-start;text-align:left;min-height:3.5rem;padding:8px 10px}
   [data-skin="coquette"] .qtile .ico{width:2.2rem;height:2.6rem}
 }

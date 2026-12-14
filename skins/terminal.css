@@ -74,8 +74,9 @@ html[data-fx="on"][data-skin="terminal"] :is(.brand h1,.hubid h1,.pagehead h1,.h
 @container hubbar (max-width:26em){ [data-skin="terminal"] .hubnow.pair{background:var(--panel-2);border:1px solid var(--line);border-radius:0} [data-skin="terminal"] .hubnow.pair .nowcard{background:none;border:0} }
 
 /* ── Home's pages: a directory listing; the line under the cursor goes inverse ── */
-[data-skin="terminal"] .qtiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px;margin-bottom:14px}
-[data-skin="terminal"] .qtile{height:auto;min-height:0;flex-direction:row;align-items:center;justify-content:flex-start;gap:1ch;padding:8px 1ch;
+[data-skin="terminal"] .qtiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:0 28px;margin-bottom:14px}
+@media (max-width:700px){ [data-skin="terminal"] .qtiles{grid-template-columns:repeat(2,minmax(0,1fr))} [data-skin="terminal"] .qtile:last-child:nth-child(odd){grid-column:1 / -1} }
+[data-skin="terminal"] .qtile{height:auto;min-height:0;flex-direction:row;align-items:center;justify-content:flex-start;text-align:left;gap:1ch;padding:8px 1ch;
   background:none;border:0;border-bottom:1px dashed var(--line);border-radius:0;box-shadow:none}
 [data-skin="terminal"] .qtile::before{content:">";flex:none;color:var(--accent);visibility:hidden}
 [data-skin="terminal"] .qtile:hover::before{visibility:visible;color:var(--accent-ink)}

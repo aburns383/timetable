@@ -309,6 +309,7 @@ html[data-skin="apple"]{scrollbar-width:thin;scrollbar-color:var(--ap-fill-2) tr
 /* under the week: the pages as app icons */
 [data-skin="apple"][data-pg="timetable"] .sthome{display:block;box-sizing:border-box;max-width:max(640px,calc(var(--ap-max) - var(--ap-sidew)));margin:0 auto;padding:40px 24px 72px;box-shadow:inset 0 .5px 0 var(--ap-sep)}
 [data-skin="apple"] .sthome .mg{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:22px 12px;margin:0}
+[data-skin="apple"] .sthbeta{display:block;width:max-content;max-width:100%;margin:22px auto 0;font:400 .8125rem/1.3 var(--ap-font);color:var(--muted);text-decoration:none}
 [data-skin="apple"] .sthome .mod{display:flex;flex-direction:column;align-items:center;gap:8px;padding:6px 0;border-radius:14px;background:none;text-decoration:none;color:var(--ap-label);
   transition:transform .3s var(--ap-snappy)}
 [data-skin="apple"] .sthome .mod .ic{display:grid;place-items:center;width:60px;height:60px;border-radius:15px;color:#fff;

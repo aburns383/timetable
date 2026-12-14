@@ -161,7 +161,7 @@
 [data-skin="grunge"][data-pg="resources"]{--gr-on:"";--gr-n:"07";--gr-name:"RESOURCES";--gr-ar:2.2615;--gr-word:url("/images/grunge/w-resources.svg")}
 [data-skin="grunge"][data-pg="notes"]{--gr-on:"";--gr-n:"08";--gr-name:"NOTES";--gr-ar:1.2906;--gr-word:url("/images/grunge/w-notes.svg")}
 [data-skin="grunge"][data-pg="themes"]{--gr-on:"";--gr-n:"09";--gr-name:"THEME FINDER";--gr-ar:2.9409;--gr-word:url("/images/grunge/w-themes.svg")}
-[data-skin="grunge"][data-pg="finder"]{--gr-on:"";--gr-n:"10";--gr-name:"STUDENT FINDER";--gr-ar:3.3956;--gr-word:url("/images/grunge/w-finder.svg")}
+[data-skin="grunge"][data-pg="finder"]{--gr-on:"";--gr-n:"10";--gr-name:"NETWORKING";--gr-ar:2.7705;--gr-word:url("/images/grunge/w-finder.svg")}
 [data-skin="grunge"][data-pg="mahjong"]{--gr-on:"";--gr-n:"11";--gr-name:"MAHJONG CLUB";--gr-ar:3.3287;--gr-word:url("/images/grunge/w-mahjong.svg")}
 [data-skin="grunge"][data-pg="tas"]{--gr-on:"";--gr-n:"12";--gr-name:"TAS";--gr-ar:.7380;--gr-word:url("/images/grunge/w-tas.svg")}
 /* the timetable's band is slimmer: Now and the top of the week stay on the first screen */
@@ -626,7 +626,7 @@
   [data-skin="grunge"][data-pg="revision"]:not(.embedded,.beta,.zen,:has(#gamestage:not([hidden]))) #gamegrid>.gamegrid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
-/* The Student finder: a fingertip, very close, and a chip set level in it with the ridges grown round: you type on the chip,
+/* Networking (finder.html): a fingertip, very close, and a chip set level in it with the ridges grown round: you type on the chip,
    and its contacts are the years (and Clear: grunge.js). Everything is in one unit, --fi-u (the chip is 700 by 250). What's
    found is laid out under it, each card with a small print of its own. */
 [data-skin="grunge"][data-pg="finder"]{--gr-plate:url("/images/grunge/finger.webp");--gr-rim:#ff8f7d;--gr-wire:#d51f38;--gr-set:#ecec9a;--gr-set-t:#0c0b0a}
@@ -675,6 +675,12 @@
 [data-skin="grunge"][data-pg="finder"]:not(.embedded,.beta,.zen) .facts{grid-column:2;grid-row:3;align-self:end;margin-top:8px;gap:8px}
 [data-skin="grunge"][data-pg="finder"]:not(.embedded,.beta,.zen) .facts .btn{text-transform:none;letter-spacing:.01em;padding:7px 11px;font:400 .875rem/1.1 var(--font-display)}
 [data-skin="grunge"][data-pg="finder"]:not(.embedded,.beta,.zen) .facts button.btn{background:var(--text);color:var(--bg)}
+/* the cards people have added (finder.html): a bar over the list, and a picture in place of the fingerprint */
+[data-skin="grunge"][data-pg="finder"]:not(.embedded,.beta,.zen) .fcardbar{grid-area:6/1/7/6;margin:calc(var(--fi-u) * 214) 0 0;z-index:2}
+[data-skin="grunge"][data-pg="finder"]:not(.embedded,.beta,.zen) .fcardbar:not([hidden])~.flist{grid-area:7/1/8/6;margin-top:0}
+[data-skin="grunge"][data-pg="finder"]:not(.embedded,.beta,.zen) .fbits{color:var(--text)} [data-skin="grunge"][data-pg="finder"]:not(.embedded,.beta,.zen) .fsort select{border:0;border-radius:0;background:var(--bg);font:400 .9375rem/1.2 var(--font-display)}
+[data-skin="grunge"][data-pg="finder"]:not(.embedded,.beta,.zen) .frow.hascard{position:relative;min-height:0} [data-skin="grunge"][data-pg="finder"]:not(.embedded,.beta,.zen) .fav{display:none}
+[data-skin="grunge"][data-pg="finder"]:not(.embedded,.beta,.zen) .fav.pic{display:block;left:12px;top:11px;width:78px;height:99px;border-radius:0}
 @media (max-width:699px){
   [data-skin="grunge"][data-pg="finder"]{--gr-plate:url("/images/grunge/finger-s.webp")}
   [data-skin="grunge"][data-mode="light"][data-pg="finder"]{--gr-plate:url("/images/grunge/finger-s-p.webp")}
@@ -695,6 +701,7 @@
   [data-skin="grunge"][data-pg="finder"]:not(.embedded,.beta,.zen) #years button:nth-child(1){grid-area:3/2;border-top-left-radius:var(--fi-b)} [data-skin="grunge"][data-pg="finder"]:not(.embedded,.beta,.zen) #years button:nth-child(2){grid-area:3/3} [data-skin="grunge"][data-pg="finder"]:not(.embedded,.beta,.zen) #years button:nth-child(3){grid-area:3/4} [data-skin="grunge"][data-pg="finder"]:not(.embedded,.beta,.zen) #years button:nth-child(4){grid-area:3/5;border-bottom-left-radius:var(--fi-b)}
   [data-skin="grunge"][data-pg="finder"]:not(.embedded,.beta,.zen) #years button:nth-child(5){grid-area:4/2;border-top-right-radius:var(--fi-b);border-bottom-left-radius:var(--fi-r)} [data-skin="grunge"][data-pg="finder"]:not(.embedded,.beta,.zen) #years button:nth-child(6){grid-area:4/3} [data-skin="grunge"][data-pg="finder"]:not(.embedded,.beta,.zen) #years button:nth-child(7){grid-area:4/4} [data-skin="grunge"][data-pg="finder"]:not(.embedded,.beta,.zen) button.grclear{grid-area:4/5}
   [data-skin="grunge"][data-pg="finder"]:not(.embedded,.beta,.zen) .flist{grid-area:5/1/6/7;margin-top:calc(var(--fi-u) * 116);gap:10px}
+  [data-skin="grunge"][data-pg="finder"]:not(.embedded,.beta,.zen) .fcardbar{grid-area:5/1/6/7;margin-top:calc(var(--fi-u) * 116)} [data-skin="grunge"][data-pg="finder"]:not(.embedded,.beta,.zen) .fcardbar:not([hidden])~.flist{grid-area:6/1/7/7}
 }
 
 /* Mahjong club: a real mouth with our own tiles for teeth, between the club's two words. Two columns (.grl, .grr: grunge.js):
@@ -920,7 +927,7 @@
      code     the site's own address as a QR (images/msc-qr.svg: https://www.mscunofficial.com/) .hubbar::before
      id       the greeting, and under it the sheet's small print                                .hubid, .hubid::after
      data     week / date / day / time, and the week's five days as bars (skins/grunge.js)       .hubin::before, ::after
-     links    the eight pages, in a ruled box with the sheet's diamond                           .qtiles
+     links    the nine pages,  in a ruled box with the sheet's diamond                           .qtiles
      now      Now and Next, on the marbled card                                                 #hubnow
      band     TODAY, the daily games as numbered rows, and the second, small plate               .hubrest::after, .hubnav::before, #hubtoday, .hubnav::after
      rules    a crosshair rule above the band and under it (the fold)                            .hubrest::before, .hubbar::after
@@ -1043,7 +1050,7 @@
      narrow box sets them three or two to a row instead */
   [data-skin="grunge"][data-pg="home"]:not(.zen,:has(body.pollfocus)) .qtiles{grid-row:b;grid-column:c1;align-self:stretch;min-width:0;margin:var(--gr-rg) 0 0;position:relative;
     font-size:var(--gr-em);
-    display:grid;grid-template-columns:repeat(auto-fill,minmax(max(calc(5.85em + 8px),25% - 6px),1fr));align-content:center;gap:var(--gr-qg) 6px;
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(max(calc(5.85em + 8px),50% - 6px),1fr));align-content:center;gap:var(--gr-qg) 6px;
     padding:var(--gr-qp) 12px var(--gr-qp) calc(var(--gr-dm) + 26px);border:1.5px solid var(--text)}
   [data-skin="grunge"][data-pg="home"]:not(.zen,:has(body.pollfocus)) .qtiles::before{content:"";position:absolute;left:13px;top:50%;width:var(--gr-dm);height:var(--gr-dm);margin-top:calc(var(--gr-dm) / -2);background:var(--gr-diamond) 50% 50%/contain no-repeat}
   [data-skin="grunge"][data-pg="home"]:not(.zen,:has(body.pollfocus)) .qtile{flex-direction:row;align-items:center;justify-content:flex-start;gap:5px;height:auto;min-height:1.5rem;padding:2px 4px;border:0;text-align:left}
@@ -1182,8 +1189,8 @@
 /* ── the poster, filled in: every block a ruled cell of a planned grid, and print furniture where a block has room left
       (the original sheet is busy edge to edge, even where it means nothing) ── */
 @media (min-width:700px){
-  /* the pages: one ruled table filling the box, its cells numbered; the diamond stands in a column of its own */
-  [data-skin="grunge"][data-pg="home"]:not(.zen,:has(body.pollfocus)) .qtiles{align-content:stretch;grid-auto-rows:1fr;gap:0;grid-template-columns:repeat(auto-fill,minmax(max(25% - 6px,min(50% - 3px,(9em + 8px - (25% - 6px)) * 1000)),1fr));overflow:hidden;padding:0 0 0 calc(var(--gr-dm) + 26px)}
+  /* the pages: one ruled table filling the box, two columns (the owner, 14 December 2026: not one long list), its cells numbered; the diamond stands in a column of its own */
+  [data-skin="grunge"][data-pg="home"]:not(.zen,:has(body.pollfocus)) .qtiles{align-content:stretch;grid-auto-rows:1fr;gap:0;grid-template-columns:repeat(2,minmax(0,1fr));overflow:hidden;padding:0 0 0 calc(var(--gr-dm) + 26px)}
   [data-skin="grunge"][data-pg="home"]:not(.zen,:has(body.pollfocus)) .qtiles::before{top:0;bottom:0;left:0;width:calc(var(--gr-dm) + 26px);height:auto;margin:0;box-sizing:border-box;border-right:1px solid var(--line);
     background:var(--gr-diamond) 50% 50%/var(--gr-dm) var(--gr-dm) no-repeat}
   [data-skin="grunge"][data-pg="home"]:not(.zen,:has(body.pollfocus)) .qtile{position:relative;margin:-1px 0 0 -1px;padding:2px 26px 2px 10px;border-left:1px solid var(--line);border-top:1px solid var(--line)}
@@ -1276,7 +1283,7 @@
 /* ── boxes: open, square, ruled. Home's index is one ruled table of eight cells, each numbered; under the pointer a
       cell (a card, a tile) is printed solid ── */
 [data-skin="grunge"] .qtiles{gap:0;border-top:1.5px solid var(--text);border-left:1.5px solid var(--text);counter-reset:grtile}
-[data-skin="grunge"] .qtile{border:0;border-right:1.5px solid var(--text);border-bottom:1.5px solid var(--text);border-radius:0;background:none;box-shadow:none;transition:none;counter-increment:grtile}
+[data-skin="grunge"] .qtile{height:calc(var(--qtile-h) + .75rem);border:0;border-right:1.5px solid var(--text);border-bottom:1.5px solid var(--text);border-radius:0;background:none;box-shadow:none;transition:none;counter-increment:grtile}
 [data-skin="grunge"] .qtile::after{content:counter(grtile,decimal-leading-zero);position:absolute;top:9px;right:11px;font:400 .5625rem/1 var(--gr-mono);letter-spacing:.2em;color:var(--muted);pointer-events:none}
 [data-skin="grunge"] .qtile:has(.tilepill)::after{display:none}
 [data-skin="grunge"] .qtile .tname{font:400 1.0625rem/1.1 var(--font-display);letter-spacing:.04em;text-transform:uppercase}
@@ -1287,6 +1294,7 @@
 [data-skin="grunge"] :is(.qtile,.gamecard) .ico{transition:none}
 [data-skin="grunge"] :is(.qtile,.gamecard):hover .ico{transform:none}
 @media (max-width:560px){
+  [data-skin="grunge"] .qtile{gap:5px;padding:8px 4px 6px}
   [data-skin="grunge"] .qtile .tname{font-size:.75rem;letter-spacing:.02em;overflow-wrap:normal;word-break:normal;hyphens:manual}
   [data-skin="grunge"] .qtile::after{top:5px;right:6px;font-size:.5rem}
 }

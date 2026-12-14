@@ -767,7 +767,7 @@ export default async function handler(req, res) {
   if (req.query.find !== undefined) {
     res.setHeader("Cache-Control", "private, no-store");
     if (!usingOwn) {
-      return res.status(401).json({ error: "Sign in with your school account to use the student finder." });
+      return res.status(401).json({ error: "Sign in with your school account to look people up." });
     }
     try { await getToken(apiBase, authEmail, ownPassword, ip); }
     catch (e) { return signInFailed(res, e); }

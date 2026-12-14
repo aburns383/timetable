@@ -18,8 +18,10 @@
  * Everyone who uses the site is listed; someone who hasn't made a card yet comes
  * as { email, name, grad, bare:true }.
  *   DELETE /api/prefs?card   → { ok }   (your own card)
- * Each card is a row of the prefs table keyed "card:<email>", so no new table is
- * needed; the theme counts in leaderboard.js leave those rows out. Only people
+ * Cards have a table of their own, networking_card (the owner, 14 December 2026: as rows
+ * of prefs keyed "card:<email>" they looked like users). Until it's been made (SETUP.md,
+ * "Networking cards") they are read and kept in prefs the old way, so nothing is lost
+ * between the two; the theme counts in leaderboard.js leave those rows out. Only people
  * signed in can read the cards, and only your own can be written. The name and
  * email come from your sign-in, never from the request. The calendar shows the
  * birthdays from them.
@@ -55,7 +57,25 @@ const MAX_REV_BYTES = 400_000;
 const SUBJECT_RE = /^[a-z0-9][a-z0-9_-]{0,31}$/i;
 
 /* ── networking cards ── */
-const CARD = "card:";
+const CARD = "card:";                  // the old place: rows of prefs under "card:<email>"
+const CARDS = "networking_card";
+const missing = e => /does not exist|relation|schema cache|could not find/i.test(String(e && e.message));
+async function readCards() {
+  const now = await db.from(CARDS).select("email, data, updated_at").limit(5000);
+  if (!now.error || !missing(now.error)) return now;
+  const old = await db.from("prefs").select("email, data, updated_at").like("email", CARD + "%").limit(5000);
+  return { error: old.error, data: (old.data || []).map(r => ({ ...r, email: r.email.slice(CARD.length) })) };
+}
+async function writeCard(email, data, updated_at) {
+  const { error } = await db.from(CARDS).upsert({ email, data, updated_at });
+  if (!error || !missing(error)) return error;
+  return (await db.from("prefs").upsert({ email: CARD + email, data, updated_at })).error;
+}
+async function dropCard(email) {
+  const { error } = await db.from(CARDS).delete().eq("email", email);
+  if (error && !missing(error)) return error;
+  return (await db.from("prefs").delete().eq("email", CARD + email)).error;       // and the old copy, so moving the rest can't bring it back
+}
 const titleCase = s => String(s).split(/[-\s]+/).filter(Boolean).map(p => p.charAt(0).toUpperCase() + p.slice(1).toLowerCase()).join(" ");
 function nameOf(email) {
   const parts = String(email).split("@")[0].split(".");
@@ -88,7 +108,7 @@ async function cards(req, res, me) {
     /* everyone who uses the site has a card: their own if they made one, else a bare one
        (name, email, year). "Uses the site" = has synced settings (a prefs row) or an onboarding row. */
     const [cardsQ, prefsQ, onbQ, names, roster] = await Promise.all([
-      db.from("prefs").select("email, data, updated_at").like("email", CARD + "%").limit(5000),
+      readCards(),
       db.from("prefs").select("email").not("email", "like", CARD + "%").limit(5000),
       db.from("onboarding").select("email").limit(5000),
       displayNames().catch(() => new Map()),
@@ -98,7 +118,7 @@ async function cards(req, res, me) {
     const years = new Map((roster || []).map(r => [String(r.email).toLowerCase(), r.year]));
     const out = new Map();
     for (const r of cardsQ.data || []) {
-      const email = r.email.slice(CARD.length).toLowerCase();
+      const email = String(r.email).toLowerCase();
       out.set(email, { ...(r.data || {}), email, updated_at: r.updated_at });
     }
     for (const r of [...(prefsQ.data || []), ...(onbQ.data || [])]) {
@@ -118,12 +138,12 @@ async function cards(req, res, me) {
     if (typeof body === "string") { try { body = JSON.parse(body); } catch { body = null; } }
     if (!body || typeof body !== "object" || Array.isArray(body)) return res.status(400).json({ error: "Expected a card." });
     const card = cleanCard(body, me), updated_at = new Date().toISOString();
-    const { error } = await db.from("prefs").upsert({ email: CARD + me.email, data: card, updated_at });
+    const error = await writeCard(me.email, card, updated_at);
     if (error) { console.error("cards PUT:", error.message); return res.status(502).json({ error: "Couldn't save your card." }); }
     return res.status(200).json({ ok: true, card: { ...card, updated_at } });
   }
   if (req.method === "DELETE") {
-    const { error } = await db.from("prefs").delete().eq("email", CARD + me.email);
+    const error = await dropCard(me.email);
     if (error) { console.error("cards DELETE:", error.message); return res.status(502).json({ error: "Couldn't delete your card." }); }
     return res.status(200).json({ ok: true });
   }

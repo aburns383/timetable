@@ -75,15 +75,16 @@
 /* ── panels: double frames; Home's icons in diamonds ── */
 [data-skin="deco"] :is(.qtile,.tday,.gamecard,.tile,.game,.fpost,.gatecard,dialog,.newsdlg,.sheet,.pcard,.hscstrip){border:1px solid var(--gold);border-radius:0;box-shadow:var(--frame)}
 :root[data-skin="deco"] :is(.qtile,.tday,.gamecard,.tile,.game):hover{box-shadow:var(--frame),0 0 0 1px var(--gold);transform:none;background:var(--panel-2)}
-[data-skin="deco"] .qtile{align-items:center;justify-content:center;text-align:center;gap:10px;height:auto;min-height:calc(var(--tile-h) + 1rem);padding:14px 8px 12px}
-[data-skin="deco"] .qtile .ico{display:flex;align-items:center;justify-content:center;width:2.4rem;height:2.4rem;border:1px solid var(--gold);transform:rotate(45deg);margin:6px 4px 8px}
+[data-skin="deco"] .qtile{gap:16px;height:auto;min-height:calc(var(--qtile-h) + .6rem);padding:8px 22px}
+[data-skin="deco"] .qtile .ico{display:flex;align-items:center;justify-content:center;width:2.4rem;height:2.4rem;border:1px solid var(--gold);transform:rotate(45deg);margin:6px 8px}
 [data-skin="deco"] .qtile .ico > *{transform:rotate(-45deg)}
 [data-skin="deco"] .qtile:hover .ico{background:color-mix(in srgb,var(--gold) 20%,transparent)}
 [data-skin="deco"] .qtile .ico .ph{width:1.3rem;height:1.3rem}
 [data-skin="deco"] .qtile .ico .ie{font-size:1.3rem}
 [data-skin="deco"] .qtile .tname{font-family:var(--font-ui);font-weight:600;text-transform:uppercase;letter-spacing:.18em;font-size:.75rem;white-space:normal;line-height:1.3}
-@media (max-width:560px){ [data-skin="deco"] .qtile{min-height:0;padding:10px 2px 8px;gap:8px} [data-skin="deco"] .qtile .ico{width:2rem;height:2rem} [data-skin="deco"] .qtile .tname{font-size:.5625rem;letter-spacing:.1em} }
-@container hubnav (max-width:19em){ [data-skin="deco"] .qtile{flex-direction:row;justify-content:flex-start;text-align:left} [data-skin="deco"] .qtile .ico{width:1.8rem;height:1.8rem} }
+@media (min-width:561px) and (max-width:760px){ [data-skin="deco"] .qtile{gap:8px;padding:8px} [data-skin="deco"] .qtile .ico{width:1.9rem;height:1.9rem} [data-skin="deco"] .qtile .tname{font-size:.6875rem;letter-spacing:.08em} }
+@media (max-width:560px){ [data-skin="deco"] .qtile{min-height:var(--qtile-h);padding:6px 2px;gap:4px} [data-skin="deco"] .qtile .ico{width:1.6rem;height:1.6rem;margin:5px 4px} [data-skin="deco"] .qtile .ico .ph{width:1.05rem;height:1.05rem} [data-skin="deco"] .qtile .tname{font-size:.5625rem;letter-spacing:.1em} }
+@container hubnav (max-width:17em){ [data-skin="deco"] .qtile{flex-direction:row;justify-content:flex-start;text-align:left} [data-skin="deco"] .qtile .ico{width:1.8rem;height:1.8rem} }
 [data-skin="deco"] :is(.tdname,.gamecard h2,.game h2,.tile .tname){font-family:var(--font-display);font-weight:700;letter-spacing:.08em;text-transform:uppercase}
 [data-skin="deco"] :is(.gamecard h2,.game h2){font-size:1.25rem}
 [data-skin="deco"] :is(.newpill,.gamecard .tag,.gamecard .newbanner){border-radius:0;border:1px solid var(--gold);background:var(--gold);color:var(--accent-ink);letter-spacing:.14em}

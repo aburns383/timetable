@@ -358,8 +358,9 @@ html.sheetopen,html.sheetopen body{overflow:hidden}
 html[data-motion="reduced"] .sheet,html[data-motion="reduced"] .sheetback{transition:none}
 @media (max-width:640px){ .sheetbody{padding:2px 14px 18px} .sheethd{padding-left:14px} }
 
-/* ── Home: nine small tiles, three by three (phones too) ─────────── */
-.qtiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 4px}
+/* ── Home: nine small tiles, three by three (phones too) ───────────
+   Short ones, so three rows stand about as tall as two used to: --qtile-h. */
+.qtiles{--qtile-h:calc((var(--tile-h) * 2 - 10px) / 3);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 4px}
 .qtile{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:8px;min-width:0;height:var(--tile-h);min-height:min-content;padding:14px 16px;border-radius:var(--radius);text-decoration:none;
   color:var(--text);background:var(--panel);border:var(--card-border);box-shadow:var(--shadow);
   transition:transform .14s,box-shadow .14s,border-color .14s,background .14s}
@@ -367,11 +368,18 @@ html[data-motion="reduced"] .sheet,html[data-motion="reduced"] .sheetback{transi
 .qtile .ico{font-size:1.25rem;line-height:1;flex:none}
 .qtile .tname{font-weight:700;font-size:0.9375rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 .qtile.locked{opacity:.75}
+/* the icon beside the name; on a phone, over it. These themes lay their tiles out in their own way. */
+@media (min-width:561px){
+  :where(:root:not([data-skin="destijl"],[data-skin="editorial"],[data-skin="swiss"],[data-skin="terminal"],[data-skin="xp"],[data-skin="vector"],[data-skin="acid"],[data-skin="grunge"])) .qtile{height:var(--qtile-h);flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;padding:8px 18px}
+  :where(:root:not([data-skin="destijl"],[data-skin="editorial"],[data-skin="swiss"],[data-skin="terminal"],[data-skin="xp"],[data-skin="vector"],[data-skin="acid"],[data-skin="grunge"])) .qtile .tname{white-space:normal;line-height:1.15;overflow-wrap:normal}
+}
+@media (min-width:561px) and (max-width:760px){ :where(:root:not([data-skin="destijl"],[data-skin="editorial"],[data-skin="swiss"],[data-skin="terminal"],[data-skin="xp"],[data-skin="vector"],[data-skin="acid"],[data-skin="grunge"])) .qtile{gap:10px;padding:8px 12px} }
 @media (max-width:560px){
   .qtiles{gap:7px}
   .qtile{align-items:center;justify-content:center;gap:6px;padding:10px 4px;text-align:center}
   .qtile .ico{font-size:1.375rem}
   .qtile .tname{font-size:0.71875rem;white-space:normal;line-height:1.15;overflow-wrap:anywhere}
+  :where(:root:not([data-skin="destijl"],[data-skin="editorial"],[data-skin="swiss"],[data-skin="terminal"],[data-skin="xp"],[data-skin="vector"],[data-skin="acid"],[data-skin="grunge"])) .qtile{height:var(--qtile-h);gap:5px;padding:6px 4px}
 }
 /* the forum's composer: one line until you click into it */
 .forum{margin-top:24px}
@@ -489,13 +497,19 @@ html[data-tileicons="accent"] .qtile .ico{color:var(--accent)}
 }
 
 /* ── Home's tiles and Today, with big text ─────────────────────────
-   Measured in em too: when the tiles would be too narrow for their names,
-   they turn into a two-column list (icon beside the name), and Today stacks. */
+   Measured in em too: the tiles grow with the text, and when they would be too
+   narrow for their names they turn into a two-column list (icon beside the
+   name), and Today stacks. */
 .hubnav{container:hubnav / inline-size}
 @container hubnav (max-width:19em){
   .qtile{height:auto;min-height:3.25rem;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px 4px;text-align:center}
   .qtile .tname{font-size:.8125rem;white-space:normal;line-height:1.2;overflow-wrap:normal;word-break:normal;hyphens:manual}   /* whole words only */
   .qtile .ico .ph{width:1.375rem;height:1.375rem}
+}
+@container hubnav (max-width:17em){
+  .qtiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .qtile:last-child:nth-child(odd){grid-column:1 / -1}
+  .qtile{flex-direction:row;justify-content:flex-start;gap:8px;padding:10px;text-align:left}
 }
 @container hubnav (max-width:20em){ .hubtoday{grid-template-columns:minmax(0,1fr)} }
 

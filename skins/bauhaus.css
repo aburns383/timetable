@@ -360,7 +360,7 @@ html.zen[data-skin="bauhaus"] body,[data-skin="bauhaus"][data-pg="hkmahjong"] bo
 
 /* ── Home: the tiles keep their icon in a form, cycling triangle, square, circle ── */
 [data-skin="bauhaus"] .qtiles{gap:10px}
-:root[data-skin="bauhaus"] .qtile{background:var(--panel);border:0;border-radius:0;box-shadow:none;padding:14px 16px 13px;transition:background .15s,box-shadow .15s}
+:root[data-skin="bauhaus"] .qtile{background:var(--panel);border:0;border-radius:0;box-shadow:none;padding:8px 16px;transition:background .15s,box-shadow .15s}
 :root[data-skin="bauhaus"] .qtile:hover{transform:none;background:var(--panel);box-shadow:inset 0 -6px 0 var(--bh-ink)}
 [data-skin="bauhaus"] .qtile .ico{position:relative;display:flex;align-items:center;justify-content:center;width:46px;height:46px;flex:none}
 [data-skin="bauhaus"] .qtile .ico::before{content:"";position:absolute;inset:0;z-index:0}
@@ -368,19 +368,19 @@ html.zen[data-skin="bauhaus"] body,[data-skin="bauhaus"][data-pg="hkmahjong"] bo
 [data-skin="bauhaus"] .qtile .ico .ph{width:1.375rem;height:1.375rem}
 [data-skin="bauhaus"] .qtile .ico .ie{font-size:1.25rem}
 /* triangle (yellow, ink icon low in it), square (red), circle (blue) */
-:root:is(html)[data-skin="bauhaus"] .qtiles .qtile:nth-child(3n+1) .ico{color:#171614}
-[data-skin="bauhaus"] .qtile:nth-child(3n+1) .ico::before{background:var(--bh-yel);clip-path:polygon(50% 0,100% 100%,0 100%);inset:-2px -3px 0}
-[data-skin="bauhaus"] .qtile:nth-child(3n+1) .ico > *{top:7px}
-:root:is(html)[data-skin="bauhaus"] .qtiles .qtile:nth-child(3n+2) .ico{color:var(--bh-on-red)}
-[data-skin="bauhaus"] .qtile:nth-child(3n+2) .ico::before{background:var(--bh-red);inset:3px}
-:root:is(html)[data-skin="bauhaus"] .qtiles .qtile:nth-child(3n) .ico{color:var(--bh-on-blu)}
-[data-skin="bauhaus"] .qtile:nth-child(3n) .ico::before{background:var(--bh-blu);border-radius:50%;inset:1px}
+:root:is(html)[data-skin="bauhaus"] .qtiles .qtile:is(:nth-child(1),:nth-child(6),:nth-child(8)) .ico{color:#171614}
+[data-skin="bauhaus"] .qtile:is(:nth-child(1),:nth-child(6),:nth-child(8)) .ico::before{background:var(--bh-yel);clip-path:polygon(50% 0,100% 100%,0 100%);inset:-2px -3px 0}
+[data-skin="bauhaus"] .qtile:is(:nth-child(1),:nth-child(6),:nth-child(8)) .ico > *{top:7px}
+:root:is(html)[data-skin="bauhaus"] .qtiles .qtile:is(:nth-child(2),:nth-child(4),:nth-child(9)) .ico{color:var(--bh-on-red)}
+[data-skin="bauhaus"] .qtile:is(:nth-child(2),:nth-child(4),:nth-child(9)) .ico::before{background:var(--bh-red);inset:3px}
+:root:is(html)[data-skin="bauhaus"] .qtiles .qtile:is(:nth-child(3),:nth-child(5),:nth-child(7)) .ico{color:var(--bh-on-blu)}
+[data-skin="bauhaus"] .qtile:is(:nth-child(3),:nth-child(5),:nth-child(7)) .ico::before{background:var(--bh-blu);border-radius:50%;inset:1px}
 [data-skin="bauhaus"] .qtile .tname{font-weight:600;font-size:1rem;letter-spacing:-.005em;text-transform:lowercase}
 @media (max-width:560px){
-  :root[data-skin="bauhaus"] .qtile{height:auto;min-height:var(--tile-h);padding:10px 3px 9px;gap:7px}
+  :root[data-skin="bauhaus"] .qtile{height:auto;min-height:var(--qtile-h);padding:7px 3px 6px;gap:5px}
   [data-skin="bauhaus"] .qtile .ico{width:34px;height:34px}
   [data-skin="bauhaus"] .qtile .ico .ph{width:1.0625rem;height:1.0625rem}
-  [data-skin="bauhaus"] .qtile:nth-child(3n+1) .ico > *{top:5px}
+  [data-skin="bauhaus"] .qtile:is(:nth-child(1),:nth-child(6),:nth-child(8)) .ico > *{top:5px}
   [data-skin="bauhaus"] .qtile .tname{font-size:.75rem;line-height:1.1;overflow-wrap:normal;word-break:normal;hyphens:manual}
 }
 @container hubnav (max-width:19em){ [data-skin="bauhaus"] .qtile .ico{width:32px;height:32px} [data-skin="bauhaus"] .qtile .ico .ph{width:1rem;height:1rem} }
@@ -525,7 +525,7 @@ html:is(.fx-in,.fx-out,.fx-enter)[data-skin="bauhaus"] body::before{animation:no
 [data-skin="bauhaus"] :not(.stage *,.jimmini *)::after{border-radius:0!important}
 [data-skin="bauhaus"] :is(.btn.icon,.arrowbtn,.arrowbtn2,.shelfbtn,.pminbtn,.ldspin,.rvring,.rvring b,.rvdot,.mjdot,.dgcnav,.qtlives i,.rvlegend i){border-radius:50%!important}
 [data-skin="bauhaus"] :is(.tsw i,.ldinline,.qttile.hint)::after,[data-skin="bauhaus"] .ldinline::before,
-[data-skin="bauhaus"] :is(.qtile:nth-child(3n) .ico,.gsec:nth-child(6n+5) .cathd,#tfgroups > .tfsec:nth-child(3n+2) .tfh)::before{border-radius:50%!important}
+[data-skin="bauhaus"] :is(.qtile:is(:nth-child(3),:nth-child(5),:nth-child(7)) .ico,.gsec:nth-child(6n+5) .cathd,#tfgroups > .tfsec:nth-child(3n+2) .tfh)::before{border-radius:50%!important}
 /* toggles elsewhere (Resources' years, Revision's practice/test) as the theme's buttons */
 :root[data-skin="bauhaus"] :is(.yeartab,.diffpill,.gwdiff,.glbtab,.tmode,.mjcp){border:2px solid var(--bh-ink);background:var(--panel);color:var(--text);text-transform:lowercase;font-weight:600}
 :root[data-skin="bauhaus"] :is(.yeartab,.diffpill,.gwdiff,.glbtab,.tmode,.mjcp):hover{background:var(--bh-yel);color:#171614}

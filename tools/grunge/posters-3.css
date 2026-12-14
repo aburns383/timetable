@@ -79,7 +79,7 @@ RV #gamegrid>.gamegrid .gamecard h2{margin:0;font:400 1.0625rem/1.25 var(--font-
   RV #gamegrid>.gamegrid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
-/* The Student finder: a fingertip, very close, and a chip set level in it with the ridges grown round: you type on the chip,
+/* Networking (finder.html): a fingertip, very close, and a chip set level in it with the ridges grown round: you type on the chip,
    and its contacts are the years (and Clear: grunge.js). Everything is in one unit, --fi-u (the chip is 700 by 250). What's
    found is laid out under it, each card with a small print of its own. */
 [data-skin="grunge"][data-pg="finder"]{--gr-plate:url("/images/grunge/finger.webp");--gr-rim:#ff8f7d;--gr-wire:#d51f38;--gr-set:#ecec9a;--gr-set-t:#0c0b0a}
@@ -128,6 +128,12 @@ FI .fmail{grid-row:2;color:var(--text);font-size:.8125rem;line-height:1.35}
 FI .facts{grid-column:2;grid-row:3;align-self:end;margin-top:8px;gap:8px}
 FI .facts .btn{text-transform:none;letter-spacing:.01em;padding:7px 11px;font:400 .875rem/1.1 var(--font-display)}
 FI .facts button.btn{background:var(--text);color:var(--bg)}
+/* the cards people have added (finder.html): a bar over the list, and a picture in place of the fingerprint */
+FI .fcardbar{grid-area:6/1/7/6;margin:calc(var(--fi-u) * 214) 0 0;z-index:2}
+FI .fcardbar:not([hidden])~.flist{grid-area:7/1/8/6;margin-top:0}
+FI .fbits{color:var(--text)} FI .fsort select{border:0;border-radius:0;background:var(--bg);font:400 .9375rem/1.2 var(--font-display)}
+FI .frow.hascard{position:relative;min-height:0} FI .fav{display:none}
+FI .fav.pic{display:block;left:12px;top:11px;width:78px;height:99px;border-radius:0}
 @media (max-width:699px){
   [data-skin="grunge"][data-pg="finder"]{--gr-plate:url("/images/grunge/finger-s.webp")}
   [data-skin="grunge"][data-mode="light"][data-pg="finder"]{--gr-plate:url("/images/grunge/finger-s-p.webp")}
@@ -148,6 +154,7 @@ FI .facts button.btn{background:var(--text);color:var(--bg)}
   FI #years button:nth-child(1){grid-area:3/2;border-top-left-radius:var(--fi-b)} FI #years button:nth-child(2){grid-area:3/3} FI #years button:nth-child(3){grid-area:3/4} FI #years button:nth-child(4){grid-area:3/5;border-bottom-left-radius:var(--fi-b)}
   FI #years button:nth-child(5){grid-area:4/2;border-top-right-radius:var(--fi-b);border-bottom-left-radius:var(--fi-r)} FI #years button:nth-child(6){grid-area:4/3} FI #years button:nth-child(7){grid-area:4/4} FI button.grclear{grid-area:4/5}
   FI .flist{grid-area:5/1/6/7;margin-top:calc(var(--fi-u) * 116);gap:10px}
+  FI .fcardbar{grid-area:5/1/6/7;margin-top:calc(var(--fi-u) * 116)} FI .fcardbar:not([hidden])~.flist{grid-area:6/1/7/7}
 }
 
 /* Mahjong club: a real mouth with our own tiles for teeth, between the club's two words. Two columns (.grl, .grr: grunge.js):

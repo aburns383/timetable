@@ -30,7 +30,7 @@ const set = (k, v) => {
 
 /* the version on the shared files this script loads itself (each theme's
    stylesheet in /skins, fx.js and its scenes); the pages carry the same one */
-const ASSET_V = '20261215e';
+const ASSET_V = '20261215f';
 
 /* Every theme, in the picker's order; `custom` last so it lands bottom-right.
    css:  its stylesheet, /skins/<css>.css (Plain, Classic and Glass are in theme.css)
@@ -1762,7 +1762,7 @@ addEventListener('pagehide', () => {
    something people already know).
    To announce something: add a line at the top. */
 const NEWS = [
-  { id:'themes7', date:'2026-11-29', title:'New themes', by:'mr burns',
+  { id:'themes7', date:'2026-12-13', title:'New themes', by:'mr burns',
     text:'A new set of themes have been added across multiple genres: Cyberpunk, Vectorheart, Acid Graphix and Windows XP. The old Cyberpunk theme has been renamed to Techwear.' },
   { id:'compass', date:'2026-12-12', title:'Compass migration', by:'pugmeowla & mr burns',
     text:'Migrated the website to use compass. Most of the site unaffected, but some features involving sharing of timetables have been modified for the new restrictions.' },
@@ -1968,6 +1968,7 @@ const APNAV = [
   ['timetable', './', 'Timetable', '#ff3b30', '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>'],
   ['calendar', 'calendar.html', 'Calendar', '#af52de', '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 14h2M12 14h2M16 14h0M8 17h2"/>'],
   ['free', 'free.html', 'Free periods', '#30c05a', '<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2A5 5 0 0 1 21 19"/>'],
+  ['finder', 'finder.html', 'Networking', '#00a38b', '<circle cx="12" cy="5" r="2.2"/><circle cx="5" cy="18" r="2.2"/><circle cx="19" cy="18" r="2.2"/><path d="M11 7 6 16M13 7l5 9M7.2 18h9.6"/>'],
   ['revision', 'revision.html', 'Revision', '#ff9f0a', '<path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/>'],
   ['resources', 'resources.html', 'Resources', '#0a84ff', '<path d="M5 5a2 2 0 0 1 2-2h11v15H7a2 2 0 0 0-2 2z"/><path d="M5 20a2 2 0 0 0 2 1h11v-3"/>'],
   ['games', 'games.html', 'Games', '#ff375f', '<rect x="3" y="7" width="18" height="11" rx="4"/><path d="M8 11v3M6.5 12.5h3M15 12h.01M17.5 13.5h.01"/>'],

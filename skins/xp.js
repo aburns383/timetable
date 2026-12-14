@@ -55,7 +55,7 @@ function deskOf(){
    (its own thing), and the pages without the site's theme (index2, the q code page, 404). Anything else (/beta/, /api/, an
    address with no .html) goes in the whole tab, as before. */
 const NOWIN = ['home', 'hkmahjong', 'vault', 'index2', 'q', '404'];
-const NAMES = { notes:'Notes', finder:'Student finder', tas:'TAS' };
+const NAMES = { notes:'Notes', finder:'Networking', tas:'TAS' };
 /* a page's name from its address, as theme.js names it (html[data-pg]) */
 const pageOf = u => { let f = u.pathname.split('/').pop().replace(/\.html$/, ''); if (!f || f === 'index') f = 'timetable'; if (f === 'poll') f = 'home'; return f; };
 const winPg = p => !!p && !NOWIN.includes(p);
@@ -282,13 +282,14 @@ const ICONS = [
   ['./', 'Timetable', '#e5484d', 'd:table', '📋', ['timetable']],
   ['calendar.html', 'Calendar', '#f76b15', 'd:calendar-dots', '📅', ['calendar']],
   ['free.html', 'Free periods', '#ffb224', 'd:users-three', '☕', ['free']],
+  ['finder.html', 'Networking', '#0090ff', 'd:graph', '🤝', ['finder']],
   ['revision.html', 'Revision', '#30a46c', 'd:pencil-simple-line', '📝', ['revision']],
   ['resources.html', 'Resources', '#12a594', 'd:books', '📚', ['resources']],
   ['games.html', 'Games', '#8e4ec6', 'd:game-controller', '🎮', ['games']],
-  ['themes.html', 'Theme finder', '#af52de', 'd:palette', '🎨', ['themes', 'finder']],
+  ['themes.html', 'Theme finder', '#af52de', 'd:palette', '🎨', ['themes']],
   ['mahjong.html', 'Mahjong club', '#d6409f', 'd:cards-three', '🀄', ['mahjong']]
 ];
-const iconOf = p => p === 'finder' ? null : ICONS.find(i => i[5].includes(p));
+const iconOf = p => ICONS.find(i => i[5].includes(p));
 const labelOf = p => { const i = iconOf(p); return i ? i[1] : NAMES[p] || 'MSC Unofficial'; };
 /* a page's picture, small (a menu, a taskbar button): its own icon in its tile colour */
 const pic = i => !i ? '' : i[3] ? (window.Icon && Icon.svg ? Icon.svg(i[3]) : '') : HOUSE.replace(/<span class="ie">.*<\/span>/, '');

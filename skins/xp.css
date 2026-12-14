@@ -413,6 +413,12 @@ html.zen[data-skin="xp"] .qtile:is(.xpsel,:focus-visible) .tname{color:#fff;text
   :root[data-skin="xp"][data-pg="home"] .qtiles{position:absolute;left:10px;top:12px;width:88px;display:grid;grid-template-columns:88px;grid-auto-rows:minmax(74px,auto);gap:4px;margin:0}
   :root[data-skin="xp"][data-pg="home"] .qtile{min-height:74px}
 }
+/* nine icons down a short screen: smaller ones, closer together */
+@media (min-width:1000px) and (max-height:770px){
+  :root[data-skin="xp"][data-pg="home"] .qtiles{grid-auto-rows:auto;gap:2px;top:8px}
+  :root[data-skin="xp"][data-pg="home"] .qtile{min-height:0;padding:2px;gap:2px}
+  :root[data-skin="xp"][data-pg="home"] .qtile :is(.ico,.ico .ph){width:32px;height:32px}
+}
 /* while the windows can be moved (xp.js): each is placed on the screen, the page itself stays still */
 :root.xpwm[data-skin="xp"],:root.xpwm[data-skin="xp"] body{overflow:hidden}:root.xpwm[data-skin="xp"] .xpwin{position:fixed;margin:0;z-index:10}
 :root.xpwm[data-skin="xp"] .xpwin.xpmin{display:none!important}
@@ -430,11 +436,12 @@ html.zen[data-skin="xp"] .qtile:is(.xpsel,:focus-visible) .tname{color:#fff;text
 /* a phone or a tablet: the windows one under another, the icons in rows on the wallpaper */
 @media (max-width:999px){
   :root[data-skin="xp"][data-pg="home"] .wrap.hub{padding-top:12px}
-  :root[data-skin="xp"][data-pg="home"] .qtiles{margin:4px 0 14px;grid-template-columns:repeat(4,minmax(0,1fr))}
+  :root[data-skin="xp"][data-pg="home"] .qtiles{margin:4px 0 14px;grid-template-columns:repeat(5,minmax(0,1fr))}
   :root[data-skin="xp"][data-pg="home"] .qtile{padding:6px 2px}
   :root[data-skin="xp"][data-pg="home"] .forum{margin-top:0}
 }
 @media (max-width:600px){
+  :root[data-skin="xp"][data-pg="home"] .qtiles{grid-template-columns:repeat(3,minmax(0,1fr))}
   :root[data-skin="xp"] .hubbar{padding:38px 12px 12px}
   :root[data-skin="xp"] .hubid h1{font-size:1.3125rem}
   :root[data-skin="xp"] .hubtoday:not([hidden]){padding:38px 10px 10px}

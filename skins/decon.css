@@ -192,17 +192,18 @@ html.zen[data-skin="decon"] body::before,[data-skin="decon"][data-pg="hkmahjong"
 :root[data-skin="decon"] :is(.qtile,.tday,.gamecard,.tile,.game,.lbbcard,.tfcard,.subjcard):active{transform:translate(1px,1px)}
 
 /* ══ Home's tiles: the names set in different weights, and the first one on a strip of steel like the page's name ══ */
-[data-skin="decon"] .qtile{justify-content:space-between;padding:14px 18px 14px 16px}
+[data-skin="decon"] .qtile{padding:8px 18px 8px 16px}
 [data-skin="decon"] .qtile .tname{font-family:var(--font-display);font-weight:800;font-size:1.0625rem;letter-spacing:-.025em;line-height:1.25}
-[data-skin="decon"] .qtile:nth-child(3n+2) .tname{font-weight:500;font-size:1.3rem;letter-spacing:-.045em}
-[data-skin="decon"] .qtile:nth-child(3n) .tname{font-weight:700;font-size:.75rem;letter-spacing:.18em;text-transform:uppercase}
-:root[data-skin="decon"]:not([data-header="split"]) .qtile:first-child .tname{background:var(--text);color:var(--dc-plane);margin-left:-26px;padding:.12em .35em .14em 26px}
+[data-skin="decon"] .qtile:is(:nth-child(2),:nth-child(4),:nth-child(9)) .tname{font-weight:500;font-size:1.3rem;letter-spacing:-.045em}
+[data-skin="decon"] .qtile:is(:nth-child(3),:nth-child(5),:nth-child(7)) .tname{font-weight:700;font-size:.75rem;letter-spacing:.18em;text-transform:uppercase}
+:root[data-skin="decon"]:not([data-header="split"]) .qtile:first-child .tname{background:var(--text);color:var(--dc-plane);padding:.12em .35em .14em}
 [data-skin="decon"] .qtile .ico .ph{width:1.85rem;height:1.85rem}
+@media (min-width:561px) and (max-width:760px){ [data-skin="decon"] .qtile{padding:8px} [data-skin="decon"] .qtile .tname{font-size:.75rem} [data-skin="decon"] .qtile:is(:nth-child(2),:nth-child(4),:nth-child(9)) .tname{font-size:1rem} [data-skin="decon"] .qtile:is(:nth-child(3),:nth-child(5),:nth-child(7)) .tname{font-size:.625rem;letter-spacing:.06em} }
 @media (max-width:560px){
-  [data-skin="decon"] .qtile{padding:10px 4px}
-  [data-skin="decon"] .qtile .tname,[data-skin="decon"] .qtile:is(:nth-child(3n+2),:nth-child(3n)) .tname{font-size:.6875rem;letter-spacing:-.03em;text-transform:none;overflow-wrap:normal;word-break:normal;hyphens:none}
+  [data-skin="decon"] .qtile{padding:6px 4px} [data-skin="decon"] .qtile:nth-child(5n+4){padding:2px 4px 15px;gap:3px}   /* (this cut steps up from the foot: the name stands clear of it) */
+  [data-skin="decon"] .qtile .tname,[data-skin="decon"] .qtile:is(:nth-child(2),:nth-child(4),:nth-child(9),:nth-child(3),:nth-child(5),:nth-child(7)) .tname{font-size:.6875rem;letter-spacing:-.03em;text-transform:none;overflow-wrap:normal;word-break:normal;hyphens:none}
   [data-skin="decon"] .qtile .tname{font-weight:700}
-  [data-skin="decon"] .qtile:nth-child(3n+2) .tname{font-weight:500;font-size:.75rem}
+  [data-skin="decon"] .qtile:is(:nth-child(2),:nth-child(4),:nth-child(9)) .tname{font-weight:500;font-size:.75rem}
   :root[data-skin="decon"]:not([data-header="split"]) .qtile:first-child .tname{margin-left:0;padding:.1em .3em}
 }
 @container hubnav (max-width:19em){

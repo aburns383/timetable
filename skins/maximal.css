@@ -104,7 +104,7 @@ html.fx-live[data-skin="maximal"]{--bg-img:none}
 /* ── Home's pages: a contact sheet of flat blocks, numbered ── */
 [data-skin="maximal"] .qtiles{gap:2px;padding:2px;background:var(--line);counter-reset:mx;margin-bottom:12px}
 [data-skin="maximal"] .qtile{--b:var(--mx-pink);--f:#14121a;background:var(--b);color:var(--f);border:0;border-radius:0;box-shadow:none;overflow:hidden;
-  height:clamp(6.5rem,15vh,9.5rem);padding:13px 15px;transition:none}
+  height:clamp(4.25rem,10vh,6.25rem);padding:8px 15px;transition:none}
 [data-skin="maximal"] .qtile:nth-child(8n+2){--b:var(--mx-yel)}
 [data-skin="maximal"] .qtile:nth-child(8n+3){--b:var(--mx-blue);--f:#fbf4e4}
 [data-skin="maximal"] .qtile:nth-child(8n+4){--b:var(--mx-teal)}
@@ -120,8 +120,9 @@ html.fx-live[data-skin="maximal"]{--bg-img:none}
   font:900 2.9rem/1 "Archivo",sans-serif;font-stretch:62%;color:transparent;-webkit-text-stroke:1.5px var(--f);opacity:.85;pointer-events:none}
 [data-skin="maximal"] .qtile:has(.tilepill)::after{display:none}      /* the NEW pill has that corner */
 :root[data-skin="maximal"] .qtile:hover::after{color:var(--b);-webkit-text-stroke-color:var(--b)}
+@media (min-width:561px) and (max-width:760px){ [data-skin="maximal"] .qtile .tname{font-size:.8125rem} [data-skin="maximal"] .qtile::after{display:none} }
 @media (max-width:560px){
-  [data-skin="maximal"] .qtile{height:5.6rem;padding:8px 4px}
+  [data-skin="maximal"] .qtile{height:var(--qtile-h);padding:7px 4px}
   [data-skin="maximal"] .qtile .tname{font-stretch:68%;font-weight:800;font-size:.8125rem;letter-spacing:.01em;line-height:1}
   [data-skin="maximal"] .qtile::after{display:none}
 }

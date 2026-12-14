@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Student finder · MSC Unofficial</title>
+<title>Networking · MSC Unofficial</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Caveat:wght@500;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;700&family=Patrick+Hand&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261215e">
-<script src="theme.js?v=20261215e"></script>
-<script src="icons.js?v=20261215e"></script>
-<link rel="stylesheet" href="site.css?v=20261215e">
-<link rel="stylesheet" href="settings.css?v=20261215e">
+<link rel="stylesheet" href="theme.css?v=20261215f">
+<script src="theme.js?v=20261215f"></script>
+<script src="icons.js?v=20261215f"></script>
+<link rel="stylesheet" href="site.css?v=20261215f">
+<link rel="stylesheet" href="settings.css?v=20261215f">
 <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/images/favicon-192.png">
 <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
@@ -37,13 +37,51 @@ a.fname:hover, a.fname:focus-visible{color:var(--accent);border-bottom-color:cur
 .facts{grid-column:2;grid-row:1 / span 2;display:flex;gap:6px}
 .facts .btn{padding:6px 11px;font-size:0.8125rem}
 .fnote{font-size:0.78125rem;color:var(--muted);margin-top:18px;line-height:1.5}
+/* a card: what someone has added about themselves, under their name (the same cards as the beta's Networking page) */
+.frow.hascard{position:relative;padding-left:68px;min-height:68px}
+.fav{position:absolute;left:14px;top:14px;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;overflow:hidden;
+  background:color-mix(in srgb,var(--cc,var(--accent)) 70%,#000);color:#fff;font-weight:700;font-size:1.0625rem}
+.fav img{width:100%;height:100%;object-fit:cover;display:block}
+.fcd{grid-column:1 / -1;display:grid;gap:5px;margin-top:4px;min-width:0;font-size:0.875rem;line-height:1.45}
+.fcd p{margin:0;overflow-wrap:anywhere}
+.fbits{color:var(--muted);font-size:0.8125rem}
+.flinks{display:flex;flex-wrap:wrap;gap:4px 14px}
+.flinks a{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.fcardbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;margin:0 0 12px}
+.fcardbar[hidden],.fsort[hidden],#mycard[hidden]{display:none}
+.fcardbar:has(>[hidden]+[hidden]){display:none}
+.fsort{margin-left:auto}
+.fsort{display:block}
+.fsort select,.cform :is(input:not([type="color"]),textarea){font:inherit;font-size:0.875rem;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:min(var(--radius),10px);padding:8px 10px}
+#carddlg{max-height:min(780px,calc(100dvh - 32px))}
+.cform{display:grid;gap:14px;padding:4px 18px 18px}
+.cform .cnote{margin:0;font-size:0.8125rem;color:var(--muted);line-height:1.45}
+.cf{display:grid;gap:5px;min-width:0}
+.cf>span,.cf>b{font-size:0.8125rem;font-weight:700;color:var(--text)}
+.cf small{font-size:0.75rem;color:var(--muted)}
+.cform :is(input:not([type="color"]),textarea){width:100%;box-sizing:border-box;min-width:0}
+.cform textarea{resize:vertical;min-height:76px;line-height:1.45}
+.cform :is(input,textarea):focus-visible,.fsort select:focus-visible{outline:2px solid var(--accent);outline-offset:-1px}
+#cbd{max-width:190px}
+.clink{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.5fr) auto;gap:6px;margin-bottom:6px}
+.cform .linkbtn{justify-self:start;padding:0;border:0;background:none;box-shadow:none;color:var(--accent);font:inherit;font-size:0.8125rem;font-weight:700;cursor:pointer}
+.linkbtn[hidden]{display:none}
+.cswatches{display:flex;flex-wrap:wrap;gap:8px}
+.cswatches button,.cswatches label{position:relative;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:var(--c);cursor:pointer;box-shadow:inset 0 0 0 1px rgba(0,0,0,.14)}
+.cswatches label{background:conic-gradient(#ff453a,#ffd60a,#30d158,#64d2ff,#0a84ff,#bf5af2,#ff453a)}
+.cswatches [data-on]{outline:3px solid var(--text);outline-offset:2px}
+.cswatches label input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.cerr{margin:0;font-size:0.8125rem;font-weight:600;color:#e5484d}
+.cerr:empty{display:none}
+.cbtns{display:flex;justify-content:space-between;gap:10px}
+.cbtns #csave{margin-left:auto}
 @media (max-width:520px){ .frow{grid-template-columns:1fr} .facts{grid-column:1;grid-row:auto} }
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="pagehead">
-    <div class="phtitle"><a class="sitename" href="home.html">MSC Unofficial</a><h1>Student finder</h1></div>
+    <div class="phtitle"><a class="sitename" href="home.html">MSC Unofficial</a><h1>Net<wbr>working</h1></div>
     <div class="crumbs">
       <a class="btn icon" href="home.html" title="Home" aria-label="Home"><span data-icon="house"></span></a>
       <a class="btn icon" href="./" title="Timetable" aria-label="Timetable"><span data-icon="table"></span></a>
@@ -58,10 +96,29 @@ a.fname:hover, a.fname:focus-visible{color:var(--accent);border-bottom-color:cur
   </div>
   <div class="fyears" id="years" role="group" aria-label="Year"></div>
   <p class="fmsg" id="msg" role="status" aria-live="polite">Type at least two letters.</p>
+  <div class="fcardbar" id="cardbar" hidden>
+    <button type="button" class="btn" id="mycard">Add your card</button>
+    <label class="fsort" id="sortwrap"><select id="csort" aria-label="Sort by"><option value="name">Sort: First name</option><option value="last">Sort: Last name</option><option value="year">Sort: Year</option><option value="bday">Sort: Next birthday</option><option value="new">Sort: Recently updated</option></select></label>
+  </div>
   <ul class="flist" id="list"></ul>
 
   <p class="fnote">Students only. Searches aren’t saved.</p>
 </div>
+
+<dialog class="newsdlg" id="carddlg" aria-labelledby="cardhd">
+  <div class="newshead"><h2 id="cardhd">Your card</h2>
+    <button type="button" class="btn icon" id="cardx" aria-label="Close"><span data-icon="x"></span></button></div>
+  <form class="cform" id="cform" novalidate>
+    <p class="cnote">All of it is optional. Anyone signed in can see it with your name and email.</p>
+    <label class="cf"><span>About</span><textarea id="cabout" maxlength="280" placeholder="Subjects, clubs, the best way to reach you"></textarea></label>
+    <div class="cf"><b>Links</b><div id="clinks"></div><button type="button" class="linkbtn" id="caddlink">Add a link</button></div>
+    <label class="cf"><span>Birthday</span><input type="date" id="cbd"><small>Your age shows too.</small></label>
+    <label class="cf"><span>Picture</span><input type="url" id="cpfp" maxlength="500" placeholder="https://…/picture.jpg" autocomplete="off" spellcheck="false"><small>A link to an image that’s already online.</small></label>
+    <div class="cf"><b>Colour</b><div class="cswatches" id="ccol" role="group" aria-label="Colour"></div></div>
+    <p class="cerr" id="cerr" role="alert"></p>
+    <div class="cbtns"><button type="button" class="btn" id="cdel" hidden>Remove card</button><button type="submit" class="btn primary" id="csave">Save</button></div>
+  </form>
+</dialog>
 
 <script>
 const $ = id => document.getElementById(id);
@@ -78,14 +135,67 @@ function paintYears(){
   $('years').querySelectorAll('button').forEach(b => b.onclick = () => { year = +b.dataset.y; paintYears(); search(); });
 }
 
+/* ── cards ───────────────────────────────────────────────────────────
+   What people have added about themselves: the beta's Networking cards (/api/prefs?card). One call, kept for this tab for
+   ten minutes. The server lists everyone who uses the site; only cards somebody has filled in are shown here. */
+const CARDS_KEY = 'msc.cards', CARD_COLOURS = ['#FF375F','#FF9F0A','#FFCC00','#30C05A','#30B0C7','#0A84FF','#5E5CE6','#AF52DE','#A2845E'];
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const low = s => String(s || '').toLowerCase();
+const isHttps = u => /^https:\/\/[^\s"'<>]+$/i.test(u || '');
+let cards = new Map(), me = '', myGrad = null, cardsIn = false, sort = 'name';
+const hashOf = s => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); };
+const colourOf = c => /^#[0-9a-f]{6}$/i.test(c.colour || '') ? c.colour : CARD_COLOURS[hashOf(c.email) % CARD_COLOURS.length];
+const yearOf = c => { const y = c.grad ? 12 - (c.grad - new Date().getFullYear()) : 0; return y >= 7 && y <= 12 ? y : 0; };
+const ageOf = bd => { const [y, m, d] = bd.split('-').map(Number), n = new Date(); return n.getFullYear() - y - (n.getMonth() + 1 < m || (n.getMonth() + 1 === m && n.getDate() < d) ? 1 : 0); };
+const hostOf = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return u; } };
+const hasBd = c => /^\d{4}-\d{2}-\d{2}$/.test(c.birthday || '');
+const untilBd = c => { if (!hasBd(c)) return 1e15; const [, m, d] = c.birthday.split('-').map(Number), n = new Date(), t = new Date(n.getFullYear(), n.getMonth(), n.getDate());
+  let x = new Date(n.getFullYear(), m - 1, d); if (x < t) x = new Date(n.getFullYear() + 1, m - 1, d); return x - t; };
+const byName = (a, b) => String(a.name).localeCompare(String(b.name)), lastOf = c => String(c.name).trim().split(/\s+/).pop();
+const SORTS = { name:byName, last:(a, b) => lastOf(a).localeCompare(lastOf(b)), year:(a, b) => (yearOf(b) - yearOf(a)), bday:(a, b) => untilBd(a) - untilBd(b),
+  new:(a, b) => String(b.updated_at || '').localeCompare(String(a.updated_at || '')) };
+
+function takeCards(d){
+  me = low(d.me); myGrad = d.grad || null; cardsIn = true;
+  cards = new Map(d.cards.filter(c => c && c.email && !c.bare).map(c => [low(c.email), { ...c, email:low(c.email) }]));
+  $('cardbar').hidden = false; $('mycard').hidden = cards.has(me);      // yours is first in the list, with its own Edit
+  search();
+}
+async function loadCards(){
+  const who = low(TT.myEmail && TT.myEmail());
+  try { const k = JSON.parse(sessionStorage.getItem(CARDS_KEY) || 'null'); if (k && k.who === who && Date.now() - k.at < 6e5) return takeCards(k.d); } catch {}
+  let d; try { d = await TT.api('/api/prefs', { params:{ card:'' } }); } catch { return; }      // the search works without them
+  if (!d || !Array.isArray(d.cards)) return;
+  d = { me:d.me, grad:d.grad, cards:d.cards.filter(c => c && !c.bare) };
+  try { sessionStorage.setItem(CARDS_KEY, JSON.stringify({ who, at:Date.now(), d })); } catch {}
+  takeCards(d);
+}
+/* with nothing typed: the cards, yours first */
+const browse = () => [...cards.values()].filter(c => !year || yearOf(c) === year).sort((a, b) => (b.email === me) - (a.email === me) || SORTS[sort](a, b) || byName(a, b));
+const asPerson = c => ({ name:c.name, email:c.email, year:yearOf(c) || '' });
+
+function cardHtml(c){
+  if (!c) return '';
+  const bits = hasBd(c) ? 'Birthday ' + (+c.birthday.slice(8)) + ' ' + MONTHS[+c.birthday.slice(5, 7) - 1] + ', age ' + ageOf(c.birthday) : '';
+  const links = (c.links || []).filter(l => l && isHttps(l.url));
+  const in_ = (c.about ? '<p>' + esc(c.about) + '</p>' : '') + (bits ? '<p class="fbits">' + esc(bits) + '</p>' : '') +
+    (links.length ? '<div class="flinks">' + links.map(l => '<a href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer nofollow" title="' + esc(l.url) + '">' + esc(l.label || hostOf(l.url)) + '</a>').join('') + '</div>' : '');
+  return in_ && '<div class="fcd">' + in_ + '</div>';
+}
+const face = c => !c ? '' : '<span class="fav' + (isHttps(c.pfp) ? ' pic' : '') + '" aria-hidden="true" style="--cc:' + colourOf(c) + '">' +
+  (isHttps(c.pfp) ? '<img src="' + esc(c.pfp) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : esc(String(c.name || '?').charAt(0).toUpperCase())) + '</span>';
+
 function show(results){
-  $('list').innerHTML = results.map(p =>
-    '<li class="frow"><div><a class="fname" href="./?user=' + esc(encodeURIComponent(String(p.email).split('@')[0])) + '"' +
+  $('list').innerHTML = results.map(p => { const c = cards.get(low(p.email)), mine = c && c.email === me;
+    return '<li class="frow' + (c ? ' hascard' : '') + '"><div>' + face(c) + '<a class="fname" href="./?user=' + esc(encodeURIComponent(String(p.email).split('@')[0])) + '"' +
       ' title="Open ' + esc(p.name) + '’s timetable">' + esc(p.name) + '</a>' +
       (p.year ? '<span class="fyear">Year ' + esc(p.year) + '</span>' : '') + '</div>' +
     '<div class="fmail">' + esc(p.email) + '</div>' +
-    '<div class="facts"><button type="button" class="btn" data-copy="' + esc(p.email) + '">Copy</button>' +
-      '<a class="btn" href="mailto:' + esc(p.email) + '">Email</a></div></li>').join('');
+    '<div class="facts">' + (mine ? '<button type="button" class="btn" data-edit>Edit</button>' : '<button type="button" class="btn" data-copy="' + esc(p.email) + '">Copy</button>' +
+      '<a class="btn" href="mailto:' + esc(p.email) + '">Email</a>') + '</div>' + cardHtml(c) + '</li>'; }).join('');
+  $('list').querySelectorAll('[data-edit]').forEach(b => b.onclick = openEditor);
+  /* a picture that won't load: the letter instead */
+  $('list').querySelectorAll('.fav img').forEach(i => i.onerror = () => { const f = i.parentNode; f.classList.remove('pic'); f.textContent = (f.parentNode.querySelector('.fname').textContent || '?').charAt(0).toUpperCase(); });
   $('list').querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => {
     try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'Copied'; }
     catch { b.textContent = 'Press Ctrl+C'; }
@@ -97,19 +207,25 @@ async function search(){
   const q = $('q').value.trim();
   const msg = $('msg');
   msg.className = 'fmsg';
-  if (q.length < 2){ show([]); msg.textContent = 'Type at least two letters.'; return; }
   const mine = ++seq;
+  $('sortwrap').hidden = q.length >= 2 || cards.size < 3;
+  if (q.length < 2){
+    const list = browse(); show(list.map(asPerson));
+    msg.textContent = 'Type at least two letters' + (list.length ? ', or look through the cards people have added.' : '.'); return;
+  }
   msg.textContent = 'Searching…';
   try {
     const params = { find:q };
     if (year) params.year = year;
     const d = await TT.apiGet(params);
     if (mine !== seq) return;                    // a newer search has started
-    const res = (d && d.results) || [];
+    const res = (d && d.results) || [], found = new Set(res.map(p => low(p.email))), lq = low(q);
+    /* and anyone whose card mentions it */
+    for (const c of browse()) if (!found.has(c.email) && low([c.name, c.about, ...(c.links || []).map(l => l.label + ' ' + l.url)].join(' ')).includes(lq)) res.push(asPerson(c));
     show(res);
     msg.textContent = res.length
       ? (d.close ? 'No exact match for “' + q + '”. The closest:'
-        : res.length + (res.length === 20 ? '+ matches — showing the first 20' : ' match' + (res.length === 1 ? '' : 'es')))
+        : res.length + (found.size === 20 ? '+ matches — showing the first 20' : ' match' + (res.length === 1 ? '' : 'es')))
       : 'No students match “' + q + '”' + (year ? ' in Year ' + year : '') + '.';
   } catch (err) {
     if (mine !== seq) return;
@@ -121,13 +237,71 @@ async function search(){
 
 if (!signedIn){
   $('q').disabled = true;
-  $('msg').innerHTML = 'The student finder needs you to sign in. <a href="./?signin">Sign in on the timetable page</a> first, then come back.';
+  $('msg').innerHTML = 'Networking needs you to sign in. <a href="./?signin">Sign in on the timetable page</a> first, then come back.';
 } else {
   paintYears();
   $('q').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(search, 250); });
+  $('csort').onchange = () => { sort = $('csort').value; search(); };
+  $('mycard').onclick = openEditor;
   $('q').focus();
+  loadCards();
 }
+
+/* ── your own card ── */
+function openEditor(){
+  const c = cards.get(me) || {}, dlg = $('carddlg'), old = cards.has(me);
+  let colour = old ? colourOf(c) : CARD_COLOURS[hashOf(me) % CARD_COLOURS.length], links = (c.links || []).map(l => ({ label:l.label || '', url:l.url || '' }));
+  if (!links.length) links.push({ label:'', url:'' });
+  $('cerr').textContent = ''; $('csave').disabled = false;
+  $('cabout').value = c.about || ''; $('cbd').value = hasBd(c) ? c.birthday : ''; $('cbd').max = (new Date().getFullYear() - 8) + '-12-31';
+  $('cpfp').value = isHttps(c.pfp) ? c.pfp : '';
+  const paintLinks = () => {
+    $('clinks').innerHTML = links.map((l, i) => '<div class="clink"><input data-i="' + i + '" data-k="label" maxlength="40" placeholder="Name" aria-label="Link name" value="' + esc(l.label) + '">' +
+      '<input type="url" data-i="' + i + '" data-k="url" maxlength="300" placeholder="https://…" aria-label="Link address" spellcheck="false" value="' + esc(l.url) + '">' +
+      '<button type="button" class="btn icon" data-x="' + i + '" aria-label="Remove link"><span data-icon="x"></span></button></div>').join('');
+    if (window.Icon) Icon.fill($('clinks')); $('caddlink').hidden = links.length >= 6;
+  };
+  $('clinks').oninput = e => { const t = e.target; if (t.dataset.k) links[+t.dataset.i][t.dataset.k] = t.value; };
+  $('clinks').onclick = e => { const x = e.target.closest('[data-x]'); if (x){ links.splice(+x.dataset.x, 1); paintLinks(); } };
+  $('caddlink').onclick = () => { links.push({ label:'', url:'' }); paintLinks(); $('clinks').lastElementChild.querySelector('input').focus(); };
+  const paintColour = () => {
+    $('ccol').innerHTML = CARD_COLOURS.map(x => '<button type="button" data-c="' + x + '" style="--c:' + x + '" aria-label="' + x + '" aria-pressed="' + (x === colour) + '"' + (x === colour ? ' data-on' : '') + '></button>').join('') +
+      '<label title="Any colour"' + (CARD_COLOURS.includes(colour) ? '' : ' data-on style="background:' + colour + '"') + '><input type="color" aria-label="Any colour" value="' + colour.toLowerCase() + '"></label>';
+    $('ccol').querySelector('input').onchange = e => { colour = e.target.value.toUpperCase(); paintColour(); };
+  };
+  $('ccol').onclick = e => { const b = e.target.closest('[data-c]'); if (b){ colour = b.dataset.c; paintColour(); } };
+  paintLinks(); paintColour();
+  const del = $('cdel'); del.hidden = !old; del.textContent = 'Remove card'; delete del.dataset.sure;
+  const after = card => {
+    if (card) cards.set(me, { ...card, email:me, name:(cards.get(me) || {}).name || card.name }); else cards.delete(me);
+    try { sessionStorage.removeItem(CARDS_KEY); } catch {}
+    $('mycard').hidden = !!card; dlg.close(); search();
+  };
+  del.onclick = async () => {
+    if (!del.dataset.sure){ del.dataset.sure = 1; del.textContent = 'Press again to remove'; return; }
+    del.disabled = true;
+    try { await TT.api('/api/prefs', { params:{ card:'' }, method:'DELETE' }); after(null); } catch (err) { $('cerr').textContent = err.message; } finally { del.disabled = false; }
+  };
+  $('cform').onsubmit = async e => {
+    e.preventDefault();
+    const put = links.map(l => ({ label:l.label.trim(), url:l.url.trim() })).filter(l => l.label || l.url), pfp = $('cpfp').value.trim(), bd = $('cbd').value, y = +bd.slice(0, 4), now = new Date().getFullYear();
+    const bad = put.find(l => !isHttps(l.url));
+    const wrong = bad ? 'Links need to start with https://' + (bad.label ? ' (' + bad.label + ')' : '') : pfp && !isHttps(pfp) ? 'The picture needs to be a link that starts with https://'
+      : bd && (y > now - 8 || y < now - 30) ? 'Check the year of your birthday.' : '';
+    $('cerr').textContent = wrong; if (wrong) return;
+    $('csave').disabled = true;
+    try {
+      const d = await TT.api('/api/prefs', { params:{ card:'' }, method:'PUT', body:{ grad:c.grad || myGrad, birthday:bd, pfp, about:$('cabout').value.trim(), links:put, colour } });
+      try { localStorage.setItem('site.pfp', JSON.stringify(pfp)); } catch {}            // the beta's Settings keeps the same picture, and puts it back on the card
+      after(d.card);
+    } catch (err) { $('cerr').textContent = err.message; } finally { $('csave').disabled = false; }
+  };
+  if (window.Icon) Icon.fill(dlg);
+  dlg.showModal();
+}
+$('cardx').onclick = () => $('carddlg').close();
+$('carddlg').addEventListener('mousedown', e => { if (e.target === $('carddlg')) $('carddlg').close(); });
 </script>
-<script src="settings.js?v=20261215e"></script>
+<script src="settings.js?v=20261215f"></script>
 </body>
 </html>
