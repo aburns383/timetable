@@ -25,11 +25,11 @@
 <link rel="stylesheet" href="/beta/site.css">
 <style>
 .fpage{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
-.topbar h1 #stat{font-weight:400}
-.fstat{margin:0 0 12px;font-size:.8125rem;color:var(--muted);min-height:1.2em}
+.topbar h1 .fstat{margin-left:6px;font-size:.875rem;font-weight:400;color:var(--muted)}
+.fstat{margin:0}
 .fstat.err{color:var(--red)}
 .fstat a{color:var(--violet-ink)}
-.fbar{height:3px;border-radius:2px;background:var(--fill);overflow:hidden;margin:-8px 0 12px}
+.fbar{height:3px;border-radius:2px;background:var(--fill);overflow:hidden;margin:0 0 12px}
 .fbar span{display:block;height:100%;width:0;background:var(--violet);transition:width .2s}
 .flay[hidden]{display:none!important}
 .flay{display:flex;flex-direction:column;gap:16px}
@@ -37,7 +37,8 @@
 .ftools{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-bottom:12px}
 .ftools .seg button{flex:none;padding:4px 12px}
 .fnow{font-size:.8125rem;color:var(--muted)}
-.ftools .lnk{margin-left:auto}
+.fyl{margin-left:auto;font-size:.8125rem;color:var(--muted)}
+.seg button.cur::after{content:"";display:inline-block;width:5px;height:5px;margin-left:6px;border-radius:50%;background:currentColor;vertical-align:middle;opacity:.6}
 /* the fortnight: one week at a time, a row per lesson period */
 .fgrid{display:grid;grid-template-columns:52px repeat(5,minmax(0,1fr));grid-auto-rows:minmax(64px,auto);gap:8px}
 .fh{display:flex;align-items:baseline;justify-content:center;gap:4px;padding:4px 0 4px;font-size:.9375rem;color:var(--muted);align-self:end}
@@ -45,7 +46,7 @@
 .fh.today,.fh.today small{color:var(--text);font-weight:700}
 .fp{display:flex;flex-direction:column;justify-content:center;align-items:flex-end;padding-right:4px;font-size:.8125rem;font-weight:600;color:var(--muted)}
 .fp small{font-size:.6875rem;font-weight:400}
-.fc{--c:#34c759;--ink:color-mix(in srgb,var(--c) 40%,var(--text));position:relative;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;
+.fc{--c:var(--sc1);--ink:color-mix(in srgb,var(--c) 40%,var(--text));position:relative;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;
   padding:10px 14px;border:0;border-radius:var(--r-card);text-align:left;font:inherit;color:var(--ink);background:color-mix(in srgb,var(--c) var(--tint),var(--paper));overflow:hidden;cursor:pointer}
 [data-mode="dark"] .fc{--ink:color-mix(in srgb,var(--c) 35%,var(--text))}
 .fc:hover{filter:brightness(.97)}
@@ -53,19 +54,23 @@
 .fc b{font-size:.875rem;font-weight:600}
 .fc .s{font-size:.8125rem;font-weight:500}
 .fc .w{font-size:.75rem;opacity:.8;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;max-width:100%}
+.fc.free{background:var(--fill);color:var(--text)}
+.fc.free b{color:var(--sc1)}
 .fc.busy{background:var(--fill);color:var(--muted)}
-.fc.busy[style]{background:color-mix(in srgb,var(--c) calc(var(--tint) * .5),var(--paper));color:var(--ink)}
-.fc.all{background:color-mix(in srgb,var(--c) calc(var(--tint) * 1.6),var(--paper))}
-.fc.some{--c:#ff9500}
+.fc.busy[style]{background:color-mix(in srgb,var(--c) calc(var(--tint) * .7),var(--paper));color:var(--ink)}
+.fc.all{background:color-mix(in srgb,var(--c) calc(var(--tint) * 1.3),var(--paper))}
+.fc.some{background:var(--fill);color:var(--muted)}
+.fc.some b{color:var(--text)}
 .fc.none{background:none;color:var(--muted);align-items:center;cursor:default;opacity:.6}
 .fc.none:hover{filter:none}
 .fc.open{box-shadow:inset 0 0 0 2.5px var(--violet)}
 .fc.now::after{content:"Now";position:absolute;top:8px;right:10px;font-size:.6875rem;font-weight:600}
 /* the right: the period you opened, your group, the people, each in its section colour */
 .fside{display:flex;flex-direction:column;gap:12px;min-width:0}
-.fpanel{--gc:var(--sc2);border-radius:var(--r-card);padding:12px 14px;background:color-mix(in srgb,var(--gc) var(--gamt),var(--paper))}
+.fpanel{--gc:var(--sc1);border-radius:var(--r-card);padding:12px 14px;background:color-mix(in srgb,var(--gc) var(--gamt),var(--paper))}
 .fpanel[hidden]{display:none}
-#detail{--gc:var(--sc1)}
+#group{--gc:var(--sc1)}
+#detail{--gc:var(--sc6)}
 #people{--gc:var(--sc4)}
 .fpanel h2,.fpanel h3{margin:0 0 6px;font-size:.9375rem;font-weight:600;color:var(--text)}
 .fpanel p{margin:0;font-size:.8125rem;line-height:1.4;color:var(--text)}
@@ -136,22 +141,20 @@
 <body>
 <div class="page fpage">
   <header class="topbar">
-    <h1><b>Free periods</b></h1>
+    <h1><b>Free periods</b> <span class="fstat" id="stat" role="status" aria-live="polite"></span></h1>
     <div class="headbtns">
       <button class="btn icon" type="button" data-settings title="Settings" aria-label="Settings" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
       <a class="btn icon" href="/beta/" title="Home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg></a>
     </div>
   </header>
-  <p class="fstat" id="stat" role="status" aria-live="polite"></p>
   <div class="fbar" id="bar" hidden><span id="barfill"></span></div>
 
   <div class="flay" id="main" hidden>
     <div class="fmain">
       <div class="ftools">
         <div class="seg" id="weeks" role="group" aria-label="Week"><button type="button" data-w="a">Week A</button><button type="button" data-w="b">Week B</button></div>
-        <span class="fnow" id="nowweek"></span>
-        <div class="seg" id="years" role="group" aria-label="Year group"></div>
-        <button class="lnk" type="button" id="refresh" title="A dash means no lesson">Check again</button>
+        <span class="fnow" id="nowweek" hidden></span>
+        <span class="fyl" id="yrlabel">Year</span><div class="seg" id="years" role="group" aria-labelledby="yrlabel"></div>
       </div>
       <div class="fgrid" id="grid"></div>
     </div>
@@ -160,10 +163,10 @@
       <section class="fpanel" id="group" aria-live="polite"></section>
       <section class="fpanel" id="people" aria-labelledby="peopleh">
         <div class="fphead"><h2 id="peopleh">People</h2></div>
-        <input class="fin" id="pq" type="search" placeholder="Type a name to add someone…" autocomplete="off" spellcheck="false"
+        <input class="fin" id="pq" type="search" placeholder="Add someone by name or email…" autocomplete="off" spellcheck="false"
                data-lpignore="true" data-1p-ignore data-bwignore data-form-type="other"
                enterkeyhint="done" aria-label="Find people by name or email to compare free periods with" aria-describedby="pqhint">
-        <p class="fclose" id="pqhint" role="status" aria-live="polite">A name or an email.</p>
+        <p class="fclose" id="pqhint" role="status" aria-live="polite" hidden></p>
         <div id="plist"></div>
       </section>
     </aside>
@@ -594,6 +597,7 @@ function renderGrid(){
     if (openKey) $('detail').scrollIntoView({ block:'nearest', behavior:'smooth' });
   });
   $('weeks').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.w === week)));
+  { const r = refDay(new Date()), c = cycleDay(r, start, shift); $('weeks').querySelectorAll('button').forEach(b => b.classList.toggle('cur', !!c && c.slice(-1) === b.dataset.w)); }
   const ref = refDay(now), cd = cycleDay(ref, start, shift);
   $('nowweek').textContent = cd ? (ref.getDate() === now.getDate() ? 'This week is ' : 'Next week is ') + 'Week ' + cd.slice(-1).toUpperCase() : '';
 }
@@ -650,12 +654,8 @@ function renderGroup(){
           '<li><b>' + esc(when(x.date)) + ' · P' + esc(x.cell.per) + '</b><span>' +
           (x.cell.start != null ? fmtTime(x.cell.start) + '–' + fmtTime(x.cell.end) : '') + '</span></li>').join('') + '</ul>';
       }
-      h += '<p class="fsub">Every fortnight</p>';
-      for (const L of ['a', 'b']){
-        const these = all.filter(c => c.day.slice(-1) === L);
-        h += '<p class="fwl"><b>Week ' + L.toUpperCase() + ':</b> ' +
-             (these.length ? these.map(c => DAY_NAMES[dayIndex(c.day)].slice(0, 3) + ' P' + esc(c.per)).join(' · ') : 'none') + '</p>';
-      }
+      /* (every time you're all free is on the grid, in its colour: no list of them here) */
+      h += '<p class="fhint gap">' + all.length + ' period' + (all.length === 1 ? '' : 's') + ' a fortnight when you’re all free.</p>';
     } else {
       const most = Math.max(0, ...view.cells.map(c => c.free.length));
       const close = most > 0 ? view.cells.filter(c => c.free.length === most).slice(0, 4) : [];
@@ -696,7 +696,7 @@ function personRow(p, add){
          (add ? ' data-name="' + esc(p.name) + '" data-year="' + esc(p.year || '') + '"'
               : ' aria-pressed="' + picked.includes(p.id) + '"') + '>' +
          '<span class="n">' + esc(p.name) + '</span><span class="c">' + esc(sub) + '</span>' +
-         '<span class="t"' + (add ? '' : ' title="Free periods you share each fortnight"') + '>' + esc(tag) + '</span></button></li>';
+         '<span class="t"' + (add ? '' : ' title="Free periods you share each fortnight"') + '>' + esc(tag.replace(/ frees$/, ' free')) + '</span></button></li>';
 }
 
 /* ── the people box: a name (any form), a user name or an email ── */
@@ -741,7 +741,7 @@ function addFromSearch(p){
   if (!picked.includes(p.id)) picked.push(p.id);
   savePicks(); render(); loadBusy([p.id]);
 }
-function pqHint(msg){ $('pqhint').textContent = msg || 'A name or an email.'; }
+function pqHint(msg){ $('pqhint').textContent = msg || ''; $('pqhint').hidden = !msg; }
 
 function renderPeople(){
   const { raw, words, local, school } = candidates();
@@ -750,7 +750,7 @@ function renderPeople(){
   const yr = yearWord();
   let h;
   if (!words.length){
-    h = '<p class="fsub first">' + (yr ? yr + 'classmates' : 'Classmates') + ', most free periods in common first · ' + local.length + '</p>' +
+    h = '<p class="fsub first">' + (yr ? yr + 'classmates' : 'Classmates') + ' · ' + local.length + '</p>' +
         (local.length ? '<ul class="fpeople">' + local.map(p => personRow(p, false)).join('') + '</ul>'
           : '<p class="fhint">' + (loading ? 'Loading…' : (yearFilter ? 'None of your classmates are in Year ' + yearFilter + '.'
                                                                       : 'No classmates found.') + ' Type a name to find someone.') + '</p>');
@@ -919,10 +919,6 @@ $('pq').addEventListener('keydown', async e => {
   pqHint(already ? who + ' is already in your group.' : 'Added ' + who + ' to your group.');
   renderPeople();
 });
-$('refresh').onclick = () => {
-  cache = freshCache(); saveCache();
-  location.reload();
-};
 boot();
 })();
 </script>
