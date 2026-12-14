@@ -550,8 +550,8 @@ a.blk.ev{text-decoration:none;color:inherit}
   </div>
 </dialog>
 
-<script src="/faces.js?v=20261215n"></script>
-<script src="/pfp.js?v=20261215n"></script>
+<script src="/faces.js?v=20261215o"></script>
+<script src="/pfp.js?v=20261215o"></script>
 <script>
 (() => {
 "use strict";
@@ -977,7 +977,8 @@ function eventsOn(date){
   const mine = (get('site.events', []) || []).filter(e => e && e.day === day && (!e.user || String(e.user).toLowerCase() === me || e.user === 'here'));
   return [...mine, ...(cache.pub || []), ...(cache.subj || [])].filter(e => e && e.day === day && e.title).map(e => {
     const s = toMinutes(e.start), en = toMinutes(e.end);
-    return { title:e.title, notes:e.notes || '', colour:e.colour || EV_DEFAULT, s, e:s == null ? null : en != null && en > s ? en : s + 60,
+    return { title:e.title, notes:e.notes || '', colour:e.colour || EV_DEFAULT, s,
+             href:'/beta/calendar.html?day=' + day + '&ev=' + encodeURIComponent(e.title) + (e.start ? '&at=' + encodeURIComponent(e.start) : ''), e:s == null ? null : en != null && en > s ? en : s + 60,
              slot:slots[e.day + '|' + (e.start || '') + '|' + e.title] === 'replace' ? 'replace' : 'share' };
   });
 }
@@ -1046,7 +1047,7 @@ function html(ctx, cols, dates, T0, T1){
   let h = arrow(-1) + cols.map((c, k) => {
     const d = dates[k], today = ctx.showingCurrentWeek && (DAY_KEYS[c.i] === ctx.todayKey || DAY_KEYS[c.i] === ctx.aheadKey);
     return '<div class="dh' + (today ? ' today' : '') + '"><span class="d">' + DN[d.getDay()] + '</span><span class="n">' + d.getDate() + ' ' + MON[d.getMonth()] + '</span>' +
-      eventsOn(d).filter(v => v.s == null).map(v => '<a class="dev" href="/beta/calendar.html" style="--c:' + esc(v.colour) + '" title="' + esc(v.title) + '">' + esc(v.title) + '</a>').join('') + '</div>';
+      eventsOn(d).filter(v => v.s == null).map(v => '<a class="dev" href="' + esc(v.href) + '" style="--c:' + esc(v.colour) + '" title="' + esc(v.title) + '">' + esc(v.title) + '</a>').join('') + '</div>';
   }).join('') + arrow(1) + '<div></div>';
   cols.forEach((c, k) => {
     const today = ctx.showingCurrentWeek && DAY_KEYS[c.i] === ctx.todayKey;
@@ -1058,7 +1059,7 @@ function html(ctx, cols, dates, T0, T1){
       const tm = '<span class="t">' + f(x.s) + ' – ' + f(x.e) + '</span>';
       const hf = x.half ? ' half' + x.half : '';
       if (x.ev){ const v = x.ev;
-        h += '<a class="blk ev' + (past ? ' past' : '') + hf + '" href="/beta/calendar.html" style="--c:' + esc(v.colour) + ';' + at + ';--rw:5ch"><div class="blk-card"><span class="r">Event</span><span class="s">' + esc(v.title) + '</span>' +
+        h += '<a class="blk ev' + (past ? ' past' : '') + hf + '" href="' + esc(v.href) + '" style="--c:' + esc(v.colour) + ';' + at + ';--rw:5ch"><div class="blk-card"><span class="r">Event</span><span class="s">' + esc(v.title) + '</span>' +
              (v.notes ? '<span class="m">' + esc(v.notes) + '</span>' : '') + tm + '</div></a>'; continue; }
       if (x.ls){ h += '<div class="gap' + (past ? ' past' : '') + hf + '" style="' + at + '">' + x.ls.map(esc).join('<i></i>') + tm + '</div>'; continue; }
       if (x.asm){ h += '<div class="gap asm' + (past ? ' past' : '') + hf + '" style="' + at + '"><b>' + esc(x.asm) + '</b>' + tm + '</div>'; continue; }

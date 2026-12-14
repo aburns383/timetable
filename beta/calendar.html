@@ -26,8 +26,8 @@
   Tapping a blank day opens a new event on it; a day with events shows them in full.
 -->
 <script src="/beta/site.js"></script>
-<script src="/faces.js?v=20261215n"></script>
-<script src="/pfp.js?v=20261215n"></script>
+<script src="/faces.js?v=20261215o"></script>
+<script src="/pfp.js?v=20261215o"></script>
 <link rel="stylesheet" href="/beta/site.css">
 <style>
 /* the month fills the window: the page is one screen tall, the weeks share what is left under the header */
@@ -108,6 +108,8 @@
 .timerow{display:flex;align-items:center;gap:8px;padding:8px 16px;position:relative}
 .timerow::before{content:"";position:absolute;top:0;right:0;left:14px;height:1px;background:var(--sep)}
 .timerow .fin{flex:1}
+/* the event you came for from the timetable */
+.evcard.hit{box-shadow:0 0 0 2px var(--c)}
 /* on the timetable: share the slot with the lesson, or take its place */
 .slotrow{flex-wrap:wrap}
 .slotrow .seg{flex:1;min-width:220px}
@@ -526,9 +528,21 @@ function openEvent(id, { day, kind, fresh } = {}){
 site.onchange = render;
 addEventListener('storage', e => { if (e.key === 'site.events'){ personal = get('site.events', []) || []; render(); } });
 render();
-loadSubjectEvents();
-loadPublic();
+const loads = [loadSubjectEvents(), loadPublic()];
 loadBirthdays();
+/* from the timetable (?day=…&ev=<name>&at=<start>): that day's events, with that event marked */
+(async () => {
+  const q = new URLSearchParams(location.search), day = q.get('day') || '', name = q.get('ev') || '', at = q.get('at') || '';
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return;
+  history.replaceState(null, '', location.pathname);
+  const d = toDate(day), now = new Date();
+  monthOff = (d.getFullYear() - now.getFullYear()) * 12 + d.getMonth() - now.getMonth(); render();
+  const has = () => eventsOn(day).some(e => e.title === name && (e.start || '') === at);
+  if (name && !has()) await Promise.allSettled(loads);
+  openDay(day);
+  const i = eventsOn(day).findIndex(e => e.title === name && (e.start || '') === at), card = i >= 0 && $('evbody').querySelectorAll('.evcard')[i];
+  if (card){ card.classList.add('hit'); card.scrollIntoView({ block:'nearest' }); }
+})();
 })();
 site.offlineStrip('You’re offline. Showing the events saved on this device.');
 </script>
