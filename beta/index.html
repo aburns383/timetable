@@ -440,6 +440,60 @@ button{font:inherit;color:inherit}
 .srow.sub .st{gap:8px}
 .tog:disabled{opacity:.45;cursor:default}
 @media (prefers-reduced-motion:reduce){ #grid *{animation:none!important;transition:none!important} }
+
+/* ══ soft and colourful: Settings and every editor sheet use the timetable's pastel subject colours.
+   A pale wash of colour behind; each section is a tinted card with its own colour (the icon tiles too) ══ */
+:root{--p1:#A4FEFF;--p2:#FFD5F4;--p3:#FEFB99;--p4:#E0C0F4;--p5:#FFA9A6;--p6:#D7CDB3;--wash:#fbfaf7;--blob:42%;--gtint:26%;--gink:#1d1d1f}
+:root[data-mode="dark"]{--p1:#76F0F2;--p2:#FF9BDD;--p3:#FFF06A;--p4:#CFA8F4;--p5:#FF8582;--p6:#D8C99F;--wash:#121214;--blob:13%;--gtint:12%;--gink:#f5f5f7}
+:is(.sheet,.panel){--gc:var(--p1);border-radius:24px;
+  background:
+    radial-gradient(90% 40% at 0% 0%,color-mix(in srgb,var(--p1) var(--blob),transparent),transparent 72%),
+    radial-gradient(80% 38% at 100% 6%,color-mix(in srgb,var(--p2) var(--blob),transparent),transparent 72%),
+    radial-gradient(90% 40% at 30% 104%,color-mix(in srgb,var(--p4) var(--blob),transparent),transparent 72%),
+    radial-gradient(70% 34% at 100% 100%,color-mix(in srgb,var(--p3) var(--blob),transparent),transparent 72%),
+    var(--wash)}
+:is(.sheet,.panel) .sgrp:nth-of-type(6n+2){--gc:var(--p2)}
+:is(.sheet,.panel) .sgrp:nth-of-type(6n+3){--gc:var(--p3)}
+:is(.sheet,.panel) .sgrp:nth-of-type(6n+4){--gc:var(--p4)}
+:is(.sheet,.panel) .sgrp:nth-of-type(6n+5){--gc:var(--p5)}
+:is(.sheet,.panel) .sgrp:nth-of-type(6n){--gc:var(--p6)}
+/* the editor's right-hand column goes on with the colours, not from the start again */
+.panel :is(.edcols,.edgrid)>div+div .sgrp:nth-of-type(1){--gc:var(--p3)}
+.panel :is(.edcols,.edgrid)>div+div .sgrp:nth-of-type(2){--gc:var(--p4)}
+.panel :is(.edcols,.edgrid)>div+div .sgrp:nth-of-type(3){--gc:var(--p5)}
+:is(.sheet,.panel) .group{border-radius:18px;background:color-mix(in srgb,var(--gc) var(--gtint),var(--paper));
+  box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px color-mix(in srgb,var(--gc) 26%,transparent)}
+[data-mode="dark"] :is(.sheet,.panel) .group{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gc) 16%,transparent)}
+:is(.sheet,.panel) :is(.srow+.srow,.audgrp .srow:not(:first-child),.lgroup .lrow+.lrow)::before{background:color-mix(in srgb,var(--text) 7%,transparent)}
+:is(.sheet,.panel) .lgroup .lrow+.lrow{border-top-color:color-mix(in srgb,var(--text) 7%,transparent)}
+:is(.sheet,.panel) .sic{width:32px;height:32px;border-radius:10px;background:var(--gc);color:color-mix(in srgb,var(--gc) 22%,#1d1d1f)}
+[data-mode="dark"] :is(.sheet,.panel) .sic{background:color-mix(in srgb,var(--gc) 26%,transparent);color:var(--gc)}
+/* section names: dark, with a dot of the section's colour */
+:is(.sheet,.panel) .slabel{justify-content:flex-start;align-items:center;gap:8px;margin:0 8px 8px;color:var(--text);font-size:.875rem;font-weight:600;letter-spacing:-.01em}
+:is(.sheet,.panel) .sgrp>.slabel::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:var(--gc)}
+:is(.sheet,.panel) .slabel .lnk{margin-left:auto}
+/* fields and switches sit softly on the colour */
+:is(.sheet,.panel) .group .fin{background:color-mix(in srgb,var(--paper) 72%,transparent);border-radius:10px}
+[data-mode="dark"] :is(.sheet,.panel) .group .fin{background:rgba(255,255,255,.07)}
+:is(.sheet,.panel) .group .fin:focus{background:var(--paper)}
+:is(.sheet,.panel) .sgrp>.fin{border-radius:14px;background:color-mix(in srgb,var(--gc) var(--gtint),var(--paper))}
+:is(.sheet,.panel) .group .seg{background:color-mix(in srgb,var(--paper) 55%,transparent)}
+:is(.sheet,.panel) .group .chip{background:color-mix(in srgb,var(--paper) 70%,transparent)}
+:is(.sheet,.panel) .group .chip[aria-pressed="true"]{background:var(--violet);color:var(--accent-ink)}
+:is(.sheet,.panel) .btn{border-radius:999px}
+:is(.sheet,.panel) .btn.icon{background:color-mix(in srgb,var(--paper) 65%,transparent)}
+/* you, at the top: your own card, in a soft two-colour wash */
+:is(.sheet,.panel) .me{padding:16px;margin-bottom:16px;border-radius:20px;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--p2) var(--gtint),var(--paper)),color-mix(in srgb,var(--p1) var(--gtint),var(--paper)));
+  box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px color-mix(in srgb,var(--p2) 24%,transparent)}
+[data-mode="dark"] :is(.sheet,.panel) .me{box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+:is(.sheet,.panel) .pfp{box-shadow:0 0 0 3px var(--paper),0 4px 14px rgba(0,0,0,.12)}
+:is(.sheet,.panel) .pfpedit{border-radius:18px;background:color-mix(in srgb,var(--p4) var(--gtint),var(--paper));box-shadow:none}
+/* subject colours: each subject is a small tile in its own colour, like its lessons */
+.sheet .group.cols{gap:8px;background:none;box-shadow:none;border-radius:0;overflow:visible}
+.sheet .crow{border-radius:14px;box-shadow:none;background:color-mix(in srgb,var(--c) var(--tint),var(--paper))}
+.sheet .crow:hover{background:color-mix(in srgb,var(--c) calc(var(--tint) + 14%),var(--paper))}
+.sheet .crow .sw{box-shadow:0 0 0 2px var(--paper)}
 </style>
 </head>
 <body>
@@ -1217,7 +1271,7 @@ function paintSettings(){
   $('resetcolours').hidden = !Object.keys(colours).length;
   $('colours').innerHTML = subs.length ? subs.map(sub => {
     const c = colourFor(sub);
-    return '<label class="crow"><span class="sw" style="--c:' + esc(c) + '"><input type="color" value="' + esc(c.toLowerCase()) + '" data-s="' + esc(sub) + '" aria-label="' + esc(sub) + ' colour"></span>' +
+    return '<label class="crow" style="--c:' + esc(c) + '"><span class="sw"><input type="color" value="' + esc(c.toLowerCase()) + '" data-s="' + esc(sub) + '" aria-label="' + esc(sub) + ' colour"></span>' +
            '<span>' + esc(sub) + '</span>' + (colours[sub] ? '<i>Custom</i>' : '') + '</label>';
   }).join('') : '<div class="cempty">Colours show here once your timetable has loaded.</div>';
   /* signed in */
@@ -1301,7 +1355,7 @@ $('sharetog').onclick = async () => {
 $('colours').addEventListener('input', e => {
   const i = e.target.closest('input[data-s]'); if (!i) return;
   colours[i.dataset.s] = i.value; set('site.colours', colours);
-  i.parentElement.style.setProperty('--c', i.value); render();
+  i.closest('.crow').style.setProperty('--c', i.value); render();
 });
 $('colours').addEventListener('change', paintSettings);
 $('resetcolours').onclick = () => { colours = {}; set('site.colours', colours); paintSettings(); render(); };
