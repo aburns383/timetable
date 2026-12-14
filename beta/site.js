@@ -100,9 +100,29 @@
   const colourFor = s => (get('site.colours', {}) || {})[s] ||
     (c => c ? CAT[document.documentElement.dataset.mode === 'dark' ? 'dark' : 'light'][c] : PALETTE[hash(String(s)) % PALETTE.length])(categoryFor(s));
 
+  /* the school's periods for one cycle day ('mona' … 'frib'): [{ n:'1', start:'08:55', end:'09:55' }, …], numbered ones only,
+     from the bell times the timetable came with (any day's times when that day has none) */
+  const bellMin = v => {
+    if (v == null || v === '') return null; if (typeof v === 'number') return v > 1440 ? null : v;
+    const t = String(v).trim(), iso = t.match(/T(\d{1,2}):(\d{2})/); if (iso) return +iso[1] * 60 + +iso[2];
+    const m = t.match(/^(\d{1,2}):(\d{2})(?::\d{2})?\s*([AaPp])?/); if (!m) return null;
+    let h = +m[1]; const ap = m[3] && m[3].toLowerCase(); if (ap === 'p' && h < 12) h += 12; if (ap === 'a' && h === 12) h = 0; return h * 60 + +m[2];
+  };
+  const hhmm = n => String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0');
+  const bells = [...asArray(payload && payload.bellTimes), ...asArray(payload && payload.timetable)].map(b => ({
+    day: String(pick(b, ['DayName','dayName']) || '').toLowerCase(),
+    n: (String(pick(b, ['Period','period','PeriodNumber','periodNumber']) || '').trim().match(/^(?:period\s*|p)?(\d+)$/i) || [])[1],
+    start: bellMin(pick(b, ['StartTime','startTime','Start','start','From','from'])), end: bellMin(pick(b, ['EndTime','endTime','End','end','To','to']))
+  })).filter(b => b.n && b.start != null && b.end != null && b.end > b.start);
+  const periodsOn = dayKey => {
+    const m = new Map();
+    for (const b of bells.filter(b => b.day === dayKey)) if (!m.has(b.n)) m.set(b.n, b);
+    for (const b of bells) if (!m.has(b.n)) m.set(b.n, b);
+    return [...m.values()].sort((a, b) => a.start - b.start).map(b => ({ n:b.n, start:hhmm(b.start), end:hhmm(b.end) }));
+  };
   /* the timetable's subject colours (light or dark), for anything that wants a default from them */
   const subjectColours = () => Object.values(CAT[document.documentElement.dataset.mode === 'dark' ? 'dark' : 'light']);
-  window.site = { get, set, esc, signedIn, email, name: nameFromEmail(email), nameFromEmail, pfp, avatar, call, courses, courseKey, cycleStart, colourFor, hash, subjectColours };
+  window.site = { get, set, esc, signedIn, email, name: nameFromEmail(email), nameFromEmail, pfp, avatar, call, courses, courseKey, cycleStart, colourFor, hash, subjectColours, periodsOn };
 
   /* the header's "you" chip */
   const paintWho = () => { const w = document.getElementById('who');

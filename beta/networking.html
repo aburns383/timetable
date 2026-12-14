@@ -25,7 +25,7 @@
 .tools select.fin{width:auto;flex:none}
 .tools .grow{flex:1}
 /* a grid of equal squares: a card that needs more room takes 1×2, then 2×2 (layout() measures them); yours is always 2×2 and first */
-.cards{--cell:220px;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));grid-auto-rows:var(--cell);grid-auto-flow:row dense;gap:8px}
+.cards{--cell:220px;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));grid-auto-rows:var(--cell);grid-auto-flow:row dense;gap:8px}
 .cards .pc{overflow:hidden}
 .pc.r2{grid-row:span 2}
 .pc.c2{grid-column:span 2}
@@ -52,7 +52,8 @@
 .pchd{display:flex;align-items:center;gap:12px;min-width:0}
 .pc .av{width:52px;height:52px;font-size:1.25rem;background:color-mix(in srgb,var(--c) 70%,#000);color:#fff}
 .pcname{min-width:0;display:flex;flex-direction:column;gap:1px}
-.pcname b{font:600 1.0625rem/1.2 var(--display);letter-spacing:-.01em;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* the whole name shows: a long one wraps onto a second line, never cut off */
+.pcname b{font:600 1.0625rem/1.2 var(--display);letter-spacing:-.01em;color:var(--ink);overflow-wrap:anywhere}
 .pcname span{font-size:.8125rem;color:color-mix(in srgb,var(--text) 72%,var(--c))}
 .pc .about{margin:0;font-size:.8125rem;line-height:1.4;overflow-wrap:anywhere;white-space:pre-line}
 /* the facts sit side by side, as many to a line as fit */

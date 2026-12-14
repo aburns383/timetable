@@ -100,6 +100,9 @@
 .timerow::before{content:"";position:absolute;top:0;right:0;left:14px;height:1px;background:var(--sep)}
 .timerow .fin{flex:1}
 .timerow span{font-size:.8125rem;color:var(--muted)}
+.timerow select.fin{flex:1;width:auto}
+.tmode{padding:10px 14px}
+.tmode .seg{width:100%}
 .sgrp textarea.fin{width:100%;display:block}
 .colours{padding:12px 14px}
 .swatch.pick{position:relative;overflow:hidden;cursor:pointer;background:conic-gradient(#ff453a,#ffd60a,#30d158,#64d2ff,#0a84ff,#bf5af2,#ff453a)}
@@ -168,7 +171,7 @@ const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); r
 const startOfWeek = d => { const x = new Date(d); x.setHours(0,0,0,0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
 const toMinutes = s => { const m = String(s || '').match(/^(\d{1,2}):(\d{2})/); return m ? +m[1] * 60 + +m[2] : null; };
 const f = m => (((Math.floor(m / 60) + 11) % 12) + 1) + ':' + pad(m % 60);
-const evTime = e => e.start ? f(toMinutes(e.start)) + (e.end ? ' – ' + f(toMinutes(e.end)) : '') : 'All day';
+const evTime = e => e.per ? 'Period ' + e.per.replace('-', '–') : e.start ? f(toMinutes(e.start)) + (e.end ? ' – ' + f(toMinutes(e.end)) : '') : 'All day';
 const dayTitle = day => { const d = toDate(day); return `${WEEKDAYS[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}`; };
 
 /* NSW terms (as index.html): which week of term a Monday is, and holidays */
@@ -352,7 +355,10 @@ function openEvent(id, { day, kind, fresh } = {}){
   const old = id ? findEvent(id, kind) : null, isNew = !old;
   day = (old && old.day) || day;
   let k = old ? (kind === 'public' ? old.vis : kind) : 'personal';
-  let colour = old ? (old.colour || EV_COLOURS[0]) : EV_COLOURS[0], allDay = old ? !old.start : true;
+  let colour = old ? (old.colour || EV_COLOURS[0]) : EV_COLOURS[0];
+  /* the periods of that day (its cycle day's bell times); 'Period' needs them */
+  const pers = site.periodsOn(cycleDayFor(toDate(day), cycleStart) || '');
+  let tmode = old && old.per && pers.length ? 'per' : old && old.start ? 'time' : 'all';
   const opt = (key, icon, title, sub, off) => `<button class="srow" type="button" role="radio" data-k="${key}" ${off ? 'disabled' : ''}><span class="sic">${icon}</span><div class="st"><b>${title}</b><small>${sub}</small></div><span class="tick"></span></button>`;
   const lockKind = !isNew;
   $('evtitle').textContent = isNew ? 'New event' : 'Edit event';
@@ -368,8 +374,10 @@ function openEvent(id, { day, kind, fresh } = {}){
     </div></section>
     </div><div>
     <section class="sgrp"><h3 class="slabel">Time</h3><div class="group">
-      <div class="srow"><span class="sic">${ICON.clock}</span><div class="st"><b>All day</b></div><button class="tog" type="button" role="switch" id="evallday" aria-label="All day"></button></div>
+      <div class="tmode"><div class="seg" id="evtmode" role="group" aria-label="When"><button type="button" data-t="all">All day</button><button type="button" data-t="time">Time</button><button type="button" data-t="per" ${pers.length ? '' : 'disabled title="Load your timetable first"'}>Period</button></div></div>
       <div class="timerow" id="timerow"><input class="fin" type="time" id="evstart" aria-label="From"><span>to</span><input class="fin" type="time" id="evend" aria-label="To"></div>
+      <div class="timerow" id="perrow"><select class="fin" id="evpa" aria-label="From period">${pers.map(p => `<option value="${esc(p.n)}">Period ${esc(p.n)}</option>`).join('')}</select><span>to</span>
+        <select class="fin" id="evpb" aria-label="To period">${pers.map(p => `<option value="${esc(p.n)}">Period ${esc(p.n)}</option>`).join('')}</select></div>
     </div></section>
     <section class="sgrp"><h3 class="slabel">Notes</h3><textarea class="fin" id="evnotes" maxlength="600" placeholder="Room, what to bring, what’s on it…"></textarea></section>
     <section class="sgrp colonly"><h3 class="slabel">Colour</h3><div class="group colours">
@@ -401,12 +409,18 @@ function openEvent(id, { day, kind, fresh } = {}){
     $('evpick').value = colour.toLowerCase();
     $('evprev').style.background = colour;
     $('edhead').style.setProperty('--c', shown());
-    $('evallday').setAttribute('aria-checked', String(allDay));
-    $('timerow').hidden = allDay;
+    body.querySelectorAll('#evtmode button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === tmode)));
+    $('timerow').hidden = tmode !== 'time';
+    $('perrow').hidden = tmode !== 'per';
   };
   body.querySelectorAll('#evkind [data-k]').forEach(b => b.onclick = () => { if (!b.disabled){ k = b.dataset.k; paint(); } });
   $('evsub').onchange = paint;
-  $('evallday').onclick = () => { allDay = !allDay; paint(); if (!allDay && !$('evstart').value) $('evstart').focus(); };
+  body.querySelectorAll('#evtmode button').forEach(b => b.onclick = () => { if (b.disabled) return; tmode = b.dataset.t; paint(); if (tmode === 'time' && !$('evstart').value) $('evstart').focus(); });
+  if (pers.length){
+    const [pa, pb] = String((old && old.per) || pers[0].n).split('-');
+    $('evpa').value = pa; $('evpb').value = pb || pa;
+    $('evpa').onchange = () => { if (pers.findIndex(p => p.n === $('evpb').value) < pers.findIndex(p => p.n === $('evpa').value)) $('evpb').value = $('evpa').value; };
+  }
   body.querySelectorAll('#evcol .swatch[data-c]').forEach(s => s.onclick = () => { colour = s.dataset.c; paint(); });
   $('evpick').oninput = () => { colour = $('evpick').value.toUpperCase(); paint(); };
   $('evhex').oninput = () => {
@@ -427,10 +441,15 @@ function openEvent(id, { day, kind, fresh } = {}){
     } catch (err) { $('everr').textContent = err.message; }
   };
   $('evsave').onclick = async () => {
-    const st = allDay ? null : $('evstart').value || null;
-    const ev = { title:$('evname').value.trim(), day, start:st, end:st && $('evend').value ? $('evend').value : null, notes:$('evnotes').value.trim() };
+    let st = tmode === 'time' ? $('evstart').value || null : null, en = st && $('evend').value ? $('evend').value : null, per = null;
+    if (tmode === 'per'){
+      const a = pers.find(p => p.n === $('evpa').value), b = pers.find(p => p.n === $('evpb').value) || a;
+      if (pers.indexOf(b) < pers.indexOf(a)){ $('everr').textContent = 'The last period is before the first.'; return; }
+      st = a.start; en = b.end; per = a.n === b.n ? a.n : a.n + '-' + b.n;
+    }
+    const ev = { title:$('evname').value.trim(), day, start:st, end:en, per, notes:$('evnotes').value.trim() };
     if (!ev.title){ $('everr').textContent = 'Give it a name.'; $('evname').focus(); return; }
-    if (!allDay && !st){ $('everr').textContent = 'Pick a start time, or turn on All day.'; return; }
+    if (tmode === 'time' && !st){ $('everr').textContent = 'Pick a start time, or choose All day.'; return; }
     if (ev.end && ev.end <= ev.start){ $('everr').textContent = 'The end time is before the start.'; return; }
     $('evsave').disabled = true; $('everr').textContent = '';
     try {
