@@ -83,10 +83,29 @@ async function keepsRemovals() {
 }
 const MAX_PER_COURSE = 300;
 
+/* The table may be older than this code (14 December 2026: saving failed with "Couldn't save that."): a write
+   that names a column the table doesn't have is tried again without it, and any other failure says why. */
+const missingCol = e => { const m = String((e && e.message) || "").match(/'([a-z_]+)' column|column "?(?:[a-z_]+\.)?([a-z_]+)"? (?:of relation \S+ )?does not exist/i); return m ? (m[1] || m[2]) : null; };
+const noTable = e => e && (e.code === "42P01" || e.code === "PGRST205" || /relation .* does not exist|Could not find the table/i.test(e.message || ""));
+async function write(op, row, id) {
+  const r = { ...row };
+  for (let i = 0; i < 5; i++) {
+    const { error } = op === "insert" ? await db.from("subject_event").insert(r) : await db.from("subject_event").update(r).eq("id", id);
+    if (!error) return null;
+    const col = missingCol(error);
+    if (!col || !(col in r) || ["id", "course", "title", "day"].includes(col)) return error;
+    console.error("subjectcal: no column", col, "- saving without it");
+    delete r[col];
+  }
+  return { message: "too many missing columns" };
+}
+const why = (e, what) => noTable(e) ? "Subject events aren't set up on the server yet (the subject_event table is missing)."
+  : `Couldn't ${what} (${(e && (e.code || e.message)) || "database error"}).`;
+
 const shape = r => ({
   id: r.id, course: r.course, title: r.title, day: r.day,
   start: r.starts || null, end: r.ends || null, notes: r.notes || "",
-  by: withName(NAMES, r.updated_by, nameFromEmail(r.updated_by)), at: r.updated_at
+  by: (r.updated_by || r.created_by) ? withName(NAMES, r.updated_by || r.created_by, nameFromEmail(r.updated_by || r.created_by)) : "", at: r.updated_at || null
 });
 
 export async function subjectHandler(req, res) {
@@ -105,11 +124,11 @@ export async function subjectHandler(req, res) {
     const courses = [...new Set(String(req.query.courses || "").split("|").map(course).filter(Boolean))].slice(0, MAX_COURSES);
     if (!courses.length) return res.status(200).json({ events: [] });
     let q = db.from("subject_event")
-      .select("id, course, title, day, starts, ends, notes, updated_by, updated_at")
+      .select("*")
       .in("course", courses);
     if (await keepsRemovals()) q = q.is("deleted_at", null);
     const { data, error } = await q.order("day", { ascending: true }).limit(2000);
-    if (error) { console.error("subjectcal read:", error.message); return res.status(502).json({ error: "Couldn't load subject events." }); }
+    if (error) { console.error("subjectcal read:", error.message); return res.status(502).json({ error: why(error, "load subject events") }); }
     return res.status(200).json({ events: (data || []).map(shape) });
   }
 
@@ -159,8 +178,8 @@ export async function subjectHandler(req, res) {
     const { data: existing } = await db.from("subject_event").select("id, course" + (keep ? ", deleted_at" : "")).eq("id", String(ev.id)).maybeSingle();
     if (!existing || existing.deleted_at) return res.status(404).json({ error: "That event has been removed." });
     if (existing.course !== row.course) { const ok = await mayChange(existing.course); if (!ok) return refuse(ok); }   // moving it out of a class is changing that class
-    const { error } = await db.from("subject_event").update(row).eq("id", String(ev.id));
-    if (error) { console.error("subjectcal update:", error.message); return res.status(502).json({ error: "Couldn't save that." }); }
+    const error = await write("update", row, String(ev.id));
+    if (error) { console.error("subjectcal update:", error.message); return res.status(502).json({ error: why(error, "save that") }); }
     return res.status(200).json({ id: String(ev.id) });
   }
 
@@ -169,7 +188,7 @@ export async function subjectHandler(req, res) {
   const { count } = await cq;
   if ((count || 0) >= MAX_PER_COURSE) return res.status(400).json({ error: "That subject has too many events saved." });
   const id = newId();
-  const { error } = await db.from("subject_event").insert({ id, ...row, created_by: email });
-  if (error) { console.error("subjectcal insert:", error.message); return res.status(502).json({ error: "Couldn't save that." }); }
+  const error = await write("insert", { id, ...row, created_by: email });
+  if (error) { console.error("subjectcal insert:", error.message); return res.status(502).json({ error: why(error, "save that") }); }
   return res.status(200).json({ id });
 }
