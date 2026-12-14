@@ -6,7 +6,7 @@
 <title>New Website Beta WIP · MSC Unofficial</title>
 <link rel="icon" type="image/png" href="/images/icon.png">
 <!--
-  Andre's sandbox for the site redesign. Served at /andre/.
+  Andre's sandbox for the site redesign. Served at /beta/archive/.
   Deliberately standalone: it doesn't load theme.css / site.css / theme.js, so
   nothing here changes the main site and nothing on the main site changes this.
   Current content: the timetable redesign, on live data from /api/timetable.
@@ -3236,7 +3236,7 @@ function openPeriod(id, seed){
    tasks for the shown student's own courses are shown, and only to the year
    sitting that HSC: "Physics Yr11" in 2026 sits the 2027 HSC. */
 let assessments = [], assessHsc = 0;
-fetch("/andre/archive/assessments.json").then(r => r.ok ? r.json() : null).then(d => {
+fetch("/beta/archive/assessments.json").then(r => r.ok ? r.json() : null).then(d => {
   if (!d) return;
   assessments = d.tasks || []; assessHsc = +d.hsc || 0;
   if (!turning && !viewTurn && !dayRun) render();

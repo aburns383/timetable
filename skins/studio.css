@@ -451,12 +451,14 @@ html[data-skin="studio"][data-motion="reduced"] *{transition-duration:0s!importa
 [data-skin="studio"] #grid.stg .blk-card{--xw:max(calc(var(--bw,100cqw) * .5),112px)}
 [data-skin="studio"] #grid.stg .blk.open .blk-card{width:calc(var(--bw,100cqw) + var(--xw));box-shadow:0 12px 40px rgba(40,20,40,.18),0 3px 10px rgba(40,20,40,.1)}
 [data-skin="studio"] #grid.stg :is(.blk.open,.blk.closing) .blk-card{display:grid;grid-template-columns:calc(var(--bw,100cqw) - 24px) calc(var(--xw) - 16px);
-  grid-template-rows:auto auto auto 1fr auto;gap:0 16px;align-items:start;justify-content:start}
+  grid-template-rows:auto auto auto auto;align-content:start;gap:0 16px;align-items:start;justify-content:start}
+/* opened: only as tall as what it shows, not the lesson's whole slot */
+[data-skin="studio"] #grid.stg .blk.open .blk-card{min-height:0}
 [data-skin="studio"] #grid.stg :is(.blk.open,.blk.closing) .s{grid-area:1/1}
 [data-skin="studio"] #grid.stg :is(.blk.open,.blk.closing) .m{grid-area:2/1;display:block}
 [data-skin="studio"] #grid.stg :is(.blk.open,.blk.closing) .t{grid-area:3/1;margin:0;padding-top:4px}
-[data-skin="studio"] #grid.stg :is(.blk.open,.blk.closing) .blk-meta{grid-column:2;grid-row:1/span 4}
-[data-skin="studio"] #grid.stg :is(.blk.open,.blk.closing) .blk-more{grid-column:1/-1;grid-row:5}
+[data-skin="studio"] #grid.stg :is(.blk.open,.blk.closing) .blk-meta{grid-column:2;grid-row:1/span 3}
+[data-skin="studio"] #grid.stg :is(.blk.open,.blk.closing) .blk-more{grid-column:1/-1;grid-row:4}
 [data-skin="studio"] #grid.stg :is(.blk.open,.blk.closing) .blk-meta .det{padding-top:0;grid-template-columns:minmax(0,1fr)}
 [data-skin="studio"] #grid.stg :is(.blk.open,.blk.closing) .blk-meta .det-row:first-child{padding-top:0}
 [data-skin="studio"] #grid.stg .stcol.end .blk .r{left:auto;right:12px;translate:none}

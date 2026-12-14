@@ -16,14 +16,6 @@
       "destination": "/api/forum?og=1"
     },
     {
-      "source": "/beta/",
-      "destination": "/andre/index.html"
-    },
-    {
-      "source": "/beta/:path*",
-      "destination": "/andre/:path*"
-    },
-    {
       "source": "/vault",
       "destination": "/vault.html"
     },
@@ -45,6 +37,16 @@
       "source": "/beta",
       "destination": "/beta/",
       "permanent": false
+    },
+    {
+      "source": "/andre",
+      "destination": "/beta/",
+      "permanent": true
+    },
+    {
+      "source": "/andre/:path*",
+      "destination": "/beta/:path*",
+      "permanent": true
     }
   ],
   "headers": [

@@ -7,14 +7,14 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png">
 <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
 <!--
-  The new site, started fresh. Served at /andre/ (and /beta/).
+  The new site, started fresh. Served at /beta/ (the old /andre/ redirects here).
   The main page is the timetable as the main site's Studio theme draws it
   (index.html "Studio's timetable" and skins/studio.css), with the Calendar
   and Networking modules under it (calendar.html, networking.html).
   No themes, no theme.js / theme.css: everything is in this one file.
   Data: the same login (tt.creds), Compass link (tt.compass) and saved copy
   (tt.cache) as the main site, and the same POST /api/timetable call.
-  The old beta that lived here is in andre/archive/.
+  The old beta that lived here is in beta/archive/.
 -->
 <script>
 /* light or dark from the device, before first paint */
@@ -150,12 +150,14 @@ button{font:inherit;color:inherit}
 .blk-card{--xw:max(calc(var(--bw,100cqw) * .5),112px)}
 .blk.open .blk-card{width:calc(var(--bw,100cqw) + var(--xw));box-shadow:0 12px 40px rgba(40,20,40,.18),0 3px 10px rgba(40,20,40,.1)}
 :is(.blk.open,.blk.closing) .blk-card{display:grid;grid-template-columns:calc(var(--bw,100cqw) - 24px) calc(var(--xw) - 16px);
-  grid-template-rows:auto auto auto 1fr auto;gap:0 16px;align-items:start;justify-content:start}
+  grid-template-rows:auto auto auto auto;align-content:start;gap:0 16px;align-items:start;justify-content:start}
+/* opened: only as tall as what it shows, not the lesson's whole slot */
+.blk.open .blk-card{min-height:0}
 :is(.blk.open,.blk.closing) .s{grid-area:1/1}
 :is(.blk.open,.blk.closing) .m{grid-area:2/1;display:block}
 :is(.blk.open,.blk.closing) .t{grid-area:3/1;margin:0;padding-top:4px}
-:is(.blk.open,.blk.closing) .blk-meta{grid-column:2;grid-row:1/span 4}
-:is(.blk.open,.blk.closing) .blk-more{grid-column:1/-1;grid-row:5}
+:is(.blk.open,.blk.closing) .blk-meta{grid-column:2;grid-row:1/span 3}
+:is(.blk.open,.blk.closing) .blk-more{grid-column:1/-1;grid-row:4}
 :is(.blk.open,.blk.closing) .blk-meta .det{padding-top:0;grid-template-columns:minmax(0,1fr)}
 :is(.blk.open,.blk.closing) .blk-meta .det-row:first-child{padding-top:0}
 .stcol.end .blk .r{left:auto;right:12px;translate:none}
@@ -330,8 +332,9 @@ button{font:inherit;color:inherit}
 
 <!-- the modules: each its own page -->
 <nav class="mods" id="mods" aria-label="Modules"><div class="mg">
-  <a class="mod" href="/andre/calendar.html" style="--c:#AF52DE"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span><h3>Calendar</h3></a>
-  <a class="mod" href="/andre/networking.html" style="--c:#30B0C7"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.2"/><circle cx="5" cy="18" r="2.2"/><circle cx="19" cy="18" r="2.2"/><path d="M11 7 6 16M13 7l5 9M7.2 18h9.6"/></svg></span><h3>Networking</h3></a>
+  <a class="mod" href="/beta/calendar.html" style="--c:#AF52DE"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span><h3>Calendar</h3></a>
+  <a class="mod" href="/beta/networking.html" style="--c:#30B0C7"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.2"/><circle cx="5" cy="18" r="2.2"/><circle cx="19" cy="18" r="2.2"/><path d="M11 7 6 16M13 7l5 9M7.2 18h9.6"/></svg></span><h3>Networking</h3></a>
+  <a class="mod" href="/" style="--c:#8E8E93"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5M6.5 9.5V19h11V9.5"/></svg></span><h3>Main site</h3></a>
 </div></nav>
 
 <!-- Settings: a sheet over the page, its rows in grouped surfaces -->

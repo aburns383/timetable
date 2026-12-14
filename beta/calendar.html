@@ -7,7 +7,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png">
 <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
 <!--
-  The Calendar module: the old beta's month (andre/archive/index.html, renderMonth)
+  The Calendar module: the old beta's month (beta/archive/index.html, renderMonth)
   on Studio's look. Each day is tinted by its week (A blue, B red), weekends warm,
   holidays green. A day's events fill the day: one takes it all, two take half
   each, three a third, and so on.
@@ -15,8 +15,8 @@
   everyone in the subject, /api/calendar?subject=1), and everyone's birthdays
   from their Networking cards (/api/prefs?card).
 -->
-<script src="/andre/site.js"></script>
-<link rel="stylesheet" href="/andre/site.css">
+<script src="/beta/site.js"></script>
+<link rel="stylesheet" href="/beta/site.css">
 <style>
 .month{padding-block:0 8px}
 .mgrid{display:grid;grid-template-columns:36px repeat(7,minmax(0,1fr)) 36px;gap:6px 8px}
@@ -29,7 +29,8 @@
   display:flex;flex-direction:column;gap:4px;text-align:left;overflow:hidden;color:inherit;font:inherit}
 .mcell:hover{filter:brightness(.97)}
 [data-mode="dark"] .mcell:hover{filter:brightness(1.12)}
-.mcell.out{opacity:.6}
+.mcell.out:not(.has){opacity:.6}
+.mcell.out.has{filter:saturate(.55)}   /* another month: muted, but its text stays readable */
 .mcell.wa{--mc:#0A84FF}
 .mcell.wb{--mc:#FF3B30}
 .mcell.wkend{--mc:#FF9F0A}
@@ -38,7 +39,7 @@
 /* a day with events: they take the whole day, edge to edge, and the date sits over the first in its corner */
 .mcell.has{background:color-mix(in srgb,var(--c0) calc(var(--tint) * 1.6),var(--paper));box-shadow:none}
 .mcell.has .mtop{position:relative;z-index:2}
-.mcell.has .mnum,.mcell.has .mwk{color:color-mix(in srgb,var(--c0) 45%,var(--text))}
+.mcell.has .mnum,.mcell.has .mwk{color:color-mix(in srgb,var(--c0) 20%,var(--text))}
 .mcell.has .mev{position:absolute;inset:0;z-index:1;gap:0}
 .mcell.has .fe{border-radius:0}
 .mcell.has .fe:first-child{padding-top:22px}
@@ -51,9 +52,9 @@
 /* the day's events fill the rest of it, shared out evenly */
 .mev{flex:1;min-height:0;display:flex;flex-direction:column;gap:3px}
 .fe{flex:1 1 0;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:1px;padding:2px 8px;border-radius:7px;overflow:hidden;
-  background:color-mix(in srgb,var(--c) calc(var(--tint) * 1.6),var(--paper));color:color-mix(in srgb,var(--c) 40%,var(--text))}
+  background:color-mix(in srgb,var(--c) calc(var(--tint) * 1.6),var(--paper));color:color-mix(in srgb,var(--c) 18%,var(--text))}
 .fe b{font-size:.8125rem;font-weight:600;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fe small{font-size:.6875rem;line-height:1.2;color:color-mix(in srgb,var(--text) 64%,var(--c));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.fe small{font-size:.6875rem;line-height:1.2;color:color-mix(in srgb,var(--text) 82%,var(--c));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
 .fe.one{align-items:center;text-align:center;padding:4px 8px}
 .fe.one b{white-space:normal;font-size:.875rem;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
 .fe.more{background:var(--fill);color:var(--muted);align-items:center}
@@ -90,7 +91,7 @@ div.evitem{cursor:default}
     <div class="headbtns">
       <button class="btn" type="button" id="today" hidden>Today</button>
       <button class="btn icon" type="button" data-settings title="Settings" aria-label="Settings" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
-      <a class="btn icon" href="/andre/" title="Home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg></a>
+      <a class="btn icon" href="/beta/" title="Home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg></a>
     </div>
   </header>
   <section class="month"><div class="mgrid" id="mgrid"></div><p class="mnote" id="mnote"></p></section>

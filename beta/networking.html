@@ -16,11 +16,13 @@
   your picture from Settings (site.pfp). Cards are kept by /api/prefs?card,
   and the Calendar shows the birthdays on them.
 -->
-<script src="/andre/site.js"></script>
-<link rel="stylesheet" href="/andre/site.css">
+<script src="/beta/site.js"></script>
+<link rel="stylesheet" href="/beta/site.css">
 <style>
 .tools{display:flex;gap:8px;align-items:center;margin:4px 0 14px}
+.tools{flex-wrap:wrap}
 .tools .fin{max-width:320px}
+.tools select.fin{width:auto;flex:none}
 .tools .grow{flex:1}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
 .pc{--ink:color-mix(in srgb,var(--c) 40%,var(--text));position:relative;display:flex;flex-direction:column;gap:10px;padding:14px 14px 12px;border-radius:10px;min-width:0;
@@ -74,11 +76,20 @@
     <h1><b>Networking</b> <span id="count"></span></h1>
     <div class="headbtns">
       <button class="btn icon" type="button" data-settings title="Settings" aria-label="Settings" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
-      <a class="btn icon" href="/andre/" title="Home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg></a>
+      <a class="btn icon" href="/beta/" title="Home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg></a>
     </div>
   </header>
   <div class="tools" id="tools" hidden>
     <input class="fin" id="q" type="search" placeholder="Search by name, year or anything" aria-label="Search">
+    <select class="fin" id="fyear" aria-label="Year group"></select>
+    <select class="fin" id="fshow" aria-label="Show">
+      <option value="">Everyone</option><option value="made">Made cards only</option><option value="links">Has links</option><option value="bday">Has birthday</option>
+    </select>
+    <select class="fin" id="fsort" aria-label="Sort by">
+      <option value="name">Sort: First name A–Z</option><option value="namez">Sort: First name Z–A</option><option value="last">Sort: Last name A–Z</option>
+      <option value="grad">Sort: Year group (oldest first)</option><option value="gradz">Sort: Year group (youngest first)</option>
+      <option value="bday">Sort: Next birthday</option><option value="new">Sort: Recently updated</option>
+    </select>
     <span class="grow"></span>
     <button class="btn primary" type="button" id="mybtn"></button>
   </div>
@@ -140,12 +151,40 @@ function render(){
   const q = $('q').value.trim().toLowerCase(), m = mine();
   $('mybtn').textContent = 'Edit your card';
   $('count').textContent = cards.length ? '· ' + cards.length + (cards.length === 1 ? ' student' : ' students') : '';
-  const list = cards.filter(c => !q || [c.name, c.email, G(c.grad), c.about, ...(c.links || []).map(l => l.label + ' ' + l.url)].join(' ').toLowerCase().includes(q));
-  /* yours first, then everyone by name */
-  list.sort((a, b) => (b.email === meEmail) - (a.email === meEmail) || String(a.name).localeCompare(String(b.name)));
-  box.innerHTML = list.map(cardHtml).join('') + (!list.length && q ? `<div class="empty">No one matches “${esc(q)}”.</div>` : '');
+  fillYears();
+  const fy = $('fyear').value, fs = $('fshow').value, so = $('fsort').value;
+  const list = cards.filter(c => (!q || [c.name, c.email, G(c.grad), c.about, ...(c.links || []).map(l => l.label + ' ' + l.url)].join(' ').toLowerCase().includes(q))
+    && (!fy || (fy === 'none' ? !c.grad : String(c.grad) === fy))
+    && (!fs || (fs === 'made' ? made(c) : fs === 'links' ? c.links && c.links.length : !!c.birthday)));
+  /* yours first, then cards people have edited, then the bare ones; each part in the chosen order */
+  list.sort((a, b) => (b.email === meEmail) - (a.email === meEmail) || made(b) - made(a) || SORTS[so](a, b) || byName(a, b));
+  box.innerHTML = list.map(cardHtml).join('') + (!list.length ? `<div class="empty">No one matches${q ? ' “' + esc(q) + '”' : ' these filters'}.</div>` : '');
   box.querySelectorAll('[data-edit]').forEach(b => b.onclick = openEditor);
 }
+const byName = (a, b) => String(a.name).localeCompare(String(b.name));
+const lastOf = c => String(c.name).trim().split(/\s+/).slice(-1)[0] || '';
+const nextBd = c => { if (!c.birthday) return 1e9; const [, m, d] = c.birthday.split('-').map(Number), now = new Date(), t = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  let n = new Date(now.getFullYear(), m - 1, d); if (n < t) n = new Date(now.getFullYear() + 1, m - 1, d); return n - t; };
+const gradNum = (c, none) => c.grad || none;
+const SORTS = {
+  name: byName, namez: (a, b) => byName(b, a),
+  last: (a, b) => lastOf(a).localeCompare(lastOf(b)),
+  grad: (a, b) => gradNum(a, 1e4) - gradNum(b, 1e4), gradz: (a, b) => gradNum(b, 0) - gradNum(a, 0),
+  bday: (a, b) => nextBd(a) - nextBd(b),
+  new: (a, b) => String(b.updated_at || '').localeCompare(String(a.updated_at || ''))
+};
+function fillYears(){
+  const sel = $('fyear'), keep = sel.value || site.get('site.nyear', '');
+  const gs = [...new Set(cards.map(c => c.grad).filter(Boolean))].sort();
+  const html = `<option value="">All year groups</option>` + gs.map(g => `<option value="${g}">${esc(G(g))}${yearIn(g) ? ' · ' + yearIn(g) : ''}</option>`).join('') +
+    (cards.some(c => !c.grad) ? `<option value="none">No year group</option>` : '');
+  if (sel.dataset.html !== html){ sel.innerHTML = html; sel.dataset.html = html; }
+  sel.value = [...sel.options].some(o => o.value === keep) ? keep : '';
+}
+$('fsort').value = site.get('site.nsort', 'name') in SORTS ? site.get('site.nsort', 'name') : 'name';
+$('fshow').value = site.get('site.nshow', '');
+for (const [id, key] of [['fyear', 'site.nyear'], ['fshow', 'site.nshow'], ['fsort', 'site.nsort']])
+  $(id).addEventListener('change', () => { site.set(key, $(id).value); render(); });
 $('q').addEventListener('input', render);
 $('mybtn').onclick = openEditor;
 

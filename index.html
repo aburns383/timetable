@@ -556,6 +556,7 @@ dialog::backdrop{background:rgba(0,0,0,.55);backdrop-filter:blur(3px)}
   <a class="mod" href="home.html?show=forum" style="--c:#30B0C7"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg></span><h3>Forum</h3></a>
   <a class="mod" href="home.html?show=poll" style="--c:#FFCC00"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></span><div><h3>Poll</h3><p class="modnote" id="pollmodnote" hidden>You haven't voted yet</p></div></a>
   <a class="mod" href="mahjong.html" style="--c:#5E5CE6"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><circle cx="12" cy="9" r="2"/><path d="M9 15h6"/></svg></span><h3>Mahjong club</h3></a>
+  <a class="mod" href="/beta/" style="--c:#0A84FF"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6L5 18a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 14h9"/></svg></span><h3>Beta site</h3></a>
 </div></nav>
 
 <dialog id="detail">
@@ -1420,7 +1421,7 @@ function paintChanges(ctx){
   box.innerHTML = out.slice(0, 6).map(x => '<span>' + x + '</span>').join('') + (out.length > 6 ? '<span>and ' + (out.length - 6) + ' more</span>' : '');
 }
 
-/* ═══ Studio's timetable: the beta's layout (/beta/, andre/index.html) on
+/* ═══ Studio's timetable: the beta's layout (/beta/, beta/index.html) on
    the main page's data ═══════════════════════════════════════════════════
    Its own block inside this script, reading the same data (entries, slots,
    entryAt, bellFor, colourFor, roomLabel, loadClass, rosterPeople,
