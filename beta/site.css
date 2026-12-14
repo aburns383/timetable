@@ -203,8 +203,3 @@ select.fin{appearance:auto}
   ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
 }
 
-/* the page title: large at the top, smaller as you scroll (tied to the scroll position, site.js) */
-.topbar.collapse{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);margin-inline:-20px;padding-inline:20px}
-:root[data-mode="light"] .topbar.collapse{background:color-mix(in srgb,#fff 78%,transparent)}
-.topbar.collapse h1{transform-origin:left center;will-change:transform}
-@media (max-width:860px){ .topbar.collapse{margin-inline:-16px;padding-inline:16px} }

@@ -182,15 +182,6 @@
     clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('on'), 2000);
   }
   
-  /* the large page title shrinks as you scroll: scale only, each frame from the scroll position */
-  addEventListener('DOMContentLoaded', () => {
-    const bar = document.querySelector('.topbar'), h1 = bar && bar.querySelector('h1');
-    if (!h1) return;
-    bar.classList.add('collapse');
-    let raf = 0;
-    const paint = () => { raf = 0; const k = Math.min(1, Math.max(0, scrollY / 72)); h1.style.transform = k ? 'scale(' + (1 - .28 * k).toFixed(3) + ')' : ''; };
-    addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(paint); }, { passive:true }); paint();
-  });
   window.site = { toast, reducedMotion, offlineStrip, get, set, esc, signedIn, email, name: nameFromEmail(email), nameFromEmail, pfp, avatar, call, courses, courseKey, cycleStart, colourFor, hash, subjectColours, periodsOn };
 
   /* the header's "you" chip */
