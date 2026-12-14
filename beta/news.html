@@ -69,7 +69,6 @@
   </header>
   <main class="wrap">
     <div id="news"><p class="muted">Loading…</p></div>
-    <p class="nwfoot muted">Something missing? <a href="/beta/suggest.html">Send a suggestion</a></p>
   </main>
 </div>
 
@@ -88,12 +87,30 @@
    them seen, as the main site's dialog does (tt.news_read). */
 const esc = site.esc, get = site.get, set = site.set, el = document.getElementById('news');
 const fmt = d => new Date(d + 'T00:00:00').toLocaleDateString('en-AU', { day:'numeric', month:'short', year:'numeric' });
+/* The list is plain data written as JavaScript (unquoted names, 'single quotes'). The site's security rules don't let a
+   page run text as code, so it is read here by a small reader of that data, which runs nothing. */
+function literal(t){
+  let i = 0;
+  const ws = () => { for (;;){ while (/\s/.test(t[i] || '')) i++; if (t.startsWith('//', i)) i = t.indexOf('\n', i) + 1 || t.length; else if (t.startsWith('/*', i)) i = t.indexOf('*/', i) + 2; else return; } };
+  const str = q => { let o = ''; i++; while (i < t.length && t[i] !== q){ if (t[i] === '\\'){ i++; const c = t[i]; o += c === 'n' ? '\n' : c === 't' ? '\t' : c === 'u' ? String.fromCharCode(parseInt(t.substr(i + 1, 4), 16)) + (i += 4, '') : c; } else o += t[i]; i++; } i++; return o; };
+  const val = () => {
+    ws(); const c = t[i];
+    if (c === '[') { i++; const a = []; for (;;){ ws(); if (t[i] === ']') { i++; return a; } a.push(val()); ws(); if (t[i] === ',') i++; } }
+    if (c === '{') { i++; const o = {}; for (;;){ ws(); if (t[i] === '}') { i++; return o; }
+      const k = t[i] === "'" || t[i] === '"' ? str(t[i]) : t.slice(i, i = i + /^[\w$]+/.exec(t.slice(i))[0].length);
+      ws(); if (t[i] !== ':') throw 0; i++; o[k] = val(); ws(); if (t[i] === ',') i++; } }
+    if (c === "'" || c === '"') { let o = str(c); for (;;){ ws(); if (t[i] !== '+') return o; i++; ws(); o += str(t[i]); } }      /* 'a ' + 'b' */
+    const m = /^(-?\d+(\.\d+)?|true|false|null)/.exec(t.slice(i)); if (!m) throw 0; i += m[0].length;
+    return m[0] === 'true' ? true : m[0] === 'false' ? false : m[0] === 'null' ? null : +m[0];
+  };
+  return val();
+}
 let NEWS = [];
 try {
   const src = await (await fetch('/theme.js', { cache:'no-cache' })).text();
   const a = src.indexOf('const NEWS = ['), b = src.indexOf('];', a);
   if (a < 0 || b < 0) throw 0;
-  NEWS = Function('"use strict";return ' + src.slice(a + 'const NEWS = '.length, b + 1))();
+  NEWS = literal(src.slice(a + 'const NEWS = '.length, b + 1));
 } catch { el.innerHTML = '<p class="muted">What’s new couldn’t be loaded. Try again in a moment.</p>'; return; }
 const read = get('tt.news_read', '') || '', soon = new Date(Date.now() - 21 * 864e5).toISOString().slice(0, 10);
 el.innerHTML = NEWS.map(n => '<article class="box"><div class="nwhead"><b>' + esc(n.title) + '</b>' + (n.by ? '<span class="nwby">' + esc(n.by) + '</span>' : '') +

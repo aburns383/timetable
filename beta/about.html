@@ -15,27 +15,28 @@
 </script>
 <!--
   About: the main site's About (home.html, the About button's dialog), as a page of its own on the beta's look. The words
-  are the main site's, unchanged: change them there and here. Each part is a box in its own section colour; the photo and
+  are the main site's, brought up to date on 14 December 2026 (Send a suggestion, what's kept, Compass): the main site's
+  dialog still has the older words. Each part is a box in its own section colour; the photo and
   3D credits open in place. Settings (the timetable's, Account) links here.
 -->
 <script src="/beta/site.js"></script>
 <link rel="stylesheet" href="/beta/site.css">
 <style>
 .page{min-height:100vh;min-height:100dvh}
-.about{max-width:880px;margin:0 auto;padding:8px 0 24px;columns:2 380px;column-gap:16px}
-.asec{--gc:var(--sc1);break-inside:avoid;margin:0 0 16px;padding:16px 18px;border-radius:var(--r-card);background:color-mix(in srgb,var(--gc) var(--gamt),var(--paper))}
+.about{max-width:1160px;margin:0 auto;padding:16px 0 32px;columns:2 440px;column-gap:24px}
+.asec{--gc:var(--sc1);break-inside:avoid;margin:0 0 24px;padding:24px 28px;border-radius:var(--r-card);background:color-mix(in srgb,var(--gc) var(--gamt),var(--paper))}
 .asec:nth-of-type(6n+2){--gc:var(--sc2)}
 .asec:nth-of-type(6n+3){--gc:var(--sc3)}
 .asec:nth-of-type(6n+4){--gc:var(--sc4)}
 .asec:nth-of-type(6n+5){--gc:var(--sc5)}
 .asec:nth-of-type(6n+6){--gc:var(--sc6)}
-.asec h3{margin:0 0 8px;font-size:1rem;font-weight:600;color:color-mix(in srgb,var(--gc) 45%,var(--text))}
-.asec p{margin:0 0 8px;font-size:.9375rem;line-height:1.5}
+.asec h3{margin:0 0 12px;font-size:1.25rem;letter-spacing:-.01em;font-weight:600;color:color-mix(in srgb,var(--gc) 45%,var(--text))}
+.asec p{margin:0 0 12px;font-size:1.0625rem;line-height:1.6}
 .asec p:last-child{margin-bottom:0}
 .asec a{color:color-mix(in srgb,var(--gc) 60%,var(--text))}
 .asec details{margin-top:8px}
-.asec summary{cursor:pointer;font-size:.875rem;font-weight:600;color:color-mix(in srgb,var(--gc) 50%,var(--text))}
-.asec ul{margin:8px 0 0;padding-left:18px;font-size:.8125rem;line-height:1.45;color:var(--muted)}
+.asec summary{cursor:pointer;font-size:.9375rem;font-weight:600;color:color-mix(in srgb,var(--gc) 50%,var(--text))}
+.asec ul{margin:10px 0 0;padding-left:20px;font-size:.875rem;line-height:1.45;color:var(--muted)}
 .asec li{margin-bottom:4px}
 /* ══ under About: the modules, as Studio's tiles ══ */
 .mods{max-width:var(--wide);margin:0 auto;padding:48px 24px 72px}
@@ -77,7 +78,7 @@
   </section>
   <section class="asec">
     <h3>What this means for you</h3>
-      <p>AI generated code is prone to mistakes and blind spots. If you catch any such issues, please report them through the "Suggest a feature" button on the homepage. The site stores strictly what is required for it to function, for example: your settings, game scores, forum posts and reactions, poll suggestions, who has voted in each poll and the school's list of students and teachers. Any user can only access their own information or what's public, and what you vote for in polls is completely private to everyone including us. The site never asks for a password: you sign in with a code sent to your school email. If you save your Compass calendar link with your account, it's kept encrypted, used only to read your classes, and deleted when you press Remove in Settings on the timetable. Your timetable is private unless you choose to share it. If you do, other students who share theirs can see it, and your year's daily games can use it.</p>
+      <p>AI generated code is prone to mistakes and blind spots. If you catch any such issues, please report them through <a href="/beta/suggest.html">Send a suggestion</a> (at the bottom of Settings, or on the homepage). The site stores strictly what is required for it to function, for example: your settings, game scores, forum posts and reactions, poll suggestions, who has voted in each poll, calendar events you share, your Networking card and profile picture, and the school's list of students and teachers. Any user can only access their own information or what's public, and what you vote for in polls is completely private to everyone including us. The site never asks for a password: you sign in with a code sent to your school email. If you save your Compass calendar link with your account, it's kept encrypted, used only to read your classes, and deleted when you press Remove in Settings on the timetable. Your timetable is private unless you choose to share it. If you do, other students who share theirs can see it, and your year's daily games can use it.</p>
   </section>
   <section class="asec">
     <h3>AI and your data</h3>
@@ -85,7 +86,7 @@
   </section>
   <section class="asec">
     <h3>Technical</h3>
-      <p>Supabase (database), Vercel (hosting), Firebase (live games), Cloudflare (DNS) and Google Fonts (fonts). All communication is encrypted.</p>
+      <p>Compass (your timetable, read from your own calendar link), Supabase (database), Vercel (hosting), Firebase (live games), Cloudflare (DNS) and Google Fonts (fonts, on the main site). All communication is encrypted.</p>
   </section>
   <section class="asec">
     <h3>Photographs</h3>
