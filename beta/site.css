@@ -166,7 +166,7 @@ select.fin{appearance:auto}
 @media (prefers-reduced-motion:reduce){ .skel{animation:none} }
 /* empty and signed-out: a large quiet icon and one short line */
 .blank{display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);padding:var(--sp-5) var(--sp-3);text-align:center;color:var(--muted);font-size:.9375rem}
-.blank svg{flex:none;width:56px;height:56px;color:color-mix(in srgb,var(--muted) 55%,transparent);margin-bottom:var(--sp-1)}
+.blank svg{width:56px;height:56px;color:color-mix(in srgb,var(--muted) 55%,transparent);margin-bottom:var(--sp-1)}
 .blank .btn{margin-top:var(--sp-2)}
 /* offline: a strip at the top; the page shows what was saved on this device */
 .offline{position:sticky;top:0;z-index:60;display:flex;align-items:center;justify-content:center;gap:var(--sp-2);padding:var(--sp-2) var(--sp-3);
@@ -174,53 +174,45 @@ select.fin{appearance:auto}
   -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .offline svg{width:15px;height:15px;flex:none}
 
-/* ═══ motion: 150–300 ms, ease-out with no overshoot, transform and opacity only ═══ */
-/* moving between Timetable, Calendar and Networking: a crossfade with an 8px slide */
-@view-transition{navigation:auto}
-::view-transition-old(root){animation:vtOut .18s var(--out) both}
-::view-transition-new(root){animation:vtIn .26s var(--out) both}
-@keyframes vtOut{to{opacity:0;transform:translateY(-8px)}}
-@keyframes vtIn{from{opacity:0;transform:translateY(8px)}}
-/* segmented controls: the highlight slides to the chosen one (iOS) */
-.seg,.dayswitch{position:relative;isolation:isolate}
-.segind{position:absolute;z-index:-1;top:4px;bottom:4px;left:0;border-radius:7px;background:var(--paper);box-shadow:0 0 0 .5px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.12);
-  transition:transform .25s var(--out);pointer-events:none}
-[data-mode="dark"] .segind{background:#636366;box-shadow:none}
-:is(.seg,.dayswitch).slid button[aria-pressed="true"]{background:none!important;box-shadow:none!important}
-/* after an action: a short note slides down from the top, its tick fills in, and it goes after 2 s */
-.toast{position:fixed;top:max(12px,env(safe-area-inset-top));left:50%;z-index:90;display:flex;align-items:center;gap:8px;padding:8px 16px 8px 8px;border-radius:999px;
+/* after an action: a short note at the top, gone after 2 s */
+.toast{position:fixed;top:max(12px,env(safe-area-inset-top));left:50%;z-index:90;transform:translateX(-50%);padding:8px 16px;border-radius:999px;
   background:var(--paper);color:var(--text);font-size:.875rem;font-weight:500;box-shadow:0 8px 30px rgba(0,0,0,.16),0 0 0 .5px rgba(0,0,0,.08);
-  transform:translate(-50%,-150%);opacity:0;transition:transform .28s var(--out),opacity .2s var(--out);pointer-events:none}
-.toast.on{transform:translate(-50%,0);opacity:1}
-.toast svg{width:22px;height:22px;flex:none}
-.toast circle{fill:var(--violet);transform-origin:center;transform:scale(.4);opacity:0;transition:transform .25s var(--out) .06s,opacity .15s .06s}
-.toast path{stroke:#fff;stroke-dasharray:14;stroke-dashoffset:14;transition:stroke-dashoffset .22s var(--out) .22s}
-.toast.on circle{transform:none;opacity:1}
-.toast.on path{stroke-dashoffset:0}
+  opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
 /* reduced motion: everything above, and every other animation, is instant */
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:1ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:1ms!important;transition-delay:0s!important;scroll-behavior:auto!important}
   ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
 }
 
-/* ══ Settings and every editor sheet: solid colours only, the site's own. A plain sheet, sections on one
-   soft tint of the accent, solid accent icon tiles, round soft corners ══ */
-:root{--gfill:color-mix(in srgb,var(--violet) 7%,var(--paper))}
-:root[data-mode="dark"]{--gfill:color-mix(in srgb,var(--violet) 14%,var(--paper))}
-:is(.sheet,.panel){border-radius:24px;background:var(--paper)}
-:is(.sheet,.panel) .group{border-radius:18px;background:var(--gfill);box-shadow:none}
-:is(.sheet,.panel) :is(.srow+.srow,.audgrp .srow:not(:first-child),.lgroup .lrow+.lrow)::before{background:color-mix(in srgb,var(--violet) 12%,transparent)}
-:is(.sheet,.panel) .lgroup .lrow+.lrow{border-top-color:color-mix(in srgb,var(--violet) 12%,transparent)}
-:is(.sheet,.panel) .sic{width:32px;height:32px;border-radius:10px;background:var(--violet);color:#fff}
+/* ══ Settings and every editor sheet: a plain sheet; each section has its own solid colour (a soft fill and
+   a solid icon tile in that colour). Everything is flat: no shadows, no colour mixes on one thing ══ */
+:root{--sc1:#007aff;--sc2:#34c759;--sc3:#ff9500;--sc4:#af52de;--sc5:#ff2d55;--sc6:#30b0c7;--gamt:9%}
+:root[data-mode="dark"]{--sc1:#0a84ff;--sc2:#30d158;--sc3:#ff9f0a;--sc4:#bf5af2;--sc5:#ff375f;--sc6:#40c8e0;--gamt:18%}
+:is(.sheet,.panel){--gc:var(--sc1);border-radius:24px;background:var(--paper)}
+:is(.sheet,.panel) .sgrp:nth-of-type(6n+2){--gc:var(--sc2)}
+:is(.sheet,.panel) .sgrp:nth-of-type(6n+3){--gc:var(--sc3)}
+:is(.sheet,.panel) .sgrp:nth-of-type(6n+4){--gc:var(--sc4)}
+:is(.sheet,.panel) .sgrp:nth-of-type(6n+5){--gc:var(--sc5)}
+:is(.sheet,.panel) .sgrp:nth-of-type(6n){--gc:var(--sc6)}
+/* a two-column editor: the right-hand column goes on with the colours */
+.panel :is(.edcols,.edgrid)>div+div .sgrp:nth-of-type(1){--gc:var(--sc3)}
+.panel :is(.edcols,.edgrid)>div+div .sgrp:nth-of-type(2){--gc:var(--sc4)}
+.panel :is(.edcols,.edgrid)>div+div .sgrp:nth-of-type(3){--gc:var(--sc5)}
+:is(.sheet,.panel) .group{border-radius:18px;background:color-mix(in srgb,var(--gc) var(--gamt),var(--paper));box-shadow:none}
+:is(.sheet,.panel) :is(.srow+.srow,.audgrp .srow:not(:first-child),.lgroup .lrow+.lrow)::before{background:color-mix(in srgb,var(--gc) 16%,transparent)}
+:is(.sheet,.panel) .lgroup .lrow+.lrow{border-top-color:color-mix(in srgb,var(--gc) 16%,transparent)}
+:is(.sheet,.panel) .sic{width:32px;height:32px;border-radius:10px;background:var(--gc);color:#fff}
 :is(.sheet,.panel) .slabel{margin:0 8px 8px;color:var(--text);font-size:.875rem;font-weight:600;letter-spacing:-.01em}
 :is(.sheet,.panel) .group .fin{background:var(--paper);border-radius:10px}
-:is(.sheet,.panel) .sgrp>.fin{border-radius:14px;background:var(--gfill)}
+:is(.sheet,.panel) .sgrp>.fin{border-radius:14px;background:color-mix(in srgb,var(--gc) var(--gamt),var(--paper))}
+/* segmented controls are flat: the chosen one is a soft fill of the section's colour, no shadow */
 :is(.sheet,.panel) .group .seg{background:var(--paper)}
-:is(.sheet,.panel) .group .seg .segind,:is(.sheet,.panel) .group .seg button[aria-pressed="true"]{background:var(--violet-soft)}
+:is(.sheet,.panel) .seg button[aria-pressed="true"]{background:color-mix(in srgb,var(--gc) 16%,var(--paper));color:color-mix(in srgb,var(--gc) 75%,var(--text));box-shadow:none}
 :is(.sheet,.panel) .group .chip{background:var(--paper)}
-:is(.sheet,.panel) .group .chip[aria-pressed="true"]{background:var(--violet);color:var(--accent-ink)}
+:is(.sheet,.panel) .group .chip[aria-pressed="true"]{background:var(--gc);color:#fff}
 :is(.sheet,.panel) .btn{border-radius:999px}
-:is(.sheet,.panel) .btn.icon{background:var(--gfill)}
-:is(.sheet,.panel) .me{padding:16px;margin-bottom:16px;border-radius:20px;background:var(--gfill)}
-:is(.sheet,.panel) .pfp{box-shadow:0 0 0 3px var(--paper)}
-:is(.sheet,.panel) .pfpedit{border-radius:18px;background:var(--gfill);box-shadow:none}
+:is(.sheet,.panel) .btn.icon{background:var(--fill)}
+:is(.sheet,.panel) .me{padding:16px;margin-bottom:16px;border-radius:20px;background:color-mix(in srgb,var(--sc1) var(--gamt),var(--paper))}
+:is(.sheet,.panel) .pfp{box-shadow:none}
+:is(.sheet,.panel) .pfpedit{border-radius:18px;background:color-mix(in srgb,var(--sc1) var(--gamt),var(--paper));box-shadow:none}

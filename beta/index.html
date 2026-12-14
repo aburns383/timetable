@@ -125,9 +125,6 @@ button{font:inherit;color:inherit}
 .tsres button b{flex:1;min-width:0;font-weight:500;font-size:.875rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tsres button small{flex:none;color:var(--muted);font-size:.75rem;font-variant-numeric:tabular-nums}
 .tsres .ns b{opacity:.55}
-.tsres mark.hit{color:inherit;border-radius:3px;background:linear-gradient(color-mix(in srgb,var(--violet) 22%,transparent),color-mix(in srgb,var(--violet) 22%,transparent)) no-repeat 0 0/0% 100%;
-  animation:hitSweep .25s var(--out) .06s forwards}
-@keyframes hitSweep{to{background-size:100% 100%}}
 .tsres p{margin:0;padding:8px 8px;font-size:.8125rem;color:var(--muted)}
 .viewing{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 8px;font-size:.8125rem;color:var(--text)}
 .viewing[hidden]{display:none}
@@ -162,41 +159,6 @@ button{font:inherit;color:inherit}
 #grid .skcol .skh{height:22px;width:60%;align-self:center;border-radius:var(--r-ctl)}
 #grid .skcol .skel:not(.skh){flex:1 1 0;min-height:48px}
 #grid .skcol .skel.short{flex:.45 1 0}
-/* ═══ motion: 150–300 ms, ease-out with no overshoot, transform and opacity only ═══ */
-/* moving between Timetable, Calendar and Networking: a crossfade with an 8px slide */
-@view-transition{navigation:auto}
-::view-transition-old(root){animation:vtOut .18s var(--out) both}
-::view-transition-new(root){animation:vtIn .26s var(--out) both}
-@keyframes vtOut{to{opacity:0;transform:translateY(-8px)}}
-@keyframes vtIn{from{opacity:0;transform:translateY(8px)}}
-/* segmented controls: the highlight slides to the chosen one (iOS) */
-.seg,.dayswitch{position:relative;isolation:isolate}
-.segind{position:absolute;z-index:-1;top:4px;bottom:4px;left:0;border-radius:7px;background:var(--paper);box-shadow:0 0 0 .5px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.12);
-  transition:transform .25s var(--out);pointer-events:none}
-[data-mode="dark"] .segind{background:#636366;box-shadow:none}
-:is(.seg,.dayswitch).slid button[aria-pressed="true"]{background:none!important;box-shadow:none!important}
-/* after an action: a short note slides down from the top, its tick fills in, and it goes after 2 s */
-.toast{position:fixed;top:max(12px,env(safe-area-inset-top));left:50%;z-index:90;display:flex;align-items:center;gap:8px;padding:8px 16px 8px 8px;border-radius:999px;
-  background:var(--paper);color:var(--text);font-size:.875rem;font-weight:500;box-shadow:0 8px 30px rgba(0,0,0,.16),0 0 0 .5px rgba(0,0,0,.08);
-  transform:translate(-50%,-150%);opacity:0;transition:transform .28s var(--out),opacity .2s var(--out);pointer-events:none}
-.toast.on{transform:translate(-50%,0);opacity:1}
-.toast svg{width:22px;height:22px;flex:none}
-.toast circle{fill:var(--violet);transform-origin:center;transform:scale(.4);opacity:0;transition:transform .25s var(--out) .06s,opacity .15s .06s}
-.toast path{stroke:#fff;stroke-dasharray:14;stroke-dashoffset:14;transition:stroke-dashoffset .22s var(--out) .22s}
-.toast.on circle{transform:none;opacity:1}
-.toast.on path{stroke-dashoffset:0}
-/* reduced motion: everything above, and every other animation, is instant */
-@media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation-duration:1ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:1ms!important;transition-delay:0s!important;scroll-behavior:auto!important}
-  ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
-}
-/* pull to refresh (phones): the page stretches like a rubber band, a small arrow turns as you pull */
-.ptr{position:fixed;left:50%;top:max(8px,env(safe-area-inset-top));z-index:70;width:32px;height:32px;margin-left:-16px;display:grid;place-items:center;border-radius:50%;
-  background:var(--paper);color:var(--violet);box-shadow:0 2px 10px rgba(0,0,0,.12);opacity:0;transform:translateY(-40px);pointer-events:none}
-.ptr svg{width:16px;height:16px}
-.ptr.spin svg{animation:ptrSpin .8s linear infinite}
-@keyframes ptrSpin{to{transform:rotate(360deg)}}
-@media (max-width:860px){ html{overscroll-behavior-y:contain} }
 /* skeletons: grey shapes where the content will be, while it loads */
 .skel{position:relative;overflow:hidden;background:var(--fill);border-radius:var(--r-card)}
 .skel{animation:skelPulse 1.6s ease-in-out infinite}   /* a soft pulse, not a spinner */
@@ -204,7 +166,7 @@ button{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){ .skel{animation:none} }
 /* empty and signed-out: a large quiet icon and one short line */
 .blank{display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);padding:var(--sp-5) var(--sp-3);text-align:center;color:var(--muted);font-size:.9375rem}
-.blank svg{flex:none;width:56px;height:56px;color:color-mix(in srgb,var(--muted) 55%,transparent);margin-bottom:var(--sp-1)}
+.blank svg{width:56px;height:56px;color:color-mix(in srgb,var(--muted) 55%,transparent);margin-bottom:var(--sp-1)}
 .blank .btn{margin-top:var(--sp-2)}
 /* offline: a strip at the top; the page shows what was saved on this device */
 .offline{position:sticky;top:0;z-index:60;display:flex;align-items:center;justify-content:center;gap:var(--sp-2);padding:var(--sp-2) var(--sp-3);
@@ -227,7 +189,7 @@ button{font:inherit;color:inherit}
 .blk.closing{z-index:19}
 .blk-card{position:absolute;left:0;top:0;width:100%;min-height:100%;display:flex;flex-direction:column;border-radius:var(--r-card);padding:var(--sp-2) var(--sp-2);overflow:hidden;
   background:color-mix(in srgb,var(--c) calc(var(--tint) * 1.6),var(--paper));
-  transition:box-shadow .28s var(--out)}
+  transition:width .28s var(--out),box-shadow .28s var(--out)}
 .blk-card>*{position:relative;z-index:1;flex-shrink:0}
 .blk:not(.open):hover .blk-card{filter:brightness(.97)}
 [data-mode="dark"] .blk:not(.open):hover .blk-card{filter:brightness(1.1)}
@@ -254,15 +216,8 @@ button{font:inherit;color:inherit}
 .blk.sm.open .s{white-space:normal}
 /* over: softer; on now: the part already gone is veiled, a line where it is up to */
 .blk.past:not(.open) .blk-card{background:color-mix(in srgb,var(--c) calc(var(--tint) * .45),var(--paper));filter:saturate(.6)}
-/* (scaleY and translateY from --pf, so the line glides with transform only) */
-@property --pf{syntax:"<number>";inherits:true;initial-value:0}
-.blk.now .blk-card{--pf:calc(var(--pv) / 100)}
-.blk.now:not(.open) .blk-card::before{content:"";position:absolute;inset:0;z-index:0;background:color-mix(in srgb,var(--bg) 25%,transparent);
-  transform-origin:top;transform:scaleY(var(--pf))}
-.blk.now:not(.open) .blk-card::after{content:"";position:absolute;left:0;right:0;top:0;height:100%;z-index:0;pointer-events:none;
-  border-top:1.5px solid color-mix(in srgb,var(--c) 70%,#000);transform:translateY(calc(var(--pf) * 100% - 1.5px))}
-.blk.now .blk-card.pulse::after{animation:nowPulse .9s var(--out) .5s 1}
-@keyframes nowPulse{40%{opacity:.2}}
+.blk.now:not(.open) .blk-card::before{content:"";position:absolute;inset:0 0 auto 0;height:var(--p);z-index:0;background:color-mix(in srgb,var(--bg) 25%,transparent);
+  border-bottom:1.5px solid color-mix(in srgb,var(--c) 70%,#000)}
 /* opened: it grows by half a day (never less than room for Room and Class code) */
 /* opened: the same size as the lesson when that's room enough for its details (they just move about inside);
    a narrow one grows to 340px wide */
@@ -288,20 +243,19 @@ button{font:inherit;color:inherit}
 .blk:not(.landed) .det-row.room .rk{opacity:0}
 .det-row.room .rk{font-weight:600;color:color-mix(in srgb,var(--c) 40%,var(--text))}
 .open:not(.settled) .det-row.room{animation:none}
-.open:not(.settled) .det-row.room .rp{animation:stDetFade .2s var(--out) .3s both}
-.open:not(.settled) .det-row{animation:stDetIn .2s var(--out) both}
+.open:not(.settled) .det-row.room .rp{animation:stDetFade .4s ease .3s both}
+.open:not(.settled) .det-row{animation:stDetIn .28s var(--out) both}
 .blk.open:not(.settled) .blk-meta .det-row{animation-name:stDetSide}
-.open:not(.settled) .blk-meta .det-row:nth-child(1){animation-delay:.24s}
-.open:not(.settled) .blk-meta .det-row:nth-child(2){animation-delay:.28s}
-.open:not(.settled) .blk-more .det-row:nth-child(1){animation-delay:.32s}
-.open:not(.settled) .blk-meta .det-row:nth-child(3){animation-delay:.32s}
-.open:not(.settled) .blk-more .det-row:nth-child(2){animation-delay:.36s}
+.open:not(.settled) .blk-meta .det-row:nth-child(1){animation-delay:.08s}
+.open:not(.settled) .blk-meta .det-row:nth-child(2){animation-delay:.13s}
+.open:not(.settled) .blk-more .det-row:nth-child(1){animation-delay:.18s}
+.open:not(.settled) .blk-more .det-row:nth-child(2){animation-delay:.23s}
 @keyframes stDetFade{from{opacity:0}to{opacity:1}}
 @keyframes stDetIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes stDetSide{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}
 /* the details */
-.blk-detail{max-height:0;overflow:hidden;opacity:0;pointer-events:none}
-.open .blk-detail{max-height:none;opacity:1;pointer-events:auto;transition:none}
+.blk-detail{max-height:0;overflow:hidden;opacity:0;pointer-events:none;transition:max-height .4s cubic-bezier(.4,0,.2,1),opacity .25s ease}
+.open .blk-detail{max-height:none;opacity:1;pointer-events:auto;transition:opacity .3s ease .08s}
 .det{padding:8px 0 4px;display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:0 16px}
 .det-row{padding:4px 0;min-width:0}
 .det-row.wide{grid-column:1/-1}
@@ -441,27 +395,37 @@ button{font:inherit;color:inherit}
 .tog:disabled{opacity:.45;cursor:default}
 @media (prefers-reduced-motion:reduce){ #grid *{animation:none!important;transition:none!important} }
 
-/* ══ Settings and every editor sheet: solid colours only, the site's own. A plain sheet, sections on one
-   soft tint of the accent, solid accent icon tiles, round soft corners ══ */
-:root{--gfill:color-mix(in srgb,var(--violet) 7%,var(--paper))}
-:root[data-mode="dark"]{--gfill:color-mix(in srgb,var(--violet) 14%,var(--paper))}
-:is(.sheet,.panel){border-radius:24px;background:var(--paper)}
-:is(.sheet,.panel) .group{border-radius:18px;background:var(--gfill);box-shadow:none}
-:is(.sheet,.panel) :is(.srow+.srow,.audgrp .srow:not(:first-child),.lgroup .lrow+.lrow)::before{background:color-mix(in srgb,var(--violet) 12%,transparent)}
-:is(.sheet,.panel) .lgroup .lrow+.lrow{border-top-color:color-mix(in srgb,var(--violet) 12%,transparent)}
-:is(.sheet,.panel) .sic{width:32px;height:32px;border-radius:10px;background:var(--violet);color:#fff}
+/* ══ Settings and every editor sheet: a plain sheet; each section has its own solid colour (a soft fill and
+   a solid icon tile in that colour). Everything is flat: no shadows, no colour mixes on one thing ══ */
+:root{--sc1:#007aff;--sc2:#34c759;--sc3:#ff9500;--sc4:#af52de;--sc5:#ff2d55;--sc6:#30b0c7;--gamt:9%}
+:root[data-mode="dark"]{--sc1:#0a84ff;--sc2:#30d158;--sc3:#ff9f0a;--sc4:#bf5af2;--sc5:#ff375f;--sc6:#40c8e0;--gamt:18%}
+:is(.sheet,.panel){--gc:var(--sc1);border-radius:24px;background:var(--paper)}
+:is(.sheet,.panel) .sgrp:nth-of-type(6n+2){--gc:var(--sc2)}
+:is(.sheet,.panel) .sgrp:nth-of-type(6n+3){--gc:var(--sc3)}
+:is(.sheet,.panel) .sgrp:nth-of-type(6n+4){--gc:var(--sc4)}
+:is(.sheet,.panel) .sgrp:nth-of-type(6n+5){--gc:var(--sc5)}
+:is(.sheet,.panel) .sgrp:nth-of-type(6n){--gc:var(--sc6)}
+/* a two-column editor: the right-hand column goes on with the colours */
+.panel :is(.edcols,.edgrid)>div+div .sgrp:nth-of-type(1){--gc:var(--sc3)}
+.panel :is(.edcols,.edgrid)>div+div .sgrp:nth-of-type(2){--gc:var(--sc4)}
+.panel :is(.edcols,.edgrid)>div+div .sgrp:nth-of-type(3){--gc:var(--sc5)}
+:is(.sheet,.panel) .group{border-radius:18px;background:color-mix(in srgb,var(--gc) var(--gamt),var(--paper));box-shadow:none}
+:is(.sheet,.panel) :is(.srow+.srow,.audgrp .srow:not(:first-child),.lgroup .lrow+.lrow)::before{background:color-mix(in srgb,var(--gc) 16%,transparent)}
+:is(.sheet,.panel) .lgroup .lrow+.lrow{border-top-color:color-mix(in srgb,var(--gc) 16%,transparent)}
+:is(.sheet,.panel) .sic{width:32px;height:32px;border-radius:10px;background:var(--gc);color:#fff}
 :is(.sheet,.panel) .slabel{margin:0 8px 8px;color:var(--text);font-size:.875rem;font-weight:600;letter-spacing:-.01em}
 :is(.sheet,.panel) .group .fin{background:var(--paper);border-radius:10px}
-:is(.sheet,.panel) .sgrp>.fin{border-radius:14px;background:var(--gfill)}
+:is(.sheet,.panel) .sgrp>.fin{border-radius:14px;background:color-mix(in srgb,var(--gc) var(--gamt),var(--paper))}
+/* segmented controls are flat: the chosen one is a soft fill of the section's colour, no shadow */
 :is(.sheet,.panel) .group .seg{background:var(--paper)}
-:is(.sheet,.panel) .group .seg .segind,:is(.sheet,.panel) .group .seg button[aria-pressed="true"]{background:var(--violet-soft)}
+:is(.sheet,.panel) .seg button[aria-pressed="true"]{background:color-mix(in srgb,var(--gc) 16%,var(--paper));color:color-mix(in srgb,var(--gc) 75%,var(--text));box-shadow:none}
 :is(.sheet,.panel) .group .chip{background:var(--paper)}
-:is(.sheet,.panel) .group .chip[aria-pressed="true"]{background:var(--violet);color:var(--accent-ink)}
+:is(.sheet,.panel) .group .chip[aria-pressed="true"]{background:var(--gc);color:#fff}
 :is(.sheet,.panel) .btn{border-radius:999px}
-:is(.sheet,.panel) .btn.icon{background:var(--gfill)}
-:is(.sheet,.panel) .me{padding:16px;margin-bottom:16px;border-radius:20px;background:var(--gfill)}
-:is(.sheet,.panel) .pfp{box-shadow:0 0 0 3px var(--paper)}
-:is(.sheet,.panel) .pfpedit{border-radius:18px;background:var(--gfill);box-shadow:none}
+:is(.sheet,.panel) .btn.icon{background:var(--fill)}
+:is(.sheet,.panel) .me{padding:16px;margin-bottom:16px;border-radius:20px;background:color-mix(in srgb,var(--sc1) var(--gamt),var(--paper))}
+:is(.sheet,.panel) .pfp{box-shadow:none}
+:is(.sheet,.panel) .pfpedit{border-radius:18px;background:color-mix(in srgb,var(--sc1) var(--gamt),var(--paper));box-shadow:none}
 /* subject colours: each subject is a small tile in its own colour, like its lessons */
 .sheet .group.cols{gap:8px;background:none;box-shadow:none;border-radius:0;overflow:visible}
 .sheet .crow{border-radius:14px;box-shadow:none;background:color-mix(in srgb,var(--c) var(--tint),var(--paper))}
@@ -962,25 +926,8 @@ function render(){
   /* a day with nothing on (a holiday) is left blank; so is a whole week, with its arrows still there */
   const all = cols.flatMap(c => c.items);
   const T0 = all.length ? Math.min(...all.map(x => x.s)) : 535, T1 = all.length ? Math.max(...all.map(x => x.e)) : 925;
-  const prevP = new Map([...grid.querySelectorAll('.blk.now')].map(b => [b.dataset.k, b.style.getPropertyValue('--pv')]));
   grid.innerHTML = html({ nowMin, week, showingCurrentWeek, todayKey, aheadKey }, cols, idx.map(i => days[i]), T0, T1);
   fit();
-  if (noMotion()) return;
-  if (!grid.dataset.shown){
-    /* first load: the day headings, then the blocks, 25 ms apart (six at most, so a full day doesn't wait) */
-    grid.dataset.shown = '1';
-    const ease = 'cubic-bezier(.32,.72,0,1)';
-    grid.querySelectorAll('.dh').forEach(h => h.animate([{ opacity:0 }, { opacity:1 }], { duration:180, easing:ease, fill:'backwards' }));
-    grid.querySelectorAll('.stcol').forEach(col => [...col.querySelectorAll(':scope > .blk, :scope > .gap')].forEach((b, i) =>
-      b.animate([{ opacity:0, transform:'translateY(8px)' }, { opacity:1, transform:'none' }], { duration:240, easing:ease, delay:120 + Math.min(i, 6) * 25, fill:'backwards' })));
-    grid.querySelectorAll('.blk.now .blk-card').forEach(c => c.classList.add('pulse'));       // the Now line pulses once
-  }
-  /* the minute moved on: the Now line glides to its new place */
-  grid.querySelectorAll('.blk.now').forEach(b => {
-    const was = prevP.get(b.dataset.k), now = b.style.getPropertyValue('--pv'), card = b.querySelector('.blk-card');
-    if (was && was !== now) for (const pe of ['::before', '::after'])
-      card.animate([{ '--pf':String(parseFloat(was) / 100) }, { '--pf':String(parseFloat(now) / 100) }], { duration:600, easing:'cubic-bezier(.32,.72,0,1)', pseudoElement:pe });
-  });
 }
 
 /* the header line: "Term 4 · Week 6B · 16 – 20 Nov" */
@@ -1054,7 +1001,7 @@ function html(ctx, cols, dates, T0, T1){
       const e = x.lesson, room = roomLabel(e), id = d2k(dates[k]) + '|' + x.s;
       const p = cur ? Math.round((nowMin - x.s) / (x.e - x.s) * 100) : 0;
       h += '<div class="blk' + (past ? ' past' : '') + (cur ? ' now' : '') + (openKey === id ? ' open settled landed' : '') + '"' +
-           ' data-k="' + id + '" style="--c:' + esc(colourFor(e.subject)) + ';' + at + ';--rw:' + room.length + 'ch;--p:' + p + '%;--pv:' + p + '">' +
+           ' data-k="' + id + '" style="--c:' + esc(colourFor(e.subject)) + ';' + at + ';--rw:' + room.length + 'ch;--p:' + p + '%">' +
            '<div class="blk-card"><span class="r">' + esc(room) + '</span><span class="s">' + esc(e.subject) + '</span><span class="m">' + esc(e.teacher) + '</span>' + tm +
            detailHtml(e, cur ? x.e - nowMin : null) + '</div></div>';
     }
@@ -1101,24 +1048,16 @@ function glide(item, change){
     el.animate([{ transform:'translate(' + dx + 'px,' + dy + 'px)' }, { transform:'none' }], { duration:280, easing:'cubic-bezier(.32,.72,0,1)' });
   });
 }
-/* the clip that shows only `from` of a card at `to` */
-const clipTo = (from, to) => 'inset(' + Math.max(0, from.top - to.top) + 'px ' + Math.max(0, to.right - from.right) + 'px ' +
-  Math.max(0, to.bottom - from.bottom) + 'px ' + Math.max(0, from.left - to.left) + 'px round 12px)';
 function closeAll(){
-  document.querySelectorAll('#grid .blk.open:not([data-shut])').forEach(b => {
-    const card = b.querySelector('.blk-card');
-    if (noMotion()){ b.classList.remove('open', 'settled', 'landed', 'closing'); return; }
-    /* the reverse, faster: the details fade, the card shrinks back into its block */
-    b.dataset.shut = '1';
-    b.querySelectorAll('.blk-detail').forEach(d => d.animate([{ opacity:1 }, { opacity:0 }], { duration:100, fill:'forwards' }));
-    const an = card.animate([{ clipPath:'inset(0 0 0 0 round 12px)' }, { clipPath:clipTo(b.getBoundingClientRect(), card.getBoundingClientRect()) }],
-      { duration:200, easing:'cubic-bezier(.4,0,1,1)', fill:'forwards' });
-    const done = () => {
-      if (!b.dataset.shut) return; delete b.dataset.shut;
-      glide(b, () => b.classList.remove('open', 'settled', 'landed', 'closing'));
-      card.getAnimations().forEach(x => x.cancel()); b.querySelectorAll('.blk-detail').forEach(d => d.getAnimations().forEach(x => x.cancel()));
-    };
-    an.onfinish = done; setTimeout(done, 240);      /* (and by the clock, in case no frame is drawn: a hidden tab) */
+  document.querySelectorAll('#grid .blk.open').forEach(b => {
+    const ds = [...b.querySelectorAll('.blk-detail')];
+    ds.forEach(d => d.style.maxHeight = d.scrollHeight + 'px');
+    b.offsetHeight;
+    b.classList.remove('open', 'settled', 'landed');
+    b.classList.add('closing');
+    requestAnimationFrame(() => ds.forEach(d => d.style.maxHeight = ''));
+    clearTimeout(b.closingTimer);
+    b.closingTimer = setTimeout(() => glide(b, () => b.classList.remove('closing')), 600);
   });
   openKey = null;
 }
@@ -1131,12 +1070,7 @@ function stepDay(dir){
     if (to === null) return;
     w = to; d = dir > 0 ? 0 : 4;
   }
-  closeAll(); weekOff = w; mobileDay = d; render(); slideDay(dir);
-}
-/* the new day slides in from the side it is on: 200 ms */
-function slideDay(dir){
-  if (dir && !noMotion()) $('grid').querySelectorAll('.stcol').forEach(c => c.animate(
-    [{ transform:'translateX(' + (dir * 28) + 'px)', opacity:0 }, { transform:'none', opacity:1 }], { duration:200, easing:'cubic-bezier(.32,.72,0,1)' }));
+  closeAll(); weekOff = w; mobileDay = d; render();
 }
 /* the arrows pass over weeks with no lessons (the holidays) */
 function toggleWeek(dir){
@@ -1156,22 +1090,20 @@ $('grid').addEventListener('click', ev => {
   if (item.classList.contains('open')){ if (!ev.target.closest('.blk-detail')) closeAll(); return; }
   closeAll();
   clearTimeout(item.closingTimer);
-  const card = item.querySelector('.blk-card');
+  const card = item.querySelector('.blk-card'), h0 = card.getBoundingClientRect().height;
   card.getAnimations().forEach(x => x.cancel());
-  item.classList.remove('closing'); delete item.dataset.shut;
-  item.querySelectorAll('.blk-detail').forEach(d => { d.style.maxHeight = ''; d.getAnimations().forEach(x => x.cancel()); });
-  /* shared element (FLIP): First, the block; Last, the open card; Invert, clip the card to the block; Play, open the clip */
-  const first = card.getBoundingClientRect();
+  item.classList.remove('closing');
+  item.querySelectorAll('.blk-detail').forEach(d => d.style.maxHeight = '');
   glide(item, () => item.classList.add('open', 'landed'));
-  const last = card.getBoundingClientRect();
-  if (!noMotion()) card.animate([{ clipPath:clipTo(first, last) }, { clipPath:'inset(0 0 0 0 round 12px)' }], { duration:280, easing:'cubic-bezier(.32,.72,0,1)' });
+  const h1 = card.getBoundingClientRect().height;
+  if (!noMotion() && Math.abs(h1 - h0) > 1) card.animate([{ height:h0 + 'px' }, { height:h1 + 'px' }], { duration:280, easing:'cubic-bezier(.32,.72,0,1)' });
   openKey = item.dataset.k;
 });
 document.addEventListener('click', e => { if (openKey && !e.target.closest('#grid .blk.open')) closeAll(); });
 $('dayswitch').addEventListener('click', e => {
   const b = e.target.closest('[data-i]'); if (!b) return;
-  const to = +b.dataset.i, dir = Math.sign(to - mobileDay);
-  closeAll(); mobileDay = to; render(); slideDay(dir);
+  const to = +b.dataset.i;
+  closeAll(); mobileDay = to; render();
 });
 $('today').onclick = () => { closeAll(); weekOff = homeOff; mobileDay = homeDay; render(); };
 addEventListener('keydown', e => {
@@ -1359,27 +1291,12 @@ function sizeBar(){
   const cs = getComputedStyle(tsin); meas.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
   tsin.style.width = Math.ceil(meas.measureText(tsin.value || tsin.placeholder).width + 3) + 'px';
 }
-function showRes(html){
-  if (!html){
-    if (tsres.hidden || tsres.dataset.going) return;
-    if (noMotion()){ tsres.hidden = true; return; }
-    tsres.dataset.going = '1';      /* closing: a quicker fade than the opening */
-    tsres.animate([{ opacity:1 }, { opacity:0, transform:'translateY(-4px)' }], { duration:120, easing:'ease-out' })
-      .onfinish = () => { if (!tsres.dataset.going) return; delete tsres.dataset.going; tsres.hidden = true; };
-    return;
-  }
-  delete tsres.dataset.going; tsres.getAnimations().forEach(a => a.cancel());
-  tsres.innerHTML = html; tsres.hidden = false;
-}
-/* what matched, marked: a short background sweep */
-const markHits = (text, q) => { const words = String(q || '').toLowerCase().split(/[\s,]+/).filter(Boolean); if (!words.length) return esc(text);
-  const re = new RegExp('(' + words.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'ig');
-  return String(text).split(re).map((part, i) => i % 2 ? '<mark class="hit">' + esc(part) + '</mark>' : esc(part)).join(''); };
+function showRes(html){ tsres.innerHTML = html; tsres.hidden = !html; }
 const gradTag = g => +g ? 'G' + String(+g).slice(-2) : '';      /* graduating year, as Networking: G27 */
 function paintFound(q){
   if (!found.length) return showRes('<p>No MSCU users match “' + esc(q) + '”.</p>');
   showRes(found.map((p, i) => '<button type="button" role="option" data-i="' + i + '" class="' + (i === pickAt ? 'on ' : '') + (p.shares ? '' : 'ns') + '" title="' + esc(userOf(p.email)) + '"><b>' +
-    markHits(nameOf(p), q) + '</b><small>' + esc(p.shares ? gradTag(p.grad) : 'Not shared') + '</small></button>').join(''));
+    esc(nameOf(p)) + '</b><small>' + esc(p.shares ? gradTag(p.grad) : 'Not shared') + '</small></button>').join(''));
 }
 /* everyone who uses the site: the Networking list (api/prefs.js), with who shares their timetable. Kept for 5 minutes */
 async function loadUsers(){
@@ -1471,82 +1388,6 @@ offlineStrip(() => viewing ? 'You’re offline. Showing ' + viewing.name + '’s
   : savedOwn() ? 'You’re offline. Showing the timetable saved on this device' + savedWhen() + '.' : 'You’re offline. Your timetable will load when you’re back online.');
 /* back online: fetch a fresh copy */
 addEventListener('online', () => { if (compass && !viewing) load(); });
-
-/* ═══ motion helpers ═══ */
-const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-/* a segmented control's highlight: one element that slides to the chosen button. A control drawn again
-   (the day switch is) starts from where its highlight last was */
-function placeInd(seg){
-  const on = seg.querySelector(':scope > button[aria-pressed="true"]');
-  let ind = seg.querySelector(':scope > .segind');
-  if (!on || !on.offsetWidth){ if (!seg._ro && 'ResizeObserver' in window){ seg._ro = new ResizeObserver(() => placeInd(seg)); seg._ro.observe(seg); } return; }
-  const fresh = !ind;
-  if (fresh){ ind = document.createElement('span'); ind.className = 'segind'; ind.setAttribute('aria-hidden', 'true'); seg.prepend(ind); }
-  const x = on.offsetLeft, w = on.offsetWidth;
-  if (fresh){
-    ind.style.transition = 'none'; ind.style.width = w + 'px';
-    ind.style.transform = 'translateX(' + (seg.dataset.ix !== undefined ? seg.dataset.ix : x) + 'px)';
-    ind.offsetWidth; ind.style.transition = '';
-  }
-  ind.style.width = w + 'px'; ind.style.transform = 'translateX(' + x + 'px)';
-  seg.dataset.ix = x; seg.classList.add('slid');
-  if (!seg._ro && 'ResizeObserver' in window){ seg._ro = new ResizeObserver(() => placeInd(seg)); seg._ro.observe(seg); }
-}
-new MutationObserver(ms => {
-  const segs = new Set();
-  for (const m of ms){
-    const t = m.target.nodeType === 1 ? m.target : null;
-    if (t && t.matches('.seg,.dayswitch')) segs.add(t);
-    else if (t && t.closest && t.closest('.seg,.dayswitch')) segs.add(t.closest('.seg,.dayswitch'));
-    for (const n of m.addedNodes || []) if (n.nodeType === 1 && !n.classList.contains('segind')){
-      if (n.matches('.seg,.dayswitch')) segs.add(n);
-      n.querySelectorAll && n.querySelectorAll('.seg,.dayswitch').forEach(x => segs.add(x));
-    }
-  }
-  segs.forEach(placeInd);
-}).observe(document.documentElement, { subtree:true, childList:true, attributes:true, attributeFilter:['aria-pressed'] });
-addEventListener('DOMContentLoaded', () => document.querySelectorAll('.seg,.dayswitch').forEach(placeInd));
-/* after an action: a short note from the top, gone after 2 s */
-let toastEl = null, toastTimer = 0;
-function toast(msg){
-  if (!toastEl){ toastEl = document.createElement('div'); toastEl.className = 'toast'; toastEl.setAttribute('role', 'status'); document.body.append(toastEl); }
-  toastEl.innerHTML = '<svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="11"/><path d="M6.5 11.5l3 3 6-6.5" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span>';
-  toastEl.querySelector('span').textContent = msg;
-  toastEl.classList.remove('on'); toastEl.offsetWidth; toastEl.classList.add('on');
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('on'), 2000);
-}
-
-/* ═══ pull to refresh (phones): at the top of the page, pull down and let go ═══ */
-(() => {
-  const ptr = document.createElement('div'); ptr.className = 'ptr'; ptr.setAttribute('aria-hidden', 'true');
-  ptr.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 8a5 5 0 1 1-1.5-3.6M13 2.5v3h-3"/></svg>';
-  document.body.append(ptr);
-  const wrap = document.querySelector('.wrap'), FIRE = 64;
-  let y0 = null, pull = 0, busy = false;
-  const band = d => 110 * (1 - Math.exp(-d / 220));       /* a rubber band: easy at first, then harder */
-  const show = (d, still) => {
-    const t = still ? 'transform .28s cubic-bezier(.32,.72,0,1),opacity .2s' : 'none';
-    wrap.style.transition = ptr.style.transition = t;
-    wrap.style.transform = d ? 'translateY(' + d + 'px)' : '';
-    ptr.style.opacity = Math.min(1, d / FIRE);
-    ptr.style.transform = 'translateY(' + (d ? Math.min(d - 40, 24) : -40) + 'px) rotate(' + (d * 3) + 'deg)';
-  };
-  addEventListener('touchstart', e => { if (busy || scrollY > 0 || !phone.matches || e.touches.length !== 1 || e.target.closest('.blk.open,.sheet,input')) { y0 = null; return; } y0 = e.touches[0].clientY; pull = 0; }, { passive:true });
-  addEventListener('touchmove', e => {
-    if (y0 === null) return;
-    const dy = e.touches[0].clientY - y0;
-    if (dy <= 0 || scrollY > 0){ if (pull) show(0, true); y0 = dy <= 0 ? y0 : null; pull = 0; return; }
-    e.preventDefault(); pull = band(dy); show(pull, false);
-  }, { passive:false });
-  addEventListener('touchend', async () => {
-    if (y0 === null) return; y0 = null;
-    if (pull < FIRE || !compass){ pull = 0; show(0, true); return; }
-    busy = true; show(FIRE * .75, true); ptr.classList.add('spin');
-    const err = await load();
-    ptr.classList.remove('spin'); busy = false; pull = 0; show(0, true);
-    toast(err ? 'Couldn’t refresh' : 'Timetable updated');
-  });
-})();
 
 /* ═══ boot ═══ */
 const own = savedOwn();
