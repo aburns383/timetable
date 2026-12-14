@@ -1328,7 +1328,7 @@ function paintSettings(){
   }).join('') : '<div class="cempty">Colours show here once your timetable has loaded.</div>';
   /* signed in */
   $('sititle').textContent = who ? 'Signed in' : 'Signed out';
-  $('sihint').textContent = who ? 'Signing out here signs you out of the main site too' : 'Sign in on the main site';
+  $('sihint').textContent = who ? (window.betaSyncText && betaSyncText()) || 'Signing out here signs you out of the main site too' : 'Sign in on the main site';
   $('signout').hidden = !who; $('signin').hidden = !!who;
 }
 /* ═══ your picture: chosen here, made smaller and kept by the site (/pfp.js); site.pfp is its address. userPic() is how
