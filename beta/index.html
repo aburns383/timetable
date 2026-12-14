@@ -271,6 +271,7 @@ button{font:inherit;color:inherit}
 /* breaks and free periods: grey bars, the names joined by dots, the time under them */
 .gap{position:absolute;left:0;right:0;border-radius:var(--r-card);background:var(--fill);display:flex;flex-wrap:wrap;align-content:center;align-items:center;justify-content:center;gap:4px 8px;
   font-size:.75rem;color:var(--muted);font-weight:500;overflow:hidden}
+.gap.hol b{font-size:.9375rem;font-weight:600}
 .gap i{width:3px;height:3px;border-radius:50%;background:currentColor}
 /* calendar events on the timetable. One that shares a lesson's slot: the lesson on the left half, the event on the right */
 .halfl{right:calc(50% + 4px)!important}
@@ -1110,7 +1111,16 @@ function html(ctx, cols, dates, T0, T1){
   const allDay = dates.map(d => eventsOn(d).filter(v => v.s == null || v.imp));
   if (allDay.some(a => a.length))
     h += allDay.map(a => '<div class="adcol">' + a.map(v => '<a class="adb' + (v.subj ? ' subj' : '') + '" href="' + esc(v.href) + '" style="--c:' + esc(v.colour) + '"><b>' + esc(v.title) + '</b><span>' + (v.s == null ? 'All day' : f(v.s)) + '</span></a>').join('') + '</div>').join('') + '<div></div><div></div>';   /* (the heading row's last cell already opened this row) */
+  /* a day with nothing on it: one free-period-like block from the week's first class to its last, "Holiday" in the
+     school holidays; empty days side by side share one block across their columns */
+  const isEmpty = k => !cols[k].items.length, offLabel = k => schoolBreak(dates[k]) ? 'Holiday' : 'No classes';
   cols.forEach((c, k) => {
+    if (isEmpty(k)){
+      if (k > 0 && isEmpty(k - 1) && offLabel(k - 1) === offLabel(k)) return;      /* drawn with the day before */
+      let n = 1; while (k + n < cols.length && isEmpty(k + n) && offLabel(k + n) === offLabel(k)) n++;
+      h += '<div class="stcol off" style="grid-column:span ' + n + '"><div class="gap hol' + (beforeToday(dates[k + n - 1]) ? ' past' : '') + '" style="' + pos(T0, T1) + '"><b>' + offLabel(k) + '</b></div></div>';
+      return;
+    }
     const today = ctx.showingCurrentWeek && DAY_KEYS[c.i] === ctx.todayKey;
     h += '<div class="stcol' + (k === cols.length - 1 && cols.length > 1 ? ' end' : '') + '">';
     for (const x of c.items){
