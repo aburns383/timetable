@@ -7697,4 +7697,10 @@ The owner: the long list and the accounts stacked up on an opened card were over
 - Opened card: accounts are one row of icons (`ACCOUNTS.icon`, Phosphor fill weight). Pointing at one names it in `.accnow` beside them,
   where a copied Discord name and an asked-for phone number also show. The same icons are on the beta's cards.
 - Cyberpunk, Vectorheart and Acid have their own sizes for it (posters-3.css, pages.css); Cyberpunk's fingerprints are gone from its rules.
-- Next free stamp: fetch first, then take the one after `ASSET_V` in origin's theme.js (`20261215k` is used, by 8.281); the cache is v192, next v193.
+### 8.282 Accounts: whole links only, and Instagram (14 December 2026, stamp `20261215l`, v193)
+
+- Instagram, LinkedIn, Spotify and Steam now have to be the whole link to a profile; a name on its own is refused (the owner agreed, to stop
+  made-up ones). Discord stays a username, but not one that ends like a web address (.com, .gg and so on). What was saved before still shows.
+- Instagram is new. An Instagram profile among someone's old links (8.279) fills it in, as with the others.
+- Whether an account exists, or is theirs, still isn't checked: that needs signing in to each service.
+- Next free stamp: fetch first, then take the one after `ASSET_V` in origin's theme.js (`20261215l` is used, by 8.282); the cache is v193, next v194.

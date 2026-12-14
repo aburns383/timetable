@@ -17,9 +17,9 @@
   and the Calendar shows the birthdays on them.
 -->
 <script src="/beta/site.js"></script>
-<script src="/accounts.js?v=20261215k"></script>
-<script src="/faces.js?v=20261215k"></script>
-<script src="/pfp.js?v=20261215k"></script>
+<script src="/accounts.js?v=20261215l"></script>
+<script src="/faces.js?v=20261215l"></script>
+<script src="/pfp.js?v=20261215l"></script>
 <link rel="stylesheet" href="/beta/site.css">
 <style>
 .tools{display:flex;gap:8px;align-items:center;margin:4px 0 14px}
@@ -166,7 +166,7 @@ function age(bd){
   return now.getFullYear() - y - (now.getMonth() + 1 < m || (now.getMonth() + 1 === m && now.getDate() < d) ? 1 : 0);
 }
 const bdText = bd => { const [, m, d] = bd.split('-').map(Number); return d + ' ' + MON[m - 1]; };
-/* Discord, LinkedIn, Spotify, Steam and a phone number, and no other links (/accounts.js). Somebody else's number comes when it's asked for */
+/* Discord, Instagram, LinkedIn, Spotify, Steam and a phone number, and no other links (/accounts.js). Somebody else's number comes when it's asked for */
 const accs = c => Object.entries(ACCOUNTS.kinds).map(([k, a]) => [k, a, c.accounts && (ACCOUNTS.show(k, c.accounts[k]) || (k === 'phone' && c.accounts.phone === true && {}))]).filter(x => x[2]);
 const accHtml = ([k, a, s], c) => { const says = esc(a.name + (s.text ? ': ' + s.text : '')), more = ` class="ic" title="${says}" aria-label="${says}">${ACCOUNTS.icon(k)}`;
   return s.href ? `<a href="${esc(s.href)}"${k === 'phone' ? '' : ' target="_blank" rel="noopener noreferrer nofollow"'}${more}</a>` : `<button type="button" ${s.text ? `data-copy="${esc(s.text)}"` : `data-phone="${esc(c.email)}"`}${more}</button>`; };

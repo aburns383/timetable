@@ -22,8 +22,8 @@
  *   GET    /api/prefs?pic=…  the picture itself, at the address the list gave
  * Everyone who uses the site is listed; someone who hasn't made a card comes as { email, name, grad, bare:true }, and
  * shares:true on anyone means they share their timetable (whether you can open it is up to _shared.js, as always).
- * accounts is { discord, linkedin, spotify, steam, phone } and nothing else (_accounts.js). Cards used to hold any six links: those are
- * left in the row as they were but never sent out, except that a LinkedIn, Spotify or Steam profile among them fills in that account.
+ * accounts is { discord, instagram, linkedin, spotify, steam, phone } and nothing else (_accounts.js). Cards used to hold any six links: those are
+ * left in the row as they were but never sent out, except that an Instagram, LinkedIn, Spotify or Steam profile among them fills in that account.
  * Anyone can take themselves off the list (unlisted). looking is what they're here for, from LOOKING.
  * grad is the graduating year (2027, shown as G27): it never changes, unlike Year 11.
  * Staff are sent no cards. What a PUT leaves out stays as it was, so a page that doesn't know a field can't clear it. Pictures used to be links to
