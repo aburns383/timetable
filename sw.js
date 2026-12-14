@@ -36,7 +36,7 @@ const SHELL = [
   VA('/site.css'), VA('/games.css'), VA('/theme.css'), VA('/settings.css'),
   VA('/theme.js'), VA('/fx.js'), '/tour.js', VA('/settings.js'), VA('/icons.js'), '/study.js', '/tracker.js', '/bento.js',
   /* the beta */
-  '/beta/', '/beta/calendar.html', '/beta/networking.html', '/beta/site.css', '/beta/site.js', VA('/pfp.js'), VA('/faces.js'), VA('/accounts.js')
+  '/beta/', '/beta/calendar.html', '/beta/networking.html', '/beta/site.css', '/beta/site.js', '/beta/sync.js', VA('/pfp.js'), VA('/faces.js'), VA('/accounts.js')
 ];
 
 self.addEventListener('install', e => {
