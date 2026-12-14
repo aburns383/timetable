@@ -50,7 +50,7 @@ export async function refreshShare(me, timetable, on, from = schoolYear()) {
   return true;
 }
 export async function stopSharing(email) {
-  cache.delete(email); classes.clear();
+  cache.delete(email); classes.clear(); all = null;
   if (!db) return;
   const { error } = await db.from("shared_timetable").delete().eq("email", email);
   if (error && !missing(error)) throw new Error("shared timetable delete: " + error.message);
@@ -80,6 +80,20 @@ export async function shareYear(year, emails = []) {
   for (const row of data || []) { cache.set(row.email, { at, row }); got.add(row.email); absent.delete(row.email); }
   for (const e of emails) if (!got.has(e)) absent.set(e, { at });
   return [...got];
+}
+/* who shares at all, as addresses: Networking marks them, and can show only them */
+let all = null, allAt = 0;
+export async function sharers() {
+  if (all && Date.now() - allAt < TTL) return all;
+  const got = new Set();
+  for (let from = 0; db && from < 10000; from += 1000) {
+    const { data, error } = await db.from("shared_timetable").select("email").gte("updated_at", since()).order("email").range(from, from + 999);
+    if (error) { if (!missing(error)) console.error("shared timetables:", error.message); break; }
+    for (const r of data || []) got.add(String(r.email).toLowerCase());
+    if (!data || data.length < 1000) break;
+  }
+  all = got; allAt = Date.now();
+  return got;
 }
 async function inClass(code) {
   const key = squash(code);

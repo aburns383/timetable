@@ -363,7 +363,7 @@ FI :is(.fyears,.fmsg,.fcardbar,.flist,.fnote){position:relative;z-index:2;max-wi
 FI .fmsg{color:var(--text);font-weight:600} FI .fnote{color:var(--text)}
 FI .flist{gap:0;border-top:4px solid var(--vh-ink)} FI .flist:empty{display:none}
 FI .frow{background:none;border:0;border-bottom:2px solid var(--vh-ink);border-radius:0;box-shadow:none;clip-path:none;padding:12px 0}
-FI .frow.hascard{padding-left:56px} FI .fav{left:0;top:12px;border-radius:0} FI .fbits{color:var(--text)}
+FI .frow.hascard{padding-left:56px} FI .fav{left:0;top:12px;border-radius:0} FI .fbits{color:var(--text)} FI .fsort{margin-left:0} FI .flmore{position:relative;z-index:2;margin-left:0}
 FI .fname{font:800 1.25rem/1.15 var(--font-display)} FI :is(.fyear,.fmail){color:var(--text)}
 @media (max-width:900px){
   FI{--R:min(calc(var(--vp-vw) * .62),calc(var(--vp-vh) * .34))}

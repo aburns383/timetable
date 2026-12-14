@@ -7643,4 +7643,26 @@ before".
 - `themes7`'s date in NEWS is the owner's change (13 December).
 - Not tested: a real phone, Safari, Firefox, the real database.
 
-- Next free stamp: fetch first, then take the one after `ASSET_V` in origin's theme.js (`20261215h` is used, by 5c3bf60); the cache is v190, next v191.
+### 8.278 Networking filled out, and profile pictures of our own (14 December 2026, stamp `20261215i`, v191)
+
+The owner: "Make profile pictures automatically compress to a certain file size and live on the server"; list people without a card with
+default information; say what you're looking for, and sort and filter by it; filter by who has a card and who shares their timetable;
+click a card for the rest of it. Also: Cyberpunk's card in the Theme finder shows the Games hands, and the missing rules on its Home table.
+- **Pictures:** `pfp.js` (the browser) squares any photo, shrinks it to 384 across and compresses it to 40 KB or less; redrawing drops its
+  location. `api/_pics.js` (the server) takes only a JPEG or WebP by its first bytes, at most 64 KB and 1024 across, 15 an hour, and keeps
+  one a person in `profile_picture` (SETUP.md, "Profile pictures": **the owner's to make**; until then choosing one says so). An `<img>`
+  can't sign in, so the address carries a signature given out with the cards, good for three to six months; a new picture has a new id.
+  Pictures used to be links to other sites, which told those sites who was looking: old ones still show, none can be added.
+- **The list** (`finder.html`): everyone who uses the site, as the API already answered for the beta: synced settings, onboarding or a shared
+  timetable, and on the school's student list. Sixty at a time. Filters (year, Has a card, Shares timetable, Looking for) and sorts (cards
+  first, names, year, most in common, birthday, updated) all run in the page. A row opens the person's card in a dialog; `Open timetable`
+  is there if they share, and still needs you to share too (`_shared.js`, unchanged). One call a tab, `sessionStorage` `msc.people`.
+- **Cards** have `looking` (a fixed list: `LOOKING` in `api/prefs.js` and `finder.html`), `interests` (eight) and `unlisted` ("Don't show me in
+  the list"). A save keeps whatever it doesn't send, so the beta's page can't clear what it doesn't know.
+- **Staff** are sent no cards and can't make one (the forum's rule, `isStaff` in `_supabase.js`); they still have the search.
+  **Moderators** can remove someone's picture or card from the opened card.
+- **Beta:** its Settings had "Profile picture link"; it's now the same upload. `site.pfp` holds the picture's address on this device.
+  `networking.html` no longer saves your card again each time it opens.
+- The database hands back 1,000 rows at most, whatever `.limit()` says: `every()` in `api/prefs.js` pages through.
+- The card tables need their `grant` (SETUP.md): without it the server is refused, and cards stay in the old rows until it's run.
+- Next free stamp: fetch first, then take the one after `ASSET_V` in origin's theme.js (`20261215i` is used, by 8.278); the cache is v191, next v192.

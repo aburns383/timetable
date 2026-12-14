@@ -3167,6 +3167,7 @@ create table if not exists networking_card (
   updated_at timestamptz not null default now()
 );
 alter table networking_card enable row level security;   -- no policies: only the server (service role) reads or writes
+grant select, insert, update, delete on table networking_card to service_role;
 insert into networking_card (email, data, updated_at)
   select substr(email, 6), data, coalesce(updated_at, now()) from prefs where email like 'card:%'
   on conflict (email) do update set data = excluded.data, updated_at = excluded.updated_at
@@ -3180,6 +3181,25 @@ select (select count(*) from prefs where email like 'card:%') as old_rows, (sele
 ```sql
 delete from prefs p where p.email like 'card:%'
   and exists (select 1 from networking_card n where n.email = substr(p.email, 6) and n.updated_at >= p.updated_at);
+```
+
+## Profile pictures (`api/_pics.js`, `?pic`)
+
+The pictures people choose for their Networking card: one a person, squared and compressed to 40 KB or less in their browser before it's
+sent (`pfp.js`). Run this once in Supabase's SQL editor; it's one new table and touches nothing else. Until it's there, everything else
+on Networking works and choosing a picture says they aren't set up yet.
+
+```sql
+create table if not exists profile_picture (
+  email      text primary key,
+  id         text not null unique,                -- in the picture's address; new with every picture
+  type       text not null,                       -- image/webp or image/jpeg
+  data       text not null,                       -- base64
+  bytes      int  not null,
+  updated_at timestamptz not null default now()
+);
+alter table profile_picture enable row level security;   -- no policies: only the server (service role) reads or writes
+grant select, insert, update, delete on table profile_picture to service_role;
 ```
 
 ## Security checklist

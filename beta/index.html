@@ -351,12 +351,10 @@ button{font:inherit;color:inherit}
       <div class="mename"><b id="acname"></b><i id="acmail"></i></div>
     </section>
     <div class="pfpedit" id="pfpedit" hidden>
-      <label class="slabel" for="pfpurl">Profile picture link</label>
-      <div class="pfprow">
-        <input class="fin" id="pfpurl" type="url" inputmode="url" placeholder="https://…/picture.jpg" autocomplete="off" spellcheck="false">
-        <button class="btn primary" type="button" id="pfpsave">Save</button>
-      </div>
-      <p class="pfpnote" id="pfpnote">A link to an image online. It shows wherever you appear on the site.</p>
+      <label class="slabel" for="pfpsave">Profile picture</label>
+      <div class="pfprow"><button class="btn primary" type="button" id="pfpsave">Choose a picture</button></div>
+      <input type="file" id="pfpfile" accept="image/*" hidden>
+      <p class="pfpnote" id="pfpnote" role="status">Any size: it’s made smaller for you. It shows on your Networking card too.</p>
       <button class="lnk" type="button" id="pfpclear">Remove picture</button>
     </div>
     <section class="sgrp">
@@ -402,6 +400,7 @@ button{font:inherit;color:inherit}
   <footer class="sfoot">MSC Unofficial is made by students. It isn’t run by the school or the Department.</footer>
 </dialog>
 
+<script src="/pfp.js?v=20261215i"></script>
 <script>
 (() => {
 "use strict";
@@ -1035,9 +1034,9 @@ function paintSettings(){
   $('sihint').textContent = who ? 'Signing out here signs you out of the main site too' : 'Sign in on the main site';
   $('signout').hidden = !who; $('signin').hidden = !!who;
 }
-/* ═══ your picture: a link to an image (site.pfp), never an upload. userPic() is how
+/* ═══ your picture: chosen here, made smaller and kept by the site (/pfp.js); site.pfp is its address. userPic() is how
    any part of the site shows you: your picture, or your initial on violet. ═══ */
-const pfpUrl = () => { const u = get('site.pfp', ''); return /^https:\/\/\S+$/i.test(u) ? u : ''; };
+const pfpUrl = () => { const u = get('site.pfp', ''); return /^(https:\/\/\S+|\/api\/prefs\?pic=[\w.-]+)$/i.test(u) ? u : ''; };
 window.userPic = () => ({ url: pfpUrl(), initial: (nameFromEmail(signedIn() ? creds.email : '') || '?').charAt(0).toUpperCase() });
 function paintPfp(name){
   const u = pfpUrl(), img = $('pfpimg');
@@ -1051,22 +1050,16 @@ function pfpNote(text, err){ $('pfpnote').textContent = text; $('pfpnote').class
 $('pfpbtn').onclick = () => {
   const open = $('pfpedit').hidden;
   $('pfpedit').hidden = !open; $('pfpbtn').setAttribute('aria-expanded', String(open));
-  if (open){ $('pfpurl').value = pfpUrl(); pfpNote('A link to an image online. It shows wherever you appear on the site.'); $('pfpclear').hidden = !pfpUrl(); $('pfpurl').focus(); }
+  if (open){ pfpNote('Any size: it’s made smaller for you. It shows on your Networking card too.'); $('pfpclear').hidden = !pfpUrl(); $('pfpsave').focus(); }
 };
-function savePfp(){
-  const u = $('pfpurl').value.trim();
-  if (!u){ $('pfpclear').click(); return; }
-  if (!/^https:\/\/\S+$/i.test(u)){ pfpNote('Use a link that starts with https://', true); return; }
-  /* try it first: only a link that opens as a picture is kept */
-  pfpNote('Checking the picture…');
-  const test = new Image();
-  test.onload = () => { set('site.pfp', u); $('pfpedit').hidden = true; $('pfpbtn').setAttribute('aria-expanded', 'false'); paintSettings(); };
-  test.onerror = () => pfpNote('That link didn’t open as a picture. Copy the image’s own address (right-click it, Copy image address).', true);
-  test.src = u;
-}
-$('pfpsave').onclick = savePfp;
-$('pfpurl').onkeydown = e => { if (e.key === 'Enter') savePfp(); };
-$('pfpclear').onclick = () => { localStorage.removeItem('site.pfp'); $('pfpedit').hidden = true; $('pfpbtn').setAttribute('aria-expanded', 'false'); paintSettings(); };
+const pfpShut = () => { $('pfpedit').hidden = true; $('pfpbtn').setAttribute('aria-expanded', 'false'); paintSettings(); };
+$('pfpsave').onclick = () => $('pfpfile').click();
+$('pfpfile').onchange = async () => {
+  const f = $('pfpfile').files[0]; $('pfpfile').value = ''; if (!f) return;
+  pfpNote('Making it smaller…'); $('pfpsave').disabled = true;
+  try { await PFP.send(f); pfpShut(); } catch (err) { pfpNote(err.message, true); } finally { $('pfpsave').disabled = false; }
+};
+$('pfpclear').onclick = async () => { try { await PFP.remove(); pfpShut(); } catch (err) { pfpNote(err.message, true); } };
 function openSettings(){ paintSettings(); dlg.showModal(); }
 $('settings').onclick = openSettings;
 $('setclose').onclick = () => dlg.close();

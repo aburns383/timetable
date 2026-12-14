@@ -524,6 +524,7 @@ html.zen[data-skin="xp"] .qtile:is(.xpsel,:focus-visible) .tname{color:#fff;text
 :root[data-skin="xp"] :is(.dlg-h h2,.newshead h2,.sheethd h2){margin:0 auto 0 0;font:700 .8125rem/1.2 var(--font-display);letter-spacing:0;text-transform:none;color:var(--xp-ink)}
 :root[data-skin="xp"] .dlg-h{padding:0 5px 0 32px;border-bottom:0}
 [data-skin="xp"] .newshead{padding:0 5px 0 32px;margin-bottom:8px}
+[data-skin="xp"] .newshead .ptop{padding:6px 0 7px} [data-skin="xp"] .newshead .ptop .fav{width:52px;height:52px;font-size:1.375rem}     /* (someone's card on Networking: their picture in the title bar) */
 [data-skin="xp"] :is(.dlg-h,.newshead,.sheethd) .btn.icon{width:21px;height:21px;padding:0;border:1px solid #fff;border-radius:3px;background:var(--xp-g-close) center/21px 21px no-repeat,var(--xp-close);color:transparent;box-shadow:none;filter:none}
 :root[data-skin="xp"] :is(.dlg-h,.newshead,.sheethd) .btn.icon:hover{background:var(--xp-g-close) center/21px 21px no-repeat,var(--xp-close);box-shadow:none;filter:brightness(1.12)}
 :root[data-skin="xp"] :is(.dlg-h,.newshead,.sheethd) .btn.icon:active{background:var(--xp-g-close) center/21px 21px no-repeat,var(--xp-close);filter:brightness(.85)}

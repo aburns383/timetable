@@ -23,7 +23,7 @@
     if (!parts[0]) return '';
     return parts.length < 2 ? titleCase(parts[0]) : titleCase(parts[0]) + ' ' + titleCase(parts[1].replace(/\d+$/, ''));
   }
-  const pfp = () => { const u = get('site.pfp', ''); return typeof u === 'string' && /^https:\/\/\S+$/.test(u) ? u : ''; };
+  const pfp = () => { const u = get('site.pfp', ''); return typeof u === 'string' && /^(https:\/\/\S+|\/api\/prefs\?pic=[\w.-]+)$/i.test(u) ? u : ''; };
   /* a round picture: the image, or the first letter of the name */
   const avatar = (url, name, cls = 'av') =>
     `<span class="${cls}">${url ? `<img src="${esc(url)}" alt="" referrerpolicy="no-referrer" data-i="${esc((name || '?').charAt(0).toUpperCase())}">` : esc((name || '?').charAt(0).toUpperCase())}</span>`;
@@ -141,9 +141,10 @@
       <div class="mename"><b id="acname"></b><i id="acmail"></i></div>
     </section>
     <div class="pfpedit" id="pfpedit" hidden>
-      <label class="slabel" for="pfpurl">Profile picture link</label>
-      <div class="pfprow"><input class="fin" id="pfpurl" type="url" inputmode="url" placeholder="https://…/picture.jpg" autocomplete="off" spellcheck="false"><button class="btn primary" type="button" id="pfpsave">Save</button></div>
-      <p class="pfpnote" id="pfpnote">A link to an image online. It shows wherever you appear on the site.</p>
+      <label class="slabel" for="pfpsave">Profile picture</label>
+      <div class="pfprow"><button class="btn primary" type="button" id="pfpsave">Choose a picture</button></div>
+      <input type="file" id="pfpfile" accept="image/*" hidden>
+      <p class="pfpnote" id="pfpnote" role="status">Any size: it’s made smaller for you. It shows on your Networking card too.</p>
       <button class="lnk" type="button" id="pfpclear">Remove picture</button>
     </div>
     <section class="sgrp">
@@ -165,6 +166,7 @@
   function settings(){
     document.body.insertAdjacentHTML('beforeend', SHEET);
     const $ = id => document.getElementById(id), dlg = $('setdlg');
+    const PICNOTE = 'Any size: it’s made smaller for you. It shows on your Networking card too.';
     const note = (t, err) => { $('pfpnote').textContent = t; $('pfpnote').classList.toggle('err', !!err); };
     function paint(){
       $('acname').textContent = site.name || 'Not signed in';
@@ -181,20 +183,15 @@
     }
     const changed = () => { paint(); if (typeof site.onchange === 'function') site.onchange(); };
     $('pfpbtn').onclick = () => { const open = $('pfpedit').hidden; $('pfpedit').hidden = !open; $('pfpbtn').setAttribute('aria-expanded', String(open));
-      if (open){ $('pfpurl').value = pfp(); note('A link to an image online. It shows wherever you appear on the site.'); $('pfpurl').focus(); } };
-    function save(){
-      const u = $('pfpurl').value.trim();
-      if (!u) return $('pfpclear').click();
-      if (!/^https:\/\/\S+$/i.test(u)) return note('Use a link that starts with https://', true);
-      note('Checking the picture…');
-      const t = new Image();
-      t.onload = () => { set('site.pfp', u); $('pfpedit').hidden = true; $('pfpbtn').setAttribute('aria-expanded', 'false'); changed(); };
-      t.onerror = () => note('That link didn’t open as a picture. Copy the image’s own address (right-click it, Copy image address).', true);
-      t.src = u;
-    }
-    $('pfpsave').onclick = save;
-    $('pfpurl').onkeydown = e => { if (e.key === 'Enter') save(); };
-    $('pfpclear').onclick = () => { localStorage.removeItem('site.pfp'); $('pfpedit').hidden = true; $('pfpbtn').setAttribute('aria-expanded', 'false'); changed(); };
+      if (open){ note(PICNOTE); $('pfpclear').hidden = !pfp(); $('pfpsave').focus(); } };
+    const shut = () => { $('pfpedit').hidden = true; $('pfpbtn').setAttribute('aria-expanded', 'false'); changed(); };
+    $('pfpsave').onclick = () => $('pfpfile').click();
+    $('pfpfile').onchange = async () => {
+      const f = $('pfpfile').files[0]; $('pfpfile').value = ''; if (!f) return;
+      note('Making it smaller…'); $('pfpsave').disabled = true;
+      try { await PFP.send(f); shut(); } catch (err) { note(err.message, true); } finally { $('pfpsave').disabled = false; }
+    };
+    $('pfpclear').onclick = async () => { try { await PFP.remove(); shut(); } catch (err) { note(err.message, true); } };
     $('modeseg').onclick = e => { const b = e.target.closest('button'); if (!b) return; set('site.mode', b.dataset.v); paintMode(); changed(); };
     $('signout').onclick = () => { set('tt.creds', null); set('msc.sharing', null); localStorage.removeItem('tt.compass'); localStorage.removeItem('tt.cache'); location.reload(); };
     $('setclose').onclick = () => dlg.close();

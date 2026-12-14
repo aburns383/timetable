@@ -41,6 +41,8 @@ const ADMINS = new Set([
   String(process.env.OWNER_EMAIL || "").trim().toLowerCase()
 ].filter(Boolean));
 export const isAdmin = email => ADMINS.has(String(email).toLowerCase());
+/* staff, by their school groups or their address (the same test as forum.js's) */
+export const isStaff = me => (me.groups || []).some(g => /^(teacher|staff|executive|admin)/i.test(String(g))) || /@det\.nsw\.edu\.au$/i.test(String(me.email || ""));
 export const REVIEWER = "alex.burns6@education.nsw.gov.au";
 export const isReviewer = email => String(email).toLowerCase() === REVIEWER;
 

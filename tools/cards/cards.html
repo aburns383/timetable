@@ -7,9 +7,9 @@
 <style>
 body{margin:0;background:#00a0ff;width:1460px;display:grid;grid-template-columns:720px 720px;gap:20px}
 .c{position:relative;width:720px;height:276px;overflow:hidden}
-#grunge{background:#0c0b0a}
-#grunge svg svg{position:absolute;inset:0}
-.w{position:absolute;left:24px;bottom:24px;width:204px;height:177px;background:#ecec9a;-webkit-mask:url(/images/grunge/w-home.svg) 0 100%/contain no-repeat}
+/* Cyberpunk: its Games page, the machine's hand reaching for a real one (tools/grunge/hands.py), close on the gap (the owner, 14 December 2026) */
+#grunge{background:radial-gradient(circle,#8d1226 0 3px,#0000 3.8px) 0 0/13px 13px,radial-gradient(circle,#8d1226 0 3px,#0000 3.8px) 6.5px 6.5px/13px 13px,#d21c36}
+#grunge i{position:absolute;inset:0;background:url(/images/grunge/hands.webp) 50% 50%/748px auto no-repeat,url(/images/grunge/w-games-w-d.svg) 50% 60%/676px auto no-repeat}
 #vector{background:#e4e0d6}
 #vector svg{position:absolute;inset:0}
 #vector text{font:900 37px Tektur;font-stretch:100%;letter-spacing:.01em}
@@ -42,7 +42,7 @@ body{margin:0;background:#00a0ff;width:1460px;display:grid;grid-template-columns
 #blueprint{background:linear-gradient(rgba(130,180,230,.13) 2px,#0000 2px) 0 -1px/46px 46px,linear-gradient(90deg,rgba(130,180,230,.13) 2px,#0000 2px) -1px 0/46px 46px,#0b2c52}
 #blueprint text{font:700 25px "Space Mono";fill:#8fe3ff}
 </style>
-<div class="c" id="grunge"><svg width="720" height="276"><clipPath id="cp"><path d="M50 24H670A26 26 0 0 1 696 50V226A26 26 0 0 1 670 252H270A26 26 0 0 1 244 226V87A26 26 0 0 0 218 61H24V50A26 26 0 0 1 50 24Z"/></clipPath><path d="M50 24H670A26 26 0 0 1 696 50V226A26 26 0 0 1 670 252H270A26 26 0 0 1 244 226V87A26 26 0 0 0 218 61H24V50A26 26 0 0 1 50 24Z" fill="#d21c36"/><g clip-path="url(#cp)" fill="#0c0205" id="dots"></g></svg><div class="w"></div></div>
+<div class="c" id="grunge"><i></i></div>
 <div class="c" id="vector"><svg viewBox="0 0 720 276" width="720" height="276"><g fill="none" stroke-width="54.6" id="bars"></g><path d="M0 -14" /><g fill="none" stroke="#fbfaf6" stroke-width="9"><path d="M497 34h24v24M471 60h24v24M445 86h24v24"/></g><g id="words"></g></svg></div>
 <div class="c" id="acid"><div class="h"></div></div>
 <div class="c" id="xp"><div class="win" style="left:118px;top:16px"><div class="tb">MSC Unofficial</div><div class="x"></div></div><div class="win" style="left:156px;top:35px"><div class="tb">MSC Unofficial</div><div class="x"></div></div><div class="win" style="left:194px;top:54px"><div class="tb">MSC Unofficial</div><div class="x"></div></div><div class="win" style="left:232px;top:73px"><div class="tb">MSC Unofficial</div><div class="x"></div></div><div class="win" style="left:270px;top:92px"><div class="tb">MSC Unofficial</div><div class="x"></div></div><div class="win" style="left:308px;top:111px"><div class="tb">MSC Unofficial</div><div class="x"></div></div><div class="win" style="left:346px;top:130px"><div class="tb">MSC Unofficial</div><div class="x"></div></div><div class="bar"></div><div class="tr">9:03</div><div class="st">start</div></div>
@@ -71,9 +71,6 @@ fetch('/fx/y2k.js').then(r => r.text()).then(src => {
   gl.drawArrays(gl.TRIANGLES, 0, 3); });
 </script>
 <script>
-/* the plate's print: dots on a 45 degree screen that grow towards the right-hand end */
-const dotsFor=(f)=>{let o='';for(let r=0,y=20;y<262;y+=11,r++)for(let x=20+(r%2)*11;x<706;x+=22){const R=f(x,y);if(R>.6)o+=`<circle cx="${x}" cy="${y}" r="${R.toFixed(2)}"/>`}return o};
-dots.innerHTML=dotsFor((x,y)=>Math.max(0,Math.min(9.6,(x-190+(y-138)*.35)/520*11)));
 const B=[['#e0262b','TIMETABLE','#fbfaf6'],['#141414','CALENDAR','#fbfaf6'],['#fbfaf6','GAMES','#141414'],['#e0262b','','#fbfaf6'],['#141414','','']],t=54;
 bars.innerHTML=B.map((b,i)=>`<path d="M-20 ${115+i*t}H${404+i*t*.4142}l330 -330" stroke="${b[0]}"/>`).join('');
 words.innerHTML=B.map((b,i)=>b[1]?`<text x="30" y="${128.5+i*t}" fill="${b[2]}">${b[1]}</text>`:'').join('');

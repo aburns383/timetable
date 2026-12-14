@@ -122,7 +122,7 @@ FI .frow::before{content:"";grid-area:1/1/4/2;width:78px;height:99px;background:
 FI .frow:nth-child(4n+2){--n:1} FI .frow:nth-child(4n+3){--n:2} FI .frow:nth-child(4n){--n:3}
 FI .frow>*{grid-column:2}
 FI .fname{font:400 1.375rem/1.2 var(--font-display);letter-spacing:.005em}
-FI a.fname:is(:hover,:focus-visible){color:var(--gr-num)}
+FI .fname:is(:hover,:focus-visible),FI .frow:hover .fname{color:var(--gr-num)}
 FI .frow .fyear{display:block;margin:1px 0 0;padding:0;border:0;background:none;color:var(--text);font:500 .875rem/1.35 var(--font-ui);letter-spacing:0;text-transform:none}
 FI .fmail{grid-row:2;color:var(--text);font-size:.8125rem;line-height:1.35}
 FI .facts{grid-column:2;grid-row:3;align-self:end;margin-top:8px;gap:8px}
@@ -131,9 +131,10 @@ FI .facts button.btn{background:var(--text);color:var(--bg)}
 /* the cards people have added (finder.html): a bar over the list, and a picture in place of the fingerprint */
 FI .fcardbar{grid-area:6/1/7/6;margin:calc(var(--fi-u) * 214) 0 0;z-index:2}
 FI .fcardbar:not([hidden])~.flist{grid-area:7/1/8/6;margin-top:0}
+FI .flmore{grid-area:8/1/9/6;z-index:2;justify-self:center} FI .ftog .btn[aria-pressed="true"]{background:var(--text);color:var(--bg)}
 FI .fbits{color:var(--text)} FI .fsort select{border:0;border-radius:0;background:var(--bg);font:400 .9375rem/1.2 var(--font-display)}
-FI .frow.hascard{position:relative;min-height:0} FI .fav{display:none}
-FI .fav.pic{display:block;left:12px;top:11px;width:78px;height:99px;border-radius:0}
+FI .frow.hascard{position:relative;min-height:0} FI .frow .fav{display:none}
+FI .frow .fav.pic{display:block;left:12px;top:11px;width:78px;height:99px;border-radius:0}
 @media (max-width:699px){
   [data-skin="grunge"][data-pg="finder"]{--gr-plate:url("/images/grunge/finger-s.webp")}
   [data-skin="grunge"][data-mode="light"][data-pg="finder"]{--gr-plate:url("/images/grunge/finger-s-p.webp")}
@@ -154,7 +155,7 @@ FI .fav.pic{display:block;left:12px;top:11px;width:78px;height:99px;border-radiu
   FI #years button:nth-child(1){grid-area:3/2;border-top-left-radius:var(--fi-b)} FI #years button:nth-child(2){grid-area:3/3} FI #years button:nth-child(3){grid-area:3/4} FI #years button:nth-child(4){grid-area:3/5;border-bottom-left-radius:var(--fi-b)}
   FI #years button:nth-child(5){grid-area:4/2;border-top-right-radius:var(--fi-b);border-bottom-left-radius:var(--fi-r)} FI #years button:nth-child(6){grid-area:4/3} FI #years button:nth-child(7){grid-area:4/4} FI button.grclear{grid-area:4/5}
   FI .flist{grid-area:5/1/6/7;margin-top:calc(var(--fi-u) * 116);gap:10px}
-  FI .fcardbar{grid-area:5/1/6/7;margin-top:calc(var(--fi-u) * 116)} FI .fcardbar:not([hidden])~.flist{grid-area:6/1/7/7}
+  FI .fcardbar{grid-area:5/1/6/7;margin-top:calc(var(--fi-u) * 116)} FI .fcardbar:not([hidden])~.flist{grid-area:6/1/7/7} FI .flmore{grid-area:7/1/8/7}
 }
 
 /* Mahjong club: a real mouth with our own tiles for teeth, between the club's two words. Two columns (.grl, .grr: grunge.js):

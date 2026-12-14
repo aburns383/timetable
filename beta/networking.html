@@ -17,6 +17,7 @@
   and the Calendar shows the birthdays on them.
 -->
 <script src="/beta/site.js"></script>
+<script src="/pfp.js?v=20261215i"></script>
 <link rel="stylesheet" href="/beta/site.css">
 <style>
 .tools{display:flex;gap:8px;align-items:center;margin:4px 0 14px}
@@ -162,7 +163,7 @@ const bdText = bd => { const [, m, d] = bd.split('-').map(Number); return d + ' 
 const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return u; } };
 
 function cardHtml(c){
-  const isMe = c.email === meEmail, pic = isMe ? pfp() || c.pfp : c.pfp;
+  const isMe = c.email === meEmail, pic = c.pfp || (isMe ? pfp() : '');
   const facts = [
     c.birthday ? ['Age', esc(age(c.birthday))] : null,
     c.birthday ? ['Birthday', esc(bdText(c.birthday))] : null,
@@ -252,15 +253,15 @@ async function load(){
   try {
     const d = await call('/api/prefs', { query:{ card:'' } });
     cards = (d.cards || []).filter(c => c && c.email); meEmail = (d.me || meEmail).toLowerCase(); myGrad = d.grad || null; loaded = true;
-    /* your picture follows Settings */
-    const m = mine();
-    if (made(m) && (m.pfp || '') !== pfp()) save({ ...m, pfp:pfp() }).catch(() => {});
+    /* Settings shows the picture that's on your card */
+    const m = mine(), pic = (m && m.pfp) || '';
+    if (pic) site.set('site.pfp', pic); else if (pfp().startsWith('/api/')) localStorage.removeItem('site.pfp');
   } catch (err) { loadErr = 'The cards couldn’t load: ' + err.message; }
   render();
 }
 async function save(card){
   const d = await call('/api/prefs', { query:{ card:'' }, method:'PUT',
-    body:{ grad:card.grad, birthday:card.birthday, pfp:pfp(), about:card.about, links:card.links, colour:card.colour } });
+    body:{ grad:card.grad, birthday:card.birthday, about:card.about, links:card.links, colour:card.colour } });
   cards = cards.filter(c => c.email !== meEmail).concat({ ...d.card, email:meEmail, name:(mine() || {}).name || d.card.name });
   try { site.set('site.bdays', null); } catch {}
   render();
@@ -323,7 +324,7 @@ function openEditor(){
   if (old) $('ndel').onclick = async () => {
     const b = $('ndel');
     if (!b.dataset.armed){ b.dataset.armed = '1'; b.textContent = 'Tap again to delete'; setTimeout(() => { delete b.dataset.armed; b.textContent = 'Clear card'; }, 3000); return; }
-    try { await call('/api/prefs', { query:{ card:'' }, method:'DELETE' });
+    try { await call('/api/prefs', { query:{ card:'' }, method:'DELETE' }); localStorage.removeItem('site.pfp');
           cards = cards.map(x => x.email === meEmail ? { email:x.email, name:x.name, grad:myGrad || x.grad, bare:true } : x); showPanel(false); render(); }
     catch (err) { $('nerr').textContent = err.message; }
   };
@@ -342,7 +343,7 @@ function openEditor(){
   setTimeout(() => $('ngrad').focus({ preventScroll:true }), 60);
 }
 
-site.onchange = () => { render(); const m = mine(); if (made(m) && (m.pfp || '') !== pfp()) save({ ...m }).catch(() => {}); };
+site.onchange = () => { const m = mine(); if (m){ m.pfp = pfp(); if (m.pfp) delete m.bare; } render(); };
 render();
 load();
 })();

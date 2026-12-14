@@ -11,13 +11,20 @@
  * ~86 KB for the Year 11 subjects alone, and the 100 KB guard below would
  * then reject the whole payload, stopping every other setting from syncing.
  *
- * Networking cards (the new site's Networking page, andre/networking.html) ride here too:
- *   GET    /api/prefs?card   → { me, grad, cards: [{ email, name, grad, birthday, pfp, about, links, colour, bare, updated_at }, …] }
- *   PUT    /api/prefs?card   body { grad, birthday, pfp, about, links, colour }  → { ok, card }
+ * Networking (finder.html, and the beta's page) rides here too:
+ *   GET    /api/prefs?card   → { me, grad, mod, cards: [{ email, name, grad, birthday, pfp, about, links, colour, looking, interests,
+ *                                unlisted, shares, bare, updated_at }, …] }
+ *   PUT    /api/prefs?card   body { grad, birthday, about, links, colour, looking, interests, unlisted }  → { ok, card }
+ *   DELETE /api/prefs?card   → { ok }   (your own card and picture; a moderator can add &who=<email>, and &only=pic for the picture)
+ *   PUT    /api/prefs?pic    body { data }  → { ok, pfp, bytes }     your picture, already compressed (_pics.js)
+ *   DELETE /api/prefs?pic    → { ok }
+ *   GET    /api/prefs?pic=…  the picture itself, at the address the list gave
+ * Everyone who uses the site is listed; someone who hasn't made a card comes as { email, name, grad, bare:true }, and
+ * shares:true on anyone means they share their timetable (whether you can open it is up to _shared.js, as always).
+ * Anyone can take themselves off the list (unlisted). looking is what they're here for, from LOOKING.
  * grad is the graduating year (2027, shown as G27): it never changes, unlike Year 11.
- * Everyone who uses the site is listed; someone who hasn't made a card yet comes
- * as { email, name, grad, bare:true }.
- *   DELETE /api/prefs?card   → { ok }   (your own card)
+ * Staff are sent no cards. What a PUT leaves out stays as it was, so a page that doesn't know a field can't clear it. Pictures used to be links to
+ * other sites: one saved back then is shown until it's replaced, and no new ones are taken.
  * Cards have a table of their own, networking_card (the owner, 14 December 2026: as rows
  * of prefs keyed "card:<email>" they looked like users). Until it's been made (SETUP.md,
  * "Networking cards") they are read and kept in prefs the old way, so nothing is lost
@@ -41,7 +48,10 @@
 
 import { displayNames, withName, rosterList } from "./_names.js";
 import { schoolYear } from "./_session.js";
-import { db, whoami } from "./_supabase.js";
+import { db, whoami, isAdmin, isStaff } from "./_supabase.js";
+import { sharers } from "./_shared.js";
+import { limited, slowDown } from "./_limit.js";
+import { picUrl, savePic, dropPic, servePic } from "./_pics.js";
 
 const ORIGINS = String(process.env.ALLOWED_ORIGIN || "")
   .split(",").map(s => s.trim().toLowerCase()).filter(Boolean);
@@ -59,12 +69,31 @@ const SUBJECT_RE = /^[a-z0-9][a-z0-9_-]{0,31}$/i;
 /* ── networking cards ── */
 const CARD = "card:";                  // the old place: rows of prefs under "card:<email>"
 const CARDS = "networking_card";
-const missing = e => /does not exist|relation|schema cache|could not find/i.test(String(e && e.message));
+const missing = e => /does not exist|relation|schema cache|could not find|permission denied/i.test(String(e && e.message));
+/* a whole table, a page at a time (the database hands back 1,000 rows at most) */
+async function every(query) {
+  const data = [];
+  for (let from = 0; from < 10000; from += 1000) {
+    const r = await query().order("email").range(from, from + 999);
+    if (r.error) return { error: r.error, data };
+    data.push(...(r.data || []));
+    if (!r.data || r.data.length < 1000) break;
+  }
+  return { error: null, data };
+}
 async function readCards() {
-  const now = await db.from(CARDS).select("email, data, updated_at").limit(5000);
+  const now = await every(() => db.from(CARDS).select("email, data, updated_at"));
   if (!now.error || !missing(now.error)) return now;
-  const old = await db.from("prefs").select("email, data, updated_at").like("email", CARD + "%").limit(5000);
+  const old = await every(() => db.from("prefs").select("email, data, updated_at").like("email", CARD + "%"));
   return { error: old.error, data: (old.data || []).map(r => ({ ...r, email: r.email.slice(CARD.length) })) };
+}
+async function readCard(email) {
+  const now = await db.from(CARDS).select("data").eq("email", email).maybeSingle();
+  if (!now.error) return now.data ? now.data.data || {} : null;
+  if (!missing(now.error)) throw new Error(now.error.message);
+  const old = await db.from("prefs").select("data").eq("email", CARD + email).maybeSingle();
+  if (old.error) throw new Error(old.error.message);
+  return old.data ? old.data.data || {} : null;
 }
 async function writeCard(email, data, updated_at) {
   const { error } = await db.from(CARDS).upsert({ email, data, updated_at });
@@ -85,66 +114,137 @@ const httpsUrl = (v, max) => typeof v === "string" && v.length <= max && /^https
 const text = (v, max) => typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f]+/g, " ").trim().slice(0, max) : "";
 /* the graduating year of someone in Year 7–12 now */
 const gradOf = y => /^(7|8|9|10|11|12)$/.test(String(y ?? "")) ? schoolYear() + 12 - Number(y) : null;
-/* what's kept from what was sent: anything else is dropped, and an empty field is just left out */
-function cleanCard(b, me) {
-  const out = { name: nameOf(me.email), email: me.email };
-  const sy = schoolYear(), g = Number(b.grad) || gradOf(me.year);
+/* what people can say they're here for (the words for these are in finder.html) */
+const LOOKING = ["friends", "connections", "study", "tutor", "tutoring", "games", "team"];
+/* what's kept from what was sent: anything else is dropped, and an empty field is just left out. prev: the card as it was */
+function cleanCard(b, me, prev) {
+  const out = { name: nameOf(me.email), email: me.email }, from = k => b[k] === undefined ? prev[k] : b[k], list = k => Array.isArray(from(k)) ? from(k) : [];
+  const sy = schoolYear(), g = Number(from("grad")) || gradOf(me.year);
   if (Number.isInteger(g) && g >= sy - 1 && g <= sy + 6) out.grad = g;
-  const bd = String(b.birthday || "");
+  const bd = String(from("birthday") || "");
   if (/^\d{4}-\d{2}-\d{2}$/.test(bd)) {
     const d = new Date(bd + "T00:00:00Z"), y = +bd.slice(0, 4), now = new Date().getUTCFullYear();
     if (!isNaN(d) && d.toISOString().slice(0, 10) === bd && y >= now - 30 && y <= now - 8) out.birthday = bd;
   }
-  const pfp = httpsUrl(b.pfp, 500); if (pfp) out.pfp = pfp;
-  const about = text(b.about, 280); if (about) out.about = about;
-  const links = (Array.isArray(b.links) ? b.links : []).slice(0, 6)
-    .map(l => ({ label: text(l && l.label, 40), url: httpsUrl(l && l.url, 300) })).filter(l => l.url);
+  /* the picture has its own call (PUT and DELETE ?pic), so saving a card never changes it */
+  if (prev.pic) out.pic = prev.pic; else if (prev.pfp) out.pfp = prev.pfp;
+  const about = text(from("about"), 280); if (about) out.about = about;
+  const links = list("links").slice(0, 6).map(l => ({ label: text(l && l.label, 40), url: httpsUrl(l && l.url, 300) })).filter(l => l.url);
   if (links.length) out.links = links;
-  if (typeof b.colour === "string" && /^#[0-9a-f]{6}$/i.test(b.colour)) out.colour = b.colour.toUpperCase();   /* one of the swatches, or any hex */
+  const colour = from("colour");
+  if (typeof colour === "string" && /^#[0-9a-f]{6}$/i.test(colour)) out.colour = colour.toUpperCase();   /* one of the swatches, or any hex */
+  const looking = LOOKING.filter(x => list("looking").includes(x)); if (looking.length) out.looking = looking;
+  const seen = new Set(), interests = list("interests").slice(0, 40).map(x => text(x, 24)).filter(x => x && !seen.has(x.toLowerCase()) && seen.add(x.toLowerCase())).slice(0, 8);
+  if (interests.length) out.interests = interests;
+  if (from("unlisted") === true) out.unlisted = true;
   return out;
 }
+/* a card as it's sent out: the picture's address in place of its id */
+const shown = ({ pic, ...c }) => pic ? { ...c, pfp: picUrl(pic) } : c;
+
+/* everyone on the list, kept for a minute: the same for whoever asks */
+let people = null, peopleAt = 0;
+const forget = () => { people = null; };
+async function everyone() {
+  if (people && Date.now() - peopleAt < 60e3) return people;
+  /* everyone who uses the site: their card if they made one, else a bare one (name, email, year).
+     "Uses the site" = has synced settings (a prefs row), an onboarding row or a shared timetable. */
+  const [cardsQ, prefsQ, onbQ, names, roster, sharing] = await Promise.all([
+    readCards(),
+    every(() => db.from("prefs").select("email").not("email", "like", CARD + "%")),
+    every(() => db.from("onboarding").select("email")),
+    displayNames().catch(() => new Map()),
+    rosterList().catch(() => []),
+    sharers().catch(() => new Set())
+  ]);
+  if (cardsQ.error) throw new Error(cardsQ.error.message);
+  const years = new Map((roster || []).map(r => [String(r.email).toLowerCase(), r.year])), out = new Map();
+  for (const r of cardsQ.data) {
+    const email = String(r.email).toLowerCase();
+    out.set(email, { ...(r.data || {}), email, updated_at: r.updated_at });
+  }
+  /* (students only: someone without a card has to be on the school's list, so staff and people who've left aren't put up) */
+  for (const e of [...prefsQ.data.map(r => r.email), ...onbQ.data.map(r => r.email), ...sharing]) {
+    const email = String(e || "").toLowerCase();
+    if (email.includes("@") && !out.has(email) && (!years.size || years.has(email))) out.set(email, { email, bare: true });
+  }
+  people = new Map([...out.values()].map(c => {
+    const { year, shares, mod, ...rest } = c, grad = c.grad || gradOf(year) || gradOf(years.get(c.email));
+    return { ...shown(rest), name: withName(names, c.email, nameOf(c.email)), ...(grad ? { grad } : {}), ...(sharing.has(c.email) ? { shares: true } : {}) };
+  }).sort((a, b) => String(a.name).localeCompare(String(b.name))).map(c => [c.email, c]));
+  peopleAt = Date.now();
+  return people;
+}
+
 async function cards(req, res, me) {
+  const mine = me.email.toLowerCase();
+  /* students' own, like the forum: staff can search for a name but aren't sent the cards */
+  if (isStaff(me) && !isAdmin(me.email)) return req.method === "GET" ? res.status(200).json({ me: me.email, staff: true, cards: [] }) : res.status(403).json({ error: "Networking cards are for students." });
   if (req.method === "GET") {
-    /* everyone who uses the site has a card: their own if they made one, else a bare one
-       (name, email, year). "Uses the site" = has synced settings (a prefs row) or an onboarding row. */
-    const [cardsQ, prefsQ, onbQ, names, roster] = await Promise.all([
-      readCards(),
-      db.from("prefs").select("email").not("email", "like", CARD + "%").limit(5000),
-      db.from("onboarding").select("email").limit(5000),
-      displayNames().catch(() => new Map()),
-      rosterList().catch(() => [])
-    ]);
-    if (cardsQ.error) { console.error("cards GET:", cardsQ.error.message); return res.status(502).json({ error: "Couldn't read the cards." }); }
-    const years = new Map((roster || []).map(r => [String(r.email).toLowerCase(), r.year]));
-    const out = new Map();
-    for (const r of cardsQ.data || []) {
-      const email = String(r.email).toLowerCase();
-      out.set(email, { ...(r.data || {}), email, updated_at: r.updated_at });
+    let all;
+    try { all = await everyone(); }
+    catch (e) { console.error("cards GET:", e.message); return res.status(502).json({ error: "Couldn't read the cards." }); }
+    const list = [...all.values()].filter(c => !c.unlisted || c.email === mine);
+    if (!all.has(mine)) {
+      const grad = gradOf(me.year);
+      list.unshift({ email: mine, bare: true, name: withName(await displayNames().catch(() => new Map()), mine, nameOf(mine)), ...(grad ? { grad } : {}) });
     }
-    for (const r of [...(prefsQ.data || []), ...(onbQ.data || [])]) {
-      const email = String(r.email || "").toLowerCase();
-      if (email.includes("@") && !out.has(email)) out.set(email, { email, bare: true });
-    }
-    if (!out.has(me.email.toLowerCase())) out.set(me.email.toLowerCase(), { email: me.email.toLowerCase(), bare: true });
-    const list = [...out.values()].map(c => {
-      const { year, ...rest } = c, grad = c.grad || gradOf(year) || gradOf(years.get(c.email));
-      return { ...rest, name: withName(names, c.email, nameOf(c.email)), ...(grad ? { grad } : {}) };
-    }).sort((a, b) => String(a.name).localeCompare(String(b.name)));
     res.setHeader("Cache-Control", "private, no-store");
-    return res.status(200).json({ me: me.email, grad: gradOf(me.year), cards: list });
+    return res.status(200).json({ me: me.email, grad: gradOf(me.year), ...(isAdmin(me.email) ? { mod: true } : {}), cards: list });
   }
   if (req.method === "PUT") {
     let body = req.body;
     if (typeof body === "string") { try { body = JSON.parse(body); } catch { body = null; } }
     if (!body || typeof body !== "object" || Array.isArray(body)) return res.status(400).json({ error: "Expected a card." });
-    const card = cleanCard(body, me), updated_at = new Date().toISOString();
-    const error = await writeCard(me.email, card, updated_at);
+    let error, card;
+    const updated_at = new Date().toISOString();
+    try { card = cleanCard(body, me, (await readCard(me.email)) || {}); error = await writeCard(me.email, card, updated_at); }
+    catch (e) { error = e; }
     if (error) { console.error("cards PUT:", error.message); return res.status(502).json({ error: "Couldn't save your card." }); }
-    return res.status(200).json({ ok: true, card: { ...card, updated_at } });
+    forget();
+    return res.status(200).json({ ok: true, card: { ...shown(card), updated_at } });
   }
   if (req.method === "DELETE") {
-    const error = await dropCard(me.email);
-    if (error) { console.error("cards DELETE:", error.message); return res.status(502).json({ error: "Couldn't delete your card." }); }
+    const who = req.query.who === undefined ? me.email : String(req.query.who).trim().toLowerCase();
+    if (who !== me.email && !isAdmin(me.email)) return res.status(403).json({ error: "Only moderators can do that." });
+    let error = await dropPic(who);
+    if (!error) error = req.query.only === "pic" ? await setPic(who, null) : await dropCard(who);
+    if (error) { console.error("cards DELETE:", error.message); return res.status(502).json({ error: "Couldn't remove that." }); }
+    if (who !== me.email) console.log("networking: a moderator removed a " + (req.query.only === "pic" ? "picture" : "card"));
+    forget();
+    return res.status(200).json({ ok: true });
+  }
+  return res.status(405).json({ error: "Method not allowed" });
+}
+/* which picture a card has (null: none). Someone without a card gets one with just their name on it. → an error, or null */
+async function setPic(email, id) {
+  try {
+    const card = await readCard(email);
+    if (!card && !id) return null;
+    const { pic, pfp, ...rest } = card || { name: nameOf(email), email };
+    return (await writeCard(email, id ? { ...rest, pic: id } : rest, new Date().toISOString())) || null;
+  } catch (e) { return e; }
+}
+async function picture(req, res, me) {
+  if (isStaff(me) && !isAdmin(me.email)) return res.status(403).json({ error: "Networking cards are for students." });
+  if (req.method === "PUT") {
+    if (limited("pic:" + me.email, 15, 3600e3)) return slowDown(res);
+    let body = req.body;
+    if (typeof body === "string") { try { body = JSON.parse(body); } catch { body = null; } }
+    try {
+      const { id, bytes } = await savePic(me.email, body && body.data), error = await setPic(me.email, id);
+      if (error) throw error;
+      forget();
+      return res.status(200).json({ ok: true, pfp: picUrl(id), bytes });
+    } catch (e) {
+      if (!e.status) console.error("picture PUT:", e.message);
+      return res.status(e.status || 502).json({ error: e.status ? e.message : "Couldn't save your picture. Try again in a minute." });
+    }
+  }
+  if (req.method === "DELETE") {
+    const error = (await dropPic(me.email)) || (await setPic(me.email, null));
+    if (error) { console.error("picture DELETE:", error.message); return res.status(502).json({ error: "Couldn't remove your picture." }); }
+    forget();
     return res.status(200).json({ ok: true });
   }
   return res.status(405).json({ error: "Method not allowed" });
@@ -181,10 +281,14 @@ export default async function handler(req, res) {
     return res.status(503).json({ error: "Settings sync is not configured on the server." });
   }
 
+  /* a picture's own address is its permission: it carries a signature only signed-in people are given (_pics.js) */
+  if (req.method === "GET" && typeof req.query.pic === "string" && req.query.pic) return servePic(req, res, req.query.pic);
+
   const me = await whoami(req);
   if (!me) return res.status(401).json({ error: "Sign in with your school account to sync settings." });
 
   if (req.query.card !== undefined) return cards(req, res, me);
+  if (req.query.pic !== undefined) return picture(req, res, me);
 
   const rev = typeof req.query.rev === "string" ? req.query.rev : null;
 
