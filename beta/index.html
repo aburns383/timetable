@@ -823,6 +823,8 @@ function items(cyc, date){
 }
 
 /* ═══ the grid ═══ */
+/* a lesson on an earlier day (any week back) is over too */
+const beforeToday = d => { const t = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()) < new Date(t.getFullYear(), t.getMonth(), t.getDate()); };
 const d2k = d => d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
 function html(ctx, cols, dates, T0, T1){
   const nowMin = ctx.nowMin;
@@ -838,7 +840,7 @@ function html(ctx, cols, dates, T0, T1){
     h += '<div class="stcol' + (k === cols.length - 1 && cols.length > 1 ? ' end' : '') + '">';
     for (const x of c.items){
       const at = pos(x.s, x.drawEnd || x.e);
-      const past = today ? x.e <= nowMin : ctx.showingCurrentWeek && ctx.todayKey ? DAY_KEYS.indexOf(ctx.todayKey) > c.i : false;
+      const past = today ? x.e <= nowMin : beforeToday(dates[k]);
       const cur = today && x.s <= nowMin && nowMin < x.e;
       const tm = '<span class="t">' + f(x.s) + ' – ' + f(x.e) + '</span>';
       if (x.ls){ h += '<div class="gap' + (past ? ' past' : '') + '" style="' + at + '">' + x.ls.map(esc).join('<i></i>') + tm + '</div>'; continue; }

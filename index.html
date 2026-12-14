@@ -1439,6 +1439,8 @@ function paintChanges(ctx){
      room code. Same timings and curves as the beta. */
 (() => {
 "use strict";
+/* a lesson on an earlier day (any week back) is over too, so it is greyed like today's past ones */
+const stBeforeToday = d => { const t = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()) < new Date(t.getFullYear(), t.getMonth(), t.getDate()); };
 
 const studioOn = () => document.documentElement.getAttribute('data-skin') === 'studio';
 /* Studio and Apple share the timetable page's behaviour (fit to the window, the tiles below, no week animation, the search); each draws its own grid */
@@ -1691,7 +1693,7 @@ function html(ctx, cols, dates, T0, T1){
     h += '<div class="stcol' + (k === cols.length - 1 && cols.length > 1 ? ' end' : '') + '">';
     for (const x of c.items){
       const at = pos(x.s, x.drawEnd || x.e);
-      const past = today ? x.e <= nowMin : !ctx.showingCurrentWeek ? false : DAY_KEYS.indexOf(ctx.todayKey) > c.i;
+      const past = today ? x.e <= nowMin : stBeforeToday(dates[k]);
       const cur = today && x.s <= nowMin && nowMin < x.e;
       const tm = '<span class="t">' + f(x.s) + ' – ' + f(x.e) + '</span>';
       if (!x.lesson && !x.asm){
@@ -1811,6 +1813,8 @@ window.studioRender = ctx => {
    - Now and Next live in the sidebar (theme.js draws the sidebar) */
 (() => {
 "use strict";
+/* a lesson on an earlier day (any week back) is over too, so it is greyed like today's past ones */
+const stBeforeToday = d => { const t = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()) < new Date(t.getFullYear(), t.getMonth(), t.getDate()); };
 const appleOn = () => document.documentElement.getAttribute('data-skin') === 'apple';
 window.appleOn = appleOn;
 const DNs = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
@@ -1887,7 +1891,7 @@ function draw(ctx){
     h += '<div class="apcol' + (today || (ctx.showingCurrentWeek && DAY_KEYS[c.i] === ctx.aheadKey) ? ' today' : '') + '">';
     for (let t = T0 + 60; t < T1; t += 60) h += '<i class="aphr" style="top:' + pc(t) + '"></i>';
     for (const x of c.items){
-      const past = today ? x.e <= ctx.nowMin : ctx.showingCurrentWeek && DAY_KEYS.indexOf(ctx.todayKey) > c.i;
+      const past = today ? x.e <= ctx.nowMin : stBeforeToday(d);
       const at = 'top:calc(' + pc(x.s) + ' + 1px);height:calc(' + pc(x.e) + ' - ' + pc(x.s) + ' - 2px)';
       if (x.asm){ h += '<div class="apev asm' + (past ? ' past' : '') + '" style="' + at + '"><b>' + esc(x.asm) + '</b><span class="tm">' + fm(x.s) + '</span></div>'; continue; }
       const e = x.lesson, k = d2key(d) + '|' + x.s, cur = today && x.s <= ctx.nowMin && ctx.nowMin < x.e;

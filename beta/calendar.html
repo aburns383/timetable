@@ -12,29 +12,32 @@
   holidays green. A day's events fill the day: one takes it all, two take half
   each, three a third, and so on.
   Events: your own (on this device, site.events), your subjects' (shared with
-  everyone in the subject, /api/calendar?subject=1), and everyone's birthdays
-  from their Networking cards (/api/prefs?card).
+  everyone in the subject, /api/calendar?subject=1), public ones for everyone or
+  for one year group (/api/calendar, visibility 'all' or 'year'), and everyone's
+  birthdays from their Networking cards (/api/prefs?card).
+  Tapping a blank day opens a new event on it; a day with events shows them in full.
 -->
 <script src="/beta/site.js"></script>
 <link rel="stylesheet" href="/beta/site.css">
 <style>
-.month{padding-block:0 8px}
-.mgrid{display:grid;grid-template-columns:36px repeat(7,minmax(0,1fr)) 36px;gap:6px 8px}
+/* the month fills the window: the page is one screen tall, the weeks share what is left under the header */
+.page{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+.month{flex:1;min-height:0;display:flex;flex-direction:column;padding-block:0 4px}
+.mgrid{flex:1;display:grid;grid-template-columns:36px repeat(7,minmax(0,1fr)) 36px;grid-template-rows:auto repeat(var(--rows,6),minmax(96px,1fr));gap:6px 8px}
 .arrow{width:32px;height:32px;border:0;border-radius:50%;background:none;display:grid;place-items:center;color:var(--muted);align-self:center;padding:0}
 .arrow:hover{background:var(--fill);color:var(--text)}
 .arrow svg{width:16px;height:16px}
 .mdow{text-align:center;font:500 .8125rem/1 var(--display);color:var(--muted);padding:10px 0 6px}
-.mcell{--mc:#8E8E93;position:relative;height:max(96px,calc((100dvh - 150px) / var(--rows,6)));border:0;border-radius:10px;padding:6px 7px 7px;
+.mcell{--mc:#8E8E93;position:relative;min-height:0;border:0;border-radius:10px;padding:6px 7px 7px;
   background:color-mix(in srgb,var(--mc) 13%,var(--paper));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--mc) 20%,transparent);
   display:flex;flex-direction:column;gap:4px;text-align:left;overflow:hidden;color:inherit;font:inherit}
 .mcell:hover{filter:brightness(.97)}
 [data-mode="dark"] .mcell:hover{filter:brightness(1.12)}
-.mcell.out:not(.has){opacity:.6}
-.mcell.out.has{filter:saturate(.55)}   /* another month: muted, but its text stays readable */
+.mcell.out{opacity:.6}   /* another month: greyed out, events too */
 .mcell.wa{--mc:#0A84FF}
 .mcell.wb{--mc:#FF3B30}
 .mcell.wkend{--mc:#FF9F0A}
-.mcell.hol{--mc:#30C05A;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--mc) 15%,var(--paper)) 0 8px,color-mix(in srgb,var(--mc) 7%,var(--paper)) 8px 16px)}
+.mcell.hol{--mc:#FF9F0A}   /* holidays: the same solid colour as a weekend */
 .mcell.today{box-shadow:inset 0 0 0 3px var(--mc)}
 /* a day with events: they take the whole day, edge to edge, and the date sits over the first in its corner */
 .mcell.has{background:color-mix(in srgb,var(--c0) calc(var(--tint) * 1.6),var(--paper));box-shadow:none}
@@ -62,18 +65,55 @@
 .mev.n3 .fe small,.mev.n4 .fe small{display:none}
 .mev.n4 .fe{padding-block:0;border-radius:5px}
 .mev.n4 .fe b{font-size:.75rem}
-.mnote{min-height:1em;margin:6px 44px 0;font-size:.75rem;color:var(--muted)}
-/* the day and editor panel */
-.evlist{display:flex;flex-direction:column;gap:8px}
-.evitem{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;padding:10px 12px;border:0;border-radius:10px;
-  background:color-mix(in srgb,var(--c) calc(var(--tint) * 1.6),var(--paper))}
-.evitem b{font-size:.875rem;font-weight:600;color:color-mix(in srgb,var(--c) 40%,var(--text))}
-.evitem span{font-size:.75rem;color:color-mix(in srgb,var(--text) 64%,var(--c))}
-div.evitem{cursor:default}
+.mnote{margin:6px 44px 0;font-size:.75rem;color:var(--muted)}
+.mnote:empty{display:none}
+/* the panel: a day's events, each in full, and the editor, in the Settings sheet's grouped rows */
+.panel .pbody{gap:0;padding-top:6px}
+.daysub{margin:-2px 0 16px;font-size:.8125rem;color:var(--muted)}
+.evcard{--ink:color-mix(in srgb,var(--c) 22%,var(--text));margin:0 0 10px;padding:14px 14px 12px;border-radius:12px;
+  background:color-mix(in srgb,var(--c) calc(var(--tint) * 1.6),var(--paper));box-shadow:inset 4px 0 0 var(--c)}
+.evcard h3{margin:0;font:600 1.0625rem/1.25 var(--display);letter-spacing:-.01em;color:var(--ink);overflow-wrap:anywhere}
+.evmeta{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:.8125rem;color:color-mix(in srgb,var(--text) 78%,var(--c))}
+.evmeta span{display:inline-flex;align-items:center;gap:5px}
+.evmeta svg{width:14px;height:14px;flex:none}
+.evnotes{margin:8px 0 0;font-size:.8125rem;line-height:1.45;white-space:pre-line;overflow-wrap:anywhere}
+.evacts{display:flex;gap:6px;margin-top:10px}
+.evacts .btn{padding:5px 11px;font-size:.78125rem;background:color-mix(in srgb,var(--paper) 65%,transparent);color:var(--ink)}
+.evadd{margin-top:6px}
+/* the editor */
+.edhead{display:flex;flex-direction:column;gap:4px;margin:0 0 18px;padding:14px;border-radius:12px;
+  background:color-mix(in srgb,var(--c) calc(var(--tint) * 1.6),var(--paper));box-shadow:inset 4px 0 0 var(--c);transition:background .2s}
+.edhead input{width:100%;border:0;background:none;padding:0;font:600 1.25rem/1.25 var(--display);letter-spacing:-.015em;color:color-mix(in srgb,var(--c) 22%,var(--text))}
+.edhead input::placeholder{color:color-mix(in srgb,var(--c) 30%,var(--muted))}
+.edhead input:focus{outline:0}
+.edhead span{font-size:.8125rem;color:color-mix(in srgb,var(--text) 72%,var(--c))}
+.who{display:flex;flex-direction:column}
+.who .srow{flex:none;width:100%;align-self:stretch;justify-content:flex-start;border:0;background:none;text-align:left;font:inherit;color:inherit;cursor:pointer;min-height:52px}
+.who .srow:hover{background:color-mix(in srgb,var(--text) 4%,transparent)}
+.who .srow[disabled]{cursor:default;opacity:.45}
+.who .srow[disabled]:hover{background:none}
+.tick{flex:none;width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--text) 25%,transparent)}
+.who .srow[aria-checked="true"] .tick{box-shadow:inset 0 0 0 6px var(--violet)}
+.who .sub{padding:0 14px 12px 56px}
+.timerow{display:flex;align-items:center;gap:8px;padding:10px 14px;position:relative}
+.timerow::before{content:"";position:absolute;top:0;right:0;left:14px;height:1px;background:var(--sep)}
+.timerow .fin{flex:1}
+.timerow span{font-size:.8125rem;color:var(--muted)}
+.sgrp textarea.fin{width:100%;display:block}
+.colours{padding:12px 14px}
+.swatch.pick{position:relative;overflow:hidden;cursor:pointer;background:conic-gradient(#ff453a,#ffd60a,#30d158,#64d2ff,#0a84ff,#bf5af2,#ff453a)}
+.swatch.pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}
+.hexrow{display:flex;gap:8px;align-items:center;margin-top:10px;max-width:190px}
+.hexrow .fin{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;text-transform:uppercase}
+.hexrow .fin[aria-invalid="true"]{border-color:var(--red)}
+.hexrow .prev{flex:none;width:34px;height:34px;border-radius:8px;box-shadow:inset 0 0 0 1px var(--sep)}
+.edfoot{display:flex;gap:8px;align-items:center;margin-top:4px}
+.edfoot .grow{flex:1}
 @media (max-width:860px){
   .mgrid{grid-template-columns:0 repeat(7,minmax(0,1fr)) 0;gap:4px 3px}
   .mgrid>.arrow{visibility:hidden;width:0}
-  .mcell{height:max(64px,calc((100dvh - 150px) / var(--rows,6)));padding:4px;border-radius:8px}
+  .mgrid{grid-template-rows:auto repeat(var(--rows,6),minmax(64px,1fr))}
+  .mcell{padding:4px;border-radius:8px}
   .mwk{display:none}
   .mnum{font-size:.8125rem}
   .fe{padding:1px 4px;border-radius:4px}
@@ -152,14 +192,30 @@ const abWeek = d => { const c = cycleDayFor(startOfWeek(d), cycleStart); return 
 const me = site.email || 'here';
 let personal = get('site.events', []) || [];
 const savePersonal = () => set('site.events', personal);
-let subjectEvents = [], birthdays = [], notes = { subj:'', bday:'' };
+let subjectEvents = [], publicEvents = [], birthdays = [], myGrad = null;
 const subjectOf = key => (courses.find(c => c.key === key) || {}).subject || key;
 const myKeys = new Set(courses.map(c => c.key));
+const HEX = /^#[0-9a-f]{6}$/i;
+const NAMED = { blue:'#0A84FF', green:'#30C05A', red:'#FF3B30', orange:'#FF9F0A', purple:'#AF52DE', teal:'#32ADE6', pink:'#FF375F', grey:'#8E8E93' };
+const G = g => g ? 'G' + String(g).slice(2) : '';
+/* a failed load just leaves those events out: no message on the page */
 async function loadSubjectEvents(){
   if (!signedIn || !courses.length) return;
   try { const d = await call('/api/calendar', { query:{ subject:1, courses:courses.map(c => c.key).join('|') } });
-        subjectEvents = (d.events || []).filter(e => e && e.id && e.day); notes.subj = ''; }
-  catch (err) { notes.subj = 'Subject events couldn’t load: ' + err.message; }
+        subjectEvents = (d.events || []).filter(e => e && e.id && e.day); } catch {}
+  render();
+}
+/* public events: for everyone, or for one year group (/api/calendar, visibility 'all' or 'year') */
+const timeOf = s => (String(s || '').match(/T(\d{2}:\d{2})/) || [])[1] || null;
+async function loadPublic(){
+  if (!signedIn) return;
+  try {
+    const d = await call('/api/calendar');
+    myGrad = d.grad || null;
+    publicEvents = (d.events || []).filter(e => e && (e.visibility === 'all' || e.visibility === 'year') && (e.repeat || 'none') === 'none' && /^\d{4}-\d{2}-\d{2}/.test(e.start || ''))
+      .map(e => ({ id:e.id, title:e.title, day:e.start.slice(0, 10), start:e.allDay ? null : timeOf(e.start), end:e.allDay ? null : timeOf(e.end),
+                   notes:e.notes || '', colour:e.hex || NAMED[e.colour] || NAMED.blue, mine:!!e.mine, owner:e.owner, vis:e.visibility, grad:e.grad }));
+  } catch {}
   render();
 }
 /* everyone's birthdays, from the Networking cards */
@@ -167,19 +223,19 @@ async function loadBirthdays(){
   if (!signedIn) return;
   try { const d = await call('/api/prefs', { query:{ card:'' } });
         birthdays = (d.cards || []).filter(c => /^\d{4}-\d{2}-\d{2}$/.test(c.birthday || '')).map(c => ({ name:c.name || site.nameFromEmail(c.email), md:c.birthday.slice(5), email:c.email }));
-        set('site.bdays', birthdays); notes.bday = ''; }
-  catch (err) { notes.bday = 'Birthdays couldn’t load: ' + err.message; }
+        set('site.bdays', birthdays); } catch {}
   render();
 }
 birthdays = signedIn ? get('site.bdays', []) || [] : [];
 function eventsOn(day){
   const bd = birthdays.filter(b => b.md === day.slice(5)).map(b => ({ id:'bd:' + b.email, kind:'bday', title:b.name + '’s birthday', full:b.name, colour:BDAY }));
   const evs = [...personal.filter(e => e.day === day && (!e.user || e.user === me)).map(e => ({ ...e, kind:'personal', colour:e.colour || EV_COLOURS[0] })),
+               ...publicEvents.filter(e => e.day === day).map(e => ({ ...e, kind:'public' })),
                ...subjectEvents.filter(e => e.day === day && myKeys.has(e.course)).map(e => ({ ...e, kind:'subject', colour:colourFor(subjectOf(e.course)) }))]
     .sort((a, b) => (a.start || '').localeCompare(b.start || ''));
   return [...bd, ...evs];
 }
-const findEvent = (id, kind) => kind === 'subject' ? subjectEvents.find(e => e.id === id) : personal.find(e => e.id === id);
+const findEvent = (id, kind) => (kind === 'subject' ? subjectEvents : kind === 'public' ? publicEvents : personal).find(e => e.id === id);
 
 /* ═══ the month ═══ */
 let monthOff = 0;
@@ -233,12 +289,10 @@ function render(){
   g.innerHTML = h;
   $('title').innerHTML = `<b>${MONTHS[first.getMonth()]}</b> ${first.getFullYear()}`;
   $('today').hidden = monthOff === 0;
-  $('mnote').textContent = !signedIn ? 'Sign in on the timetable page to see your subjects’ events and everyone’s birthdays.' : [notes.subj, notes.bday].filter(Boolean).join(' ');
+  $('mnote').textContent = !signedIn ? 'Sign in on the timetable page to see your subjects’ events, public events and everyone’s birthdays.' : '';
 }
 $('mgrid').addEventListener('click', e => {
   const a = e.target.closest('.arrow'); if (a){ monthOff += +a.dataset.d; render(); return; }
-  const chip = e.target.closest('[data-ev]');
-  if (chip){ openEvent(chip.dataset.ev, { kind:chip.dataset.kind }); return; }
   const cell = e.target.closest('.mcell'); if (cell) openDay(cell.dataset.day);
 });
 $('today').onclick = () => { monthOff = 0; render(); };
@@ -248,99 +302,154 @@ addEventListener('keydown', e => {
   if (e.key === 'ArrowLeft'){ monthOff--; render(); } else if (e.key === 'ArrowRight'){ monthOff++; render(); }
 });
 
-/* ═══ the panel: a day's events, and the editor ═══ */
-function showPanel(on){ document.body.classList.toggle('popen', on); if (on) setTimeout(() => { const x = $('evbody').querySelector('input,button'); if (x) x.focus({ preventScroll:true }); }, 50); }
+/* ═══ the panel: a blank day opens a new event; a day with events shows them in full ═══ */
+function showPanel(on){ document.body.classList.toggle('popen', on); }
 $('evclose').onclick = () => showPanel(false);
 $('scrim').onclick = () => showPanel(false);
+const ICON = {
+  clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+  lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+  book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5a2 2 0 0 1 2-2h11v15H7a2 2 0 0 0-2 2z"/><path d="M5 20a2 2 0 0 0 2 1h11v-3"/></svg>',
+  group:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2A5 5 0 0 1 21 19"/></svg>',
+  globe:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 2.5 14.4 0 17M12 3.5c-2.5 2.6-2.5 14.4 0 17"/></svg>',
+  cake:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16v-7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2z"/><path d="M4 15c2 1.5 4 1.5 5.3 0 1.4 1.5 4 1.5 5.4 0 1.3 1.5 3.3 1.5 5.3 0M12 11V8M12 5.5v.01"/></svg>'
+};
+const audience = e => e.kind === 'bday' ? [ICON.cake, 'Birthday · from their Networking card']
+  : e.kind === 'subject' ? [ICON.book, esc(subjectOf(e.course)) + ' class']
+  : e.kind === 'public' ? [e.vis === 'all' ? ICON.globe : ICON.group, (e.vis === 'all' ? 'Everyone' : esc(G(e.grad)) + ' year group') + ' · ' + (e.mine ? 'by you' : 'by ' + esc(e.owner))]
+  : [ICON.lock, 'Only you'];
+const canEdit = e => e.kind === 'personal' || e.kind === 'subject' || (e.kind === 'public' && e.mine);
 function openDay(day){
   const evs = eventsOn(day);
+  if (!evs.length) return openEvent(null, { day, fresh:true });
   $('evtitle').textContent = dayTitle(day);
-  $('evbody').innerHTML = (evs.length
-      ? `<div class="evlist">${evs.map(e => e.kind === 'bday'
-          ? `<div class="evitem" style="--c:${BDAY}"><b>${esc(e.full)}’s birthday</b><span>From their Networking card</span></div>`
-          : `<button class="evitem" type="button" data-ev="${esc(e.id)}" data-kind="${e.kind}" style="--c:${esc(e.colour)}"><b>${esc(e.title)}</b>` +
-            `<span>${esc(evTime(e))} · ${e.kind === 'subject' ? esc(subjectOf(e.course)) : 'Personal'}</span></button>`).join('')}</div>`
-      : `<p class="note">Nothing on this day.</p>`) +
-    `<button class="btn primary wide" type="button" id="evadd">+ New event</button>`;
-  $('evbody').querySelectorAll('[data-ev]').forEach(b => b.onclick = () => openEvent(b.dataset.ev, { kind:b.dataset.kind }));
+  $('evbody').innerHTML = `<p class="daysub">${evs.length} ${evs.length === 1 ? 'event' : 'events'}</p>` + evs.map(e => {
+      const [ic, who] = audience(e);
+      return `<article class="evcard" style="--c:${esc(e.colour)}"><h3>${esc(e.title)}</h3>
+        <div class="evmeta">${e.kind === 'bday' ? '' : `<span>${ICON.clock}${esc(evTime(e))}</span>`}<span>${ic}${who}</span></div>` +
+        (e.notes ? `<p class="evnotes">${esc(e.notes)}</p>` : '') +
+        (canEdit(e) ? `<div class="evacts"><button class="btn" type="button" data-edit="${esc(e.id)}" data-kind="${e.kind}">Edit</button></div>`
+         : e.kind === 'public' ? `<div class="evacts"><button class="btn" type="button" data-leave="${esc(e.id)}">Remove from my calendar</button></div>` : '') +
+        `</article>`; }).join('') +
+    `<button class="btn primary wide evadd" type="button" id="evadd">+ New event on this day</button><p class="err" id="dayerr" role="alert"></p>`;
+  $('evbody').querySelectorAll('[data-edit]').forEach(b => b.onclick = () => openEvent(b.dataset.edit, { day, kind:b.dataset.kind }));
+  $('evbody').querySelectorAll('[data-leave]').forEach(b => b.onclick = async () => {
+    if (!b.dataset.sure){ b.dataset.sure = 1; b.textContent = 'Tap again to remove'; return; }
+    try { await call('/api/calendar', { body:{ action:'leave', id:b.dataset.leave } }); publicEvents = publicEvents.filter(e => e.id !== b.dataset.leave); render(); openDay(day); }
+    catch (err) { $('dayerr').textContent = err.message; }
+  });
   $('evadd').onclick = () => openEvent(null, { day });
   showPanel(true);
 }
-function openEvent(id, { day, kind } = {}){
+function openEvent(id, { day, kind, fresh } = {}){
   const old = id ? findEvent(id, kind) : null, isNew = !old;
-  let k = old ? (kind || 'personal') : 'personal', colour = (old && old.colour) || EV_COLOURS[0];
+  day = (old && old.day) || day;
+  let k = old ? (kind === 'public' ? old.vis : kind) : 'personal';
+  let colour = old ? (old.colour || EV_COLOURS[0]) : EV_COLOURS[0], allDay = old ? !old.start : true;
+  const opt = (key, icon, title, sub, off) => `<button class="srow" type="button" role="radio" data-k="${key}" ${off ? 'disabled' : ''}><span class="sic">${icon}</span><div class="st"><b>${title}</b><small>${sub}</small></div><span class="tick"></span></button>`;
+  const lockKind = !isNew;
   $('evtitle').textContent = isNew ? 'New event' : 'Edit event';
   $('evbody').innerHTML = `
-    <div class="seg" id="evkind" ${isNew ? '' : 'aria-disabled="true"'}><button type="button" data-k="personal">Personal</button><button type="button" data-k="subject">Subject</button></div>
-    <p class="note" id="evkindnote"></p>
-    <div class="fld subjonly"><label for="evsub">Subject</label><select class="fin" id="evsub">${courses.map(c => `<option value="${esc(c.key)}">${esc(c.subject)}</option>`).join('')}</select></div>
-    <div class="fld"><label for="evname">Name</label><input class="fin" id="evname" maxlength="140" placeholder="e.g. Physics exam"></div>
-    <div class="fld"><label for="evday">Date</label><input class="fin" type="date" id="evday"></div>
-    <div class="fld two"><span class="lbl2">From</span><span class="lbl2">To</span>
-      <input class="fin" type="time" id="evstart" aria-label="From"><input class="fin" type="time" id="evend" aria-label="To"></div>
-    <p class="note">Leave the times empty for an all-day event.</p>
-    <div class="fld"><label for="evnotes">Notes</label><textarea class="fin" id="evnotes" maxlength="600" placeholder="Room, what to bring, what's on it…"></textarea></div>
-    <div class="fld persononly"><span class="lbl2">Colour</span><div class="swatches" id="evcol">${EV_COLOURS.map(c => `<button class="swatch" type="button" data-c="${c}" style="--c:${c}" aria-label="Colour ${c}"></button>`).join('')}</div></div>
+    <div class="edhead" id="edhead"><input id="evname" maxlength="140" placeholder="Event name" aria-label="Event name" autocomplete="off"><span>${esc(dayTitle(day))}</span></div>
+    <section class="sgrp"><h3 class="slabel">Who sees it</h3><div class="group who" id="evkind" role="radiogroup" aria-label="Who sees it">
+      ${opt('personal', ICON.lock, 'Only me', 'Kept on this device', lockKind && k !== 'personal')}
+      ${opt('subject', ICON.book, 'My class', !signedIn ? 'Sign in on the timetable page first' : !courses.length ? 'Load your timetable first' : 'Everyone in the subject sees it and can fix it', (lockKind && k !== 'subject') || !signedIn || !courses.length)}
+      <div class="sub subjonly"><select class="fin" id="evsub" aria-label="Subject">${courses.map(c => `<option value="${esc(c.key)}">${esc(c.subject)}</option>`).join('')}</select></div>
+      ${opt('year', ICON.group, 'My year group', !signedIn ? 'Sign in on the timetable page first' : myGrad ? 'Everyone in ' + G(myGrad) + ' sees it' : 'Only students have a year group', (lockKind && !(k === 'year' || k === 'all')) || !signedIn || !myGrad)}
+      ${opt('all', ICON.globe, 'Everyone', !signedIn ? 'Sign in on the timetable page first' : 'Everyone signed in to MSCU sees it', (lockKind && !(k === 'year' || k === 'all')) || !signedIn)}
+    </div></section>
+    <section class="sgrp"><h3 class="slabel">Time</h3><div class="group">
+      <div class="srow"><span class="sic">${ICON.clock}</span><div class="st"><b>All day</b></div><button class="tog" type="button" role="switch" id="evallday" aria-label="All day"></button></div>
+      <div class="timerow" id="timerow"><input class="fin" type="time" id="evstart" aria-label="From"><span>to</span><input class="fin" type="time" id="evend" aria-label="To"></div>
+    </div></section>
+    <section class="sgrp"><h3 class="slabel">Notes</h3><textarea class="fin" id="evnotes" maxlength="600" placeholder="Room, what to bring, what’s on it…"></textarea></section>
+    <section class="sgrp colonly"><h3 class="slabel">Colour</h3><div class="group colours">
+      <div class="swatches" id="evcol">${EV_COLOURS.map(c => `<button class="swatch" type="button" data-c="${c}" style="--c:${c}" aria-label="Colour ${c}"></button>`).join('')}<label class="swatch pick" title="Pick any colour"><input type="color" id="evpick" aria-label="Pick any colour"></label></div>
+      <div class="hexrow"><input class="fin" id="evhex" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Hex colour" placeholder="#RRGGBB"><span class="prev" id="evprev"></span></div>
+    </div></section>
     <p class="note" id="evby"></p>
     <p class="err" id="everr" role="alert"></p>
-    <div class="btnrow">${isNew ? '' : '<button class="btn danger" type="button" id="evdel">Delete</button>'}<span class="grow"></span>
-      <button class="btn" type="button" id="evcancel">Cancel</button><button class="btn primary" type="button" id="evsave">Save</button></div>`;
+    <div class="edfoot">${isNew ? '' : '<button class="btn danger" type="button" id="evdel">Delete</button>'}<span class="grow"></span>
+      <button class="btn" type="button" id="evcancel">Cancel</button><button class="btn primary" type="button" id="evsave">${isNew ? 'Add event' : 'Save'}</button></div>`;
   const body = $('evbody');
   $('evname').value = old ? old.title : '';
-  $('evday').value = old ? old.day : (day || ymd(new Date()));
   $('evstart').value = (old && old.start) || '';
   $('evend').value = (old && old.end) || '';
   $('evnotes').value = (old && old.notes) || '';
   if (old && old.course) $('evsub').value = old.course;
-  if (old && k === 'subject' && old.by) $('evby').textContent = 'Last changed by ' + old.by + '.';
+  if (old && kind === 'subject' && old.by) $('evby').textContent = 'Last changed by ' + old.by + '.';
+  const shown = () => k === 'subject' ? colourFor(subjectOf($('evsub').value)) : colour;
   const paint = () => {
-    body.querySelectorAll('#evkind button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k));
+    body.querySelectorAll('#evkind [data-k]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.k === k)));
     body.querySelectorAll('.subjonly').forEach(x => x.hidden = k !== 'subject');
-    body.querySelectorAll('.persononly').forEach(x => x.hidden = k !== 'personal');
-    body.querySelectorAll('#evcol .swatch').forEach(s => s.setAttribute('aria-pressed', s.dataset.c === colour));
-    $('evkindnote').textContent = k === 'personal' ? 'Only you see it, on this device.'
-      : !signedIn ? 'Everyone with this subject sees it. Adding one needs you signed in on the timetable page.'
-      : !courses.length ? 'Load your timetable first to add a subject event.'
-      : 'Everyone with this subject sees it, and anyone in it can fix it.';
+    body.querySelectorAll('.colonly').forEach(x => x.hidden = k === 'subject');
+    body.querySelectorAll('#evcol .swatch[data-c]').forEach(s => s.setAttribute('aria-pressed', String(s.dataset.c === colour)));
+    const custom = !EV_COLOURS.includes(colour);
+    body.querySelector('.swatch.pick').setAttribute('aria-pressed', String(custom));
+    body.querySelector('.swatch.pick').style.setProperty('--c', colour);
+    if (document.activeElement !== $('evhex')){ $('evhex').value = colour; $('evhex').removeAttribute('aria-invalid'); }
+    $('evpick').value = colour.toLowerCase();
+    $('evprev').style.background = colour;
+    $('edhead').style.setProperty('--c', shown());
+    $('evallday').setAttribute('aria-checked', String(allDay));
+    $('timerow').hidden = allDay;
   };
-  body.querySelectorAll('#evkind button').forEach(b => b.onclick = () => { if (isNew){ k = b.dataset.k; paint(); } });
-  body.querySelectorAll('#evcol .swatch').forEach(s => s.onclick = () => { colour = s.dataset.c; paint(); });
-  $('evcancel').onclick = () => day ? openDay(day) : showPanel(false);
+  body.querySelectorAll('#evkind [data-k]').forEach(b => b.onclick = () => { if (!b.disabled){ k = b.dataset.k; paint(); } });
+  $('evsub').onchange = paint;
+  $('evallday').onclick = () => { allDay = !allDay; paint(); if (!allDay && !$('evstart').value) $('evstart').focus(); };
+  body.querySelectorAll('#evcol .swatch[data-c]').forEach(s => s.onclick = () => { colour = s.dataset.c; paint(); });
+  $('evpick').oninput = () => { colour = $('evpick').value.toUpperCase(); paint(); };
+  $('evhex').oninput = () => {
+    let v = $('evhex').value.trim().replace(/^#?/, '#');
+    if (/^#[0-9a-f]{3}$/i.test(v)) v = '#' + [...v.slice(1)].map(c => c + c).join('');
+    const ok = HEX.test(v); $('evhex').setAttribute('aria-invalid', String(!ok && $('evhex').value.trim() !== ''));
+    if (ok){ colour = v.toUpperCase(); paint(); }
+  };
+  $('evhex').onblur = paint;
+  $('evcancel').onclick = () => fresh || !eventsOn(day).length ? showPanel(false) : openDay(day);
   if (!isNew) $('evdel').onclick = async () => {
+    const b = $('evdel'); if (!b.dataset.sure){ b.dataset.sure = 1; b.textContent = 'Tap again to delete'; return; }
     try {
-      if (k === 'subject'){ await call('/api/calendar', { query:{ subject:1 }, body:{ action:'delete', id } }); subjectEvents = subjectEvents.filter(e => e.id !== id); }
+      if (kind === 'subject'){ await call('/api/calendar', { query:{ subject:1 }, body:{ action:'delete', id } }); subjectEvents = subjectEvents.filter(e => e.id !== id); }
+      else if (kind === 'public'){ await call('/api/calendar', { body:{ action:'delete', id } }); publicEvents = publicEvents.filter(e => e.id !== id); }
       else { personal = personal.filter(e => e.id !== id); savePersonal(); }
-      showPanel(false); render();
+      render(); eventsOn(day).length ? openDay(day) : showPanel(false);
     } catch (err) { $('everr').textContent = err.message; }
   };
   $('evsave').onclick = async () => {
-    const ev = { title:$('evname').value.trim(), day:$('evday').value, start:$('evstart').value || null,
-                 end:$('evstart').value && $('evend').value ? $('evend').value : null, notes:$('evnotes').value.trim() };
-    if (!ev.title){ $('everr').textContent = 'Give it a name.'; return; }
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(ev.day)){ $('everr').textContent = 'Pick a date.'; return; }
+    const st = allDay ? null : $('evstart').value || null;
+    const ev = { title:$('evname').value.trim(), day, start:st, end:st && $('evend').value ? $('evend').value : null, notes:$('evnotes').value.trim() };
+    if (!ev.title){ $('everr').textContent = 'Give it a name.'; $('evname').focus(); return; }
+    if (!allDay && !st){ $('everr').textContent = 'Pick a start time, or turn on All day.'; return; }
+    if (ev.end && ev.end <= ev.start){ $('everr').textContent = 'The end time is before the start.'; return; }
+    $('evsave').disabled = true; $('everr').textContent = '';
     try {
       if (k === 'subject'){
         ev.course = $('evsub').value;
-        if (!ev.course){ $('everr').textContent = 'Pick the subject.'; return; }
-        $('evsave').disabled = true;
         await call('/api/calendar', { query:{ subject:1 }, body:{ action:'save', event:{ ...ev, id:old ? id : undefined } } });
         await loadSubjectEvents();
+      } else if (k === 'year' || k === 'all'){
+        await call('/api/calendar', { body:{ action:'save', event:{ id:old ? id : undefined, title:ev.title, notes:ev.notes, colour, visibility:k,
+          allDay:!ev.start, start:ev.day + (ev.start ? 'T' + ev.start : ''), end:ev.end ? ev.day + 'T' + ev.end : null } } });
+        await loadPublic();
       } else {
         const rec = { ...ev, colour, user:(old && old.user) || me, id:old ? id : Date.now().toString(36) + Math.random().toString(36).slice(2, 6) };
         personal = old ? personal.map(e => e.id === id ? rec : e) : personal.concat(rec);
         savePersonal();
       }
-      showPanel(false); render();
+      render(); openDay(day);
     } catch (err) { $('everr').textContent = err.message; $('evsave').disabled = false; }
   };
   paint();
   showPanel(true);
+  if (isNew) setTimeout(() => $('evname').focus({ preventScroll:true }), 60);
 }
 
 site.onchange = render;
 addEventListener('storage', e => { if (e.key === 'site.events'){ personal = get('site.events', []) || []; render(); } });
 render();
 loadSubjectEvents();
+loadPublic();
 loadBirthdays();
 })();
 </script>

@@ -10,6 +10,11 @@
  * …?birthdays=1                               → 410: the birthday register was removed (3 December 2026)
  * POST /api/calendar {action:'leave', id}     → take an event someone shared with you off your calendar
  *
+ * Public events (14 December 2026, for the beta): event.visibility 'all' puts "*" in shared_with (everyone
+ * signed in sees it), 'year' puts "g:<graduating year>" (only that year group sees it). Leaving one adds
+ * "!" + your address, as for a shared event. event.colour may be a hex colour ("#RRGGBB"): it comes back
+ * as `hex`, and `colour` stays a named one so the main calendar's classes still work.
+ *
  * Identity is the same verified school email as everywhere else — whoami()
  * re-checks the credentials already being sent, and raw emails are only ever
  * returned to the owner of an event (so you can see who you shared it with).
@@ -51,6 +56,12 @@ import { db, whoami } from "./_supabase.js";
 import { limited, slowDown, ipOf, crossSite } from "./_limit.js";
 import { displayNames, withName } from "./_names.js";
 import { subjectHandler } from "./_subjectcal.js";
+import { schoolYear } from "./_session.js";
+
+/* the year a Year 7–12 student finishes school (G27 = 2027), or null for staff */
+const gradOf = y => /^(7|8|9|10|11|12)$/.test(String(y ?? "")) ? schoolYear() + 12 - Number(y) : null;
+const HEX = /^#[0-9a-f]{6}$/i;
+const isAud = x => x === "*" || /^g:\d{4}$/.test(x);
 
 /* display-name overrides, loaded per request (see _names.js) */
 let NAMES = new Map();
@@ -88,7 +99,8 @@ const weekdays = v => [...new Set((Array.isArray(v) ? v : [])
   .map(Number).filter(n => Number.isInteger(n) && n >= 0 && n <= 6))].sort();
 
 /* who an event is shared with: the list, without the people who took it off their calendar ("!" + their address) */
-const live = v => (Array.isArray(v) ? v : []).filter(x => typeof x === "string" && !x.startsWith("!"));
+const live = v => (Array.isArray(v) ? v : []).filter(x => typeof x === "string" && !x.startsWith("!") && !isAud(x));
+const audOf = v => { const a = (Array.isArray(v) ? v : []).find(x => typeof x === "string" && isAud(x)); return a === "*" ? "all" : a ? "year" : "none"; };
 const gone = v => new Set((Array.isArray(v) ? v : []).filter(x => typeof x === "string" && x.startsWith("!")).map(x => x.slice(1)));
 function shapeEvent(r, me) {
   const mine = r.owner === me;
@@ -96,7 +108,9 @@ function shapeEvent(r, me) {
     id: r.id, title: r.title, start: r.starts_at, end: r.ends_at,
     allDay: !!r.all_day, repeat: r.repeat || "none", until: r.repeat_until || null,
     byDay: Array.isArray(r.by_day) ? r.by_day : [],
-    colour: r.colour || "blue", notes: r.notes || "", source: r.source || "user",
+    colour: HEX.test(r.colour || "") ? "blue" : r.colour || "blue", hex: HEX.test(r.colour || "") ? r.colour : undefined,
+    notes: r.notes || "", source: r.source || "user",
+    visibility: audOf(r.shared_with), grad: (() => { const g = (r.shared_with || []).find(x => /^g:\d{4}$/.test(x)); return g ? +g.slice(2) : undefined; })(),
     mine, owner: mine ? "You" : withName(NAMES, r.owner, nameFromEmail(r.owner)),
     /* the raw list is the owner's business; everyone else just sees the count. ("!" marks someone who took it off their
        calendar: never shown, never counted) */
@@ -313,13 +327,15 @@ export default async function handler(req, res) {
   /* the address goes into a filter below as text: only ever an ordinary one */
   if (!/^[a-z0-9._%+'-]+@[a-z0-9.-]+$/.test(email)) return res.status(400).json({ error: "That account can't use the calendar." });
 
+  const grad = gradOf(me.year);
   if (req.method === "GET") {
     const { data, error } = await db.from("calendar_event")
       .select("id, owner, title, starts_at, ends_at, all_day, repeat, repeat_until, by_day, colour, notes, shared_with, source")
-      .or(`owner.eq.${email},shared_with.cs.["${email}"]`)
+      .or(`owner.eq.${email},shared_with.cs.["${email}"],shared_with.cs.["*"]` + (grad ? `,shared_with.cs.["g:${grad}"]` : ""))
       .order("starts_at", { ascending: true }).limit(1000);
     if (error) { console.error("calendar read:", error.message); return res.status(502).json({ error: "Couldn't load the calendar." }); }
-    return res.status(200).json({ events: (data || []).map(r => shapeEvent(r, email)) });
+    /* a public event you took off your calendar stays off it */
+    return res.status(200).json({ grad, events: (data || []).filter(r => r.owner === email || !gone(r.shared_with).has(email)).map(r => shapeEvent(r, email)) });
   }
 
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
@@ -343,8 +359,10 @@ export default async function handler(req, res) {
   if (body.action === "leave") {
     const id = clean(body.id, 60);
     const { data: row } = await db.from("calendar_event").select("owner, shared_with").eq("id", id).maybeSingle();
-    if (!row || !live(row.shared_with).includes(email)) return res.status(404).json({ error: "That event isn't on your calendar." });
-    const list = live(row.shared_with).filter(x => x !== email).concat([...gone(row.shared_with)].map(x => "!" + x), "!" + email);
+    const seen = row && (live(row.shared_with).includes(email) || row.shared_with.includes("*") || (grad && row.shared_with.includes("g:" + grad)));
+    if (!row || !seen) return res.status(404).json({ error: "That event isn't on your calendar." });
+    const aud = row.shared_with.filter(x => typeof x === "string" && isAud(x));
+    const list = live(row.shared_with).filter(x => x !== email).concat(aud, [...gone(row.shared_with)].map(x => "!" + x), "!" + email);
     const { error } = await db.from("calendar_event").update({ shared_with: list }).eq("id", id);
     if (error) { console.error("calendar leave:", error.message); return res.status(502).json({ error: "Couldn't remove that." }); }
     return res.status(200).json({ ok: true });
@@ -385,11 +403,17 @@ export default async function handler(req, res) {
   let repeat = REPEATS.has(ev.repeat) ? ev.repeat : "none";
   const byDay = repeat === "bydays" ? weekdays(ev.byDay) : [];
   if (repeat === "bydays" && !byDay.length) repeat = "weekly";   // no days picked, fall back
-  const colour = COLOURS.has(ev.colour) ? ev.colour : "blue";
+  const colour = COLOURS.has(ev.colour) || HEX.test(String(ev.colour || "")) ? String(ev.colour).toUpperCase().replace(/^([A-Z]+)$/, m => m.toLowerCase()) : "blue";
   const shared = (Array.isArray(ev.sharedWith) ? ev.sharedWith : [])
     .map(x => String(x || "").trim().toLowerCase())
     .filter(x => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x) && x !== email)
     .slice(0, 40);
+  /* who sees it: only the people named (the default), everyone, or the maker's year group */
+  if (ev.visibility === "year" && !grad) return res.status(400).json({ error: "Only students have a year group to share with." });
+  if (ev.visibility === "all" || ev.visibility === "year") {
+    if (limited("calpublic:" + email, 20, 24 * 3600e3)) return slowDown(res);
+    shared.push(ev.visibility === "all" ? "*" : "g:" + grad);
+  }
 
   const row = {
     owner: email, title, starts_at: start, ends_at: end, all_day: !!ev.allDay,
