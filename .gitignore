@@ -16,3 +16,4 @@ __pycache__/
 .cf
 .wrangler
 .dev.vars
+.DS_Store
