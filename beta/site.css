@@ -3,8 +3,8 @@
    panel. The timetable page (index.html) keeps its own copy inline. */
 :root{
   color-scheme:light;
-  --paper:#fffcf8; --violet:#6b4fd0; --violet-soft:#ece6fb; --violet-ink:#5a3fbf; --red:#cf3a43;
-  --bg:#ffffff; --bg-2:#f7f2ec; --text:#2a2230; --muted:#6f6574; --accent-ink:#fff;
+  --paper:#ffffff; --violet:#007aff; --violet-soft:#e5f1ff; --violet-ink:#0062cc; --red:#ff3b30;
+  --bg:#ffffff; --bg-2:#f5f5f7; --text:#1d1d1f; --muted:#6e6e73; --accent-ink:#fff;
   --ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI","Helvetica Neue",system-ui,sans-serif;
   --display:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI","Helvetica Neue",system-ui,sans-serif;
   --fill:rgba(96,62,84,.065); --fill-hi:rgba(96,62,84,.11); --sep:rgba(96,62,84,.11);
@@ -14,9 +14,9 @@
 }
 :root[data-mode="dark"]{
   color-scheme:dark;
-  --paper:#24202a; --violet:#a48ff2; --violet-soft:rgba(164,143,242,.17); --violet-ink:#beafff; --red:#ff7a7f;
-  --bg:#1c1820; --bg-2:#1c1820; --text:#f2ecf4; --muted:#ada3b2; --accent-ink:#1c1820;
-  --fill:rgba(255,236,250,.07); --fill-hi:rgba(255,236,250,.12); --sep:rgba(255,236,250,.075); --tint:24%;
+  --paper:#1c1c1e; --violet:#0a84ff; --violet-soft:rgba(10,132,255,.18); --violet-ink:#64b5ff; --red:#ff453a;
+  --bg:#000000; --bg-2:#1c1c1e; --text:#f5f5f7; --muted:#98989d; --accent-ink:#ffffff;
+  --fill:rgba(118,118,128,.24); --fill-hi:rgba(118,118,128,.34); --sep:rgba(84,84,88,.65); --tint:24%;
 }
 *,*::before,*::after{box-sizing:border-box}
 html{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--text) 22%,transparent) transparent}
