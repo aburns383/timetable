@@ -112,7 +112,8 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 .panel .pfp .av{width:100%;height:100%;font-size:1.875rem;background:none}
 .panel .mename .lnk{align-self:flex-start;margin-top:4px}
 .panel .srow .rowin{flex:none;width:auto;min-width:150px}
-.panel .srow.stack textarea{flex-basis:100%;margin-top:8px}
+.panel .srow.stack{row-gap:6px}
+.panel .srow.stack textarea{flex-basis:100%;margin-top:0}
 .panel .srow.stack .st{flex-basis:100%}
 .lgroup{padding:8px 16px}
 .lgroup .lrow{padding:8px 0}
@@ -397,9 +398,9 @@ function openEditor(){
     <div class="edcols"><div>
     <div class="me"><button class="pfp" type="button" data-settings2 aria-label="Change your picture in Settings" style="background:${colour}">${pfp() || !window.FACE ? avatar(pfp(), site.name) : `<span class="av gen"><img id="nface" src="${FACE(meEmail, HEX.test(c.colour || '') ? c.colour : '')}" alt=""></span>`}</button>
       <div class="mename"><b>${esc(site.name)}</b><i>${esc(meEmail)}</i><div class="picrow"><button class="btn" type="button" id="npic">${pfp() ? 'Change picture' : 'Choose a picture'}</button>${pfp() ? '<button class="btn danger" type="button" id="npicdel">Remove</button>' : ''}
-        <input type="file" id="nfile" accept="image/*" hidden><small id="npicnote" role="status">Any size: it’s made smaller for you.</small></div></div></div>
+        <input type="file" id="nfile" accept="image/*" hidden><small id="npicnote" role="status"></small></div></div></div>
     <section class="sgrp"><h3 class="slabel">About you</h3><div class="group">
-      <div class="srow"><div class="st"><b>Graduating</b><small>Your year group</small></div>
+      <div class="srow"><div class="st"><b>Year group</b></div>
         <select class="fin rowin" id="ngrad"><option value="">—</option>${[-1,0,1,2,3,4,5,6].map(k => new Date().getFullYear() + k).map(g => `<option value="${g}">${G(g)}${yearIn(g) ? ' · ' + yearIn(g) : ''}</option>`).join('')}</select></div>
       <div class="srow"><div class="st"><b>Birthday</b><small>Shows your age, and on everyone’s Calendar</small></div><input class="fin rowin" id="nbd" type="date"></div>
       <div class="srow stack"><div class="st"><b>About</b></div><textarea class="fin" id="nabout" maxlength="280" placeholder="Subjects, clubs, what you’re into, the best way to reach you…"></textarea></div>
@@ -407,7 +408,7 @@ function openEditor(){
     </div></section>
 
     <section class="sgrp"><h3 class="slabel">Privacy</h3><div class="group">
-      <div class="srow"><div class="st"><b>Don’t show me in the list</b><small>Only you will see your card</small></div><button class="tog" type="button" role="switch" id="nunl" aria-checked="${!!c.unlisted}" aria-label="Don’t show me in the list"></button></div>
+      <div class="srow"><div class="st"><b>Don’t show me in the list</b></div><button class="tog" type="button" role="switch" id="nunl" aria-checked="${!!c.unlisted}" aria-label="Don’t show me in the list"></button></div>
     </div></section>
     </div><div>
     <section class="sgrp"><h3 class="slabel">Looking for</h3><div class="group"><div class="chips" id="nlook" role="group" aria-label="Looking for">${Object.keys(LOOKING).map(k => `<button class="chip" type="button" data-k="${k}" aria-pressed="${lookOf(c).includes(k)}">${cap(LOOKING[k])}</button>`).join('')}</div></div></section>
