@@ -121,6 +121,19 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 .panel .btnrow{margin-top:4px}
 .lrow{display:grid;grid-template-columns:5.5em minmax(0,1fr);align-items:center;gap:8px;font-size:.875rem}
 .lrow .x{width:34px;height:34px;padding:0;background:none;color:var(--muted)}
+/* what you're looking for: chips you press on and off */
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:16px}
+.chip{border:0;border-radius:999px;padding:8px 16px;background:var(--fill);color:var(--text);font:inherit;font-size:.8125rem;font-weight:500;cursor:pointer;transition:background var(--fast) var(--ease),color var(--fast)}
+.chip:hover{background:var(--fill-hi)}
+.chip[aria-pressed="true"]{background:var(--violet);color:var(--accent-ink)}
+.srow .rowin.wide{flex:1;max-width:none}
+.picrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.picrow small{flex-basis:100%;color:var(--muted);font-size:.75rem}
+/* on a card: the timetable link, and what a moderator can take off */
+.links a.tt{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:4px 8px;font-size:.75rem;font-weight:600;text-decoration:none}
+.pmod{display:flex;gap:8px;margin-top:auto;padding-top:8px}
+.pmod button{border:0;background:none;padding:0;color:var(--red);font:inherit;font-size:.75rem;font-weight:500;cursor:pointer}
+.pc .hiddenme{font-size:.75rem;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -136,12 +149,12 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
     <input class="fin" id="q" type="search" placeholder="Search by name, year or anything" aria-label="Search">
     <select class="fin" id="fyear" aria-label="Year group"></select>
     <select class="fin" id="fshow" aria-label="Show">
-      <option value="">Everyone</option><option value="links">Has accounts</option><option value="bday">Has birthday</option>
+      <option value="">Everyone</option><option value="card">Has a card</option><option value="shares">Shares timetable</option><option value="links">Has accounts</option><option value="bday">Has birthday</option>
     </select>
     <select class="fin" id="fsort" aria-label="Sort by">
       <option value="name">Sort: First name A–Z</option><option value="namez">Sort: First name Z–A</option><option value="last">Sort: Last name A–Z</option>
       <option value="grad">Sort: Year group (oldest first)</option><option value="gradz">Sort: Year group (youngest first)</option>
-      <option value="bday">Sort: Next birthday</option><option value="new">Sort: Recently updated</option>
+      <option value="common">Sort: Most in common</option><option value="bday">Sort: Next birthday</option><option value="new">Sort: Recently updated</option>
     </select>
     <button class="btn tglbtn" type="button" id="fhide" aria-pressed="false" title="Hide the cards nobody has filled in">Hide unedited</button>
   </div>
@@ -168,8 +181,18 @@ const colourOf = c => HEX.test(c.colour || '') ? c.colour : defaultColour(c.emai
 let cards = [], meEmail = site.email, myGrad = null, loadErr = '', loaded = false;
 const mine = () => cards.find(c => c.email === meEmail);
 const made = c => c && !c.bare;
+/* what people can say they're looking for (the server keeps only these: LOOKING in api/prefs.js) */
+const LOOKING = { __proto__:null, friends:'friends', connections:'connections', study:'study partners', tutor:'a tutor', tutoring:'people to tutor', games:'people to play games with', team:'teammates' };
+const lookOf = c => (Array.isArray(c.looking) ? c.looking : []).filter(k => LOOKING[k]);
+const intsOf = c => (Array.isArray(c.interests) ? c.interests : []).map(String);
+const cap = t => t ? t.charAt(0).toUpperCase() + t.slice(1) : t;
+const andList = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+/* what you and someone else both put */
+const common = c => { const m = mine() || {}, mi = new Set(intsOf(m).map(x => x.toLowerCase()));
+  return c.email === meEmail ? [] : [...lookOf(c).filter(k => lookOf(m).includes(k)).map(k => LOOKING[k]), ...intsOf(c).filter(i => mi.has(i.toLowerCase()))]; };
+let mod = false;
 /* nothing on it yet to say who they are */
-const blank = c => !(c.about || c.pfp || c.birthday || Object.keys(c.accounts || {}).length);
+const blank = c => !(c.about || c.pfp || c.birthday || Object.keys(c.accounts || {}).length || lookOf(c).length || intsOf(c).length);
 const G = g => g ? 'G' + String(g).slice(2) : '';
 /* G27 is in Year 12 in 2027's school year, Year 11 the year before, … */
 const yearIn = g => { const y = 12 - (g - new Date().getFullYear()); return y >= 7 && y <= 12 ? 'Year ' + y : ''; };
@@ -187,6 +210,9 @@ const accHtml = ([k, a, s], c) => { const says = esc(a.name + (s.text ? ': ' + s
 function cardHtml(c){
   const isMe = c.email === meEmail, pic = c.pfp || (isMe ? pfp() : ''), todo = isMe && !pic && blank(c);
   const facts = [
+    lookOf(c).length ? ['Looking for', esc(cap(andList(lookOf(c).map(k => LOOKING[k])))), 1] : null,
+    intsOf(c).length ? ['Interests', esc(intsOf(c).join(', ')), 1] : null,
+    common(c).length ? ['In common', esc(cap(common(c).join(', '))), 1] : null,
     c.birthday ? ['Age', esc(age(c.birthday))] : null,
     c.birthday ? ['Birthday', esc(bdText(c.birthday))] : null,
     /* everyone's address ends @education.nsw.gov.au: only the first part shows (the link has it all) */
@@ -197,7 +223,10 @@ function cardHtml(c){
     `<div class="pcin"><div class="pchd">${avatar(pic, c.name, 'av', c.email, HEX.test(c.colour || '') ? c.colour : '')}<div class="pcname"><b>${esc(c.name)}</b><span>${c.grad ? esc(G(c.grad)) : 'Student'}</span></div></div>` +
     (c.about ? `<p class="about">${esc(c.about)}</p>` : todo ? `<div class="about"><p>This is only a placeholder. Add a few words, a photo or your accounts, so people know who you are.</p><button class="btn primary" type="button" data-edit>Set up your card</button></div>` : '') +
     `<div class="facts">${facts.map(([l, v, w]) => `<div class="fact ${w ? 'wide' : ''}"><div class="lbl">${l}</div><div class="val">${v}</div></div>`).join('')}</div>` +
-    (accs(c).length ? `<div class="links">${accs(c).map(x => accHtml(x, c)).join('')}</div>` : '') +
+    (accs(c).length || (c.shares && !isMe) ? `<div class="links">${accs(c).map(x => accHtml(x, c)).join('')}` +
+      (c.shares && !isMe ? `<a class="tt" href="/beta/?user=${esc(encodeURIComponent(c.email.split('@')[0]))}" title="They share their timetable">Open timetable</a>` : '') + `</div>` : '') +
+    (isMe && c.unlisted ? `<span class="hiddenme">Hidden from the list: only you can see this</span>` : '') +
+    (mod && !isMe && !c.bare ? `<div class="pmod">${c.pfp ? `<button type="button" data-drop="pic" data-who="${esc(c.email)}">Remove picture</button>` : ''}<button type="button" data-drop="card" data-who="${esc(c.email)}">Remove card</button></div>` : '') +
     `</div></article>`;
 }
 function render(){
@@ -217,10 +246,10 @@ function render(){
   const hide = site.get('site.nhide', false) === true;
   $('fhide').setAttribute('aria-pressed', String(hide));
   /* your own card is always there, whatever the search and filters */
-  const list = cards.filter(c => c.email === meEmail || (!q || [c.name, c.email, G(c.grad), c.about, ...Object.values(c.accounts || {}).filter(v => v !== true)].join(' ').toLowerCase().includes(q))
+  const list = cards.filter(c => c.email === meEmail || (!q || [c.name, c.email, G(c.grad), c.about, ...intsOf(c), ...lookOf(c).map(k => LOOKING[k]), ...Object.values(c.accounts || {}).filter(v => v !== true)].join(' ').toLowerCase().includes(q))
     && (!fy || (fy === 'none' ? !c.grad : String(c.grad) === fy))
     && (!hide || made(c))
-    && (!fs || (fs === 'links' ? accs(c).length : !!c.birthday)));
+    && (!fs || (fs === 'links' ? accs(c).length : fs === 'card' ? made(c) : fs === 'shares' ? !!c.shares : fs.startsWith('look:') ? lookOf(c).includes(fs.slice(5)) : !!c.birthday)));
   /* yours first, then cards people have edited, then the bare ones; each part in the chosen order */
   list.sort((a, b) => (b.email === meEmail) - (a.email === meEmail) || made(b) - made(a) || SORTS[so](a, b) || byName(a, b));
   box.innerHTML = list.map(cardHtml).join('') + (!list.some(c => c.email !== meEmail) ? `<div class="empty">No one else matches${q ? ' “' + esc(q) + '”' : ' these filters'}.</div>` : '');
@@ -256,6 +285,7 @@ const SORTS = {
   last: (a, b) => lastOf(a).localeCompare(lastOf(b)),
   grad: (a, b) => gradNum(a, 1e4) - gradNum(b, 1e4), gradz: (a, b) => gradNum(b, 0) - gradNum(a, 0),
   bday: (a, b) => nextBd(a) - nextBd(b),
+  common: (a, b) => common(b).length - common(a).length,
   new: (a, b) => String(b.updated_at || '').localeCompare(String(a.updated_at || ''))
 };
 function fillYears(){
@@ -267,6 +297,7 @@ function fillYears(){
   sel.value = [...sel.options].some(o => o.value === keep) ? keep : '';
 }
 $('fsort').value = site.get('site.nsort', 'name') in SORTS ? site.get('site.nsort', 'name') : 'name';
+$('fshow').insertAdjacentHTML('beforeend', '<optgroup label="Looking for">' + Object.keys(LOOKING).map(k => `<option value="look:${k}">Looking for ${LOOKING[k]}</option>`).join('') + '</optgroup>');
 $('fshow').value = site.get('site.nshow', '');
 for (const [id, key] of [['fyear', 'site.nyear'], ['fshow', 'site.nshow'], ['fsort', 'site.nsort']])
   $(id).addEventListener('change', () => { site.set(key, $(id).value); render(); });
@@ -278,13 +309,22 @@ $('cards').addEventListener('click', async e => {
   try { const s = ACCOUNTS.show('phone', (await call('/api/prefs', { query:{ card:'', phone:b.dataset.phone } })).phone); if (s) b.outerHTML = `<a href="${esc(s.href)}">${esc(s.text)}</a>`; }
   catch (err) { b.textContent = err.message; }
 });
+$('cards').addEventListener('click', async e => {
+  const b = e.target.closest('[data-drop]'); if (!b) return;
+  if (!b.dataset.armed){ const was = b.textContent; b.dataset.armed = '1'; b.textContent = 'Tap again'; setTimeout(() => { delete b.dataset.armed; b.textContent = was; }, 3000); return; }
+  b.disabled = true;
+  try { await call('/api/prefs', { query:{ card:'', who:b.dataset.who, ...(b.dataset.drop === 'pic' ? { only:'pic' } : {}) }, method:'DELETE' });
+        cards = cards.map(x => x.email !== b.dataset.who ? x : b.dataset.drop === 'pic' ? { ...x, pfp:'' } : { email:x.email, name:x.name, grad:x.grad, shares:x.shares, bare:true });
+        render(); site.toast(b.dataset.drop === 'pic' ? 'Picture removed' : 'Card removed'); }
+  catch (err) { b.textContent = err.message; }
+});
 $('fhide').onclick = () => { site.set('site.nhide', !(site.get('site.nhide', false) === true)); render(); };
 
 async function load(){
   if (!signedIn){ render(); return; }
   try {
     const d = await call('/api/prefs', { query:{ card:'' } });
-    cards = (d.cards || []).filter(c => c && c.email); meEmail = (d.me || meEmail).toLowerCase(); myGrad = d.grad || null; loaded = true;
+    cards = (d.cards || []).filter(c => c && c.email); meEmail = (d.me || meEmail).toLowerCase(); myGrad = d.grad || null; mod = !!d.mod; loaded = true;
     /* Settings shows the picture that's on your card */
     const m = mine(), pic = (m && m.pfp) || '';
     if (pic) site.set('site.pfp', pic); else if (pfp().startsWith('/api/')) localStorage.removeItem('site.pfp');
@@ -294,7 +334,7 @@ async function load(){
 }
 async function save(card){
   const d = await call('/api/prefs', { query:{ card:'' }, method:'PUT',
-    body:{ grad:card.grad, birthday:card.birthday, about:card.about, accounts:card.accounts, colour:card.colour } });
+    body:{ grad:card.grad, birthday:card.birthday, about:card.about, accounts:card.accounts, colour:card.colour, looking:card.looking, interests:card.interests, unlisted:card.unlisted } });
   cards = cards.filter(c => c.email !== meEmail).concat({ ...d.card, email:meEmail, name:(mine() || {}).name || d.card.name });
   try { site.set('site.bdays', null); } catch {}
   render();
@@ -311,18 +351,24 @@ function openEditor(){
   $('ptitle').textContent = 'Edit your card';
   $('pbody').innerHTML = `
     <div class="me"><button class="pfp" type="button" data-settings2 aria-label="Change your picture in Settings" style="background:${colour}">${pfp() || !window.FACE ? avatar(pfp(), site.name) : `<span class="av gen"><img id="nface" src="${FACE(meEmail, HEX.test(c.colour || '') ? c.colour : '')}" alt=""></span>`}</button>
-      <div class="mename"><b>${esc(site.name)}</b><i>${esc(meEmail)}</i><button class="lnk" type="button" data-settings2>Change your picture</button></div></div>
+      <div class="mename"><b>${esc(site.name)}</b><i>${esc(meEmail)}</i><div class="picrow"><button class="btn" type="button" id="npic">${pfp() ? 'Change picture' : 'Choose a picture'}</button>${pfp() ? '<button class="btn danger" type="button" id="npicdel">Remove</button>' : ''}
+        <input type="file" id="nfile" accept="image/*" hidden><small id="npicnote" role="status">Any size: it’s made smaller for you.</small></div></div></div>
     <section class="sgrp"><h3 class="slabel">About you</h3><div class="group">
       <div class="srow"><div class="st"><b>Graduating</b><small>Your year group</small></div>
         <select class="fin rowin" id="ngrad"><option value="">—</option>${[-1,0,1,2,3,4,5,6].map(k => new Date().getFullYear() + k).map(g => `<option value="${g}">${G(g)}${yearIn(g) ? ' · ' + yearIn(g) : ''}</option>`).join('')}</select></div>
       <div class="srow"><div class="st"><b>Birthday</b><small>Shows your age, and on everyone’s Calendar</small></div><input class="fin rowin" id="nbd" type="date"></div>
       <div class="srow stack"><div class="st"><b>About</b></div><textarea class="fin" id="nabout" maxlength="280" placeholder="Subjects, clubs, what you’re into, the best way to reach you…"></textarea></div>
+      <div class="srow stack"><div class="st"><b>Interests</b><small>Up to eight, with commas between them</small></div><input class="fin" id="nints" maxlength="220" placeholder="Chess, photography, coding" autocomplete="off"></div>
     </div></section>
+    <section class="sgrp"><h3 class="slabel">Looking for</h3><div class="group"><div class="chips" id="nlook" role="group" aria-label="Looking for">${Object.keys(LOOKING).map(k => `<button class="chip" type="button" data-k="${k}" aria-pressed="${lookOf(c).includes(k)}">${cap(LOOKING[k])}</button>`).join('')}</div></div></section>
     <section class="sgrp"><h3 class="slabel">Accounts</h3><div class="group lgroup" id="naccs">${Object.entries(ACCOUNTS.kinds).map(([k, a]) => { const s = ACCOUNTS.show(k, (c.accounts || {})[k]);
       return `<label class="lrow"><span>${a.name}</span><input class="fin" type="text" inputmode="${a.mode || 'text'}" data-k="${k}" maxlength="300" placeholder="${a.hint}" autocomplete="off" autocapitalize="off" spellcheck="false" value="${s ? esc(k === 'discord' || k === 'phone' ? s.text : s.href) : ''}"></label>`; }).join('')}</div></section>
     <section class="sgrp"><h3 class="slabel">Colour</h3><div class="group colours"><div class="swatches" id="ncol">${COLOURS.map(x => `<button class="swatch" type="button" data-c="${x}" style="--c:${x}" aria-label="Colour ${x}"></button>`).join('')}` +
       `<label class="swatch pick" title="Any colour"><input type="color" id="npick" aria-label="Pick any colour"></label></div>
       <div class="hexrow"><input class="fin" id="nhex" maxlength="7" spellcheck="false" autocomplete="off" placeholder="#6B4FD0" aria-label="Hex colour"><span class="prev" id="nprev"></span></div></div></section>
+    <section class="sgrp"><h3 class="slabel">Privacy</h3><div class="group">
+      <div class="srow"><div class="st"><b>Don’t show me in the list</b><small>Only you will see your card</small></div><button class="tog" type="button" role="switch" id="nunl" aria-checked="${!!c.unlisted}" aria-label="Don’t show me in the list"></button></div>
+    </div></section>
     <p class="err" id="nerr" role="alert"></p>
     <div class="btnrow">${old ? '<button class="btn danger" type="button" id="ndel">Clear card</button>' : ''}<span class="grow"></span>
       <button class="btn" type="button" id="ncancel">Cancel</button><button class="btn primary" type="button" id="nsave">Save</button></div>`;
@@ -330,6 +376,16 @@ function openEditor(){
   $('nbd').value = c.birthday || '';
   $('nbd').max = (new Date().getFullYear() - 8) + '-12-31';
   $('nabout').value = c.about || '';
+  $('nints').value = intsOf(c).join(', ');
+  $('nlook').onclick = e => { const b = e.target.closest('.chip'); if (b) b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); };
+  $('nunl').onclick = () => $('nunl').setAttribute('aria-checked', String($('nunl').getAttribute('aria-checked') !== 'true'));
+  /* the picture: chosen here, made smaller and saved at once (pfp.js) */
+  const picDone = () => { const m = mine(); if (m){ m.pfp = pfp(); if (m.pfp) delete m.bare; } render(); openEditor(); };
+  $('npic').onclick = () => $('nfile').click();
+  $('nfile').onchange = async () => { const f = $('nfile').files[0]; $('nfile').value = ''; if (!f) return;
+    $('npicnote').textContent = 'Saving…'; $('npic').disabled = true;
+    try { await PFP.send(f); picDone(); site.toast('Picture saved'); } catch (err) { $('npicnote').textContent = err.message; $('npic').disabled = false; } };
+  if ($('npicdel')) $('npicdel').onclick = async () => { try { await PFP.remove(); picDone(); site.toast('Picture removed'); } catch (err) { $('npicnote').textContent = err.message; } };
   /* the colour they've chosen, if they have: a made picture keeps its own until then */
   const given = () => colour === defaultColour(meEmail) && !(old && old.colour) ? '' : colour;
   const paintCol = (fromHex) => {
@@ -359,7 +415,10 @@ function openEditor(){
     const bd = $('nbd').value;
     if (bd && (+bd.slice(0, 4) > new Date().getFullYear() - 8 || +bd.slice(0, 4) < new Date().getFullYear() - 30)){ $('nerr').textContent = 'Check the year of your birthday.'; return; }
     $('nsave').disabled = true; $('nerr').textContent = '';
-    try { await save({ grad:+$('ngrad').value || null, birthday:bd, about:$('nabout').value.trim(), accounts, colour:given() }); showPanel(false); site.toast('Card saved'); }
+    const interests = $('nints').value.split(/[,\n]/).map(x => x.trim()).filter(Boolean);
+    if (interests.length > 8){ $('nerr').textContent = 'Up to eight interests.'; return; }
+    const looking = [...$('nlook').querySelectorAll('.chip[aria-pressed="true"]')].map(b => b.dataset.k);
+    try { await save({ grad:+$('ngrad').value || null, birthday:bd, about:$('nabout').value.trim(), accounts, colour:given(), looking, interests, unlisted:$('nunl').getAttribute('aria-checked') === 'true' }); showPanel(false); site.toast('Card saved'); }
     catch (err) { $('nerr').textContent = err.message; $('nsave').disabled = false; }
   };
   paintCol();

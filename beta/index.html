@@ -1527,6 +1527,15 @@ if (own) apply(own.payload);
 render();
 if (compass && navigator.onLine !== false && (!own || Date.now() - own.at > 20 * 60 * 1000)) load();
 setInterval(render, 30000);
+/* a link from Networking (?user=<username>): open their timetable, by their name if the list has it */
+(async () => {
+  const u = (new URLSearchParams(location.search).get('user') || '').trim().toLowerCase();
+  if (!u || !/^[a-z0-9][a-z0-9._-]*$/.test(u) || !signedIn()) return;
+  history.replaceState(null, '', location.pathname);
+  let p = { email: u + DOMAIN };
+  try { p = (await loadUsers()).find(x => x.email === p.email) || p; } catch {}
+  openPerson(p);
+})();
 setInterval(() => { if (document.visibilityState === 'visible' && compass) load(); }, 30 * 60 * 1000);
 })();
 </script>
