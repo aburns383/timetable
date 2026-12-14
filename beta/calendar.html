@@ -85,21 +85,23 @@
 .edhead input::placeholder{color:color-mix(in srgb,var(--c) 30%,var(--muted))}
 .edhead input:focus{outline:0}
 .edhead span{font-size:.8125rem;color:color-mix(in srgb,var(--text) 72%,var(--c))}
-.who{display:flex;flex-direction:column}
-.who .srow:not(:first-child)::before{content:"";position:absolute;top:0;right:0;left:54px;height:1px;background:var(--sep)}
-.who .srow{flex:none;width:100%;align-self:stretch;justify-content:flex-start;border:0;background:none;text-align:left;font:inherit;color:inherit;cursor:pointer;min-height:48px;padding-block:8px}
-.who .srow:hover{background:color-mix(in srgb,var(--text) 4%,transparent)}
-.who .srow[disabled]{cursor:default;opacity:.45}
-.who .srow[disabled]:hover{background:none}
+.audgrp{display:flex;flex-direction:column}
+.audgrp .srow:not(:first-child)::before{content:"";position:absolute;top:0;right:0;left:54px;height:1px;background:var(--sep)}
+.audgrp .srow{flex:none;width:100%;align-self:stretch;justify-content:flex-start;border:0;background:none;text-align:left;font:inherit;color:inherit;cursor:pointer;min-height:48px;padding-block:8px}
+.audgrp .srow:hover{background:color-mix(in srgb,var(--text) 4%,transparent)}
+.audgrp .srow[disabled]{cursor:default;opacity:.45}
+.audgrp .srow[disabled]:hover{background:none}
 .tick{flex:none;width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--text) 25%,transparent)}
-.who .srow[aria-checked="true"] .tick{box-shadow:inset 0 0 0 6px var(--violet)}
-.who .sub{padding:0 14px 12px 56px}
-.who .sub .fin{display:block;width:100%}
+.audgrp .srow[aria-checked="true"] .tick{box-shadow:inset 0 0 0 6px var(--violet)}
+.audgrp .sub{padding:0 14px 12px 56px}
+.audgrp .sub .fin{display:block;width:100%}
 .timerow{display:flex;align-items:center;gap:8px;padding:10px 14px;position:relative}
 .timerow::before{content:"";position:absolute;top:0;right:0;left:14px;height:1px;background:var(--sep)}
 .timerow .fin{flex:1}
 .timerow span{font-size:.8125rem;color:var(--muted)}
 .timerow select.fin{flex:1;width:auto}
+.daterow::before{display:none}
+.daterow span{min-width:34px}
 .tmode{padding:10px 14px}
 .tmode .seg{width:100%}
 .sgrp textarea.fin{width:100%;display:block}
@@ -356,15 +358,16 @@ function openEvent(id, { day, kind, fresh } = {}){
   let k = old ? (kind === 'public' ? old.vis : kind) : 'personal';
   let colour = old ? (old.colour || EV_COLOURS[0]) : EV_COLOURS[0];
   /* the periods of that day (its cycle day's bell times); 'Period' needs them */
-  const pers = site.periodsOn(cycleDayFor(toDate(day), cycleStart) || '');
+  let pers = site.periodsOn(cycleDayFor(toDate(day), cycleStart) || '');
+  const perOpts = () => pers.map(p => `<option value="${esc(p.n)}">Period ${esc(p.n)}</option>`).join('');
   let tmode = old && old.per && pers.length ? 'per' : old && old.start ? 'time' : 'all';
   const opt = (key, icon, title, sub, off) => `<button class="srow" type="button" role="radio" data-k="${key}" ${off ? 'disabled' : ''}><span class="sic">${icon}</span><div class="st"><b>${title}</b><small>${sub}</small></div><span class="tick"></span></button>`;
   const lockKind = !isNew;
   $('evtitle').textContent = isNew ? 'New event' : 'Edit event';
   $('evbody').innerHTML = `
-    <div class="edhead" id="edhead"><input id="evname" maxlength="140" placeholder="Event name" aria-label="Event name" autocomplete="off"><span>${esc(dayTitle(day))}</span></div>
+    <div class="edhead" id="edhead"><input id="evname" maxlength="140" placeholder="Event name" aria-label="Event name" autocomplete="off"><span id="edday">${esc(dayTitle(day))}</span></div>
     <div class="edgrid"><div>
-    <section class="sgrp"><h3 class="slabel">Who sees it</h3><div class="group who" id="evkind" role="radiogroup" aria-label="Who sees it">
+    <section class="sgrp"><h3 class="slabel">Who sees it</h3><div class="group audgrp" id="evkind" role="radiogroup" aria-label="Who sees it">
       ${opt('personal', ICON.lock, 'Only me', 'Kept on this device', lockKind && k !== 'personal')}
       ${opt('subject', ICON.book, 'My class', !signedIn ? 'Sign in on the timetable page first' : !courses.length ? 'Load your timetable first' : 'Everyone in the subject sees it and can fix it', (lockKind && k !== 'subject') || !signedIn || !courses.length)}
       <div class="sub subjonly"><select class="fin" id="evsub" aria-label="Subject">${courses.map(c => `<option value="${esc(c.key)}">${esc(c.subject)}</option>`).join('')}</select></div>
@@ -372,11 +375,12 @@ function openEvent(id, { day, kind, fresh } = {}){
       ${opt('all', ICON.globe, 'Everyone', !signedIn ? 'Sign in on the timetable page first' : 'Everyone signed in to MSCU sees it', (lockKind && !(k === 'year' || k === 'all')) || !signedIn)}
     </div></section>
     </div><div>
-    <section class="sgrp"><h3 class="slabel">Time</h3><div class="group">
+    <section class="sgrp"><h3 class="slabel">Date and time</h3><div class="group">
+      <div class="timerow daterow"><span>Date</span><input class="fin" type="date" id="evday" aria-label="Date"></div>
       <div class="tmode"><div class="seg" id="evtmode" role="group" aria-label="When"><button type="button" data-t="all">All day</button><button type="button" data-t="time">Time</button><button type="button" data-t="per" ${pers.length ? '' : 'disabled title="Load your timetable first"'}>Period</button></div></div>
       <div class="timerow" id="timerow"><input class="fin" type="time" id="evstart" aria-label="From"><span>to</span><input class="fin" type="time" id="evend" aria-label="To"></div>
-      <div class="timerow" id="perrow"><select class="fin" id="evpa" aria-label="From period">${pers.map(p => `<option value="${esc(p.n)}">Period ${esc(p.n)}</option>`).join('')}</select><span>to</span>
-        <select class="fin" id="evpb" aria-label="To period">${pers.map(p => `<option value="${esc(p.n)}">Period ${esc(p.n)}</option>`).join('')}</select></div>
+      <div class="timerow" id="perrow"><select class="fin" id="evpa" aria-label="From period">${perOpts()}</select><span>to</span>
+        <select class="fin" id="evpb" aria-label="To period">${perOpts()}</select></div>
     </div></section>
     <section class="sgrp"><h3 class="slabel">Notes</h3><textarea class="fin" id="evnotes" maxlength="600" placeholder="Room, what to bring, what’s on it…"></textarea></section>
     <section class="sgrp colonly"><h3 class="slabel">Colour</h3><div class="group colours">
@@ -415,6 +419,20 @@ function openEvent(id, { day, kind, fresh } = {}){
   body.querySelectorAll('#evkind [data-k]').forEach(b => b.onclick = () => { if (!b.disabled){ k = b.dataset.k; paint(); } });
   $('evsub').onchange = paint;
   body.querySelectorAll('#evtmode button').forEach(b => b.onclick = () => { if (b.disabled) return; tmode = b.dataset.t; paint(); if (tmode === 'time' && !$('evstart').value) $('evstart').focus(); });
+  /* the date can be changed here too: the heading follows, and the periods are that day's */
+  $('evday').value = day;
+  $('evday').onchange = () => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test($('evday').value)) return;
+    day = $('evday').value; $('edday').textContent = dayTitle(day);
+    const keepA = $('evpa').value, keepB = $('evpb').value;
+    pers = site.periodsOn(cycleDayFor(toDate(day), cycleStart) || '');
+    $('evpa').innerHTML = $('evpb').innerHTML = perOpts();
+    if (pers.some(p => p.n === keepA)) $('evpa').value = keepA;
+    if (pers.some(p => p.n === keepB)) $('evpb').value = keepB;
+    const pb = body.querySelector('#evtmode [data-t="per"]'); pb.disabled = !pers.length;
+    if (!pers.length && tmode === 'per') tmode = 'all';
+    paint();
+  };
   if (pers.length){
     const [pa, pb] = String((old && old.per) || pers[0].n).split('-');
     $('evpa').value = pa; $('evpb').value = pb || pa;
