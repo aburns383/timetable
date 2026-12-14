@@ -61,6 +61,8 @@ body{margin:0;background:var(--bg);color:var(--text);font:400 .9375rem/1.4 var(-
 ::selection{background:color-mix(in srgb,var(--violet) 26%,transparent)}
 :focus-visible{outline:var(--ring);outline-offset:1px}
 [hidden]{display:none!important}
+/* light mode: no page colour of its own, so a browser wallpaper (Zen's) shows through; elsewhere the browser's white is there */
+:root[data-mode="light"],:root[data-mode="light"] body{background:transparent}
 button{font:inherit;color:inherit}
 
 /* ── buttons: small, filled; the one that matters in violet ── */
@@ -794,12 +796,18 @@ function items(cyc, date){
     const kind = e ? e.kind : slot.kind;
     if (kind === 'class' && e) L.push({ s, e:en, lesson:e });
     else if (kind === 'assembly') L.push({ s, e:en, asm:(e && e.subject) || 'Assembly' });
-    else L.push({ s, e:en, ls:[kind === 'class' ? 'Free' : slotLabel(slot)] });
+    else L.push({ s, e:en, ls:[kind === 'class' ? 'Free period' : slotLabel(slot)] });
   }
   L.sort((x, y) => x.s - y.s);
   const first = L.findIndex(x => x.lesson), last = L.length - 1 - [...L].reverse().findIndex(x => x.lesson);
   if (first === -1) return [];
   L = L.slice(first, last + 1);
+  /* Compass gives no bell times for a period you have nothing in, so a free period can be missing
+     altogether: any time left empty between two blocks (more than a few minutes) is a free period too */
+  for (let i = L.length - 1; i > 0; i--){
+    const end = Math.max(...L.slice(0, i).map(x => x.e));
+    if (L[i].s - end > 10) L.splice(i, 0, { s:end, e:L[i].s, ls:['Free period'] });
+  }
   const out = [];
   for (const x of L){
     const p = out[out.length - 1];
