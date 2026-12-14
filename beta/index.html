@@ -82,24 +82,40 @@ button{font:inherit;color:inherit}
 .stterm{grid-area:term;font-size:.8125rem;font-weight:500;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stterm b{color:var(--text);font-weight:600}
 .headbtns{grid-area:btns;display:flex;gap:6px;justify-self:end;align-items:center}
-/* search: other people's shared timetables (api/_shared.js) */
-.tsearch{position:relative}
-.tsearch input{width:200px;height:32px;border:0;border-radius:8px;background:var(--fill);color:var(--text);font:inherit;font-size:.8125rem;padding:0 10px 0 30px;outline:none}
-.tsearch input:focus{box-shadow:0 0 0 2px var(--violet)}
-.tsearch>svg{position:absolute;left:9px;top:9px;width:14px;height:14px;color:var(--muted);pointer-events:none}
-.tsres{position:absolute;right:0;top:38px;z-index:40;width:280px;max-height:340px;overflow:auto;background:var(--paper);border-radius:12px;padding:4px;
-  box-shadow:0 12px 40px rgba(40,20,40,.18),0 3px 10px rgba(40,20,40,.1)}
+/* search: the bar in the middle, as the Studio theme's. It shows whose timetable is up; type a name to find another MSCU user */
+.topbar{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-areas:"term search btns" "sub sub sub"}
+.tsearch{grid-area:search;justify-self:center;position:relative;display:flex;align-items:center;gap:8px;width:400px;max-width:100%;height:38px;padding:0 14px;
+  border-radius:11px;background:color-mix(in srgb,var(--text) 5%,transparent);border:1px solid color-mix(in srgb,var(--text) 6%,transparent);
+  box-shadow:inset 0 1px 1px rgba(40,20,40,.04);color:var(--muted);cursor:text;transition:background .15s,border-color .15s,box-shadow .15s}
+.tsearch:hover{background:color-mix(in srgb,var(--text) 7%,transparent)}
+.tsearch:focus-within{background:var(--paper);border-color:color-mix(in srgb,var(--violet) 55%,transparent);
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--violet) 14%,transparent),0 2px 10px rgba(40,20,40,.06)}
+.tsearch>svg{width:15px;height:15px;flex:none;transition:color .15s}
+.tsearch:focus-within>svg{color:var(--violet)}
+.tsearch input{flex:none;min-width:2ch;border:0;background:none;padding:0;outline:none;color:var(--text);font:inherit;font-size:.875rem;font-weight:500;letter-spacing:-.005em}
+.tsearch input::placeholder{font-weight:400;color:var(--muted)}
+.tsearch input::-webkit-search-cancel-button{display:none}
+.tsearch .dom{font-size:.875rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.tsearch.naming input{flex:1}
+.tsearch.naming .dom{display:none}
+.tsres{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:40;min-width:260px;max-height:340px;overflow:auto;background:var(--paper);border-radius:12px;padding:4px;
+  box-shadow:0 12px 40px rgba(40,20,40,.18),0 3px 10px rgba(40,20,40,.1);transform-origin:top center;animation:tsRise .18s cubic-bezier(.2,.8,.2,1)}
+@keyframes tsRise{from{opacity:0;transform:translateY(-4px) scale(.98)}}
 .tsres[hidden]{display:none}
-.tsres button{display:flex;width:100%;align-items:center;gap:8px;border:0;background:none;color:var(--text);font:inherit;font-size:.8125rem;text-align:left;padding:8px 10px;border-radius:8px;cursor:pointer}
+.tsres button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;color:var(--text);font:inherit;text-align:left;padding:7px 10px;border-radius:8px;cursor:pointer}
 .tsres button:hover,.tsres button.on{background:var(--fill)}
-.tsres button span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tsres small{color:var(--muted);font-size:.71875rem}
-.tsres .ns{opacity:.55}
-.tsres p{margin:0;padding:10px;font-size:.8125rem;color:var(--muted)}
+.tsres button b{flex:1;min-width:0;font-weight:500;font-size:.875rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tsres button small{flex:none;color:var(--muted);font-size:.75rem;font-variant-numeric:tabular-nums}
+.tsres .ns b{opacity:.55}
+.tsres p{margin:0;padding:8px 10px;font-size:.8125rem;color:var(--muted)}
 .viewing{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 8px;font-size:.8125rem;color:var(--text)}
 .viewing[hidden]{display:none}
 .viewing b{font-weight:600}
-@media (max-width:700px){ .tsearch input{width:130px} .tsres{width:min(280px,calc(100vw - 24px))} }
+@media (max-width:760px){
+  .topbar{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"term btns" "search search" "sub sub";gap:8px 12px}
+  .tsearch{width:100%}
+}
+@media (max-width:420px){ .tsearch .dom{display:none} }
 #sub{grid-area:sub;text-align:center;font-size:.8125rem;color:var(--muted);margin:0 0 6px}
 #sub:empty{display:none}
 #sub.err{color:var(--red)}
@@ -342,10 +358,10 @@ button{font:inherit;color:inherit}
 <div class="wrap">
   <header class="topbar">
     <div class="stterm" id="stterm"></div>
+    <label class="tsearch" id="tbar"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="m10.5 10.5 3.5 3.5"/></svg>
+      <input id="tsearch" type="search" placeholder="Search MSCU users" aria-label="Search MSCU users' timetables" autocomplete="off" spellcheck="false" autocapitalize="none"><span class="dom" id="tdom"></span>
+      <div class="tsres" id="tsres" hidden role="listbox"></div></label>
     <div class="headbtns">
-      <div class="tsearch"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="m10.5 10.5 3.5 3.5"/></svg>
-        <input id="tsearch" type="search" placeholder="Search timetables" aria-label="Search shared timetables" autocomplete="off" spellcheck="false">
-        <div class="tsres" id="tsres" hidden role="listbox"></div></div>
       <button class="btn" type="button" id="today" hidden>Today</button>
       <button class="btn icon" type="button" id="settings" title="Settings" aria-label="Settings" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
       <button class="btn icon" type="button" id="home" title="Home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg></button>
@@ -1151,44 +1167,75 @@ let viewing = null;                        /* { email, name } while someone else
 const authHeaders2 = () => ({ Accept:'application/json', 'X-School-Email':creds.email, 'X-School-Password':creds.password });
 const userOf = e => String(e || '').split('@')[0];
 const nameOf = p => p.name || userOf(p.email);
-let found = [], pickAt = -1, findSeq = 0, findTimer = 0;
-const tsres = $('tsres'), tsin = $('tsearch');
+let found = [], pickAt = -1, users = null, usersAt = 0;
+const DOMAIN = '@education.nsw.gov.au';
+const tsres = $('tsres'), tsin = $('tsearch'), tbar = $('tbar');
+/* the bar shows whose timetable is up, as Studio's does: their username, then the domain */
+function paintBar(){
+  const who = viewing ? viewing.email : (creds && creds.email) || email || '';
+  tsin.value = userOf(who); $('tdom').textContent = who ? DOMAIN : '';
+  tbar.classList.remove('naming'); sizeBar();
+}
+const meas = document.createElement('canvas').getContext('2d');
+function sizeBar(){
+  if (tbar.classList.contains('naming')){ tsin.style.width = ''; return; }
+  const cs = getComputedStyle(tsin); meas.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+  tsin.style.width = Math.ceil(meas.measureText(tsin.value || tsin.placeholder).width + 3) + 'px';
+}
 function showRes(html){ tsres.innerHTML = html; tsres.hidden = !html; }
-function paintFound(){
-  if (!found.length) return showRes('<p>No students match that.</p>');
-  showRes(found.map((p, i) => '<button type="button" role="option" data-i="' + i + '" class="' + (i === pickAt ? 'on' : '') + '"><span' + (p.shared === false ? ' class="ns"' : '') + '>' +
-    esc(nameOf(p)) + '</span><small>' + (p.shared === false ? 'Not shared' : p.year ? 'Year ' + esc(p.year) : esc(userOf(p.email))) + '</small></button>').join(''));
+const gradTag = g => +g ? 'G' + String(+g).slice(-2) : '';      /* graduating year, as Networking: G27 */
+function paintFound(q){
+  if (!found.length) return showRes('<p>No MSCU users match “' + esc(q) + '”.</p>');
+  showRes(found.map((p, i) => '<button type="button" role="option" data-i="' + i + '" class="' + (i === pickAt ? 'on ' : '') + (p.shares ? '' : 'ns') + '" title="' + esc(userOf(p.email)) + '"><b>' +
+    esc(nameOf(p)) + '</b><small>' + esc(p.shares ? gradTag(p.grad) : 'Not shared') + '</small></button>').join(''));
 }
+/* everyone who uses the site: the Networking list (api/prefs.js), with who shares their timetable. Kept for 5 minutes */
+async function loadUsers(){
+  if (users && Date.now() - usersAt < 300e3) return users;
+  const res = await fetch('/api/prefs?card=', { cache:'no-store', headers:authHeaders2() });
+  const d = await res.json().catch(() => null);
+  if (!res.ok || !d) throw new Error((d && d.error) || 'The list of users couldn’t be read.');
+  users = (d.cards || []).filter(c => c.email && c.email !== String(creds.email).toLowerCase()); usersAt = Date.now();
+  return users;
+}
+function match(list, q){
+  const words = q.toLowerCase().split(/[\s,]+/).filter(Boolean);
+  const hay = p => (String(p.name || '') + ' ' + userOf(p.email).replace(/[._-]/g, ' ') + ' ' + userOf(p.email)).toLowerCase();
+  const score = p => { const h = hay(p); if (!words.every(w => h.includes(w))) return -1;
+    return (p.shares ? 4 : 0) + (words.every(w => h.split(' ').some(x => x.startsWith(w))) ? 2 : 0); };
+  return list.map(p => [p, score(p)]).filter(x => x[1] >= 0).sort((a, b) => b[1] - a[1] || String(a[0].name).localeCompare(String(b[0].name))).slice(0, 12).map(x => x[0]);
+}
+let seq = 0;
 async function find(q){
-  const seq = ++findSeq;
-  if (!signedIn()) return showRes('<p>Sign in to search shared timetables.</p>');
-  showRes('<p>Searching…</p>');
-  try {
-    const res = await fetch(ENDPOINT + '?find=' + encodeURIComponent(q), { cache:'no-store', headers:authHeaders2() });
-    const d = await res.json().catch(() => null);
-    if (seq !== findSeq) return;
-    if (!res.ok || !d) return showRes('<p>' + esc((d && d.error) || 'The search failed. Try again.') + '</p>');
-    found = (d.results || []).filter(p => p.email !== creds.email); pickAt = -1; paintFound();
-  } catch { if (seq === findSeq) showRes('<p>Couldn’t reach the server. Check your connection.</p>'); }
+  const n = ++seq;
+  if (!signedIn()) return showRes('<p>Sign in to search MSCU users.</p>');
+  if (!users) showRes('<p>Searching…</p>');
+  try { const list = await loadUsers(); if (n !== seq) return; found = match(list, q); pickAt = found.length ? 0 : -1; paintFound(q); }
+  catch (e) { if (n === seq) showRes('<p>' + esc(e.message) + '</p>'); }
 }
+tsin.addEventListener('focus', () => { tsin.select(); if (signedIn()) loadUsers().catch(() => {}); });
 tsin.addEventListener('input', () => {
-  clearTimeout(findTimer); const q = tsin.value.trim();
-  if (q.length < 2){ found = []; showRes(q ? '<p>Type at least two letters.</p>' : ''); return; }
-  findTimer = setTimeout(() => find(q), 180);
+  const q = tsin.value.trim(); tbar.classList.add('naming'); sizeBar();
+  if (!q){ found = []; showRes(''); return; }
+  find(q);
 });
-tsin.addEventListener('focus', () => { if (tsin.value.trim().length >= 2 && found.length) paintFound(); });
+tsin.addEventListener('blur', () => { showRes(''); paintBar(); });
 tsin.addEventListener('keydown', e => {
-  if (e.key === 'Escape'){ showRes(''); tsin.blur(); return; }
-  if (!found.length) return;
-  if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); pickAt = (pickAt + (e.key === 'ArrowDown' ? 1 : -1) + found.length) % found.length; paintFound(); }
-  if (e.key === 'Enter'){ e.preventDefault(); openPerson(found[Math.max(0, pickAt)]); }
+  if (e.key === 'Escape'){ tsin.blur(); return; }
+  if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && found.length){ e.preventDefault(); pickAt = (pickAt + (e.key === 'ArrowDown' ? 1 : -1) + found.length) % found.length; paintFound(tsin.value.trim()); }
+  if (e.key === 'Enter'){
+    e.preventDefault();
+    if (found.length) return openPerson(found[Math.max(0, pickAt)]);
+    const u = tsin.value.trim().toLowerCase().split('@')[0];       /* a whole username, typed */
+    if (/^[a-z0-9][a-z0-9._-]*$/.test(u)) openPerson({ email: u + DOMAIN });
+  }
 });
 tsres.addEventListener('pointerdown', e => e.preventDefault());      /* keep the box focused while choosing */
 tsres.addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (b) openPerson(found[+b.dataset.i]); });
-document.addEventListener('pointerdown', e => { if (!e.target.closest('.tsearch')) showRes(''); });
 async function openPerson(p){
   if (!p) return;
   const name = nameOf(p);
+  if (p.email === String((creds && creds.email) || '').toLowerCase()){ tsin.blur(); return $('viewback').onclick(); }
   showRes('<p>Opening ' + esc(name) + '’s timetable…</p>');
   try {
     const res = await fetch(ENDPOINT + '?email=' + encodeURIComponent(p.email), { cache:'no-store', headers:authHeaders2() });
@@ -1201,15 +1248,16 @@ async function openPerson(p){
         : (d && d.error) || 'That timetable couldn’t be read just now.') + '</p>');
     }
     viewing = { email:p.email, name };
-    entries = []; apply(d); weekOff = homeOff; tsin.value = ''; found = []; showRes(''); tsin.blur();
+    entries = []; apply(d); weekOff = homeOff; found = []; tsin.blur(); paintBar();
     $('viewname').innerHTML = 'Viewing <b>' + esc(name) + '</b>’s timetable';
     $('viewing').hidden = false; render();
   } catch { showRes('<p>Couldn’t reach the server. Check your connection.</p>'); }
 }
 $('viewback').onclick = () => {
   viewing = null; $('viewing').hidden = true;
-  const own = savedOwn(); entries = []; if (own) apply(own.payload); weekOff = homeOff; render();
+  const own = savedOwn(); entries = []; if (own) apply(own.payload); weekOff = homeOff; render(); paintBar();
 };
+paintBar(); if (document.fonts) document.fonts.ready.then(sizeBar);
 
 /* ═══ boot ═══ */
 const own = savedOwn();
