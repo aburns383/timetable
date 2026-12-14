@@ -160,6 +160,25 @@
   .fe small{display:none}
   .mnote{margin-inline:0}
 }
+/* ══ under the calendar: the modules, as Studio's tiles ══ */
+.mods{max-width:var(--wide);margin:0 auto;padding:48px 24px 72px}
+.mg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:150px;gap:var(--sp-2);margin-inline:48px}
+.mod{--ink:color-mix(in srgb,var(--c) 40%,var(--text));display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left;
+  padding:var(--sp-3) var(--sp-3);border:0;border-radius:var(--r-card);text-decoration:none;color:var(--ink);background:color-mix(in srgb,var(--c) var(--tint),var(--paper));cursor:pointer;
+  transition:filter var(--fast) var(--ease),transform var(--fast) var(--ease)}
+[data-mode="dark"] .mod{--ink:color-mix(in srgb,var(--c) 35%,var(--text))}
+.mod:hover{filter:brightness(.97)}
+[data-mode="dark"] .mod:hover{filter:brightness(1.1)}
+.mod:active{transform:scale(.985)}
+.mod .ic svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mod h3{margin:0;font-family:var(--ui);font-size:.9375rem;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
+@media (max-width:860px){ .mods{padding:32px 16px 48px} .mg{grid-auto-rows:110px;margin-inline:0} }
+/* few modules for now: one row of small tiles, the icon beside the name */
+.mg{grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-rows:64px;grid-auto-flow:column}
+.mod{flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;padding:0 var(--sp-3)}
+@media (max-width:860px){ .mg{grid-auto-rows:56px} .mod{gap:8px;padding:0 14px} .mod h3{font-size:.875rem} }
+@media (max-width:420px){ .mod .ic{display:none} }
+.mods{padding-top:32px}
 </style>
 </head>
 <body>
@@ -174,6 +193,12 @@
   </header>
   <section class="month"><div class="mgrid" id="mgrid"></div><p class="mnote" id="mnote"></p></section>
 </div>
+
+<nav class="mods" id="mods" aria-label="Modules"><div class="mg">
+  <a class="mod" href="/beta/" style="--c:#FF9500"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9.5h16M4 15h16M10 4v16"/></svg></span><h3>Timetable</h3></a>
+  <a class="mod" href="/beta/networking.html" style="--c:#30B0C7"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.2"/><circle cx="5" cy="18" r="2.2"/><circle cx="19" cy="18" r="2.2"/><path d="M11 7 6 16M13 7l5 9M7.2 18h9.6"/></svg></span><h3>Networking</h3></a>
+  <a class="mod" href="/" style="--c:#8E8E93"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5M6.5 9.5V19h11V9.5"/></svg></span><h3>Main site</h3></a>
+</div></nav>
 
 <div class="scrim" id="scrim"></div>
 <aside class="panel" id="evpanel" aria-labelledby="evtitle" role="dialog">
@@ -455,12 +480,12 @@ function openEvent(id, { day, kind, fresh } = {}){
       <div class="timerow slotrow" id="slotrow"><span>On the timetable</span><div class="seg" id="evslot" role="group" aria-label="On the timetable"><button type="button" data-s="share">Share</button><button type="button" data-s="replace">Replace</button></div>
         <small id="slotnote"></small></div>
     </div></section>
+    <section class="sgrp evnotesgrp"><h3 class="slabel">Notes</h3><textarea class="fin" id="evnotes" maxlength="600" placeholder="Room, what to bring, what’s on it…"></textarea></section>
     <section class="sgrp colonly"><h3 class="slabel">Colour</h3><div class="group colours">
       <div class="swatches" id="evcol">${EV_COLOURS.map(c => `<button class="swatch" type="button" data-c="${c}" style="--c:${c}" aria-label="Colour ${c}"></button>`).join('')}<label class="swatch pick" title="Pick any colour"><input type="color" id="evpick" aria-label="Pick any colour"></label></div>
       <div class="hexrow"><input class="fin" id="evhex" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Hex colour" placeholder="#RRGGBB"><span class="prev" id="evprev"></span></div>
     </div></section>
     </div></div>
-    <section class="sgrp evnotesgrp"><h3 class="slabel">Notes</h3><textarea class="fin" id="evnotes" maxlength="600" placeholder="Room, what to bring, what’s on it…"></textarea></section>
     <p class="note" id="evby"></p>
     <p class="err" id="everr" role="alert"></p>
     <div class="edfoot">${isNew ? '' : '<button class="btn danger" type="button" id="evdel">Delete</button>'}<span class="grow"></span>
