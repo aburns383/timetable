@@ -198,7 +198,8 @@ html[data-skin="studio"] .gamecard .ico .gi{width:19px;height:19px}
 /* Home's pages: a row each — icon, name */
 [data-skin="studio"] .qtile{height:auto;min-height:0;flex-direction:row;align-items:center;justify-content:flex-start;gap:11px;padding:11px 14px;color:var(--text)}
 [data-skin="studio"] .qtile .tname{font-weight:500;font-size:.9375rem;letter-spacing:-.01em}
-@media (max-width:700px){ [data-skin="studio"] .qtiles{grid-template-columns:repeat(2,minmax(0,1fr))} }
+/* three by three on a phone too: the icon over the name */
+@media (max-width:700px){ [data-skin="studio"] .qtile{flex-direction:column;justify-content:center;gap:6px;padding:12px 6px;text-align:center} }
 
 /* games and revision: rows in columns, icon beside the name, the line under it */
 [data-skin="studio"] .gamegrid{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}

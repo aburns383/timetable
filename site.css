@@ -358,8 +358,8 @@ html.sheetopen,html.sheetopen body{overflow:hidden}
 html[data-motion="reduced"] .sheet,html[data-motion="reduced"] .sheetback{transition:none}
 @media (max-width:640px){ .sheetbody{padding:2px 14px 18px} .sheethd{padding-left:14px} }
 
-/* ── Home: eight small tiles, four by two (phones too) ─────────── */
-.qtiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 4px}
+/* ── Home: nine small tiles, three by three (phones too) ─────────── */
+.qtiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 4px}
 .qtile{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:8px;min-width:0;height:var(--tile-h);min-height:min-content;padding:14px 16px;border-radius:var(--radius);text-decoration:none;
   color:var(--text);background:var(--panel);border:var(--card-border);box-shadow:var(--shadow);
   transition:transform .14s,box-shadow .14s,border-color .14s,background .14s}
@@ -493,8 +493,7 @@ html[data-tileicons="accent"] .qtile .ico{color:var(--accent)}
    they turn into a two-column list (icon beside the name), and Today stacks. */
 .hubnav{container:hubnav / inline-size}
 @container hubnav (max-width:19em){
-  .qtiles{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .qtile{height:auto;min-height:3.25rem;flex-direction:row;align-items:center;justify-content:flex-start;gap:8px;padding:10px;text-align:left}
+  .qtile{height:auto;min-height:3.25rem;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px 4px;text-align:center}
   .qtile .tname{font-size:.8125rem;white-space:normal;line-height:1.2;overflow-wrap:normal;word-break:normal;hyphens:manual}   /* whole words only */
   .qtile .ico .ph{width:1.375rem;height:1.375rem}
 }
