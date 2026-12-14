@@ -244,7 +244,10 @@ function age(bd){
 }
 const bdText = bd => { const [, m, d] = bd.split('-').map(Number); return d + ' ' + MON[m - 1]; };
 /* Discord, Instagram, LinkedIn, Spotify, Steam and a phone number, and no other links (/accounts.js). Somebody else's number comes when it's asked for */
-const accs = c => Object.entries(ACCOUNTS.kinds).map(([k, a]) => [k, a, c.accounts && (ACCOUNTS.show(k, c.accounts[k]) || (k === 'phone' && c.accounts.phone === true && {}))]).filter(x => x[2]);
+/* the accounts in this order, on cards and in the editor; any kind not named here comes after */
+const ORDER = ['phone', 'linkedin', 'instagram', 'discord', 'spotify', 'steam'];
+const KINDS = () => Object.entries(ACCOUNTS.kinds).sort(([a], [b]) => ((ORDER.indexOf(a) + 1) || 99) - ((ORDER.indexOf(b) + 1) || 99));
+const accs = c => KINDS().map(([k, a]) => [k, a, c.accounts && (ACCOUNTS.show(k, c.accounts[k]) || (k === 'phone' && c.accounts.phone === true && {}))]).filter(x => x[2]);
 const accHtml = ([k, a, s], c) => { const says = esc(a.name + (s.text ? ': ' + s.text : '')), more = ` class="ic" title="${says}" aria-label="${says}">${ACCOUNTS.icon(k)}`;
   return s.href ? `<a href="${esc(s.href)}"${k === 'phone' ? '' : ' target="_blank" rel="noopener noreferrer nofollow"'}${more}</a>` : `<button type="button" ${s.text ? `data-copy="${esc(s.text)}"` : `data-phone="${esc(c.email)}"`}${more}</button>`; };
 
@@ -412,7 +415,7 @@ function openEditor(){
     </div></section>
     </div><div>
     <section class="sgrp"><h3 class="slabel">Looking for</h3><div class="group"><div class="chips" id="nlook" role="group" aria-label="Looking for">${Object.keys(LOOKING).map(k => `<button class="chip" type="button" data-k="${k}" aria-pressed="${lookOf(c).includes(k)}">${cap(LOOKING[k])}</button>`).join('')}</div></div></section>
-    <section class="sgrp"><h3 class="slabel">Accounts</h3><div class="group lgroup" id="naccs">${Object.entries(ACCOUNTS.kinds).map(([k, a]) => { const s = ACCOUNTS.show(k, (c.accounts || {})[k]);
+    <section class="sgrp"><h3 class="slabel">Accounts</h3><div class="group lgroup" id="naccs">${KINDS().map(([k, a]) => { const s = ACCOUNTS.show(k, (c.accounts || {})[k]);
       return `<label class="lrow"><span>${a.name}</span><input class="fin" type="text" inputmode="${a.mode || 'text'}" data-k="${k}" maxlength="300" placeholder="${a.hint}" autocomplete="off" autocapitalize="off" spellcheck="false" value="${s ? esc(k === 'discord' || k === 'phone' ? s.text : s.href) : ''}"></label>`; }).join('')}</div></section>
     <section class="sgrp"><h3 class="slabel">Colour</h3><div class="group colours"><div class="swatches" id="ncol">${COLOURS.map(x => `<button class="swatch" type="button" data-c="${x}" style="--c:${x}" aria-label="Colour ${x}"></button>`).join('')}` +
       `<label class="swatch pick" title="Any colour"><input type="color" id="npick" aria-label="Pick any colour"></label></div>
