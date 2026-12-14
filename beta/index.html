@@ -471,6 +471,25 @@ a.blk.ev{text-decoration:none;color:inherit}
 :is(.sheet,.panel) .audgrp .srow[aria-checked="true"] .tick{box-shadow:inset 0 0 0 6px var(--gc)}
 :is(.sheet,.panel) .me{--gc:var(--sc6)}
 :is(.sheet,.panel) .me .btn:not(.danger){background:color-mix(in srgb,var(--gc) 18%,var(--paper));color:color-mix(in srgb,var(--gc) 72%,var(--text))}
+
+/* Settings → Timetable */
+:root[data-contrast="soft"]{--tint:24%}
+:root[data-contrast="soft"][data-mode="dark"]{--tint:17%}
+:root[data-contrast="strong"]{--tint:50%}
+:root[data-contrast="strong"][data-mode="dark"]{--tint:34%}
+.noroom .blk:not(.open) .blk-card>.r{display:none}
+.noroom .blk:not(.open) .s{padding-right:0}
+.noprog .blk.now:not(.open) .blk-card::before{display:none}
+/* Settings on a wide screen: two columns, so every option shows without scrolling; you (and your picture) across the top */
+@media (min-width:880px){
+  .sheet{width:min(960px,calc(100vw - 40px));max-height:calc(100dvh - 32px)}
+  .sbody{column-count:2;column-gap:16px}
+  .sbody>*{break-inside:avoid}
+  .sbody>:is(.me,.pfpedit){column-span:all}
+}
+/* no lines between options: the rows' spacing and the section colour are enough */
+:is(.sheet,.panel) :is(.srow,.timerow,.lrow,.tmode)::before{display:none!important}
+:is(.sheet,.panel) .lgroup .lrow+.lrow{border-top:0!important}
 </style>
 </head>
 <body>
@@ -550,6 +569,27 @@ a.blk.ev{text-decoration:none;color:inherit}
         <div class="srow"><span class="sic" aria-hidden="true"><svg id="modeic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></span>
           <div class="st"><b id="modename">Dark mode</b><small id="modehint"></small></div>
           <div class="seg" id="modeseg" role="group" aria-label="Appearance"><button type="button" data-v="light">Light</button><button type="button" data-v="auto">Auto</button><button type="button" data-v="dark">Dark</button></div>
+        </div>
+      </div>
+    </section>
+    <section class="sgrp">
+      <h3 class="slabel">Timetable</h3>
+      <div class="group" id="ttprefs">
+        <div class="srow"><span class="sic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></span>
+          <div class="st"><b>Contrast</b><small>How strong the colours are</small></div>
+          <div class="seg" id="conseg" role="group" aria-label="Contrast"><button type="button" data-v="soft">Soft</button><button type="button" data-v="normal">Normal</button><button type="button" data-v="strong">Strong</button></div>
+        </div>
+        <div class="srow"><span class="sic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V5a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v15M3 20h18"/><circle cx="15" cy="12.5" r=".9" fill="currentColor"/></svg></span>
+          <div class="st"><b>Room on each lesson</b><small>It’s always in the details</small></div>
+          <button class="tog" type="button" role="switch" data-p="tt.room" aria-label="Room on each lesson"></button>
+        </div>
+        <div class="srow"><span class="sic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span>
+          <div class="st"><b>Week letter</b><small>The A or B after the week</small></div>
+          <button class="tog" type="button" role="switch" data-p="tt.wkletter" aria-label="Week letter"></button>
+        </div>
+        <div class="srow"><span class="sic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16"/><circle cx="9" cy="12" r="2.4" fill="currentColor"/></svg></span>
+          <div class="st"><b>Progress line</b><small>How far through the lesson you are</small></div>
+          <button class="tog" type="button" role="switch" data-p="tt.progress" aria-label="Progress line"></button>
         </div>
       </div>
     </section>
@@ -937,7 +977,7 @@ function render(){
   const todayKey = !ahead && !schoolBreak(now) ? DAY_KEYS[(now.getDay() + 6) % 7] : null;
   const aheadKey = ahead ? DAY_KEYS[(ref.getDay() + 6) % 7] : null;
 
-  paintTerm(days, cycleStart ? week : '');
+  paintTerm(days, cycleStart && pref('tt.wkletter') ? week : '');
   $('today').hidden = weekOff === homeOff && (!phone.matches || mobileDay === homeDay);
   $('sub').textContent = loading && entries.length ? 'Loading…' : staleNote;
 
@@ -1235,6 +1275,15 @@ const ask = async body => {
   return data;
 };
 let busy = '';          /* 'link' or 'share' while the server is asked */
+/* Settings → Timetable: each on unless turned off; contrast normal unless chosen */
+const pref = k => get('site.' + k, true) !== false;
+function applyPrefs(){
+  const r = document.documentElement, c = get('site.contrast', 'normal');
+  if (c === 'normal') delete r.dataset.contrast; else r.dataset.contrast = c;
+  r.classList.toggle('noroom', !pref('tt.room'));
+  r.classList.toggle('noprog', !pref('tt.progress'));
+}
+applyPrefs();
 function paintSettings(){
   /* you */
   const who = signedIn() ? creds.email : '';
@@ -1242,6 +1291,10 @@ function paintSettings(){
   $('acname').textContent = name || 'Not signed in';
   $('acmail').textContent = who || 'No school account on this device';
   paintPfp(name);
+  /* the timetable's own */
+  const con = get('site.contrast', 'normal');
+  $('conseg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === con)));
+  $('ttprefs').querySelectorAll('.tog').forEach(t => t.setAttribute('aria-checked', String(pref(t.dataset.p))));
   /* dark mode */
   const m = get('site.mode', 'auto');
   $('modeseg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === m)));
@@ -1356,6 +1409,8 @@ $('colours').addEventListener('input', e => {
   i.closest('.crow').style.setProperty('--c', i.value); render();
 });
 $('colours').addEventListener('change', paintSettings);
+$('conseg').onclick = e => { const b = e.target.closest('button'); if (!b) return; set('site.contrast', b.dataset.v); applyPrefs(); paintSettings(); };
+$('ttprefs').querySelectorAll('.tog').forEach(t => t.onclick = () => { set('site.' + t.dataset.p, !pref(t.dataset.p)); applyPrefs(); paintSettings(); render(); });
 $('resetcolours').onclick = () => { colours = {}; set('site.colours', colours); paintSettings(); render(); };
 /* signing out here signs out of the main site too: it's the same login */
 $('signout').onclick = () => {

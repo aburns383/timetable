@@ -9,7 +9,7 @@
    the main site keeps there is lost. */
 (() => {
   'use strict';
-  const KEYS = ['site.pfp', 'site.mode', 'site.colours', 'site.events', 'site.evslot', 'site.evimp', 'site.calshow', 'site.cardcol', 'site.wkstart',
+  const KEYS = ['site.pfp', 'site.mode', 'site.colours', 'site.events', 'site.evslot', 'site.evimp', 'site.calshow', 'site.contrast', 'site.tt.room', 'site.tt.wkletter', 'site.tt.progress', 'site.cardcol', 'site.wkstart',
                 'site.nyear', 'site.nshow', 'site.nsort', 'site.nhide', 'site.nshares'];
   const PACK = 'tt.beta';
   const read = k => { try { const v = localStorage.getItem(k); return v === null ? null : JSON.parse(v); } catch { return null; } };

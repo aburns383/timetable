@@ -10,6 +10,8 @@
     document.documentElement.dataset.mode = m === 'light' || m === 'dark' ? m : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   }
   paintMode();
+  /* Settings → Timetable → Contrast: the colours on every page */
+  const c = get('site.contrast', 'normal'); if (c !== 'normal') document.documentElement.dataset.contrast = c;
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', paintMode);
   addEventListener('storage', e => { if (e.key === 'site.mode') paintMode(); if (e.key === 'tt.creds') location.reload(); });
 

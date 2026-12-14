@@ -47,6 +47,9 @@
 /* every day, of any kind, is the clear free-period colour: colour means an event; the Monday label ("Week 3A", "Holidays") says which week */
 .mcell{background:var(--fill);box-shadow:none}
 .mcell.today{box-shadow:inset 0 0 0 2.5px var(--violet)}
+/* weekends and holidays: a solid grey, not see-through */
+.mcell:is(.wkend,.hol):not(.has){background:color-mix(in srgb,var(--text) 9%,var(--paper))}
+[data-mode="dark"] .mcell:is(.wkend,.hol):not(.has){background:color-mix(in srgb,var(--text) 12%,var(--paper))}
 /* a day with events: they take the whole day, edge to edge, and the date sits over the first in its corner */
 .mcell.has{background:color-mix(in srgb,var(--c0) calc(var(--tint) * 1.6),var(--paper));box-shadow:none}
 .mcell.has .mtop{position:relative;z-index:2}
@@ -290,7 +293,7 @@ const findEvent = (id, kind) => (kind === 'subject' ? subjectEvents : kind === '
 let monthOff = 0;
 const DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 /* Settings → Show on the calendar: which events show (the timetable follows it too, with only your own subjects there) */
-const SHOW_DEFAULT = { subj:'mine', year:true, all:true, bday:true, own:true };
+const SHOW_DEFAULT = { subj:'mine', year:true, all:true, bday:true, own:true, term:true };
 const shows = () => ({ ...SHOW_DEFAULT, ...(get('site.calshow', {}) || {}) });
 /* Settings → Week starts on: Monday (1) or Sunday (0) */
 const weekStart = () => +get('site.wkstart', 1) === 0 ? 0 : 1;
@@ -303,7 +306,7 @@ site.extraSettings = body => {
     <section class="sgrp"><h3 class="slabel">Show on the calendar</h3><div class="group" id="showgrp">
       <div class="srow stack"><div class="st"><b>Class events</b><small id="subjhint"></small></div>
         <div class="seg" id="subjseg" role="group" aria-label="Class events"><button type="button" data-v="mine">My subjects</button><button type="button" data-v="all">All subjects</button><button type="button" data-v="off">None</button></div></div>
-      ${[['year', 'My year group’s events', 'Shared with your year group'], ['all', 'Everyone’s events', 'Shared with the whole school'], ['bday', 'Birthdays', 'From Networking cards'], ['own', 'My own events', 'The ones only you see']]
+      ${[['year', 'My year group’s events', 'Shared with your year group'], ['all', 'Everyone’s events', 'Shared with the whole school'], ['bday', 'Birthdays', 'From Networking cards'], ['term', 'Term dates and holidays', 'Week numbers, A and B weeks, holidays'], ['own', 'My own events', 'The ones only you see']]
         .map(([k, t, sub]) => `<div class="srow"><div class="st"><b>${t}</b><small>${sub}</small></div><button class="tog" type="button" role="switch" data-k="${k}" aria-label="${t}"></button></div>`).join('')}
     </div></section>`);
   const seg = body.querySelector('#wkseg');
@@ -344,11 +347,12 @@ function render(){
     for (let k = 0; k < 7; k++){
       const d = addDays(start, w * 7 + k), day = ymd(d), weekend = d.getDay() === 0 || d.getDay() === 6;
       let wk = '';
-      if (d.getDay() === 1){
+      const term = shows().term;
+      if (d.getDay() === 1 && term){
         const tw = termWeek(d), letter = abWeek(d);
         wk = tw ? `Week ${tw.week}${letter}` : tw === false ? 'Holidays' : letter ? 'Week ' + letter : '';
       }
-      const tint = !inTerm(d) ? 'hol' : weekend ? 'wkend' : { A:'wa', B:'wb' }[abWeek(d)] || '';
+      const tint = weekend ? 'wkend' : !term ? '' : !inTerm(d) ? 'hol' : { A:'wa', B:'wb' }[abWeek(d)] || '';
       const evs = eventsOn(day), sig = evs.map(e => e.id || e.title).join('|');
       drawnDays.set(day, sig);
       const fresh = sameMonth && sig && before.get(day) !== sig;
