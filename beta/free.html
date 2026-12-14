@@ -60,7 +60,8 @@
 .fc.all{background:color-mix(in srgb,var(--c) calc(var(--tint) * 1.3),var(--paper))}
 .fc.some{background:var(--fill);color:var(--muted)}
 .fc.some b{color:var(--text)}
-.fc.none{background:none;color:var(--muted);align-items:center;cursor:default;opacity:.6}
+/* no lesson period here (sport, or not a class period): the timetable's free-period look */
+.fc.none{background:var(--fill);color:var(--muted);align-items:center;cursor:default;font-size:.8125rem}
 .fc.none:hover{filter:none}
 .fc.open{box-shadow:inset 0 0 0 2.5px var(--violet)}
 .fc.now::after{content:"Now";position:absolute;top:8px;right:10px;font-size:.6875rem;font-weight:600}
@@ -587,7 +588,7 @@ function renderGrid(){
     for (const d of days){
       const slot = slots[d].get(per);
       h += slot ? cellHtml(d, per, slot, today, nowMin)
-                : '<div class="fc none" role="img" title="No lesson (sport, or not a class period)" aria-label="' + esc(DAY_NAMES[dayIndex(d)] + ' period ' + per + ': no lesson') + '">—</div>';
+                : '<div class="fc none" role="img" title="No lesson (sport, or not a class period)" aria-label="' + esc(DAY_NAMES[dayIndex(d)] + ' period ' + per + ': no lesson') + '">Empty</div>';
     }
   }
   $('grid').innerHTML = h;
@@ -838,8 +839,8 @@ async function loadBusy(ids){
 function summary(){
   const ok = [...people.keys()].filter(id => known(busy, id)).length;
   const missing = people.size - ok;
-  status(people.size ? 'Compared with ' + ok + ' ' + (ok === 1 ? 'person' : 'people') +
-      (missing ? ' · ' + missing + ' who ' + (missing === 1 ? 'doesn’t' : 'don’t') + ' share' : '') + '.'
+  status(people.size ? '· ' + ok + ' ' + (ok === 1 ? 'person shares' : 'people share') + ' their timetable with you' +
+      (missing ? ' · ' + missing + ' don’t' : '')
     : 'Nobody in your classes shares their timetable yet. These are your own free periods.');
   if (needShare) $('stat').innerHTML = 'These are your own free periods. To compare with other people, <a href="/beta/">share your timetable</a> (Settings, on the timetable page).';
 }
