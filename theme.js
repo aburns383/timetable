@@ -30,7 +30,7 @@ const set = (k, v) => {
 
 /* the version on the shared files this script loads itself (each theme's
    stylesheet in /skins, fx.js and its scenes); the pages carry the same one */
-const ASSET_V = '20261215o';
+const ASSET_V = '20261215p';
 
 /* Every theme, in the picker's order; `custom` last so it lands bottom-right.
    css:  its stylesheet, /skins/<css>.css (Plain, Classic and Glass are in theme.css)
@@ -305,6 +305,13 @@ function setMod(on){
     try { dispatchEvent(new CustomEvent('tt:skin')); } catch {}       // a page that keeps its own copy of the look follows
   }
 }
+/* tt.mode: light, dark or auto (as the device is, and followed while the page is open), which is what it is until it's chosen */
+const darkDevice = matchMedia('(prefers-color-scheme: dark)');
+const modeSet = () => { const m = get(LS.mode, 'auto'); return m === 'dark' || m === 'light' ? m : 'auto'; };
+if (darkDevice.addEventListener) darkDevice.addEventListener('change', () => {
+  if (modeSet() !== 'auto' || (PREVIEW && PREVIEW.mode) || window.TT_NOSKIN) return;
+  apply(); try { dispatchEvent(new CustomEvent('tt:skin')); } catch {}       // a page that keeps its own copy of the look follows
+});
 function readState(){
   /* a page in its own fixed look (the mahjong beta table sets window.TT_NOSKIN) takes none of the theme's
      settings: plain, dark, no zen, no custom colours, normal size and contrast. Reduced motion still holds. */
@@ -315,7 +322,7 @@ function readState(){
   else if (!PREVIEW && MOD_SKINS.has(skin) && !isModHere()) skin = 'plain';
   return {
     skin,
-    mode: PREVIEW && PREVIEW.mode ? PREVIEW.mode : get(LS.mode, matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'),
+    mode: PREVIEW && PREVIEW.mode ? PREVIEW.mode : modeSet() !== 'auto' ? modeSet() : darkDevice.matches ? 'dark' : 'light',
     zen: get(LS.zen, false),
     custom: Object.assign({}, CUSTOM_DEFAULTS, get(LS.custom, {})),
     textScale: get(LS.textScale, 1),
@@ -941,7 +948,7 @@ function codeBox(el, after){
   q('[data-a="use"]').onclick = use;
   inp.addEventListener('keydown', ev => { if (ev.key === 'Enter'){ ev.preventDefault(); use(); } });
 }
-/* lookRow: the first row of Settings, two switches side by side: Dark mode and Animation, with one
+/* lookRow: the Theme finder's two switches side by side, Dark mode and Animation (Settings' first row too, until 8.285), with one
    short hint under them. after(): the page redraws what it keeps of its own (index.html holds its own
    copy of the mode). A theme with one palette shows Dark mode set and greyed. */
 function lookRow(el, after){
@@ -964,43 +971,177 @@ function lookRow(el, after){
   d.setAttribute('aria-checked', String(fixed ? document.documentElement.style.colorScheme === 'dark' : st.mode === 'dark'));
   d.setAttribute('aria-disabled', String(fixed)); d.title = fixed ? 'This theme has one palette' : '';
   f.setAttribute('aria-checked', String(fxOn())); f.setAttribute('aria-disabled', String(reduced));
-  /* why Animation might be off, or not moving: the site's own Reduce motion; the device's (a Mac's or a phone's accessibility
-     setting: off by default then, and the switch turns it back on); a moving background that couldn't start here (FX.why,
-     set by the scene: a device short of memory or saving data, or graphics that failed) */
+  const why = fxWhy();
+  el.querySelector('.swhint').textContent = fixed && why === 'Animation off saves battery.' ? 'This theme has one palette. ' + why : why;
+}
+/* why Animation might be off, or not moving: the site's own Reduce motion; the device's (a Mac's or a phone's accessibility
+   setting: off by default then, and the switch turns it back on); a moving background that couldn't start here (FX.why,
+   set by the scene: a device short of memory or saving data, or graphics that failed). '' when there's nothing to explain */
+function fxWhy(){
+  const sk = SKINS.find(x => x.id === readState().skin) || {}, why = window.FX && window.FX.why;
   let sysReduced = false; try { sysReduced = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch {}
-  const why = typeof window !== 'undefined' && window.FX && window.FX.why;
-  el.querySelector('.swhint').textContent = reduced ? 'Animation is off while Reduce motion is on.'
+  return get(LS.motion, 'normal') === 'reduced' ? 'Animation is off while Reduce motion is on.'
     : sysReduced && !fxOn() ? 'Off because this device is set to reduce motion. Switch it on to see the moving background anyway.'
     : fxOn() && why === 'weak' ? 'This device is set to save data, so the background stays still.'
     : fxOn() && why === 'failed' ? 'This device couldn\u2019t start the moving background, so it stays still.'
-    : sk.note ? sk.note : fixed ? 'This theme has one palette. Animation off saves battery.' : 'Animation off saves battery.';      /* sk.note: a theme that costs more says so (Synthwave) */
+    : sk.note || 'Animation off saves battery.';      /* sk.note: a theme that costs more says so (Synthwave) */
 }
-/* quickRow: Settings → Quick settings, in both dialogs: the ones people change most, here as well as
-   in Accessibility and Display (they read the same keys, so either place shows the same). Layout,
-   text size, Now and Next, game sounds. after(): the page redraws what it keeps of its own (the
-   timetable holds its own copies). */
-function quickRow(el, after){
+/* ═══ Settings: the rows both dialogs share (settings.js; the timetable's own in index.html), after the beta's (the owner,
+   14 December 2026: "transfer some of the features from the beta page to the main settings page, mainly the cleaner login and
+   timetable toggles/buttons, simple dark mode button and profile at the top", and everything else "moved back into their
+   subpages"). accountBox: you, your sign-in, your Compass link and sharing. lookRows: dark mode and text size. fxRows:
+   Animation, which is in Accessibility now. Layout, Now and Next and Game sounds are only in Display and Accessibility. ═══ */
+const stgIcon = n => window.Icon ? window.Icon.svg(n) : '';
+const stgRow = (icon, name, right, cls) => '<div class="stgrow ' + cls + '"><span class="stgic" aria-hidden="true">' + stgIcon(icon) + '</span><div class="stgtx"><b>' + name + '</b><small></small></div>' + right + '</div>';
+const KEPT_LINK = 'account';                         // tt.compass: the link is with your account, and only the server has it (index.html's KEPT)
+const ownName = mail => { const p = String(mail || '').split('@')[0].split('.');
+  return p.slice(0, 2).map(w => w.replace(/\d+$/, '').replace(/(^|[-'’])(\w)/g, (m, a, b) => a + b.toUpperCase())).join(' '); };
+const ownPic = () => { const u = get('site.pfp', ''); return typeof u === 'string' && /^(https:\/\/\S+|\/api\/prefs\?pic=[\w.-]+)$/i.test(u) ? u : ''; };
+const forgetKeys = (...ks) => ks.forEach(k => { try { localStorage.removeItem(k); } catch {} });
+/* faces.js and pfp.js, fetched when Settings needs them on a page without them */
+const extras = {};
+const extra = (file, has) => window[has] ? Promise.resolve() : extras[file] || (extras[file] = new Promise((yes, no) => {
+  const s = document.createElement('script'); s.src = file + '?v=' + ASSET_V; s.onload = yes;
+  s.onerror = () => { delete extras[file]; no(new Error('Couldn’t reach the server. Check your connection.')); }; document.head.appendChild(s); }));
+/* your picture and your card's colour as Networking has them: asked once a tab, the first time Settings is opened signed in */
+async function ownCard(mail){
+  try { if (sessionStorage.getItem('msc.mycard') === mail) return; sessionStorage.setItem('msc.mycard', mail); } catch { return; }
+  try {
+    const d = await api('/api/prefs?card=me'); if ((get('tt.creds', null) || {}).email !== mail) return;
+    if (d.pfp) set('site.pfp', d.pfp); else forgetKeys('site.pfp');
+    if (d.colour) set('site.cardcol', d.colour); else forgetKeys('site.cardcol');
+  } catch { try { sessionStorage.removeItem('msc.mycard'); } catch {} }
+}
+/* whether you share, as the server last said: true, false, or null (not known) */
+function tookShare(d){
+  if (!hasCreds() || !('sharing' in d)) return;
+  set('msc.sharing', d.sharing === true || d.sharing === false ? d.sharing : null);
+  if (d.sharing !== true) forgetKeys('msc.free');    // other people's free periods: only while you share
+}
+/* How each of these is done. The timetable page keeps its own copy of all of it, so it passes its own ways (index.html
+   renderYou); every other page uses these. Each answers with what went wrong, or nothing. */
+const compassCall = body => api('/api/timetable', { method:'POST', body });
+const accountWays = {
+  signIn(){ location.href = './?signin'; },
+  signOut(){
+    set('tt.creds', null); forgetKeys('tt.cache', 'tt.compass', 'msc.sharing', 'msc.free', 'site.pfp', 'site.cardcol');
+    try { ['msc.people', 'msc.mycard'].forEach(k => sessionStorage.removeItem(k)); } catch {}
+    setMod(false); location.reload();
+  },
+  async link(url){
+    const on = hasCreds(), d = await compassCall({ action:'compass', url, keep:on });
+    const email = on ? get('tt.creds', {}).email : get('tt.email', '') || '', c = get('tt.cache', null);
+    if (on && d.session) set('tt.creds', { email, password:d.session });
+    set('tt.compass', on && d.kept === true ? KEPT_LINK : url); tookShare(d);
+    delete d.session; delete d.kept; delete d.sharing;
+    /* a copy already here is only marked old: the timetable page then reads Compass again and puts the two together (withSaved) */
+    if (c && c.payload && (c.email || '') === email) set('tt.cache', { ...c, at:Math.min(+c.at || 0, Date.now() - 7 * 36e5) });
+    else set('tt.cache', { email, at:Date.now(), payload:{ ...d, email } });
+  },
+  async unlink(){
+    if (get('tt.compass', '') === KEPT_LINK || get('msc.sharing', null)) await compassCall({ action:'unlink' });      // off the account too; a shared copy goes with it
+    forgetKeys('tt.compass'); tookShare({ sharing:false });
+  },
+  async share(on){
+    const link = get('tt.compass', '');
+    tookShare(on ? await compassCall({ action:'compass', share:true, ...(link === KEPT_LINK ? {} : { url:link }) }) : (await compassCall({ action:'unshare' }), { sharing:false }));
+    if (on && get('msc.sharing', null) !== true) return 'That couldn’t be shared just now. Try again in a minute.';
+    set('tt.shareasked', 1);
+  }
+};
+function accountBox(el, own){
   if (!el) return;
-  const view = get(LS.view, 'compact'), ts = Math.round((+get(LS.textScale, 1) || 1) * 100);
-  const sw = (k, label, on) => '<button type="button" class="tsw" role="switch" data-q="' + k + '" aria-checked="' + on + '"><span>' + label + '</span><i></i></button>';
-  el.innerHTML =
-    '<div class="custrow"><span>Layout</span><div class="modes qmodes">' +
-      [['compact', 'Compact'], ['full', 'Full']].map(([v, l]) => '<button type="button" data-qv="' + v + '" aria-pressed="' + (view === v) + '">' + l + '</button>').join('') + '</div></div>' +
-    '<div class="custrow"><span>Text size</span><input type="range" min="80" max="150" step="5" value="' + ts + '" aria-label="Text size"><b>' + ts + '%</b></div>' +
-    '<div class="swrow">' + sw('nownext', 'Now and Next', get('tt.nownext', true) !== false) + sw('sfx', 'Game sounds', !!get('tt.gamesfx', false)) + '</div>' +
-    '<div class="hint">Also in Display and Accessibility.</div>';
-  el.querySelectorAll('[data-qv]').forEach(b => b.onclick = () => {
-    set(LS.view, b.dataset.qv); apply(); if (after) after('view');
-    el.querySelectorAll('[data-qv]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-  });
-  const r = el.querySelector('input[type="range"]'), rv = r.nextElementSibling;
-  r.addEventListener('input', () => { set(LS.textScale, +r.value / 100); rv.textContent = r.value + '%'; apply(); if (after) after('text'); });
-  el.querySelector('[data-q="nownext"]').onclick = ev => {
-    const on = get('tt.nownext', true) === false; set('tt.nownext', on); ev.currentTarget.setAttribute('aria-checked', String(on)); apply(); if (after) after('nownext');
-  };
-  el.querySelector('[data-q="sfx"]').onclick = ev => {
-    const on = !get('tt.gamesfx', false); set('tt.gamesfx', on); ev.currentTarget.setAttribute('aria-checked', String(on)); if (after) after('sfx');
-  };
+  if (!el.stg){
+    const ways = Object.assign({}, accountWays, own); let busy = '';
+    el.classList.add('stg');
+    el.innerHTML = '<div class="stgbox stgme"><button type="button" class="stgpic" aria-label="Change your picture" aria-expanded="false"><img alt="" hidden><span aria-hidden="true"></span><i aria-hidden="true">' + stgIcon('pencil-simple') + '</i></button>' +
+        '<div class="stgname"><b></b><small></small></div>' +
+        '<div class="stgopen" data-p="pic" hidden><div class="stgline"><button type="button" class="btn primary" data-a="pick">Choose a picture</button><button type="button" class="btn" data-a="drop">Remove picture</button><input type="file" accept="image/*" hidden></div><p class="hint" role="status"></p></div></div>' +
+      '<div class="stgbox">' +
+        stgRow('user', '', '<button type="button" class="btn" data-a="sign"></button>', 'r-sign') +
+        stgRow('link', 'Compass link', '<button type="button" class="btn" data-a="link" aria-expanded="false"></button>', 'r-link') +
+        '<div class="stgopen" data-p="link" hidden><p class="hint">In <a href="https://nbscmanly-nsw.compass.education/" target="_blank" rel="noopener noreferrer">Compass</a>, open the <b>Tools</b> menu and choose <b>Sync My Schedule</b>. Copy the link it gives you and paste it here.</p>' +
+          '<form class="stgline"><input type="text" inputmode="url" class="stgin" placeholder="Compass calendar link" aria-label="Compass calendar link" autocomplete="off" autocapitalize="none" spellcheck="false"><button class="btn primary">Save</button></form>' +
+          '<p class="hint err" role="alert"></p><div class="crline"><button type="button" class="flinklike danger" data-a="unlink">Remove link</button></div></div>' +
+        stgRow('share-network', 'Share with others', '<button type="button" class="tsw bare" role="switch" data-a="share" aria-label="Share with others"><i></i></button>', 'r-share') +
+      '</div>';
+    const q = s => el.querySelector(s), a = k => q('[data-a="' + k + '"]'), say = (row, t) => { q('.' + row + ' small').textContent = t; };
+    const pic = q('.stgpic'), img = pic.querySelector('img'), ini = pic.querySelector('span'), picP = q('[data-p="pic"]'), picN = picP.querySelector('.hint');
+    const linkP = q('[data-p="link"]'), linkE = linkP.querySelector('.err'), url = q('.stgin'), file = q('input[type="file"]');
+    const open = (p, b, on) => { p.hidden = !on; b.setAttribute('aria-expanded', String(on)); };
+    const picNote = (t, err) => { picN.textContent = t; picN.classList.toggle('err', !!err); };
+    /* does one of the ways above, the rows saying so meanwhile → what went wrong, or '' */
+    const run = async (what, go) => { busy = what; paint(); let err = ''; try { err = await go() || ''; } catch (e){ err = e.message; } busy = ''; paint(); return err; };
+    function face(mail){
+      const made = mail && window.FACE ? window.FACE(mail, get('site.cardcol', '')) : '', u = (mail && ownPic()) || made;
+      if (mail) ini.textContent = u ? '' : ownName(mail).charAt(0); else ini.innerHTML = stgIcon('user');
+      img.onerror = () => { if (made && img.getAttribute('src') !== made) img.src = made; else img.hidden = true; };
+      img.hidden = !u; if (!u) img.removeAttribute('src'); else if (img.getAttribute('src') !== u) img.src = u;
+    }
+    function paint(){
+      const c = get('tt.creds', null), mail = hasCreds() ? String(c.email) : '', link = get('tt.compass', ''), sharing = get('msc.sharing', null), can = !!(mail && link);
+      const staff = document.documentElement.hasAttribute('data-staff');                       // (cards and sharing are for students)
+      q('.stgname b').textContent = mail ? ownName(mail) : 'Not signed in'; q('.stgname small').textContent = mail || 'Sign in with your school email';
+      pic.disabled = !mail || staff; if (pic.disabled) open(picP, pic, false); face(mail); a('drop').hidden = !ownPic();
+      q('.r-sign b').textContent = mail ? 'Signed in' : 'Signed out'; say('r-sign', mail ? 'Your settings are saved with your account' : 'Your settings stay on this device');
+      a('sign').textContent = mail ? 'Sign out' : 'Sign in'; a('sign').classList.toggle('primary', !mail);
+      say('r-link', busy === 'link' ? 'Reading Compass…' : link === KEPT_LINK ? 'Saved with your account' : link ? 'Linked on this device' : 'Not linked');
+      a('link').textContent = link ? 'Change' : 'Link'; a('unlink').hidden = a('unlink').parentNode.hidden = !link; linkP.querySelector('.btn').disabled = !!busy;
+      q('.r-share').hidden = staff;
+      const sw = a('share'); sw.setAttribute('aria-checked', String(can && sharing === true)); sw.disabled = !can || !!busy; sw.setAttribute('aria-disabled', String(sw.disabled));
+      say('r-share', busy === 'share' ? 'One moment…' : !mail ? (link ? 'Sign in first' : 'Sign in and link Compass first') : !link ? 'Link Compass first'
+        : sharing ? 'Students who share theirs can see your timetable' : 'Share yours to see the timetables of everyone who shares');
+    }
+    pic.onclick = () => { open(picP, pic, picP.hidden); picNote('Any photo works. It shows on your Networking card too.'); if (!picP.hidden) extra('pfp.js', 'PFP').catch(() => {}); };
+    a('pick').onclick = () => file.click();
+    const picture = async (b, note, go) => {
+      b.disabled = true; picNote(note);
+      try { await extra('pfp.js', 'PFP'); await go(); open(picP, pic, false); paint(); try { dispatchEvent(new CustomEvent('tt:pic')); } catch {} }      // (Networking draws your card again)
+      catch (e){ picNote(e.message, true); } finally { b.disabled = false; }
+    };
+    file.onchange = () => { const f = file.files[0]; file.value = ''; if (f) picture(a('pick'), 'Making it smaller…', () => window.PFP.send(f)); };
+    a('drop').onclick = () => picture(a('drop'), 'Removing it…', () => window.PFP.remove());
+    a('sign').onclick = () => hasCreds() ? ways.signOut() : ways.signIn();
+    a('link').onclick = () => { open(linkP, a('link'), linkP.hidden); linkE.textContent = ''; url.value = ''; if (!linkP.hidden) url.focus(); };
+    linkP.querySelector('form').onsubmit = async ev => {
+      ev.preventDefault(); const u = url.value.trim(); linkE.textContent = ''; if (busy) return;
+      if (!/^(https|webcals?):\/\//i.test(u)){ linkE.textContent = u ? 'That doesn’t look like a link. Copy the whole link from Compass.' : 'Paste your Compass calendar link first.'; return; }
+      const err = await run('link', () => ways.link(u)); linkE.textContent = err; if (!err) open(linkP, a('link'), false);
+    };
+    a('unlink').onclick = async () => { if (busy) return; const err = await run('unlink', () => ways.unlink()); linkE.textContent = err; if (!err) open(linkP, a('link'), false); };
+    a('share').onclick = async () => { if (busy) return; const on = a('share').getAttribute('aria-checked') !== 'true', err = await run('share', () => ways.share(on)); if (err) say('r-share', err); };
+    el.stg = () => {
+      open(picP, pic, false); open(linkP, a('link'), false); paint();
+      if (hasCreds() && !pic.disabled) Promise.all([extra('faces.js', 'FACE'), ownCard(get('tt.creds', {}).email)]).then(paint, () => {});
+    };
+  }
+  el.stg();
+}
+/* dark mode: off, on, or as the device is (tt.mode: light, dark, auto), and the text size. after(): the page reads again
+   what it keeps of its own (the timetable has a copy of both) */
+function lookRows(el, after){
+  if (!el) return;
+  if (!el.stg){
+    el.stg = true; el.classList.add('stg');
+    el.innerHTML = '<div class="stgbox">' +
+      stgRow('moon', 'Dark mode', '<div class="modes stgmodes" role="group" aria-label="Dark mode">' + [['light', 'Off'], ['auto', 'Auto'], ['dark', 'On']].map(([v, l]) => '<button type="button" data-v="' + v + '">' + l + '</button>').join('') + '</div>', 'r-dark') +
+      stgRow('text-aa', 'Text size', '<div class="custrow stgrange"><input type="range" min="80" max="150" step="5" aria-label="Text size"><b></b></div>', 'r-text') + '</div>';
+    el.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { set(LS.mode, b.dataset.v); apply(); lookRows(el, after); if (after) after(); });
+    el.querySelector('input').addEventListener('input', ev => { set(LS.textScale, +ev.target.value / 100); apply(); lookRows(el, after); if (after) after(); });
+  }
+  const sk = SKINS.find(x => x.id === readState().skin) || {}, fixed = sk.both === false || !!sk.only, m = modeSet(), ts = Math.round((+get(LS.textScale, 1) || 1) * 100);
+  el.querySelectorAll('[data-v]').forEach(b => { b.setAttribute('aria-pressed', String(!fixed && b.dataset.v === m)); b.disabled = fixed; });
+  el.querySelector('.r-dark small').textContent = fixed ? 'This theme has one palette' : m === 'dark' ? 'Always dark' : m === 'light' ? 'Always light' : 'Follows your device';
+  el.querySelector('input').value = ts; el.querySelector('.stgrange b').textContent = ts + '%';
+}
+/* Animation (moving backgrounds and page changes) and, with Glass on, its background: in Accessibility, under Reduce motion */
+function fxRows(el){
+  if (!el) return;
+  const row = (k, name, why) => '<div class="custrow"><span>' + name + '<small class="hint">' + why + '</small></span><input type="checkbox" class="sw" data-k="' + k + '" aria-label="' + name + '"></div>';
+  el.innerHTML = row('fx', 'Animation', fxWhy()) + (readState().skin === 'glass' ? row('glass', 'Moving background in Glass', 'Uses a little more battery.') : '');
+  const f = el.querySelector('[data-k="fx"]'), g = el.querySelector('[data-k="glass"]');
+  f.checked = fxOn(); f.disabled = get(LS.motion, 'normal') === 'reduced'; f.onchange = () => { set('tt.fx', f.checked ? 'on' : 'off'); apply(); fxRows(el); };
+  if (g){ g.checked = get('tt.glassanim', '') === 'on'; g.onchange = () => { set('tt.glassanim', g.checked ? 'on' : ''); apply(); }; }
 }
 /* fxButtons: the old On / Off pair (a .modes holder with data-v buttons). Nothing calls it now; kept so an old page can't break. */
 function fxButtons(el, hint){
@@ -1884,8 +2025,8 @@ if (!PREVIEW){
 const newsUnread = () => { const r = get('tt.news_read', '') || ''; return NEWS.filter(n => recent(n) && n.date > r); };
 function newsRead(){ if (NEWS.length && newsUnread().length) set('tt.news_read', NEWS.reduce((d, n) => n.date > d ? n.date : d, '')); }      // (the latest date, wherever it is in the list)
 
-window.TT = { LS, get, set, SKINS, skinName, SKIN_IDS, QUICK_SKINS, ASSET_V, PG, nav, fxOn, warmSkins, fxButtons, lookRow, origBox, skinFold, skinPicker, schoolBreak, iconChoice, themeCode, parseThemeCode, useThemeCode, codeBox, iconButtons,
-              NEWS, newsActive, newsTag, newsSeen, themesNew, themesSeen, tagKeys, newsUnread, newsRead, quickRow, preview: !!PREVIEW, SHOWCASE, setMod, isMod: isModHere,
+window.TT = { LS, get, set, SKINS, skinName, SKIN_IDS, QUICK_SKINS, ASSET_V, PG, nav, fxOn, warmSkins, fxButtons, lookRow, accountBox, lookRows, fxRows, origBox, skinFold, skinPicker, schoolBreak, iconChoice, themeCode, parseThemeCode, useThemeCode, codeBox, iconButtons,
+              NEWS, newsActive, newsTag, newsSeen, themesNew, themesSeen, tagKeys, newsUnread, newsRead, preview: !!PREVIEW, SHOWCASE, setMod, isMod: isModHere,
               CUSTOM_FONTS, CUSTOM_DEFAULTS, inkFor, readState, apply,
               apiGet, api, siteCfg, forgetSite, who, solidBg, surScene, surShift, SU_SCENES, edinburgh, loader, myEmail, EMAIL_DOMAIN, syncPull, syncPush, layout,
               /* has a school login saved on this device. Note this is not the

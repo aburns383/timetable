@@ -22,7 +22,6 @@ const $ = id => document.getElementById(id);
 let skin   = get(LS.skin, 'plain');
 if (TTx.SKIN_IDS.indexOf(skin) === -1) skin = 'plain';   // (a held-back theme reads as Plain)
 let custom = Object.assign({}, CUSTOM_DEFAULTS, get(LS.custom, {}));
-let creds  = get(LS.creds, null);
 
 /* ── inject the dialogs ── */
 const host = document.createElement('div');
@@ -30,11 +29,9 @@ host.innerHTML =
   '<dialog id="setDlg" class="setdlg">' +
     '<form method="dialog" class="dlg-h"><h2>Settings</h2><button class="btn icon" value="close" aria-label="Close">' + (window.Icon ? Icon.svg('x') : '&#10005;') + '</button></form>' +
     '<div class="dlg-b">' +
+      '<div class="field"><div id="s_you"></div></div>' +
       '<div class="field"><label>Appearance</label><div class="skins" id="s_skins"></div><div class="origrow" id="c_origs" hidden></div></div>' +
       '<div class="field"><div id="s_look"></div></div>' +
-      '<div class="field" id="s_glasswrap" hidden><label>Glass</label>' +
-        '<div class="custrow"><span>Animated background</span><input type="checkbox" id="g_glassanim" class="sw"></div>' +
-        '<div class="hint" style="margin-top:4px">Uses a little more battery.</div></div>' +
       '<div class="field" id="s_customwrap" hidden>' +
         '<label>Custom theme</label>' +
         '<div id="c_code" class="tcode"></div>' +
@@ -66,11 +63,6 @@ host.innerHTML =
         '</details>' +
         '<div class="custrow"><button class="btn" type="button" id="c_reset">Reset custom theme</button></div>' +
       '</div>' +
-      '<div class="field"><label>Quick settings</label><div id="s_quick"></div></div>' +
-      '<div class="field"><label>Login</label>' +
-        '<div class="crline" id="cr_line"><span>Signed in as <b id="cr_who"></b></span><button class="flinklike danger" type="button" id="cr_clear">Sign out</button></div>' +
-        '<div class="crline" id="cr_out"><span>Not signed in</span><a class="flinklike" href="./?signin">Sign in</a></div>' +
-      '</div>' +
     '</div>' +
     '<div class="dlg-f dlg-f2">' +
       '<div class="tabbtns" id="moresettings">' +
@@ -87,6 +79,7 @@ host.innerHTML =
       '<div class="custrow"><span>Zoom</span><input type="range" id="a_zoom" min="70" max="150" step="5"><b id="a_zoom_v"></b></div>' +
       '<div class="custrow"><span>High contrast</span><input type="checkbox" id="a_contrast" class="sw"></div>' +
       '<div class="custrow"><span>Reduce motion</span><input type="checkbox" id="a_motion" class="sw"></div>' +
+      '<div id="a_fx"></div>' +
       '<div class="custrow"><span>Game sounds</span><input type="checkbox" id="g_sfx" class="sw"></div>' +
       '<div class="custrow"><span>Game animations</span><input type="checkbox" id="g_anim" class="sw"></div>' +
       '<div class="custrow"><button class="btn" type="button" id="a_reset">Reset accessibility</button></div>' +
@@ -130,7 +123,7 @@ const isLegacy = id => !!(SKINS.find(s => s.id === id) || {}).legacy;
 addEventListener('tt:look', () => { const d = $('setDlg'); if (d && d.open && $('s_skins')) renderSkins(); });
 function renderSkins(){
   skin = TTx.readState().skin;
-  TTx.skinPicker($('s_skins').parentNode, () => { skin = TTx.readState().skin; renderSkins(); renderCustom(); renderGlass(); renderModeBtn(); });
+  TTx.skinPicker($('s_skins').parentNode, () => { skin = TTx.readState().skin; renderSkins(); renderCustom(); renderLook(); });
 }
 
 /* ── custom theme ── */
@@ -169,7 +162,7 @@ function renderClouds(){
   touch('c_accent','accent'); touch('c_accent2','accent2'); touch('c_line','line'); touch('c_font','font');
   touch('c_backdrop','backdrop', renderClouds); touch('c_shadow','shadow');
   touch('c_iccol','iconColour'); touch('c_icsty','iconStyle');
-  TTx.codeBox($('c_code'), () => { skin = TTx.readState().skin; renderSkins(); renderCustom(); renderGlass(); });
+  TTx.codeBox($('c_code'), () => { skin = TTx.readState().skin; renderSkins(); renderCustom(); renderLook(); });
   ['cloud1', 'cloud2', 'cloud3', 'cloud4'].forEach((k, i) => touch('c_cl' + (i + 1), k));
   const num = (id, key, after) => $(id).addEventListener('input', ev => { custom[key] = +ev.target.value; set(LS.custom, custom); apply(); after(); });
   num('c_clstr', 'cloudStrength', () => { $('c_clstr_v').textContent = custom.cloudStrength + '%'; });
@@ -182,15 +175,6 @@ function renderClouds(){
   $('c_reset').onclick = () => { custom = Object.assign({}, CUSTOM_DEFAULTS); set(LS.custom, custom); apply(); renderCustom(); };
 })();
 
-/* ── login: one line. Signing in (a code to your school email) and linking Compass are on the timetable page ── */
-function renderCreds(){
-  creds = get(LS.creds, null);
-  const on = !!(creds && creds.email && creds.password);
-  $('cr_line').hidden = !on; $('cr_out').hidden = on;
-  $('cr_who').textContent = on ? String(creds.email).split('@')[0] : '';
-}
-$('cr_clear').onclick = () => { creds = null; set(LS.creds, null); localStorage.removeItem(LS.cache); localStorage.removeItem('tt.compass'); if (TTx.setMod) TTx.setMod(false); renderCreds(); };
-
 /* ── accessibility ── */
 function renderA11y(){
   const ts = get(LS.textScale,1), zm = get(LS.zoom,1);
@@ -198,13 +182,14 @@ function renderA11y(){
   $('a_zoom').value = Math.round(zm*100); $('a_zoom_v').textContent = Math.round(zm*100)+'%';
   $('a_contrast').checked = get(LS.contrast,'normal') === 'high';
   $('a_motion').checked   = get(LS.motion,'normal') === 'reduced';
+  TTx.fxRows($('a_fx'));
   $('g_sfx').checked  = get('tt.gamesfx', false);
   $('g_anim').checked = get('tt.gameanim', true);
 }
 $('a_text').addEventListener('input', ev => { set(LS.textScale, +ev.target.value/100); apply(); renderA11y(); });
 $('a_zoom').addEventListener('input', ev => { set(LS.zoom, +ev.target.value/100); apply(); renderA11y(); });
 $('a_contrast').addEventListener('change', ev => { set(LS.contrast, ev.target.checked?'high':'normal'); apply(); });
-$('a_motion').addEventListener('change',   ev => { set(LS.motion, ev.target.checked?'reduced':'normal'); apply(); });
+$('a_motion').addEventListener('change',   ev => { set(LS.motion, ev.target.checked?'reduced':'normal'); apply(); TTx.fxRows($('a_fx')); });
 $('g_sfx').addEventListener('change',  ev => set('tt.gamesfx',  ev.target.checked));
 $('g_anim').addEventListener('change', ev => set('tt.gameanim', ev.target.checked));
 $('a_reset').onclick = () => { set(LS.textScale,1); set(LS.zoom,1); set(LS.contrast,'normal'); set(LS.motion,'normal'); apply(); renderA11y(); };
@@ -229,26 +214,16 @@ function renderDisplay(){
   toggle('t_progress','progress', true); toggle('t_nownext','nownext', true); toggle('t_zen','zen', false); toggle('t_anim','anim', false);
 }
 
-
-
-/* ── glass: the moving background (only shown with Glass on) ── */
-function renderGlass(){
-  $('s_glasswrap').hidden = TTx.readState().skin !== 'glass';
-  $('g_glassanim').checked = get('tt.glassanim', '') === 'on';
-}
-$('g_glassanim').addEventListener('change', ev => { set('tt.glassanim', ev.target.checked ? 'on' : ''); apply(); });
-
 /* ── mode toggle + open/close wiring ── */
-/* Dark mode and Animation: the first row (theme.js lookRow) */
-function renderModeBtn(){ TTx.lookRow($('s_look')); }
+/* theme.js draws the rows this shares with the timetable's Settings: you and your account, dark mode and text size, Animation */
+function renderLook(){ TTx.lookRows($('s_look')); }
 $('openA11y').onclick    = () => { renderA11y(); $('setDlg').close(); $('setA11y').showModal(); };
 $('openDisplay').onclick = () => { renderDisplay(); $('setDlg').close(); $('setDisplay').showModal(); };
 document.querySelectorAll('.setdlg [data-back]').forEach(b => b.onclick = () => {
   b.closest('dialog').close(); openSettings(); });
 
 function openSettings(){
-  renderSkins(); renderCustom(); renderGlass(); renderCreds(); renderModeBtn(); TTx.quickRow($('s_quick'));
-  TTx.lookRow($('s_look')); TTx.warmSkins(); if ($('c_code').tcRefresh) $('c_code').tcRefresh();
+  TTx.accountBox($('s_you')); renderSkins(); renderCustom(); renderLook(); TTx.warmSkins(); if ($('c_code').tcRefresh) $('c_code').tcRefresh();
   $('setDlg').showModal();
   /* finding Settings on your own retires the step that points at it */
   /* finding Settings retires the bubble that points at it; no more bubbles inside */

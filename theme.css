@@ -459,9 +459,48 @@ html[data-staff] #forum,html[data-staff] a[href="home.html?show=forum"]{display:
 .skins.skinnow .skinbtn .sw{height:auto;aspect-ratio:120/46}          /* the thumbnail's own shape: nothing cut off */
 .skins.skinnow a.skinbtn.more .nm{color:var(--accent)}
 .skins.skinnow a.skinbtn.more:hover{border-color:var(--accent)}
-/* Settings → Quick settings (theme.js quickRow) */
-:is(#quickset,#s_quick) .custrow .modes{margin-left:auto;display:flex;gap:4px}
-:is(#quickset,#s_quick) .custrow input[type="range"]{flex:1;min-width:0}
-:is(#quickset,#s_quick) .swrow{margin-top:10px}
-:is(#quickset,#s_quick) .hint{margin-top:8px}
-@media (max-width:440px){ :is(#quickset,#s_quick) .swrow{grid-template-columns:1fr} }
+/* Settings' own rows (theme.js accountBox, lookRows): you at the top, then a row a thing: an icon, its name, how it stands, its button */
+.stg{display:grid;gap:10px;min-width:0}
+.stgbox{min-width:0;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel-2);color:var(--text)}
+.stgme{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding:14px}
+.stgpic{position:relative;flex:none;width:60px;height:60px;padding:0;border:0;border-radius:50%;background:color-mix(in srgb,var(--text) 12%,transparent);color:var(--text);font:inherit;font-size:1.5rem;font-weight:700;cursor:pointer}
+.stgpic img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover}
+.stgpic>span{display:grid;place-items:center;height:100%}
+.stgpic i{position:absolute;right:-4px;bottom:-3px;width:24px;height:24px;display:grid;place-items:center;border-radius:50%;background:var(--panel);color:var(--text);border:1px solid var(--line);font-size:.8125rem}
+.stgpic:hover i{border-color:var(--accent);color:var(--accent)}
+.stgpic:disabled{cursor:default} .stgpic:disabled i{display:none}
+.stgpic:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.stgname{flex:1;min-width:0}
+.stgname b{display:block;font-size:1.125rem;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+.stgname small{display:block;margin-top:1px;font-size:.8125rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stgrow{display:flex;align-items:center;gap:12px;min-height:50px;padding:7px 12px;box-sizing:border-box}
+.stgrow~.stgrow{border-top:1px solid var(--line)}
+.stgic{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:min(var(--radius),9px);background:var(--accent);color:var(--accent-ink);font-size:1.0625rem}
+.stgtx{flex:1;min-width:0}
+.stgtx b{display:block;font-size:.875rem;font-weight:600;line-height:1.3}
+.stgtx small{display:block;font-size:.75rem;line-height:1.35}
+.stgtx small,.stgname small,.stg.stg .stgrange b{color:color-mix(in srgb,var(--muted) 62%,var(--text))}
+.stgrow .btn{flex:none;padding:7px 13px;font-size:.8125rem}
+.stgopen{flex:1 0 100%;display:grid;gap:8px;justify-items:start;padding:0 12px 14px 54px}
+.stgme .stgopen{padding:12px 0 0}
+.stgopen .hint{margin:0;line-height:1.45}
+.stgopen .hint.err{color:#e5484d}
+.stgopen .hint a{color:inherit}
+.stgline{display:flex;flex-wrap:wrap;gap:8px;width:100%;margin:0}
+.stgin{flex:1 1 180px;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:min(var(--radius),10px);background:var(--panel);color:var(--text);font:inherit;font-size:.8125rem}
+:is(.stgpic img,.stgrow,.stgopen,.stg [data-a])[hidden],:is(.stgtx small,.stgopen .hint,#status):empty{display:none}
+/* the switch alone, as the theme draws it, without the box round it */
+.stgrow .tsw.bare.bare.bare{flex:none;width:auto;padding:4px;margin:-4px;border:0!important;background:none!important;box-shadow:none!important;clip-path:none;filter:none;transform:none}
+.stgrow .tsw.bare.bare.bare::before,.stgrow .tsw.bare.bare.bare::after{content:none!important}
+.stg.stg .stgmodes{flex:none;display:flex;gap:4px}
+.stg.stg .stgmodes button{flex:none;min-width:44px;padding:7px 10px;font-size:.8125rem}
+.stgmodes button:disabled{opacity:.5;cursor:default}
+.r-text .stgtx{flex:0 1 auto}
+.stg.stg .custrow.stgrange{flex:1;min-width:0;padding:0;border:0}
+.stg.stg .stgrange input[type="range"]{flex:1;width:auto;min-width:0}
+.custrow>span>small.hint{display:block;margin:2px 0 0;line-height:1.4}
+@media (max-width:440px){
+  .stgopen{padding-left:12px}
+  .stgrow{gap:10px}
+  .stg.stg .stgmodes button{min-width:0;padding:7px 7px}
+}

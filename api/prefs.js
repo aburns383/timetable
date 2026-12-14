@@ -14,6 +14,7 @@
  * Networking (finder.html, and the beta's page) rides here too:
  *   GET    /api/prefs?card   → { me, grad, mod, cards: [{ email, name, grad, birthday, pfp, about, accounts, colour, looking, interests,
  *                                unlisted, shares, bare, updated_at }, …] }
+ *   GET    /api/prefs?card=me → { me, pfp, colour }   only your own picture and colour (Settings)
  *   PUT    /api/prefs?card   body { grad, birthday, about, accounts, colour, looking, interests, unlisted }  → { ok, card }
  *   GET    /api/prefs?card&phone=<email>  → { phone }   one person's number: the list only says phone:true, so nobody gets everyone's at once
  *   DELETE /api/prefs?card   → { ok }   (your own card and picture; a moderator can add &who=<email>, and &only=pic for the picture)
@@ -188,6 +189,14 @@ async function cards(req, res, me) {
   const mine = me.email.toLowerCase();
   /* students' own, like the forum: staff can search for a name but aren't sent the cards */
   if (isStaff(me) && !isAdmin(me.email)) return req.method === "GET" ? res.status(200).json({ me: me.email, staff: true, cards: [] }) : res.status(403).json({ error: "Networking cards are for students." });
+  /* just your own picture and colour, for the top of Settings: one row, where the list is everybody */
+  if (req.method === "GET" && req.query.card === "me") {
+    try {
+      const { pfp, colour } = shown((await readCard(me.email)) || {});
+      res.setHeader("Cache-Control", "private, no-store");
+      return res.status(200).json({ me: me.email, ...(pfp ? { pfp } : {}), ...(colour ? { colour } : {}) });
+    } catch (e) { console.error("card GET:", e.message); return res.status(502).json({ error: "Couldn't read your card." }); }
+  }
   if (req.method === "GET") {
     let all;
     try { all = await everyone(); }

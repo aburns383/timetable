@@ -7722,4 +7722,17 @@ The owner: "are the synthwave transitions as fast as they can possibly go? It is
 - Under the bars the scene counts as ready after two frames, not eight (the bars wait six steady frames of their own). Home's three street pictures are fetched beside its models, not after them.
 - From click to finished page on the owner's computer: 1.0 to 1.3 s, from 1.5 to 2.1. What is left is mostly the scene being built (0.15 to 0.45 s) and the sweeps.
 
-- Next free stamp: fetch first, then take the one after `ASSET_V` in origin's theme.js (`20261215n` is used, by 8.284); the cache is v196, next v197.
+## 8.285 Settings: you at the top, the beta's account rows, a plain dark mode button (version `20261215p`, `CACHE_VERSION` v197)
+
+The owner: "transfer some of the features from the beta page to the main settings page, mainly the cleaner login and timetable toggles/buttons, simple dark mode button and profile at the top. Keep the three extra buttons at the bottom, text size slider and appearance+theme finder, everything else moved back into their subpages."
+
+- **Both dialogs draw the same rows now**, from theme.js: `TT.accountBox(el, own)` (you, sign-in, Compass link, sharing), `TT.lookRows(el, after)` (dark mode, text size), `TT.fxRows(el)` (Animation). settings.js uses them as they are; the timetable's own dialog passes its own ways of doing each (`renderYou` in index.html), as it keeps its own copy of the link, the sign-in and the timetable. CSS is `.stg*` in theme.css, built from `.btn`, `.tsw`, `.modes` and the tokens, so every theme dresses it.
+- **Order**: you (picture, name, email), sign-in, Compass link, Share with others; Appearance; Dark mode and Text size; the buttons at the bottom as before.
+- **Your picture** can be changed from here (pfp.js). faces.js and pfp.js load only when Settings needs them. `GET /api/prefs?card=me` is new: your own picture and colour, one row, asked once a tab the first time Settings opens signed in. Networking redraws your card on `tt:pic`.
+- **Linking Compass and sharing** happen in the dialog on every page; nobody is sent to the timetable for it. A link changed away from the timetable only marks the saved copy as old, so the timetable page reads Compass again and merges as always.
+- **Dark mode is Off, Auto, On.** `tt.mode` can now be `auto` (as the device is, followed live), which is also what nothing chosen means. Read it through `TT.readState().mode`, which is always light or dark.
+- **Moved back**: Layout and Now and Next are only in Display; Game sounds and Animation (with Glass's moving background) only in Accessibility. `quickRow` is gone. The Theme finder keeps its Dark mode and Animation switches (`lookRow`).
+- Signing out away from the timetable now reloads the page, and clears the picture, sharing and free periods kept on the device.
+- **Checked** with a stand-in server: every button on the timetable, Home and Networking; signed out; staff; a refused link; the device changing to dark; all 48 looks light and the current ones dark; phones. Not checked: a real sign-in, a real Compass link, Safari.
+
+- Next free stamp: fetch first, then take the one after `ASSET_V` in origin's theme.js (`20261215p` is used, by 8.285); the cache is v197, next v198.

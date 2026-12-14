@@ -7,13 +7,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Caveat:wght@500;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;700&family=Patrick+Hand&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261215o">
+<link rel="stylesheet" href="theme.css?v=20261215p">
 <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/images/favicon-192.png">
 <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
-<script src="theme.js?v=20261215o"></script>
-<script src="icons.js?v=20261215o"></script>
-<script src="suggest.js?v=20261215o"></script>
+<script src="theme.js?v=20261215p"></script>
+<script src="icons.js?v=20261215p"></script>
+<script src="suggest.js?v=20261215p"></script>
 <script src="tour.js"></script>
 <style>
 *{box-sizing:border-box}
@@ -347,7 +347,7 @@ dialog::backdrop{background:rgba(0,0,0,.55);backdrop-filter:blur(3px)}
 .dlg-f2{justify-content:space-between;flex-wrap:wrap;gap:9px}
 .tabbtns{display:flex;gap:8px;flex-wrap:wrap}
 .tabbtns .btn{padding:8px 11px;font-size:0.78125rem}
-.status{margin:0 0 15px;font-size:0.8125rem;color:var(--muted)}
+.status{margin:10px 2px 0;font-size:0.8125rem;color:var(--muted)}
 .status.err{color:#e5484d}
 
 /* skin picker */
@@ -574,7 +574,10 @@ dialog::backdrop{background:rgba(0,0,0,.55);backdrop-filter:blur(3px)}
 <dialog id="dlg">
   <form method="dialog" class="dlg-h"><h2>Settings</h2><button class="btn icon" value="close" aria-label="Close"><span data-icon="x"></span></button></form>
   <div class="dlg-b">
-    <p class="status" id="status"></p>
+    <div class="field">
+      <div id="youbox"></div>
+      <p class="status" id="status"></p>
+    </div>
 
     <div class="field">
       <label>Appearance</label>
@@ -584,12 +587,6 @@ dialog::backdrop{background:rgba(0,0,0,.55);backdrop-filter:blur(3px)}
 
     <div class="field">
       <div id="looksw"></div>
-    </div>
-
-    <div class="field" id="glasswrap" hidden>
-      <label>Glass</label>
-      <div class="custrow"><span>Animated background</span><input type="checkbox" id="glassanim" class="sw"></div>
-      <div class="hint" style="margin-top:4px">Uses a little more battery.</div>
     </div>
 
     <div class="field" id="customwrap" hidden>
@@ -636,32 +633,6 @@ dialog::backdrop{background:rgba(0,0,0,.55);backdrop-filter:blur(3px)}
 
       <div class="custrow"><button class="btn" type="button" id="c_reset">Reset custom theme</button></div>
     </div>
-
-
-    <div class="field">
-      <label>Quick settings</label>
-      <div id="quickset"></div>
-    </div>
-
-
-
-    <div class="field">
-      <label>Login</label>
-      <div class="crline" id="cr_line"><span>Signed in as <b id="cr_who"></b></span>
-        <button class="flinklike danger" type="button" id="cr_clear">Sign out</button></div>
-      <div class="crline" id="cr_out"><span>Not signed in</span>
-        <button class="flinklike" type="button" id="cr_in">Sign in</button></div>
-    </div>
-    <div class="field">
-      <label>Compass</label>
-      <div class="crline"><span id="cp_state"></span>
-        <button class="flinklike" type="button" id="cp_change">Link</button>
-        <button class="flinklike danger" type="button" id="cp_clear">Remove</button></div>
-      <div class="crline" id="sh_line" hidden><span id="sh_state"></span>
-        <button class="flinklike" type="button" id="sh_go">Share</button>
-        <button class="flinklike danger" type="button" id="sh_stop">Stop sharing</button></div>
-      <div class="hint" id="cr_state"></div>
-    </div>
   </div>
   <div class="dlg-f dlg-f2">
     <div class="tabbtns" id="moresettings">
@@ -688,6 +659,7 @@ dialog::backdrop{background:rgba(0,0,0,.55);backdrop-filter:blur(3px)}
         <input type="checkbox" id="a_contrast" class="sw"></div>
       <div class="custrow"><span>Reduce motion</span>
         <input type="checkbox" id="a_motion" class="sw"></div>
+      <div id="a_fx"></div>
       <div class="custrow"><span>Game sounds</span>
         <input type="checkbox" id="g_sfx" class="sw"></div>
       <div class="custrow"><span>Game animations</span>
@@ -2800,7 +2772,7 @@ const isLegacy = id => !!(SKINS.find(s => s.id === id) || {}).legacy;
 /* the "saul" secret (theme.js) changes the theme from any box: keep this page's copy in step */
 addEventListener('tt:skin', () => { const st = TT.readState(); skin = st.skin; mode = st.mode; applyLook(); render(); });
 function renderSkins(){
-  TT.skinPicker($('skins').parentNode, () => { skin = TT.readState().skin; applyLook(); renderSkins(); renderModes(); renderCustom(); renderGlass(); render(); });
+  TT.skinPicker($('skins').parentNode, () => { skin = TT.readState().skin; applyLook(); renderSkins(); renderModes(); renderCustom(); render(); });
 }
 function renderCustom(){
   const on = skin === 'custom';
@@ -2853,7 +2825,7 @@ function bindCustom(){
   /* share a custom theme as a code, or use someone's */
   TT.codeBox($('c_code'), () => {
     skin = TT.readState().skin; custom = Object.assign({}, CUSTOM_DEFAULTS, get(LS.custom, {}));
-    applyLook(); renderSkins(); renderModes(); renderCustom(); renderGlass(); render();
+    applyLook(); renderSkins(); renderModes(); renderCustom(); render();
   });
   const num = (id, key, after) => $(id).addEventListener('input', ev => { custom[key] = +ev.target.value; set(LS.custom, custom); applyLook(); after(); });
   num('c_clstr', 'cloudStrength', () => { $('c_clstr_v').textContent = custom.cloudStrength + '%'; });
@@ -2870,50 +2842,46 @@ function bindCustom(){
     set(LS.custom, custom); applyLook(); renderCustom(); render();
   };
 }
-/* Quick settings (theme.js quickRow): layout, text size, Now and Next, game sounds, here as well as in
-   Display and Accessibility; this page keeps its own copies, so they're read again after a change */
-function renderQuick(){
-  TT.quickRow($('quickset'), () => {
-    viewMode = get(LS.view, 'compact'); textScale = +get(LS.textScale, 1) || 1; showNowNext = get(LS.nownext, true);
-    applyLook(); render();
-  });
-}
 bindCustom();
 
-/* login and Compass: a line each; both are changed on the card (showGate) */
-function renderCreds(){
-  $('cr_line').hidden = !signedIn(); $('cr_out').hidden = signedIn();
-  $('cr_who').textContent = creds ? String(creds.email || '').split('@')[0] : '';
-  $('cp_state').textContent = compass === KEPT ? 'Saved with your account' : compass ? 'Linked on this device' : 'Not linked';
-  $('cp_change').textContent = compass ? 'Change' : 'Link';
-  $('cp_clear').hidden = !compass;
-  $('sh_line').hidden = !signedIn() || !compass || sharing === null;
-  $('sh_state').textContent = sharing ? 'Shared with students who share theirs' : 'Timetable private';
-  $('sh_go').hidden = !!sharing; $('sh_stop').hidden = !sharing;
+/* you, your sign-in, your Compass link and sharing (theme.js accountBox). This page has its own copy of each, and a timetable to
+   draw again, so it does the work itself; the box reads how things stand from what's saved */
+const asMe = () => ({ 'X-School-Email':creds.email, 'X-School-Password':creds.password });
+const sayStatus = () => { $('status').textContent = loadError || staleNote || ''; $('status').className = 'status' + (loadError ? ' err' : ''); };
+function renderYou(){
+  TT.accountBox($('youbox'), {
+    signIn(){ dlg.close(); showGate('', 'signin'); },
+    signOut(){
+      stopViewing(); setSharing(null);
+      creds = null; set(LS.creds, null); compass = '';
+      [LS.compass, LS.cache, 'site.pfp', 'site.cardcol'].forEach(k => localStorage.removeItem(k));
+      try { ['msc.people', 'msc.mycard'].forEach(k => sessionStorage.removeItem(k)); } catch {}
+      if (TT.setMod) TT.setMod(false);                     // signed out: no moderators' themes
+      entries = []; slots = []; displayName = '';
+      dlg.close(); render(); showGate();
+    },
+    async link(url){
+      const was = compass; compass = url;
+      await load(false, null, signedIn());                 // (signed in: kept with the account)
+      const failed = (loadError || staleNote).replace(/^Saved copy from .*?\. /, '');
+      if (failed){ compass = was; if (savedOwn()) await load(true); }
+      else set(LS.compass, compass);                       // (KEPT, if the account has it now)
+      render(); sayStatus(); return failed;
+    },
+    async unlink(){
+      if (compass === KEPT || sharing) await ask({ action:'unlink' }, asMe());      // off the account too, so off every device; a shared copy goes with it
+      stopViewing(); compass = ''; localStorage.removeItem(LS.compass); if (sharing) setSharing(false);
+      await load(true); render(); sayStatus();
+    },
+    async share(on){
+      if (on){ const err = await startSharing(); render(); return err; }
+      await ask({ action:'unshare' }, asMe());
+      setSharing(false); set('tt.shareasked', 1);
+      if (viewing){ stopViewing(); await load(true); }
+      render();
+    }
+  });
 }
-$('sh_go').onclick = () => { dlg.close(); showGate('', 'share'); };
-$('sh_stop').onclick = async () => {
-  try { await ask({ action:'unshare' }, { 'X-School-Email':creds.email, 'X-School-Password':creds.password }); }
-  catch (e){ $('sh_state').textContent = e.message; return; }
-  setSharing(false); set('tt.shareasked', 1); renderCreds();
-  if (viewing){ stopViewing(); await load(true); render(); }
-};
-$('cr_in').onclick = () => { dlg.close(); showGate('', 'signin'); };
-$('cp_change').onclick = () => { dlg.close(); showGate('', 'link'); };
-$('cp_clear').onclick = async () => {
-  if (compass === KEPT || sharing){                    // off the account too, so off every device; a shared copy goes with it
-    try { await ask({ action:'unlink' }, { 'X-School-Email':creds.email, 'X-School-Password':creds.password }); }
-    catch (e){ $('cp_state').textContent = e.message; return; }
-  }
-  stopViewing(); compass = ''; localStorage.removeItem(LS.compass); if (sharing) setSharing(false); renderCreds(); load(true).then(render);
-};
-$('cr_clear').onclick = () => {
-  stopViewing(); setSharing(null);
-  creds = null; set(LS.creds, null); compass = ''; localStorage.removeItem(LS.compass); localStorage.removeItem(LS.cache);
-  if (TT.setMod) TT.setMod(false);                     // signed out: no moderators' themes
-  entries = []; slots = []; displayName = '';
-  dlg.close(); render(); showGate();
-};
 
 function renderA11y(){
   $('a_text').value = Math.round(textScale * 100);
@@ -2922,6 +2890,7 @@ function renderA11y(){
   $('a_zoom_v').textContent = Math.round(zoom * 100) + '%';
   $('a_contrast').checked = contrast === 'high';
   $('a_motion').checked   = motion === 'reduced';
+  TT.fxRows($('a_fx'));
   $('g_sfx').checked      = get('tt.gamesfx', false);
   $('g_anim').checked     = get('tt.gameanim', true);
 }
@@ -2937,7 +2906,7 @@ $('a_contrast').addEventListener('change', ev => {
   contrast = ev.target.checked ? 'high' : 'normal'; set(LS.contrast, contrast); applyLook();
 });
 $('a_motion').addEventListener('change', ev => {
-  motion = ev.target.checked ? 'reduced' : 'normal'; set(LS.motion, motion); applyLook();
+  motion = ev.target.checked ? 'reduced' : 'normal'; set(LS.motion, motion); applyLook(); TT.fxRows($('a_fx'));
 });
 $('g_sfx').addEventListener('change', ev => set('tt.gamesfx', ev.target.checked));
 $('g_anim').addEventListener('change', ev => set('tt.gameanim', ev.target.checked));
@@ -2947,12 +2916,6 @@ $('a_reset').onclick = () => {
   applyLook(); renderA11y(); render();
 };
 
-/* Glass: the moving background (only offered with Glass on); game icons: icons or emoji */
-function renderGlass(){
-  $('glasswrap').hidden = skin !== 'glass';
-  $('glassanim').checked = !!(window.TT && TT.get('tt.glassanim', '') === 'on');
-}
-$('glassanim').addEventListener('change', ev => { set('tt.glassanim', ev.target.checked ? 'on' : ''); applyLook(); });
 function renderViews(){
   [...$('views').children].forEach(b =>
     b.setAttribute('aria-pressed', String(b.dataset.view === viewMode)));
@@ -3011,15 +2974,12 @@ function renderRooms(){
   b.onclick = () => { roomMode = b.dataset.room; set(LS.room, roomMode); renderRooms(); render(); };
 });
 
-/* Dark mode and Animation: the first row (theme.js lookRow); this page keeps its own copy of the mode */
-function renderModes(){ TT.lookRow($('looksw'), () => { mode = TT.readState().mode; applyLook(); render(); }); }
+/* dark mode and text size (theme.js lookRows); this page keeps its own copy of both */
+function renderModes(){ TT.lookRows($('looksw'), () => { mode = TT.readState().mode; textScale = +get(LS.textScale, 1) || 1; applyLook(); render(); }); }
 $('settings').onclick = () => {
-  renderQuick();
-  renderCreds(); renderGlass(); renderModes(); TT.warmSkins(); if ($('c_code').tcRefresh) $('c_code').tcRefresh();
-  $('status').textContent = loadError || staleNote || '';
-  $('status').className = 'status' + (loadError ? ' err' : '');
-  renderSkins(); renderModes(); renderCustom(); renderRooms(); renderViews();
-  renderToggles(); renderA11y(); renderCreds(); renderColours();
+  renderYou(); TT.warmSkins(); if ($('c_code').tcRefresh) $('c_code').tcRefresh();
+  sayStatus(); renderSkins(); renderModes(); renderCustom(); renderRooms(); renderViews();
+  renderToggles(); renderA11y(); renderColours();
   dlg.showModal();
   /* finding Settings on your own retires the step that points at it */
   /* finding Settings retires the bubble that points at it; no more bubbles inside */
