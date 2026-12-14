@@ -162,7 +162,7 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
     <input class="fin" id="q" type="search" placeholder="Search by name, year or anything" aria-label="Search">
     <select class="fin" id="fyear" aria-label="Year group"></select>
     <select class="fin" id="fshow" aria-label="Show">
-      <option value="">Everyone</option><option value="card">Has a card</option><option value="shares">Shares timetable</option><option value="links">Has accounts</option><option value="bday">Has birthday</option>
+      <option value="">Everyone</option><option value="card">Has a card</option><option value="links">Has accounts</option><option value="bday">Has birthday</option>
     </select>
     <select class="fin" id="fsort" aria-label="Sort by">
       <option value="name">Sort: First name A–Z</option><option value="namez">Sort: First name Z–A</option><option value="last">Sort: Last name A–Z</option>
@@ -170,6 +170,7 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
       <option value="common">Sort: Most in common</option><option value="bday">Sort: Next birthday</option><option value="new">Sort: Recently updated</option>
     </select>
     <button class="btn tglbtn" type="button" id="fhide" aria-pressed="false" title="Hide the cards nobody has filled in">Hide unedited</button>
+    <button class="btn tglbtn" type="button" id="fshares" aria-pressed="false" title="Only people who share their timetable">Shared timetables</button>
   </div>
   <div class="cards" id="cards"></div>
 </div>
@@ -258,10 +259,13 @@ function render(){
   const fy = $('fyear').value, fs = $('fshow').value, so = $('fsort').value;
   const hide = site.get('site.nhide', false) === true;
   $('fhide').setAttribute('aria-pressed', String(hide));
+  const onlyShares = site.get('site.nshares', false) === true;
+  $('fshares').setAttribute('aria-pressed', String(onlyShares));
   /* your own card is always there, whatever the search and filters */
   const list = cards.filter(c => c.email === meEmail || (!q || [c.name, c.email, G(c.grad), c.about, ...intsOf(c), ...lookOf(c).map(k => LOOKING[k]), ...Object.values(c.accounts || {}).filter(v => v !== true)].join(' ').toLowerCase().includes(q))
     && (!fy || (fy === 'none' ? !c.grad : String(c.grad) === fy))
     && (!hide || made(c))
+    && (!onlyShares || !!c.shares)
     && (!fs || (fs === 'links' ? accs(c).length : fs === 'card' ? made(c) : fs === 'shares' ? !!c.shares : fs.startsWith('look:') ? lookOf(c).includes(fs.slice(5)) : !!c.birthday)));
   /* yours first, then cards people have edited, then the bare ones; each part in the chosen order */
   list.sort((a, b) => (b.email === meEmail) - (a.email === meEmail) || made(b) - made(a) || SORTS[so](a, b) || byName(a, b));
@@ -331,6 +335,7 @@ $('cards').addEventListener('click', async e => {
         render(); site.toast(b.dataset.drop === 'pic' ? 'Picture removed' : 'Card removed'); }
   catch (err) { b.textContent = err.message; }
 });
+$('fshares').onclick = () => { site.set('site.nshares', !(site.get('site.nshares', false) === true)); render(); };
 $('fhide').onclick = () => { site.set('site.nhide', !(site.get('site.nhide', false) === true)); render(); };
 
 async function load(){

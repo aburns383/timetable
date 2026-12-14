@@ -295,7 +295,9 @@ function card(lbl, l, extra){
       (extra ? '<span class="mwhen">' + esc(extra) + '</span>' : '') + '</div></div>';
 }
 /* the greeting and the date, each with a shorter version for when the full one won't fit (fitHello) */
-function setHello(full, short){ const h = $('hello'); h.dataset.full = full; h.dataset.short = short || full; h.textContent = full; }
+/* for now the greeting is a request to everyone (the owner, 14 December 2026); the usual greeting is kept below */
+const PLEA = 'PLEASE SHARE YOUR TIMETABLES 🙏', PLEA_SHORT = 'SHARE YOUR TIMETABLES 🙏';
+function setHello(full, short){ const h = $('hello'); full = PLEA; short = PLEA_SHORT; h.dataset.full = full; h.dataset.short = short || full; h.textContent = full; }
 function setSub(full, short){ const h = $('hubsub'); h.dataset.full = full; h.dataset.short = short || full; h.textContent = full; }
 const DAY3 = d => DAYS[d.getDay()].slice(0, 3);
 const MON3 = d => MONTHS[d.getMonth()].slice(0, 3);
