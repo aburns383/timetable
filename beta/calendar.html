@@ -71,7 +71,7 @@
 .panel .pbody{gap:0;padding-top:6px}
 .daysub{margin:-2px 0 16px;font-size:.8125rem;color:var(--muted)}
 .evcard{--ink:color-mix(in srgb,var(--c) 22%,var(--text));margin:0 0 10px;padding:14px 14px 12px;border-radius:12px;
-  background:color-mix(in srgb,var(--c) calc(var(--tint) * 1.6),var(--paper));box-shadow:inset 4px 0 0 var(--c)}
+  background:color-mix(in srgb,var(--c) calc(var(--tint) * 1.6),var(--paper))}
 .evcard h3{margin:0;font:600 1.0625rem/1.25 var(--display);letter-spacing:-.01em;color:var(--ink);overflow-wrap:anywhere}
 .evmeta{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:.8125rem;color:color-mix(in srgb,var(--text) 78%,var(--c))}
 .evmeta span{display:inline-flex;align-items:center;gap:5px}
@@ -81,14 +81,15 @@
 .evacts .btn{padding:5px 11px;font-size:.78125rem;background:color-mix(in srgb,var(--paper) 65%,transparent);color:var(--ink)}
 .evadd{margin-top:6px}
 /* the editor */
-.edhead{display:flex;flex-direction:column;gap:4px;margin:0 0 18px;padding:14px;border-radius:12px;
-  background:color-mix(in srgb,var(--c) calc(var(--tint) * 1.6),var(--paper));box-shadow:inset 4px 0 0 var(--c);transition:background .2s}
+.edhead{display:flex;flex-direction:column;gap:4px;margin:0 0 14px;padding:12px 14px;border-radius:12px;
+  background:color-mix(in srgb,var(--c) calc(var(--tint) * 1.6),var(--paper));transition:background .2s}
 .edhead input{width:100%;border:0;background:none;padding:0;font:600 1.25rem/1.25 var(--display);letter-spacing:-.015em;color:color-mix(in srgb,var(--c) 22%,var(--text))}
 .edhead input::placeholder{color:color-mix(in srgb,var(--c) 30%,var(--muted))}
 .edhead input:focus{outline:0}
 .edhead span{font-size:.8125rem;color:color-mix(in srgb,var(--text) 72%,var(--c))}
 .who{display:flex;flex-direction:column}
-.who .srow{flex:none;width:100%;align-self:stretch;justify-content:flex-start;border:0;background:none;text-align:left;font:inherit;color:inherit;cursor:pointer;min-height:52px}
+.who .srow:not(:first-child)::before{content:"";position:absolute;top:0;right:0;left:54px;height:1px;background:var(--sep)}
+.who .srow{flex:none;width:100%;align-self:stretch;justify-content:flex-start;border:0;background:none;text-align:left;font:inherit;color:inherit;cursor:pointer;min-height:48px;padding-block:8px}
 .who .srow:hover{background:color-mix(in srgb,var(--text) 4%,transparent)}
 .who .srow[disabled]{cursor:default;opacity:.45}
 .who .srow[disabled]:hover{background:none}
@@ -108,6 +109,12 @@
 .hexrow .fin[aria-invalid="true"]{border-color:var(--red)}
 .hexrow .prev{flex:none;width:34px;height:34px;border-radius:8px;box-shadow:inset 0 0 0 1px var(--sep)}
 .edfoot{display:flex;gap:8px;align-items:center;margin-top:4px}
+/* the editor is wide enough for two columns: who sees it on the left; time, notes and colour on the right */
+.panel.wide{width:min(820px,calc(100vw - 20px))}
+.edgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 18px}
+.edgrid .sgrp{margin-bottom:14px}
+.edgrid textarea.fin{min-height:60px}
+@media (max-width:700px){ .edgrid{grid-template-columns:minmax(0,1fr)} }
 .edfoot .grow{flex:1}
 @media (max-width:860px){
   .mgrid{grid-template-columns:0 repeat(7,minmax(0,1fr)) 0;gap:4px 3px}
@@ -303,7 +310,7 @@ addEventListener('keydown', e => {
 });
 
 /* ═══ the panel: a blank day opens a new event; a day with events shows them in full ═══ */
-function showPanel(on){ document.body.classList.toggle('popen', on); }
+function showPanel(on, wide){ document.body.classList.toggle('popen', on); if (on) $('evpanel').classList.toggle('wide', !!wide); }
 $('evclose').onclick = () => showPanel(false);
 $('scrim').onclick = () => showPanel(false);
 const ICON = {
@@ -351,6 +358,7 @@ function openEvent(id, { day, kind, fresh } = {}){
   $('evtitle').textContent = isNew ? 'New event' : 'Edit event';
   $('evbody').innerHTML = `
     <div class="edhead" id="edhead"><input id="evname" maxlength="140" placeholder="Event name" aria-label="Event name" autocomplete="off"><span>${esc(dayTitle(day))}</span></div>
+    <div class="edgrid"><div>
     <section class="sgrp"><h3 class="slabel">Who sees it</h3><div class="group who" id="evkind" role="radiogroup" aria-label="Who sees it">
       ${opt('personal', ICON.lock, 'Only me', 'Kept on this device', lockKind && k !== 'personal')}
       ${opt('subject', ICON.book, 'My class', !signedIn ? 'Sign in on the timetable page first' : !courses.length ? 'Load your timetable first' : 'Everyone in the subject sees it and can fix it', (lockKind && k !== 'subject') || !signedIn || !courses.length)}
@@ -358,6 +366,7 @@ function openEvent(id, { day, kind, fresh } = {}){
       ${opt('year', ICON.group, 'My year group', !signedIn ? 'Sign in on the timetable page first' : myGrad ? 'Everyone in ' + G(myGrad) + ' sees it' : 'Only students have a year group', (lockKind && !(k === 'year' || k === 'all')) || !signedIn || !myGrad)}
       ${opt('all', ICON.globe, 'Everyone', !signedIn ? 'Sign in on the timetable page first' : 'Everyone signed in to MSCU sees it', (lockKind && !(k === 'year' || k === 'all')) || !signedIn)}
     </div></section>
+    </div><div>
     <section class="sgrp"><h3 class="slabel">Time</h3><div class="group">
       <div class="srow"><span class="sic">${ICON.clock}</span><div class="st"><b>All day</b></div><button class="tog" type="button" role="switch" id="evallday" aria-label="All day"></button></div>
       <div class="timerow" id="timerow"><input class="fin" type="time" id="evstart" aria-label="From"><span>to</span><input class="fin" type="time" id="evend" aria-label="To"></div>
@@ -367,6 +376,7 @@ function openEvent(id, { day, kind, fresh } = {}){
       <div class="swatches" id="evcol">${EV_COLOURS.map(c => `<button class="swatch" type="button" data-c="${c}" style="--c:${c}" aria-label="Colour ${c}"></button>`).join('')}<label class="swatch pick" title="Pick any colour"><input type="color" id="evpick" aria-label="Pick any colour"></label></div>
       <div class="hexrow"><input class="fin" id="evhex" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Hex colour" placeholder="#RRGGBB"><span class="prev" id="evprev"></span></div>
     </div></section>
+    </div></div>
     <p class="note" id="evby"></p>
     <p class="err" id="everr" role="alert"></p>
     <div class="edfoot">${isNew ? '' : '<button class="btn danger" type="button" id="evdel">Delete</button>'}<span class="grow"></span>
@@ -441,7 +451,7 @@ function openEvent(id, { day, kind, fresh } = {}){
     } catch (err) { $('everr').textContent = err.message; $('evsave').disabled = false; }
   };
   paint();
-  showPanel(true);
+  showPanel(true, true);
   if (isNew) setTimeout(() => $('evname').focus({ preventScroll:true }), 60);
 }
 

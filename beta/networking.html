@@ -168,7 +168,7 @@ function cardHtml(c){
   ].filter(Boolean);
  return `<article class="pc ${isMe ? 'mine' : ''} ${c.bare ? 'bare' : ''}" style="--c:${colourOf(c)}">` +
     (isMe ? `<button class="btn edit" type="button" data-edit>Edit</button>` : '') +
-    `<div class="pcin"><div class="pchd">${avatar(pic, c.name)}<div class="pcname"><b>${esc(c.name)}</b><span>${c.grad ? esc(G(c.grad)) : 'Student'}${isMe ? ' · You' : ''}</span></div></div>` +
+    `<div class="pcin"><div class="pchd">${avatar(pic, c.name)}<div class="pcname"><b>${esc(c.name)}</b><span>${c.grad ? esc(G(c.grad)) : 'Student'}</span></div></div>` +
     (c.about ? `<p class="about">${esc(c.about)}</p>` : '') +
     `<div class="facts">${facts.map(([l, v, w]) => `<div class="fact ${w ? 'wide' : ''}"><div class="lbl">${l}</div><div class="val">${v}</div></div>`).join('')}</div>` +
     (c.links && c.links.length ? `<div class="links">${c.links.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer nofollow" title="${esc(l.url)}">${esc(l.label || host(l.url))}</a>`).join('')}</div>` : '') +
