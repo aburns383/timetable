@@ -102,6 +102,80 @@ async function write(op, row, id) {
 const why = (e, what) => noTable(e) ? "Subject events aren't set up on the server yet (the subject_event table is missing)."
   : `Couldn't ${what} (${(e && (e.code || e.message)) || "database error"}).`;
 
+/* ── no subject_event table (14 December 2026: it was never made): the events live in calendar_event instead,
+   one row each, source 'subject', shared_with ["c:<course>", "u:<who last changed it>"]. Nothing to set up. ── */
+let tableState = { at: 0, ok: null };
+async function hasTable() {
+  if (tableState.ok !== null && Date.now() - tableState.at < 10 * 60e3) return tableState.ok;
+  const { error } = await db.from("subject_event").select("id").limit(1);
+  tableState = { at: Date.now(), ok: !(error && noTable(error)) };
+  return tableState.ok;
+}
+const tok = (r, p) => ((Array.isArray(r.shared_with) ? r.shared_with : []).find(x => typeof x === "string" && x.startsWith(p)) || "").slice(p.length);
+const fromCal = r => {
+  const t = s => (String(s || "").match(/T(\d{2}:\d{2})/) || [])[1] || null, who = tok(r, "u:") || r.owner;
+  return { id: r.id, course: tok(r, "c:"), title: r.title, day: String(r.starts_at || "").slice(0, 10), start: r.all_day ? null : t(r.starts_at),
+           end: r.all_day ? null : t(r.ends_at), notes: r.notes || "", by: withName(NAMES, who, nameFromEmail(who)), at: null };
+};
+async function viaCalendar(req, res, me) {
+  const all = async () => {
+    const { data, error } = await db.from("calendar_event").select("id, owner, title, starts_at, ends_at, all_day, notes, shared_with").eq("source", "subject").limit(5000);
+    if (error) throw error;
+    return (data || []).map(r => ({ row: r, ev: fromCal(r) }));
+  };
+  if (req.method === "GET") {
+    const courses = new Set(String(req.query.courses || "").split("|").map(course).filter(Boolean));
+    if (!courses.size) return res.status(200).json({ events: [] });
+    try { return res.status(200).json({ events: (await all()).map(x => x.ev).filter(e => courses.has(e.course)).sort((a, b) => a.day.localeCompare(b.day)) }); }
+    catch (e) { console.error("subjectcal (calendar) read:", e.message); return res.status(502).json({ error: why(e, "load subject events") }); }
+  }
+  const email = String(me.email).toLowerCase();
+  if (limited("subjectcal:" + email, 40, 10 * 60e3)) return slowDown(res);
+  let body = req.body;
+  if (typeof body === "string") { try { body = JSON.parse(body); } catch { body = null; } }
+  body = body || {};
+  const mod = isAdmin(email);
+  const mayChange = async c => { if (mod) return true; try { return (await coursesOf(me)).has(c); } catch (e) { console.error("subjectcal classes:", e.message); return null; } };
+  const refuse = ok => ok === null ? res.status(502).json({ error: "Link your Compass calendar on the timetable page first, so the site knows you take this subject." })
+    : res.status(403).json({ error: "Only people who take this subject can change its events." });
+  const one = async id => { const { data } = await db.from("calendar_event").select("id, owner, title, starts_at, ends_at, all_day, notes, shared_with, source").eq("id", id).maybeSingle();
+    return data && data.source === "subject" ? data : null; };
+
+  if (body.action === "delete") {
+    const id = clean(body.id, 60), had = await one(id);
+    if (!had) return res.status(200).json({ ok: true });
+    const ok = await mayChange(tok(had, "c:")); if (!ok) return refuse(ok);
+    const { error } = await db.from("calendar_event").delete().eq("id", id);
+    if (error) return res.status(502).json({ error: why(error, "remove that") });
+    return res.status(200).json({ ok: true });
+  }
+
+  const ev = body.event || {};
+  const c = course(ev.course), title = clean(ev.title, 140), day = clean(ev.day, 10);
+  const starts = isTime(ev.start) ? ev.start : null; let ends = isTime(ev.end) ? ev.end : null;
+  if (!c) return res.status(400).json({ error: "Pick the subject this is for." });
+  if (!title) return res.status(400).json({ error: "Give the event a name." });
+  if (!isDay(day)) return res.status(400).json({ error: "That date isn't valid." });
+  if (starts && ends && ends < starts) ends = null;
+  { const ok = await mayChange(c); if (!ok) return refuse(ok); }
+  const row = { title, starts_at: day + (starts ? "T" + starts : ""), ends_at: starts && ends ? day + "T" + ends : null, all_day: !starts,
+                repeat: "none", repeat_until: null, by_day: [], colour: "blue", notes: clean(ev.notes, 600), shared_with: ["c:" + c, "u:" + email], source: "subject" };
+  if (ev.id) {
+    const had = await one(String(ev.id));
+    if (!had) return res.status(404).json({ error: "That event has been removed." });
+    if (tok(had, "c:") !== c) { const ok = await mayChange(tok(had, "c:")); if (!ok) return refuse(ok); }
+    const { error } = await db.from("calendar_event").update(row).eq("id", String(ev.id));
+    if (error) { console.error("subjectcal (calendar) update:", error.message); return res.status(502).json({ error: why(error, "save that") }); }
+    return res.status(200).json({ id: String(ev.id) });
+  }
+  try { if ((await all()).filter(x => x.ev.course === c).length >= MAX_PER_COURSE) return res.status(400).json({ error: "That subject has too many events saved." }); }
+  catch (e) { return res.status(502).json({ error: why(e, "save that") }); }
+  const id = newId();
+  const { error } = await db.from("calendar_event").insert({ id, owner: email, ...row });
+  if (error) { console.error("subjectcal (calendar) insert:", error.message); return res.status(502).json({ error: why(error, "save that") }); }
+  return res.status(200).json({ id });
+}
+
 const shape = r => ({
   id: r.id, course: r.course, title: r.title, day: r.day,
   start: r.starts || null, end: r.ends || null, notes: r.notes || "",
@@ -119,6 +193,7 @@ export async function subjectHandler(req, res) {
   if (!me) return res.status(401).json({ error: req.method === "GET" ? "Sign in on the main timetable to see subject events."
                                                                     : "Sign in on the main timetable to add or change subject events." });
   NAMES = await displayNames();
+  if (!(await hasTable())) return viaCalendar(req, res, me);
 
   if (req.method === "GET") {
     const courses = [...new Set(String(req.query.courses || "").split("|").map(course).filter(Boolean))].slice(0, MAX_COURSES);

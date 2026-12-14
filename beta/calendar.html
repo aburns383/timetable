@@ -33,14 +33,17 @@
   display:flex;flex-direction:column;gap:4px;text-align:left;overflow:hidden;color:inherit;font:inherit}
 .mcell:hover{filter:brightness(.97)}
 [data-mode="dark"] .mcell:hover{filter:brightness(1.12)}
-.mcell.out{opacity:.6}   /* another month: greyed out, events too */
-/* school days stay plain, so colour means an event or the holidays: week A in the free-period grey,
-   week B on the plain paper with a hairline, weekends faint; the week label ("Week 3A") says which */
-.mcell.wa{background:var(--fill);box-shadow:none}
-.mcell.wb{background:var(--paper);box-shadow:inset 0 0 0 1px var(--sep)}
-.mcell.wkend{background:color-mix(in srgb,var(--fill) 45%,transparent);box-shadow:none}
+/* another month: greyed out, events too, but solid (opacity would show the window behind) */
+.mcell.out{filter:saturate(.35)}
+.mcell.out :is(.mtop,.mev){opacity:.45}
+/* school days stay plain and solid (no see-through greys over a transparent window), so colour means an event
+   or the holidays: week A white, week B a faint lavender, weekends a soft grey; the label ("Week 3A") says which */
+.mcell.wa{background:var(--paper);box-shadow:inset 0 0 0 1px var(--sep)}
+.mcell.wb{background:color-mix(in srgb,var(--violet) 7%,var(--paper));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--violet) 14%,var(--sep))}
+.mcell.wb .mwk{color:var(--violet-ink)}
+.mcell.wkend{background:color-mix(in srgb,var(--text) 7%,var(--paper));box-shadow:none}
 .mcell.wkend .mnum{color:var(--muted)}
-.mcell.hol{--mc:#FF9F0A}   /* holidays: the one colour a plain day can have */
+.mcell.hol{--mc:#FF9F0A;background:color-mix(in srgb,#FF9F0A 20%,var(--paper))}   /* holidays: the one colour a plain day can have */
 .mcell.today{box-shadow:inset 0 0 0 3px var(--mc)}
 .mcell:is(.wa,.wb,.wkend).today{box-shadow:inset 0 0 0 2.5px var(--violet)}
 /* a day with events: they take the whole day, edge to edge, and the date sits over the first in its corner */

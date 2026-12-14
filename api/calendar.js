@@ -332,6 +332,7 @@ export default async function handler(req, res) {
     const { data, error } = await db.from("calendar_event")
       .select("id, owner, title, starts_at, ends_at, all_day, repeat, repeat_until, by_day, colour, notes, shared_with, source")
       .or(`owner.eq.${email},shared_with.cs.["${email}"],shared_with.cs.["*"]` + (grad ? `,shared_with.cs.["g:${grad}"]` : ""))
+      .neq("source", "subject")          /* subject events kept here (_subjectcal.js) are the subject calendar's, not yours */
       .order("starts_at", { ascending: true }).limit(1000);
     if (error) { console.error("calendar read:", error.message); return res.status(502).json({ error: "Couldn't load the calendar." }); }
     /* a public event you took off your calendar stays off it */
@@ -347,8 +348,8 @@ export default async function handler(req, res) {
   /* ---- delete ---- */
   if (body.action === "delete") {
     const id = clean(body.id, 60);
-    const { data: row } = await db.from("calendar_event").select("owner").eq("id", id).maybeSingle();
-    if (!row) return res.status(404).json({ error: "That event is already gone." });
+    const { data: row } = await db.from("calendar_event").select("owner, source").eq("id", id).maybeSingle();
+    if (!row || row.source === "subject") return res.status(404).json({ error: "That event is already gone." });
     if (row.owner !== email) return res.status(403).json({ error: "You can only delete your own events." });
     const { error } = await db.from("calendar_event").delete().eq("id", id);
     if (error) return res.status(502).json({ error: "Couldn't delete that." });
@@ -422,8 +423,8 @@ export default async function handler(req, res) {
   };
 
   if (ev.id) {
-    const { data: existing } = await db.from("calendar_event").select("owner, shared_with").eq("id", String(ev.id)).maybeSingle();
-    if (!existing) return res.status(404).json({ error: "That event no longer exists." });
+    const { data: existing } = await db.from("calendar_event").select("owner, shared_with, source").eq("id", String(ev.id)).maybeSingle();
+    if (!existing || existing.source === "subject") return res.status(404).json({ error: "That event no longer exists." });
     if (existing.owner !== email) return res.status(403).json({ error: "You can only edit your own events." });
     /* anyone who took it off their calendar stays off it */
     const left = gone(existing.shared_with);
