@@ -1115,7 +1115,25 @@ function normalise(payload){
       end:   rowEnd   != null ? rowEnd   : bt.end
     });
   }
-  return out;
+  return addAssembly(out);
+}
+
+/* Wednesday's assembly: after period 2, 10:45–11:05, both weeks. Compass leaves it out, so it is added here
+   (unless the day already has one), and anything that ran into that time is cut back to make room. */
+const ASM_START = 10 * 60 + 45, ASM_END = 11 * 60 + 5;
+function addAssembly(out){
+  for (const dayKey of ['weda', 'wedb']){
+    const day = out.filter(e => e.dayKey === dayKey);
+    if (!day.length || day.some(e => e.kind === 'assembly')) continue;
+    for (const e of day){
+      if (e.start == null || e.end == null || e.end <= ASM_START || e.start >= ASM_END) continue;
+      if (e.start < ASM_START) e.end = ASM_START; else e.start = Math.max(e.start, ASM_END);
+    }
+    const first = day[0];
+    out.push({ ...first, period:'Assembly', pnum:'assembly', kind:'assembly', code:'', room:'', rawRoom:'', teacher:'', rawTeacher:'', rawSubject:'Assembly',
+               subject:'Assembly', start:ASM_START, end:ASM_END });
+  }
+  return out.filter(e => e.start == null || e.end == null || e.end > e.start);
 }
 
 /* Rows come from the bell schedule, not just from lessons, so recess, both
