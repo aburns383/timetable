@@ -424,7 +424,8 @@ button{font:inherit;color:inherit}
   </div>
 </dialog>
 
-<script src="/pfp.js?v=20261215j"></script>
+<script src="/faces.js?v=20261215k"></script>
+<script src="/pfp.js?v=20261215k"></script>
 <script>
 (() => {
 "use strict";
@@ -1063,11 +1064,11 @@ function paintSettings(){
 const pfpUrl = () => { const u = get('site.pfp', ''); return /^(https:\/\/\S+|\/api\/prefs\?pic=[\w.-]+)$/i.test(u) ? u : ''; };
 window.userPic = () => ({ url: pfpUrl(), initial: (nameFromEmail(signedIn() ? creds.email : '') || '?').charAt(0).toUpperCase() });
 function paintPfp(name){
-  const u = pfpUrl(), img = $('pfpimg');
+  const own = pfpUrl(), made = window.FACE && signedIn() && creds.email ? FACE(creds.email, get('site.cardcol', '')) : '', u = own || made, img = $('pfpimg');      // (none of your own: the one made for you)
   $('pfpini').textContent = (name || '?').charAt(0).toUpperCase();
   if (!u){ img.hidden = true; img.removeAttribute('src'); $('pfpini').hidden = false; return; }
   img.onload = () => { img.hidden = false; $('pfpini').hidden = true; };
-  img.onerror = () => { img.hidden = true; $('pfpini').hidden = false; };
+  img.onerror = () => { if (made && img.getAttribute('src') !== made){ img.src = made; return; } img.hidden = true; $('pfpini').hidden = false; };
   if (img.getAttribute('src') !== u) img.src = u;
 }
 function pfpNote(text, err){ $('pfpnote').textContent = text; $('pfpnote').classList.toggle('err', !!err); }

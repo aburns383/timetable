@@ -12,15 +12,18 @@
  * then reject the whole payload, stopping every other setting from syncing.
  *
  * Networking (finder.html, and the beta's page) rides here too:
- *   GET    /api/prefs?card   → { me, grad, mod, cards: [{ email, name, grad, birthday, pfp, about, links, colour, looking, interests,
+ *   GET    /api/prefs?card   → { me, grad, mod, cards: [{ email, name, grad, birthday, pfp, about, accounts, colour, looking, interests,
  *                                unlisted, shares, bare, updated_at }, …] }
- *   PUT    /api/prefs?card   body { grad, birthday, about, links, colour, looking, interests, unlisted }  → { ok, card }
+ *   PUT    /api/prefs?card   body { grad, birthday, about, accounts, colour, looking, interests, unlisted }  → { ok, card }
+ *   GET    /api/prefs?card&phone=<email>  → { phone }   one person's number: the list only says phone:true, so nobody gets everyone's at once
  *   DELETE /api/prefs?card   → { ok }   (your own card and picture; a moderator can add &who=<email>, and &only=pic for the picture)
  *   PUT    /api/prefs?pic    body { data }  → { ok, pfp, bytes }     your picture, already compressed (_pics.js)
  *   DELETE /api/prefs?pic    → { ok }
  *   GET    /api/prefs?pic=…  the picture itself, at the address the list gave
  * Everyone who uses the site is listed; someone who hasn't made a card comes as { email, name, grad, bare:true }, and
  * shares:true on anyone means they share their timetable (whether you can open it is up to _shared.js, as always).
+ * accounts is { discord, linkedin, spotify, steam, phone } and nothing else (_accounts.js). Cards used to hold any six links: those are
+ * left in the row as they were but never sent out, except that a LinkedIn, Spotify or Steam profile among them fills in that account.
  * Anyone can take themselves off the list (unlisted). looking is what they're here for, from LOOKING.
  * grad is the graduating year (2027, shown as G27): it never changes, unlike Year 11.
  * Staff are sent no cards. What a PUT leaves out stays as it was, so a page that doesn't know a field can't clear it. Pictures used to be links to
@@ -51,6 +54,7 @@ import { schoolYear } from "./_session.js";
 import { db, whoami, isAdmin, isStaff } from "./_supabase.js";
 import { sharers } from "./_shared.js";
 import { limited, slowDown } from "./_limit.js";
+import { readAccounts, fromLinks } from "./_accounts.js";
 import { picUrl, savePic, dropPic, servePic } from "./_pics.js";
 
 const ORIGINS = String(process.env.ALLOWED_ORIGIN || "")
@@ -110,7 +114,6 @@ function nameOf(email) {
   const parts = String(email).split("@")[0].split(".");
   return parts.length < 2 ? titleCase(parts[0]) : titleCase(parts[0]) + " " + titleCase(parts[1].replace(/\d+$/, ""));
 }
-const httpsUrl = (v, max) => typeof v === "string" && v.length <= max && /^https:\/\/[^\s"'<>]+$/i.test(v.trim()) ? v.trim() : "";
 const text = (v, max) => typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f]+/g, " ").trim().slice(0, max) : "";
 /* the graduating year of someone in Year 7–12 now */
 const gradOf = y => /^(7|8|9|10|11|12)$/.test(String(y ?? "")) ? schoolYear() + 12 - Number(y) : null;
@@ -129,8 +132,8 @@ function cleanCard(b, me, prev) {
   /* the picture has its own call (PUT and DELETE ?pic), so saving a card never changes it */
   if (prev.pic) out.pic = prev.pic; else if (prev.pfp) out.pfp = prev.pfp;
   const about = text(from("about"), 280); if (about) out.about = about;
-  const links = list("links").slice(0, 6).map(l => ({ label: text(l && l.label, 40), url: httpsUrl(l && l.url, 300) })).filter(l => l.url);
-  if (links.length) out.links = links;
+  if (b.accounts !== undefined) out.accounts = readAccounts(b.accounts); else if (prev.accounts) out.accounts = prev.accounts;
+  if (Array.isArray(prev.links) && prev.links.length) out.links = prev.links;              /* (from before accounts: kept, not shown) */
   const colour = from("colour");
   if (typeof colour === "string" && /^#[0-9a-f]{6}$/i.test(colour)) out.colour = colour.toUpperCase();   /* one of the swatches, or any hex */
   const looking = LOOKING.filter(x => list("looking").includes(x)); if (looking.length) out.looking = looking;
@@ -139,8 +142,13 @@ function cleanCard(b, me, prev) {
   if (from("unlisted") === true) out.unlisted = true;
   return out;
 }
-/* a card as it's sent out: the picture's address in place of its id */
-const shown = ({ pic, ...c }) => pic ? { ...c, pfp: picUrl(pic) } : c;
+/* a card as it's sent out: the picture's address in place of its id, and its accounts */
+const shown = ({ pic, links, accounts, ...c }) => {
+  const a = accounts || fromLinks(links);
+  return { ...c, ...(pic ? { pfp: picUrl(pic) } : {}), ...(Object.keys(a).length ? { accounts: a } : {}) };
+};
+/* somebody else's: that they have a phone number, not the number */
+const noPhone = c => c.accounts && c.accounts.phone ? { ...c, accounts: { ...c.accounts, phone: true } } : c;
 
 /* everyone on the list, kept for a minute: the same for whoever asks */
 let people = null, peopleAt = 0;
@@ -184,7 +192,13 @@ async function cards(req, res, me) {
     let all;
     try { all = await everyone(); }
     catch (e) { console.error("cards GET:", e.message); return res.status(502).json({ error: "Couldn't read the cards." }); }
-    const list = [...all.values()].filter(c => !c.unlisted || c.email === mine);
+    if (req.query.phone !== undefined) {
+      if (limited("phone:" + mine, 40, 3600e3)) return slowDown(res);
+      const c = all.get(String(req.query.phone).trim().toLowerCase()), phone = c && (!c.unlisted || c.email === mine) && c.accounts && c.accounts.phone;
+      res.setHeader("Cache-Control", "private, no-store");
+      return phone ? res.status(200).json({ phone }) : res.status(404).json({ error: "They haven't added a number." });
+    }
+    const list = [...all.values()].filter(c => !c.unlisted || c.email === mine).map(c => c.email === mine ? c : noPhone(c));
     if (!all.has(mine)) {
       const grad = gradOf(me.year);
       list.unshift({ email: mine, bare: true, name: withName(await displayNames().catch(() => new Map()), mine, nameOf(mine)), ...(grad ? { grad } : {}) });
@@ -199,7 +213,7 @@ async function cards(req, res, me) {
     let error, card;
     const updated_at = new Date().toISOString();
     try { card = cleanCard(body, me, (await readCard(me.email)) || {}); error = await writeCard(me.email, card, updated_at); }
-    catch (e) { error = e; }
+    catch (e) { if (e.status === 400) return res.status(400).json({ error: e.message }); error = e; }
     if (error) { console.error("cards PUT:", error.message); return res.status(502).json({ error: "Couldn't save your card." }); }
     forget();
     return res.status(200).json({ ok: true, card: { ...shown(card), updated_at } });

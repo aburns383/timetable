@@ -9,7 +9,7 @@
 <!--
   The Networking module: one coloured block per student who has added a card,
   like the lessons on the timetable, with what others need to get in touch:
-  name, graduating year (G27), age, birthday, email, a few words and links.
+  name, graduating year (G27), age, birthday, email, a few words and accounts.
   Everyone who uses the site has one: a bare one (name, email, G year) until
   they edit it.
   Your name and email come from your school sign-in (the server sets them),
@@ -17,7 +17,9 @@
   and the Calendar shows the birthdays on them.
 -->
 <script src="/beta/site.js"></script>
-<script src="/pfp.js?v=20261215j"></script>
+<script src="/accounts.js?v=20261215k"></script>
+<script src="/faces.js?v=20261215k"></script>
+<script src="/pfp.js?v=20261215k"></script>
 <link rel="stylesheet" href="/beta/site.css">
 <style>
 .tools{display:flex;gap:8px;align-items:center;margin:4px 0 14px}
@@ -53,6 +55,7 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 [data-mode="dark"] .pc{--ink:color-mix(in srgb,var(--c) 35%,var(--text))}
 .pc.mine{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--c) 70%,var(--text))}
 .pchd{display:flex;align-items:center;gap:12px;min-width:0}
+.pc .av.gen{box-shadow:0 0 0 2px color-mix(in srgb,var(--paper) 75%,transparent)}
 .pc .av{width:52px;height:52px;font-size:1.25rem;background:color-mix(in srgb,var(--c) 70%,#000);color:#fff}
 .pcname{min-width:0;display:flex;flex-direction:column;gap:1px}
 /* the whole name shows: a long one wraps onto a second line, never cut off */
@@ -68,7 +71,8 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 .fact a,.links a{color:var(--ink);text-decoration:none;font-weight:500}
 .fact a:hover,.links a:hover{text-decoration:underline}
 .links{display:flex;flex-wrap:wrap;gap:6px}
-.links a{display:inline-block;max-width:100%;padding:4px 9px;border-radius:7px;font-size:.75rem;background:color-mix(in srgb,var(--paper) 60%,transparent);
+.links :is(a,button).ic{display:grid;place-items:center;width:30px;height:30px;padding:0;border-radius:50%} .links .ic svg{width:17px;height:17px}
+.links :is(a,button){display:inline-block;border:0;font-family:inherit;font-weight:500;color:var(--ink);cursor:pointer;max-width:100%;padding:4px 9px;border-radius:7px;font-size:.75rem;background:color-mix(in srgb,var(--paper) 60%,transparent);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pc .edit{position:absolute;top:10px;right:10px;padding:4px 9px;font-size:.75rem;background:color-mix(in srgb,var(--paper) 60%,transparent);color:var(--ink)}
 .pc.bare .about{display:none}
@@ -104,7 +108,7 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 .lempty{padding:8px 0}
 .colours{padding:12px 14px}
 .panel .btnrow{margin-top:4px}
-.lrow{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr) auto;gap:6px}
+.lrow{display:grid;grid-template-columns:5.5em minmax(0,1fr);align-items:center;gap:8px;font-size:.875rem}
 .lrow .x{width:34px;height:34px;padding:0;background:none;color:var(--muted)}
 </style>
 </head>
@@ -121,7 +125,7 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
     <input class="fin" id="q" type="search" placeholder="Search by name, year or anything" aria-label="Search">
     <select class="fin" id="fyear" aria-label="Year group"></select>
     <select class="fin" id="fshow" aria-label="Show">
-      <option value="">Everyone</option><option value="links">Has links</option><option value="bday">Has birthday</option>
+      <option value="">Everyone</option><option value="links">Has accounts</option><option value="bday">Has birthday</option>
     </select>
     <select class="fin" id="fsort" aria-label="Sort by">
       <option value="name">Sort: First name A–Z</option><option value="namez">Sort: First name Z–A</option><option value="last">Sort: Last name A–Z</option>
@@ -162,7 +166,10 @@ function age(bd){
   return now.getFullYear() - y - (now.getMonth() + 1 < m || (now.getMonth() + 1 === m && now.getDate() < d) ? 1 : 0);
 }
 const bdText = bd => { const [, m, d] = bd.split('-').map(Number); return d + ' ' + MON[m - 1]; };
-const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return u; } };
+/* Discord, LinkedIn, Spotify, Steam and a phone number, and no other links (/accounts.js). Somebody else's number comes when it's asked for */
+const accs = c => Object.entries(ACCOUNTS.kinds).map(([k, a]) => [k, a, c.accounts && (ACCOUNTS.show(k, c.accounts[k]) || (k === 'phone' && c.accounts.phone === true && {}))]).filter(x => x[2]);
+const accHtml = ([k, a, s], c) => { const says = esc(a.name + (s.text ? ': ' + s.text : '')), more = ` class="ic" title="${says}" aria-label="${says}">${ACCOUNTS.icon(k)}`;
+  return s.href ? `<a href="${esc(s.href)}"${k === 'phone' ? '' : ' target="_blank" rel="noopener noreferrer nofollow"'}${more}</a>` : `<button type="button" ${s.text ? `data-copy="${esc(s.text)}"` : `data-phone="${esc(c.email)}"`}${more}</button>`; };
 
 function cardHtml(c){
   const isMe = c.email === meEmail, pic = c.pfp || (isMe ? pfp() : '');
@@ -174,10 +181,10 @@ function cardHtml(c){
   ].filter(Boolean);
  return `<article class="pc ${isMe ? 'mine' : ''} ${c.bare ? 'bare' : ''}" style="--c:${colourOf(c)}">` +
     (isMe ? `<button class="btn edit" type="button" data-edit>Edit</button>` : '') +
-    `<div class="pcin"><div class="pchd">${avatar(pic, c.name)}<div class="pcname"><b>${esc(c.name)}</b><span>${c.grad ? esc(G(c.grad)) : 'Student'}</span></div></div>` +
+    `<div class="pcin"><div class="pchd">${avatar(pic, c.name, 'av', c.email, HEX.test(c.colour || '') ? c.colour : '')}<div class="pcname"><b>${esc(c.name)}</b><span>${c.grad ? esc(G(c.grad)) : 'Student'}</span></div></div>` +
     (c.about ? `<p class="about">${esc(c.about)}</p>` : '') +
     `<div class="facts">${facts.map(([l, v, w]) => `<div class="fact ${w ? 'wide' : ''}"><div class="lbl">${l}</div><div class="val">${v}</div></div>`).join('')}</div>` +
-    (c.links && c.links.length ? `<div class="links">${c.links.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer nofollow" title="${esc(l.url)}">${esc(l.label || host(l.url))}</a>`).join('')}</div>` : '') +
+    (accs(c).length ? `<div class="links">${accs(c).map(x => accHtml(x, c)).join('')}</div>` : '') +
     `</div></article>`;
 }
 function render(){
@@ -194,14 +201,14 @@ function render(){
   const hide = site.get('site.nhide', false) === true;
   $('fhide').setAttribute('aria-pressed', String(hide));
   /* your own card is always there, whatever the search and filters */
-  const list = cards.filter(c => c.email === meEmail || (!q || [c.name, c.email, G(c.grad), c.about, ...(c.links || []).map(l => l.label + ' ' + l.url)].join(' ').toLowerCase().includes(q))
+  const list = cards.filter(c => c.email === meEmail || (!q || [c.name, c.email, G(c.grad), c.about, ...Object.values(c.accounts || {}).filter(v => v !== true)].join(' ').toLowerCase().includes(q))
     && (!fy || (fy === 'none' ? !c.grad : String(c.grad) === fy))
     && (!hide || made(c))
-    && (!fs || (fs === 'links' ? c.links && c.links.length : !!c.birthday)));
+    && (!fs || (fs === 'links' ? accs(c).length : !!c.birthday)));
   /* yours first, then cards people have edited, then the bare ones; each part in the chosen order */
   list.sort((a, b) => (b.email === meEmail) - (a.email === meEmail) || made(b) - made(a) || SORTS[so](a, b) || byName(a, b));
   box.innerHTML = list.map(cardHtml).join('') + (!list.some(c => c.email !== meEmail) ? `<div class="empty">No one else matches${q ? ' “' + esc(q) + '”' : ' these filters'}.</div>` : '');
-  box.querySelectorAll('[data-edit]').forEach(b => b.onclick = openEditor);
+  box.querySelectorAll('[data-edit]').forEach(b => b.onclick = openEditor); if (window.FACE) FACE.watch(box);
   layout();
 }
 /* square cells: each card takes 1×1, or 1×2 when its details need it, or 2×2 when even that is not enough */
@@ -248,6 +255,13 @@ $('fshow').value = site.get('site.nshow', '');
 for (const [id, key] of [['fyear', 'site.nyear'], ['fshow', 'site.nshow'], ['fsort', 'site.nsort']])
   $(id).addEventListener('change', () => { site.set(key, $(id).value); render(); });
 $('q').addEventListener('input', render);
+$('cards').addEventListener('click', async e => {
+  const b = e.target.closest('.links button'); if (!b) return;
+  if (b.dataset.copy){ if (!b.classList.contains('ic')) return; const was = b.innerHTML; let did = ' copied'; try { await navigator.clipboard.writeText(b.dataset.copy); } catch { did = ''; } b.classList.remove('ic'); b.textContent = b.dataset.copy + did; setTimeout(() => { b.classList.add('ic'); b.innerHTML = was; }, 2400); return; }
+  b.disabled = true;
+  try { const s = ACCOUNTS.show('phone', (await call('/api/prefs', { query:{ card:'', phone:b.dataset.phone } })).phone); if (s) b.outerHTML = `<a href="${esc(s.href)}">${esc(s.text)}</a>`; }
+  catch (err) { b.textContent = err.message; }
+});
 $('fhide').onclick = () => { site.set('site.nhide', !(site.get('site.nhide', false) === true)); render(); };
 
 async function load(){
@@ -258,12 +272,13 @@ async function load(){
     /* Settings shows the picture that's on your card */
     const m = mine(), pic = (m && m.pfp) || '';
     if (pic) site.set('site.pfp', pic); else if (pfp().startsWith('/api/')) localStorage.removeItem('site.pfp');
+    if (m && m.colour) site.set('site.cardcol', m.colour); else localStorage.removeItem('site.cardcol');
   } catch (err) { loadErr = 'The cards couldn’t load: ' + err.message; }
   render();
 }
 async function save(card){
   const d = await call('/api/prefs', { query:{ card:'' }, method:'PUT',
-    body:{ grad:card.grad, birthday:card.birthday, about:card.about, links:card.links, colour:card.colour } });
+    body:{ grad:card.grad, birthday:card.birthday, about:card.about, accounts:card.accounts, colour:card.colour } });
   cards = cards.filter(c => c.email !== meEmail).concat({ ...d.card, email:meEmail, name:(mine() || {}).name || d.card.name });
   try { site.set('site.bdays', null); } catch {}
   render();
@@ -275,12 +290,11 @@ $('pclose').onclick = () => showPanel(false);
 $('scrim').onclick = () => showPanel(false);
 addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('popen')) showPanel(false); });
 function openEditor(){
-  const m = mine(), old = made(m) ? m : null, c = old || { grad:(m && m.grad) || myGrad, links:[] };
+  const m = mine(), old = made(m) ? m : null, c = old || { grad:(m && m.grad) || myGrad };
   let colour = old ? colourOf(old) : defaultColour(meEmail);
-  let links = (c.links || []).map(l => ({ ...l }));
   $('ptitle').textContent = 'Edit your card';
   $('pbody').innerHTML = `
-    <div class="me"><button class="pfp" type="button" data-settings2 aria-label="Change your picture in Settings" style="background:${colour}">${avatar(pfp(), site.name)}</button>
+    <div class="me"><button class="pfp" type="button" data-settings2 aria-label="Change your picture in Settings" style="background:${colour}">${pfp() || !window.FACE ? avatar(pfp(), site.name) : `<span class="av gen"><img id="nface" src="${FACE(meEmail, HEX.test(c.colour || '') ? c.colour : '')}" alt=""></span>`}</button>
       <div class="mename"><b>${esc(site.name)}</b><i>${esc(meEmail)}</i><button class="lnk" type="button" data-settings2>Change your picture</button></div></div>
     <section class="sgrp"><h3 class="slabel">About you</h3><div class="group">
       <div class="srow"><div class="st"><b>Graduating</b><small>Your year group</small></div>
@@ -288,7 +302,8 @@ function openEditor(){
       <div class="srow"><div class="st"><b>Birthday</b><small>Shows your age, and on everyone’s Calendar</small></div><input class="fin rowin" id="nbd" type="date"></div>
       <div class="srow stack"><div class="st"><b>About</b></div><textarea class="fin" id="nabout" maxlength="280" placeholder="Subjects, clubs, what you’re into, the best way to reach you…"></textarea></div>
     </div></section>
-    <section class="sgrp"><h3 class="slabel">Links<button class="lnk" type="button" id="naddlink">+ Add a link</button></h3><div class="group lgroup"><div id="nlinks"></div><p class="note lempty" id="lempty">No links yet. Add Instagram, a website, anything people can reach you on.</p></div></section>
+    <section class="sgrp"><h3 class="slabel">Accounts</h3><div class="group lgroup" id="naccs">${Object.entries(ACCOUNTS.kinds).map(([k, a]) => { const s = ACCOUNTS.show(k, (c.accounts || {})[k]);
+      return `<label class="lrow"><span>${a.name}</span><input class="fin" type="text" inputmode="${a.mode || 'text'}" data-k="${k}" maxlength="300" placeholder="${a.hint}" autocomplete="off" autocapitalize="off" spellcheck="false" value="${s ? esc(k === 'discord' || k === 'phone' ? s.text : s.href) : ''}"></label>`; }).join('')}</div></section>
     <section class="sgrp"><h3 class="slabel">Colour</h3><div class="group colours"><div class="swatches" id="ncol">${COLOURS.map(x => `<button class="swatch" type="button" data-c="${x}" style="--c:${x}" aria-label="Colour ${x}"></button>`).join('')}` +
       `<label class="swatch pick" title="Any colour"><input type="color" id="npick" aria-label="Pick any colour"></label></div>
       <div class="hexrow"><input class="fin" id="nhex" maxlength="7" spellcheck="false" autocomplete="off" placeholder="#6B4FD0" aria-label="Hex colour"><span class="prev" id="nprev"></span></div></div></section>
@@ -299,17 +314,10 @@ function openEditor(){
   $('nbd').value = c.birthday || '';
   $('nbd').max = (new Date().getFullYear() - 8) + '-12-31';
   $('nabout').value = c.about || '';
-  const paintLinks = () => {
-    $('nlinks').innerHTML = links.map((l, i) => `<div class="lrow"><input class="fin" data-i="${i}" data-k="label" maxlength="40" placeholder="Instagram" value="${esc(l.label || '')}" aria-label="Link name">` +
-      `<input class="fin" data-i="${i}" data-k="url" type="url" maxlength="300" placeholder="https://…" value="${esc(l.url || '')}" aria-label="Link address">` +
-      `<button class="btn x" type="button" data-x="${i}" aria-label="Remove link">✕</button></div>`).join('');
-    $('naddlink').hidden = links.length >= 6;
-    $('lempty').hidden = links.length > 0;
-  };
-  $('nlinks').addEventListener('input', e => { const t = e.target; if (t.dataset.i) links[+t.dataset.i][t.dataset.k] = t.value; });
-  $('nlinks').addEventListener('click', e => { const x = e.target.closest('[data-x]'); if (x){ links.splice(+x.dataset.x, 1); paintLinks(); } });
-  $('naddlink').onclick = () => { links.push({ label:'', url:'' }); paintLinks(); $('nlinks').querySelector('.lrow:last-child input').focus(); };
+  /* the colour they've chosen, if they have: a made picture keeps its own until then */
+  const given = () => colour === defaultColour(meEmail) && !(old && old.colour) ? '' : colour;
   const paintCol = (fromHex) => {
+    if ($('nface')) $('nface').src = FACE(meEmail, given());
     const custom = !COLOURS.includes(colour);
     $('ncol').querySelectorAll('.swatch[data-c]').forEach(s => s.setAttribute('aria-pressed', String(s.dataset.c === colour)));
     const pk = $('ncol').querySelector('.pick'); pk.setAttribute('aria-pressed', String(custom)); pk.style.setProperty('--c', colour);
@@ -331,16 +339,14 @@ function openEditor(){
     catch (err) { $('nerr').textContent = err.message; }
   };
   $('nsave').onclick = async () => {
-    const clean = links.map(l => ({ label:(l.label || '').trim(), url:(l.url || '').trim() })).filter(l => l.label || l.url);
-    const bad = clean.find(l => !/^https:\/\/\S+$/i.test(l.url));
-    if (bad){ $('nerr').textContent = 'Links need to start with https://' + (bad.label ? ' (' + bad.label + ')' : ''); return; }
+    const accounts = Object.fromEntries([...$('naccs').querySelectorAll('input')].map(i => [i.dataset.k, i.value.trim()]));
     const bd = $('nbd').value;
     if (bd && (+bd.slice(0, 4) > new Date().getFullYear() - 8 || +bd.slice(0, 4) < new Date().getFullYear() - 30)){ $('nerr').textContent = 'Check the year of your birthday.'; return; }
     $('nsave').disabled = true; $('nerr').textContent = '';
-    try { await save({ grad:+$('ngrad').value || null, birthday:bd, about:$('nabout').value.trim(), links:clean, colour }); showPanel(false); }
+    try { await save({ grad:+$('ngrad').value || null, birthday:bd, about:$('nabout').value.trim(), accounts, colour:given() }); showPanel(false); }
     catch (err) { $('nerr').textContent = err.message; $('nsave').disabled = false; }
   };
-  paintLinks(); paintCol();
+  paintCol();
   showPanel(true);
   setTimeout(() => $('ngrad').focus({ preventScroll:true }), 60);
 }

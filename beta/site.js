@@ -24,11 +24,11 @@
     return parts.length < 2 ? titleCase(parts[0]) : titleCase(parts[0]) + ' ' + titleCase(parts[1].replace(/\d+$/, ''));
   }
   const pfp = () => { const u = get('site.pfp', ''); return typeof u === 'string' && /^(https:\/\/\S+|\/api\/prefs\?pic=[\w.-]+)$/i.test(u) ? u : ''; };
-  /* a round picture: the image, or the first letter of the name */
-  const avatar = (url, name, cls = 'av') =>
-    `<span class="${cls}">${url ? `<img src="${esc(url)}" alt="" referrerpolicy="no-referrer" data-i="${esc((name || '?').charAt(0).toUpperCase())}">` : esc((name || '?').charAt(0).toUpperCase())}</span>`;
-  /* a picture that won't load: its letter instead */
-  document.addEventListener('error', e => { const t = e.target; if (t.tagName === 'IMG' && t.dataset.i) t.replaceWith(document.createTextNode(t.dataset.i)); }, true);
+  /* a round picture: the image, or the one that's made for them (/faces.js), or the first letter of the name */
+  const avatar = (url, name, cls = 'av', who = '', colour = '') => !url && who && window.FACE ? `<span class="${cls} gen">${FACE.img(who, colour)}</span>` :
+    `<span class="${cls}">${url ? `<img src="${esc(url)}" alt="" referrerpolicy="no-referrer" data-i="${esc((name || '?').charAt(0).toUpperCase())}" data-who="${esc(who)}" data-lead="${esc(colour)}">` : esc((name || '?').charAt(0).toUpperCase())}</span>`;
+  /* a picture that won't load: the made one, or their letter */
+  document.addEventListener('error', e => { const t = e.target; if (t.tagName !== 'IMG' || !t.dataset.i) return; const who = t.dataset.who; t.dataset.who = ''; if (who && window.FACE) t.src = FACE(who, t.dataset.lead); else t.replaceWith(document.createTextNode(t.dataset.i)); }, true);
 
   /* the API, with the login the main site keeps */
   async function call(path, { query, body, method } = {}){
@@ -126,7 +126,7 @@
 
   /* the header's "you" chip */
   const paintWho = () => { const w = document.getElementById('who');
-    if (w) w.innerHTML = signedIn ? avatar(pfp(), site.name) + `<span>${esc(site.name)}</span>` : '<span>Not signed in</span>'; };
+    if (w) w.innerHTML = signedIn ? avatar(pfp(), site.name, 'av', email, get('site.cardcol', '')) + `<span>${esc(site.name)}</span>` : '<span>Not signed in</span>'; if (w && window.FACE) w.querySelectorAll('[data-face]').forEach(i => { i.src = FACE(i.dataset.face, i.dataset.lead); i.removeAttribute('data-face'); }); };
 
   /* ═══ Settings on these pages: only what isn't the timetable's (you, sign in, dark mode).
      The Compass link, sharing and subject colours are in the timetable page's Settings. ═══ */
@@ -170,7 +170,7 @@
     function paint(){
       $('acname').textContent = site.name || 'Not signed in';
       $('acmail').textContent = email || 'No school account on this device';
-      const u = pfp(); $('pfpimg').hidden = !u; if (u) $('pfpimg').src = u; else $('pfpimg').removeAttribute('src');
+      const u = pfp() || (window.FACE && email ? FACE(email, get('site.cardcol', '')) : ''); $('pfpimg').hidden = !u; if (u) $('pfpimg').src = u; else $('pfpimg').removeAttribute('src');
       $('pfpini').textContent = u ? '' : (site.name || '?').charAt(0).toUpperCase();
       const m = get('site.mode', 'auto');
       $('modeseg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === m)));

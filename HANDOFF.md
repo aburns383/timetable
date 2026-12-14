@@ -7665,4 +7665,36 @@ click a card for the rest of it. Also: Cyberpunk's card in the Theme finder show
   `networking.html` no longer saves your card again each time it opens.
 - The database hands back 1,000 rows at most, whatever `.limit()` says: `every()` in `api/prefs.js` pages through.
 - The card tables need their `grant` (SETUP.md): without it the server is refused, and cards stay in the old rows until it's run.
-- Next free stamp: fetch first, then take the one after `ASSET_V` in origin's theme.js (`20261215i` is used, by 8.278); the cache is v191, next v192.
+### 8.279 Accounts in place of links (14 December 2026, stamp `20261215k`, v192)
+
+The owner: Discord, LinkedIn, Spotify, Steam and a phone number on Networking cards, "so people cant upload any link they want".
+- A card has `accounts` and no links. Someone types a username or pastes their profile's link; `api/_accounts.js` checks it's that site's
+  profile address, keeps the username, and refuses the rest in words. `accounts.js` (both Networking pages) makes the link from the
+  username, so no other address can get onto a card. To add a service: a reader in the first, a name and a link in the second.
+- Nobody signs in to these, so whose account it is isn't checked. Doing that needs an app registered with each service.
+- **Phone numbers** aren't in the list that's sent to everyone, only that there is one (`phone:true`). Show number asks for one person's,
+  40 an hour at most; never for someone who is off the list, never to staff.
+- **Old links** are still in the database, untouched, and aren't sent out. A LinkedIn, Spotify or Steam profile among them fills in that
+  account until the card is next saved.
+### 8.280 A made picture for everyone without one (14 December 2026, stamp `20261215k`, v192, with 8.279)
+
+The owner: "randomly generate placeholder profiles based on every students name so they are each fully unique, like the absolut vodka bottles".
+- `faces.js` draws it in the browser from the part of the address before the @ (the name, and a number where two people share one), so it's
+  always the same for that person and nothing is stored, sent or fetched. Fourteen layouts, thirty palettes; 5,000 made-up names gave 5,000
+  different pictures. **Changing the drawing code changes everyone's picture**, so add to it only if that's wanted.
+- Shown in place of the initial: Networking's list, opened cards and editor, and the beta's Networking, Settings and header. A photo someone
+  adds always wins, and if it won't load the made one is shown.
+- The card's Colour becomes the main colour of their made picture. New choice "Mixed" (no colour saved) keeps the picture's own, and is the
+  default, so making a card doesn't change it. `site.cardcol` is the device's copy of the colour, for the beta's Settings.
+- Long lists: `FACE.img` + `FACE.watch(list)` draw each one as it nears the screen (the beta page puts everyone up at once).
+- Cyberpunk prints them in its two colours, in place of the one fingerprint everybody had (`tools/grunge/posters-3.css`).
+### 8.281 Networking as a grid of small cards (14 December 2026, stamp `20261215k`, v192, with 8.279 and 8.280)
+
+The owner: the long list and the accounts stacked up on an opened card were overwhelming; small cards that open, like Discord.
+- The list (`finder.html`) is a grid in every theme: picture, name and one line (`lineOf`: the year, then what they wrote, or what they're
+  looking for; the address only when that's what was searched for). A small table icon marks someone who shares their timetable. Copy and
+  Email moved from the row to the opened card, which already had them. 48 at a time, 24 on a phone.
+- Opened card: accounts are one row of icons (`ACCOUNTS.icon`, Phosphor fill weight). Pointing at one names it in `.accnow` beside them,
+  where a copied Discord name and an asked-for phone number also show. The same icons are on the beta's cards.
+- Cyberpunk, Vectorheart and Acid have their own sizes for it (posters-3.css, pages.css); Cyberpunk's fingerprints are gone from its rules.
+- Next free stamp: fetch first, then take the one after `ASSET_V` in origin's theme.js (`20261215k` is used, by 8.281); the cache is v192, next v193.

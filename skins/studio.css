@@ -687,8 +687,6 @@ html.stfit[data-skin="studio"][data-pg="finder"] .wrap{display:flex;flex-directi
 html.stfit[data-skin="studio"][data-pg="finder"] .wrap>*{flex:none}
 html.stfit[data-skin="studio"][data-pg="finder"] .flist{flex:1 1 0;min-height:0;overflow:auto;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));align-content:start}
 html.stfit[data-skin="studio"][data-pg="finder"] .fnote{margin:8px 0 0}
-/* a card in a narrow column: its buttons under it */
-html.stfit[data-skin="studio"][data-pg="finder"] .frow.hascard{grid-template-columns:minmax(0,1fr);align-content:start} html.stfit[data-skin="studio"][data-pg="finder"] .frow.hascard .facts{grid-column:1;grid-row:auto;order:2}
 
 /* Resources: the subjects as coloured tiles filling the window */
 html.stfit[data-skin="studio"][data-pg="resources"] .wrap{display:flex;flex-direction:column}

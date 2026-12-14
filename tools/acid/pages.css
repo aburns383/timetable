@@ -226,10 +226,10 @@ FI .phtitle::after{content:"";position:absolute;z-index:2;pointer-events:none;wi
 FI :is(.fsearch,.fyears,.fmsg,.fcardbar,.flist,.fnote){position:relative;z-index:3;max-width:min(calc(var(--vp-vw) * .5),900px)}
 FI .fsearch{margin:24px 0 16px} FI .fmsg,FI .fnote{color:var(--text);font-weight:600}
 FI .fsearch input#q{height:clamp(58px,calc(var(--vp-vh) * .085),84px);border-radius:999px;font-size:clamp(1.125rem,calc(var(--vp-vw) * .016),1.75rem);font-weight:700}
-FI .flist{gap:0;border-top:2px solid var(--ac-edge2)} FI .flist:empty{display:none}
-FI .frow{background:none;border:0;border-bottom:2px solid var(--ac-edge2);border-radius:0;box-shadow:none;padding:12px 0}
-FI .frow.hascard{padding-left:56px} FI .fav{left:0;top:12px} FI .fbits{color:var(--text);font-weight:600} FI .fsort{margin-left:0} FI .flmore{position:relative;z-index:3;margin-left:0}
-FI .fname{font-size:1.1875rem;font-weight:900;font-stretch:135%;letter-spacing:-.02em} FI .fmail{color:var(--text)}
+FI .flist{grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:0 24px;border-top:2px solid var(--ac-edge2)} FI .flist:empty{display:none}
+FI .frow{background:none;border:0;border-bottom:2px solid var(--ac-edge2);border-radius:0;box-shadow:none;padding:10px 0 10px 54px}
+FI .fav{left:0;top:12px} FI .fsort{margin-left:0} FI .flmore{position:relative;z-index:3;margin-left:0}
+FI .fname{font-size:1.0625rem;font-weight:900;font-stretch:135%;letter-spacing:-.02em} FI :is(.fsub,.fshares){color:var(--text)}
 
 /* Mahjong: the one-circle tile in chrome, the standings written beside it. */
 MJ{--ts:min(calc(var(--vp-vw) * .112),calc(var(--vp-vh) * .2));--mg:clamp(28px,calc(var(--vp-vw) * .045),90px);--ac-obj:url(../images/acid/p-tile.webp);--ac-ar:1.18;--ac-w:min(calc(var(--vp-vw) * .31),calc(var(--vp-vh) * .64));--ac-t:calc(62px + var(--ts) * .5);--ac-r:calc(var(--vp-g) * 1.1)}
