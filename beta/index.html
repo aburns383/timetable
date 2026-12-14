@@ -81,7 +81,25 @@ button{font:inherit;color:inherit}
 .topbar{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"term btns" "sub sub";align-items:center;gap:0 16px;min-height:60px;margin:0 0 4px}
 .stterm{grid-area:term;font-size:.8125rem;font-weight:500;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stterm b{color:var(--text);font-weight:600}
-.headbtns{grid-area:btns;display:flex;gap:6px;justify-self:end}
+.headbtns{grid-area:btns;display:flex;gap:6px;justify-self:end;align-items:center}
+/* search: other people's shared timetables (api/_shared.js) */
+.tsearch{position:relative}
+.tsearch input{width:200px;height:32px;border:0;border-radius:8px;background:var(--fill);color:var(--text);font:inherit;font-size:.8125rem;padding:0 10px 0 30px;outline:none}
+.tsearch input:focus{box-shadow:0 0 0 2px var(--violet)}
+.tsearch>svg{position:absolute;left:9px;top:9px;width:14px;height:14px;color:var(--muted);pointer-events:none}
+.tsres{position:absolute;right:0;top:38px;z-index:40;width:280px;max-height:340px;overflow:auto;background:var(--paper);border-radius:12px;padding:4px;
+  box-shadow:0 12px 40px rgba(40,20,40,.18),0 3px 10px rgba(40,20,40,.1)}
+.tsres[hidden]{display:none}
+.tsres button{display:flex;width:100%;align-items:center;gap:8px;border:0;background:none;color:var(--text);font:inherit;font-size:.8125rem;text-align:left;padding:8px 10px;border-radius:8px;cursor:pointer}
+.tsres button:hover,.tsres button.on{background:var(--fill)}
+.tsres button span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tsres small{color:var(--muted);font-size:.71875rem}
+.tsres .ns{opacity:.55}
+.tsres p{margin:0;padding:10px;font-size:.8125rem;color:var(--muted)}
+.viewing{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 8px;font-size:.8125rem;color:var(--text)}
+.viewing[hidden]{display:none}
+.viewing b{font-weight:600}
+@media (max-width:700px){ .tsearch input{width:130px} .tsres{width:min(280px,calc(100vw - 24px))} }
 #sub{grid-area:sub;text-align:center;font-size:.8125rem;color:var(--muted);margin:0 0 6px}
 #sub:empty{display:none}
 #sub.err{color:var(--red)}
@@ -325,12 +343,16 @@ button{font:inherit;color:inherit}
   <header class="topbar">
     <div class="stterm" id="stterm"></div>
     <div class="headbtns">
+      <div class="tsearch"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="m10.5 10.5 3.5 3.5"/></svg>
+        <input id="tsearch" type="search" placeholder="Search timetables" aria-label="Search shared timetables" autocomplete="off" spellcheck="false">
+        <div class="tsres" id="tsres" hidden role="listbox"></div></div>
       <button class="btn" type="button" id="today" hidden>Today</button>
       <button class="btn icon" type="button" id="settings" title="Settings" aria-label="Settings" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
       <button class="btn icon" type="button" id="home" title="Home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg></button>
     </div>
     <p id="sub"></p>
   </header>
+  <div class="viewing" id="viewing" hidden><span id="viewname"></span><button class="btn" type="button" id="viewback">Back to mine</button></div>
   <div class="dayswitch" id="dayswitch"></div>
   <div class="grid" id="grid"></div>
 </div>
@@ -723,7 +745,7 @@ async function load(opts = {}){
     /* the full bell times and subject names Compass leaves out are kept from the saved copy */
     if (own && asArray(own.payload.bellTimes).length >= 40 && !asArray(data.bellTimes).length) data.bellTimes = own.payload.bellTimes;
     data.email = email;
-    apply(data); loadError = ''; staleNote = '';
+    if (!viewing) apply(data); loadError = ''; staleNote = '';
     set(LS.cache, { email, at: Date.now(), payload: data });
     return '';
   } catch (err){
@@ -1121,6 +1143,71 @@ $('signout').onclick = () => {
   set(LS.creds, null); setSharing(null);
   localStorage.removeItem(LS.compass); localStorage.removeItem(LS.cache);
   location.reload();
+};
+
+/* ═══ search: someone else's timetable, if they share theirs (and you share yours). Never saved on this device ═══ */
+let viewing = null;                        /* { email, name } while someone else's is on screen */
+const authHeaders2 = () => ({ Accept:'application/json', 'X-School-Email':creds.email, 'X-School-Password':creds.password });
+const userOf = e => String(e || '').split('@')[0];
+const nameOf = p => p.name || userOf(p.email);
+let found = [], pickAt = -1, findSeq = 0, findTimer = 0;
+const tsres = $('tsres'), tsin = $('tsearch');
+function showRes(html){ tsres.innerHTML = html; tsres.hidden = !html; }
+function paintFound(){
+  if (!found.length) return showRes('<p>No students match that.</p>');
+  showRes(found.map((p, i) => '<button type="button" role="option" data-i="' + i + '" class="' + (i === pickAt ? 'on' : '') + '"><span' + (p.shared === false ? ' class="ns"' : '') + '>' +
+    esc(nameOf(p)) + '</span><small>' + (p.shared === false ? 'Not shared' : p.year ? 'Year ' + esc(p.year) : esc(userOf(p.email))) + '</small></button>').join(''));
+}
+async function find(q){
+  const seq = ++findSeq;
+  if (!signedIn()) return showRes('<p>Sign in to search shared timetables.</p>');
+  showRes('<p>Searching…</p>');
+  try {
+    const res = await fetch(ENDPOINT + '?find=' + encodeURIComponent(q), { cache:'no-store', headers:authHeaders2() });
+    const d = await res.json().catch(() => null);
+    if (seq !== findSeq) return;
+    if (!res.ok || !d) return showRes('<p>' + esc((d && d.error) || 'The search failed. Try again.') + '</p>');
+    found = (d.results || []).filter(p => p.email !== creds.email); pickAt = -1; paintFound();
+  } catch { if (seq === findSeq) showRes('<p>Couldn’t reach the server. Check your connection.</p>'); }
+}
+tsin.addEventListener('input', () => {
+  clearTimeout(findTimer); const q = tsin.value.trim();
+  if (q.length < 2){ found = []; showRes(q ? '<p>Type at least two letters.</p>' : ''); return; }
+  findTimer = setTimeout(() => find(q), 180);
+});
+tsin.addEventListener('focus', () => { if (tsin.value.trim().length >= 2 && found.length) paintFound(); });
+tsin.addEventListener('keydown', e => {
+  if (e.key === 'Escape'){ showRes(''); tsin.blur(); return; }
+  if (!found.length) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); pickAt = (pickAt + (e.key === 'ArrowDown' ? 1 : -1) + found.length) % found.length; paintFound(); }
+  if (e.key === 'Enter'){ e.preventDefault(); openPerson(found[Math.max(0, pickAt)]); }
+});
+tsres.addEventListener('pointerdown', e => e.preventDefault());      /* keep the box focused while choosing */
+tsres.addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (b) openPerson(found[+b.dataset.i]); });
+document.addEventListener('pointerdown', e => { if (!e.target.closest('.tsearch')) showRes(''); });
+async function openPerson(p){
+  if (!p) return;
+  const name = nameOf(p);
+  showRes('<p>Opening ' + esc(name) + '’s timetable…</p>');
+  try {
+    const res = await fetch(ENDPOINT + '?email=' + encodeURIComponent(p.email), { cache:'no-store', headers:authHeaders2() });
+    const d = await res.json().catch(() => null);
+    if (!res.ok || !d){
+      const hint = d && d.hint;
+      if (hint === 'share') setSharing(false);
+      return showRes('<p>' + esc(hint === 'not-shared' ? name + ' hasn’t shared their timetable, so it can’t be shown.'
+        : hint === 'share' ? 'Share your own timetable first (in Settings), then you can see everyone else’s who shares.'
+        : (d && d.error) || 'That timetable couldn’t be read just now.') + '</p>');
+    }
+    viewing = { email:p.email, name };
+    entries = []; apply(d); weekOff = homeOff; tsin.value = ''; found = []; showRes(''); tsin.blur();
+    $('viewname').innerHTML = 'Viewing <b>' + esc(name) + '</b>’s timetable';
+    $('viewing').hidden = false; render();
+  } catch { showRes('<p>Couldn’t reach the server. Check your connection.</p>'); }
+}
+$('viewback').onclick = () => {
+  viewing = null; $('viewing').hidden = true;
+  const own = savedOwn(); entries = []; if (own) apply(own.payload); weekOff = homeOff; render();
 };
 
 /* ═══ boot ═══ */

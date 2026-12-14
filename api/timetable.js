@@ -50,7 +50,7 @@
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { nameOverrides, renamePerson, renameList, noClassesSet } from "./_names.js";
 import { keptLink, keepLink, dropLink } from "./_links.js";
-import { asViewer, sharedPath, isSharing, refreshShare, stopSharing, nameCodes, NEED_SHARE } from "./_shared.js";
+import { asViewer, sharedPath, isSharing, refreshShare, stopSharing, nameCodes, sharers, NEED_SHARE } from "./_shared.js";
 import { isSession, readSession, mintSession, checkCode, codeFor, showCode, canSign, yearNow } from "./_session.js";
 import { canMail, sendMail } from "./_mail.js";
 import { fetchFeed, fromIcs, fromJson, toTimetable, changesIn, BELLS, CYCLE_START, yearOfClasses } from "./_compass.js";
@@ -784,6 +784,10 @@ export default async function handler(req, res) {
       const none = await noClassesSet(); people = people.filter(p => !none.has(p.email));   // no classes here: not findable
       let results = searchStudents(people, q, 20), close = false;
       if (!results.length) { results = closeStudents(people, q, 20); close = results.length > 0; }
+      /* who shares their timetable: marked, and listed first (the beta's timetable search). null: sharing isn't set up */
+      const shared = await sharers().catch(() => null);
+      if (shared && shared.size) results = results.map(p => ({ ...p, shared: shared.has(String(p.email).toLowerCase()) }))
+        .sort((a, b) => b.shared - a.shared);
       return res.status(200).json({ query: q, results, close });
     } catch (error) {
       console.error("Student finder failed:", error.message);
