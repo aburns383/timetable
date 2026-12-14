@@ -173,10 +173,9 @@
 .mod .ic svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .mod h3{margin:0;font-family:var(--ui);font-size:.9375rem;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
 @media (max-width:860px){ .mods{padding:32px 16px 48px} .mg{grid-auto-rows:110px;margin-inline:0} }
-/* the old beta's tiles (two to a row, 150px tall); a row that isn't full sits in the middle */
-.mg{display:flex;flex-wrap:wrap;justify-content:center}
-.mod{flex:0 0 calc(50% - var(--sp-2) / 2);height:150px}
-@media (max-width:860px){ .mod{height:110px} }
+/* one row of equal tiles, the old beta's height (two to a row on a phone) */
+.mg{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:150px}
+@media (max-width:860px){ .mg{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:110px} }
 .mods{padding-top:32px}
 </style>
 </head>
