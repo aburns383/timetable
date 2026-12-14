@@ -710,6 +710,7 @@ const COMP_F = 'uniform sampler2D tScene, tBloom; uniform float uBloom, uExp, uG
 async function build(canvas, kind, dark){
   const want = MODELS[kind] || [], extra = EXTRAS[kind] || [];
   const water = kind !== 'drive';
+  if (kind === 'street') for (const n of ['ground-asphalt', 'ground-concrete', 'car']) new Image().src = '/images/synth/' + n + '.webp';      /* (wanted once the models are in: fetched beside them, not after) */
   const [T, RF, ...bufs] = await Promise.all([import(LIB), water ? import(REFL) : null,
     ...want.map(n => fetch('/models/synth/' + n + '.glb').then(r => { if (!r.ok) throw new Error('model ' + n); return r.arrayBuffer(); })),
     ...extra.map(n => fetch('/models/synth/' + n + '.glb').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null))]);
@@ -2484,7 +2485,11 @@ async function build(canvas, kind, dark){
   };
   setMode(dark);
   frame();
-  showAll(true); await (renderer.compileAsync ? renderer.compileAsync(scene, camera).catch(() => {}) : Promise.resolve()); if (BAKE) showAll(false);
+  /* Compiled for the picture they are drawn into (mainRT: linear, no tone mapping). Three.js makes a different program for the
+     screen itself; with no target set, everything here was compiled for that, and compiled again, all at once, in the first
+     frame: 200 to 300 ms with the graphics card held up, on every page (14 December 2026) */
+  renderer.setRenderTarget(mainRT); showAll(true); const compiled = renderer.compileAsync ? renderer.compileAsync(scene, camera).catch(() => {}) : Promise.resolve(); renderer.setRenderTarget(null);
+  await compiled; if (BAKE) showAll(false);
   return {
     render, resize, mode:setMode,
     /* for measuring (STILL only): what one frame costs */
@@ -2522,11 +2527,12 @@ FX.scenes.synth = {
     canvas.addEventListener('webglcontextlost', ev => { ev.preventDefault(); fail('context lost'); }, { once:true });
     /* The scene's clock starts at the still's moment (T_STILL) when the live picture is first drawn, so it fades in over the still
        with everything where the still has it, and goes on from there. And it fades in only once a few frames are drawn: the first
-       is not yet steadied (TAA), and its fine edges would shimmer as it came in. (fx.js's own clock, FX.now, runs on across
+       is not yet steadied (TAA), and its fine edges would shimmer as it came in. Under the equaliser (sy-hold) nobody sees them,
+       and it waits a few frames of its own before it sinks, so two will do. (fx.js's own clock, FX.now, runs on across
        pages, but this scene is made new on every page, over a still taken at T_STILL.) */
     let t0 = null, drawn = 0;
     const clock = t => STILL ? STILL_T : T_STILL + (t0 == null ? (t0 = t, 0) : t - t0);
-    const shown = () => { if (++drawn !== (kind === 'drive' ? 2 : 8)) return; requestAnimationFrame(() => { if (R){ canvas.classList.remove('sy-wait'); root.classList.add('synth-live'); } }); };
+    const shown = () => { if (++drawn !== (kind === 'drive' || root.classList.contains('sy-hold') ? 2 : 8)) return; requestAnimationFrame(() => { if (R){ canvas.classList.remove('sy-wait'); root.classList.add('synth-live'); } }); };
     const start = () => {
       if (st !== 'idle') return; st = 'loading';
       build(canvas, kind, e.dark).then(r => {

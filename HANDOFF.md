@@ -7713,4 +7713,13 @@ The owner: "make the looking to ... buttons at the top of the page so you don't 
 - **Synthwave's page change** (`eqEngine`, `TR.synth` in `fx.js`), filmed frame by frame before and after. Before: the bars went up and stopped, the panel climbed past them and stopped, about 300 ms stood still while the pages changed, then the bars jumped from level to level, and on the way to Games they froze for 861 ms. Now it is one sweep up, a slow swell that carries on across the two pages (the note's `ph`), and one sweep down. The bars have a clock that never skips a held-up frame. The page no longer rises or brightens as well (`syin` is gone): it is simply there behind the bars. They sink once six frames in a row have come on time. The view transition is taken off when leaving by a link (taking its pictures held the bars up); going back still has it.
 - Filmed at 1366, 1920, 3440 and 390 wide: Home to Games took about 1.9 s in all (2.7 before), the longest held-up frame 190 ms, where the pages swap. Also back, Animation off (no bars), no WebGL (the still stays), Mahjong, and a page that never leaves (cleared after 5 s). Not tried: a weak laptop, Safari, Firefox, a real phone.
 
-- Next free stamp: fetch first, then take the one after `ASSET_V` in origin's theme.js (`20261215m` is used, by 8.283); the cache is v195, next v196.
+## 8.284 Synthwave's page change, quicker (version `20261215n`, `CACHE_VERSION` v196)
+
+The owner: "are the synthwave transitions as fast as they can possibly go? It is a bit slow, is it just the loading times". It was not: timed on the live site, the two sweeps took 1.2 s of every change and the scene 0.2 to 0.8 s.
+
+- **Sweeps** (`eqEngine`: `UP`, `DOWN`, `LATE`): up in 0.35 s, moving at once from the click, down in 0.43 s (were 0.51 and 0.67).
+- **The scene's shaders were compiled twice.** `compileAsync` ran with no render target set, so Three.js made the programs for drawing to the screen; the scene is drawn into `mainRT` (linear), which needs other ones, and those were all compiled in the first frame with the graphics card held up. Now the target is set first. First frame: Games 301 to 22 ms, Calendar 340 to 19, Home 220 to 110. Stills of Home, Games, Calendar and the timetable are the same as before, pixel for pixel (Home differs by 1 of 255 at most). Anything else drawn with Three.js into a target needs the same.
+- Under the bars the scene counts as ready after two frames, not eight (the bars wait six steady frames of their own). Home's three street pictures are fetched beside its models, not after them.
+- From click to finished page on the owner's computer: 1.0 to 1.3 s, from 1.5 to 2.1. What is left is mostly the scene being built (0.15 to 0.45 s) and the sweeps.
+
+- Next free stamp: fetch first, then take the one after `ASSET_V` in origin's theme.js (`20261215n` is used, by 8.284); the cache is v196, next v197.

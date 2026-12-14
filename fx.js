@@ -899,8 +899,10 @@ function eqEngine(G){
   const wave = (x, s) => Math.sin(x * 7.2 + s) * .6 + Math.sin(x * 17 + s * 1.7) * .4;                  // -1 to 1, without a step from one column to the next
   const level = i => { const x = i / N; return ROWS * Math.min(.92, Math.max(.06, .48 + .17 * wave(x, C.seed) + .24 * (hash(C.seed, i * 3 + 1) - .5) + .115 * Math.sin(ph * 2.7 - x * 9) + .05 * Math.sin(ph * 4.3 + i * 1.7))); };
   const late = i => Math.min(1, Math.max(0, .5 + .45 * wave(i / N, C.seed + 2) + .12 * (hash(C.seed, i + 500) - .5)));      // the columns follow one another in a wave
-  const UP = 380, DOWN = 540, LATE = 130;
-  const over = i => mode === 'out' ? ss((run - LATE * late(i)) / UP) : mode === 'drop' ? 1 - ss((run - LATE * late(i)) / DOWN) : 1;      // how much of the screen a column covers
+  /* quick (the owner, the same day: "are the synthwave transitions as fast as they can possibly go?"): up at once from the click,
+     easing as it covers; down a little slower, so it stays one movement to the eye */
+  const UP = 270, DOWN = 350, LATE = 80, up = p => { p = 1 - Math.min(1, Math.max(0, p)); return 1 - p * p * (p * .5 + .5); };
+  const over = i => mode === 'out' ? up((run - LATE * late(i)) / UP) : mode === 'drop' ? 1 - ss((run - LATE * late(i)) / DOWN) : 1;      // how much of the screen a column covers
   function paint(){
     const W = cv.width, H = cv.height; X.clearRect(0, 0, W, H);
     for (let i = 0; i < N; i++){
@@ -940,7 +942,7 @@ TR.synth = {
   out(n, done){
     const vt = document.getElementById('tt-vt'); if (vt) vt.remove();                        // (no view transition as well: taking its pictures would hold the bars up)
     const rest = () => { if (BG.raf){ cancelAnimationFrame(BG.raf); BG.raf = 0; setTimeout(kick, 5200); } };      // the scene being left rests once it is covered (and goes on if the page turns out to stay)
-    if (BG.q < 1) rest(); else after(330, rest);
+    if (BG.q < 1) rest(); else after(220, rest);
     const L = eqLayer(n.seed, false, 0, () => { n.ph = L.eq.phase(); done(); }); L.eq.go('out');
   },
   cover(n){ this.L = eqLayer(n.seed, true, (n.ph || 0) + Math.min(2, Math.max(0, Date.now() - n.t) / 1000)); root.classList.add('sy-hold'); setTimeout(() => root.classList.remove('sy-hold'), EQ_CAP + 2400); },
@@ -961,7 +963,7 @@ TR.synth = {
       if (!up || (calm < 6 && t < cap + 500)) return void requestAnimationFrame(look);
       if (L.first) L.first.remove();
       L.classList.remove('full'); L.eq.go('drop');
-      after(950, () => { L.eq.stop(); done(); });
+      after(650, () => { L.eq.stop(); done(); });
     };
     requestAnimationFrame(look);
   }
