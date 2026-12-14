@@ -48,8 +48,9 @@
 .pcname b{font:600 1.0625rem/1.2 var(--display);letter-spacing:-.01em;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pcname span{font-size:.8125rem;color:color-mix(in srgb,var(--text) 72%,var(--c))}
 .pc .about{margin:0;font-size:.8125rem;line-height:1.4;overflow-wrap:anywhere;white-space:pre-line}
-.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px}
-.fact{min-width:0}
+/* the facts sit side by side, as many to a line as fit */
+.facts{display:flex;flex-wrap:wrap;gap:6px 18px}
+.fact{min-width:0;max-width:100%}
 .fact.wide{grid-column:1/-1}
 .fact .lbl{font-size:.65625rem;font-weight:600;color:color-mix(in srgb,var(--text) 62%,var(--c));text-transform:uppercase;letter-spacing:.06em}
 .fact .val{font-size:.8125rem;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -153,10 +154,10 @@ const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } ca
 function cardHtml(c){
   const isMe = c.email === meEmail, pic = isMe ? pfp() || c.pfp : c.pfp;
   const facts = [
-    c.grad ? ['Graduates', esc(G(c.grad))] : null,
     c.birthday ? ['Age', esc(age(c.birthday))] : null,
     c.birthday ? ['Birthday', esc(bdText(c.birthday))] : null,
-    ['Email', `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>`, true]
+    /* everyone's address ends @education.nsw.gov.au: only the first part shows (the link has it all) */
+    ['Email', `<a href="mailto:${esc(c.email)}" title="${esc(c.email)}">${esc(c.email.replace(/@education\.nsw\.gov\.au$/i, ''))}</a>`]
   ].filter(Boolean);
  return `<article class="pc ${isMe ? 'mine' : ''} ${c.bare ? 'bare' : ''}" style="--c:${colourOf(c)}">` +
     (isMe ? `<button class="btn edit" type="button" data-edit>Edit</button>` : '') +
@@ -200,11 +201,12 @@ function layout(){
   const rowsFor = el => { const pad = 26, h = el.querySelector('.pcin').scrollHeight + pad; return Math.max(1, Math.ceil((h + gap) / (cw + gap))); };
   box.querySelectorAll('.pc').forEach(el => {
     const mineCard = el.classList.contains('mine');
-    el.classList.toggle('c2', mineCard && cols > 1); el.classList.toggle('r2', mineCard); el.style.gridRow = '';
+    /* yours is two wide, and only as tall as it needs */
+    el.classList.toggle('c2', mineCard && cols > 1); el.classList.remove('r2'); el.style.gridRow = '';
     let r = rowsFor(el);
     if (!mineCard && r > 2 && cols > 1){ el.classList.add('c2'); r = rowsFor(el); }
-    if (r > 2 || (mineCard && r > 2)) el.style.gridRow = 'span ' + r;
-    else el.classList.toggle('r2', r === 2 || mineCard);
+    if (r > 2) el.style.gridRow = 'span ' + r;
+    else el.classList.toggle('r2', r === 2);
   });
 }
 new ResizeObserver(() => layout()).observe($('cards'));
