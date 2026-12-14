@@ -161,7 +161,6 @@
       </div>
     </section>
   </div>
-  <footer class="sfoot">MSC Unofficial is made by students. It isn’t run by the school or the Department.</footer>
 </dialog>`;
   function settings(){
     document.body.insertAdjacentHTML('beforeend', SHEET);
