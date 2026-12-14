@@ -277,6 +277,8 @@ button{font:inherit;color:inherit}
 :is(.halfl,.halfr) .r{display:none}
 :is(.halfl,.halfr):not(.open) .s{padding-right:0;font-size:.875rem;overflow-wrap:anywhere;hyphens:auto}
 a.blk.ev{text-decoration:none;color:inherit}
+/* an event's notes: their own line breaks, as many lines as the block has room for (fit() sets how many) */
+.blk.ev .blk-card>.m{flex:0 1 auto;min-height:0;white-space:pre-line;line-height:1.35;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
 /* all-day events: a row of their own between the day names and the lessons, each a card like a lesson's */
 #grid.alldayrow{grid-template-rows:auto auto minmax(0,1fr)}
 .adcol{display:flex;flex-direction:column;gap:4px;margin-bottom:8px;min-width:0}
@@ -1198,6 +1200,11 @@ function fit(){
     if (!over()) return;
     b.classList.remove('snug', 'notime'); b.classList.add('tight');
     if (over()){ b.classList.remove('tight'); b.classList.add('sm'); }
+  });
+  grid.querySelectorAll('.blk.ev .blk-card>.m').forEach(m => {
+    m.style.webkitLineClamp = 'none';
+    const lh = parseFloat(getComputedStyle(m).lineHeight) || 17;
+    m.style.webkitLineClamp = String(Math.max(1, Math.floor((m.clientHeight + 1) / lh)));
   });
   grid.querySelectorAll('.stcol').forEach(c => {
     const half = c.offsetHeight / 2;
