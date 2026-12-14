@@ -147,9 +147,11 @@ button{font:inherit;color:inherit}
 .blk.now:not(.open) .blk-card::before{content:"";position:absolute;inset:0 0 auto 0;height:var(--p);z-index:0;background:color-mix(in srgb,var(--bg) 25%,transparent);
   border-bottom:1.5px solid color-mix(in srgb,var(--c) 70%,#000)}
 /* opened: it grows by half a day (never less than room for Room and Class code) */
-.blk-card{--xw:max(calc(var(--bw,100cqw) * .5),112px)}
-.blk.open .blk-card{width:calc(var(--bw,100cqw) + var(--xw));box-shadow:0 12px 40px rgba(40,20,40,.18),0 3px 10px rgba(40,20,40,.1)}
-:is(.blk.open,.blk.closing) .blk-card{display:grid;grid-template-columns:calc(var(--bw,100cqw) - 24px) calc(var(--xw) - 16px);
+/* opened: the same size as the lesson when that's room enough for its details (they just move about inside);
+   a narrow one grows to 340px wide */
+.blk-card{--ow:max(var(--bw,100cqw),340px)}
+.blk.open .blk-card{width:var(--ow);box-shadow:0 12px 40px rgba(40,20,40,.18),0 3px 10px rgba(40,20,40,.1)}
+:is(.blk.open,.blk.closing) .blk-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);
   grid-template-rows:auto auto auto 1fr;align-content:start;gap:0 16px;align-items:start;justify-content:start}
 /* opened: never smaller than the lesson's slot, never taller than its details need; the details sit at the top */
 .blk.open .blk-card{min-height:100%}
@@ -400,7 +402,7 @@ button{font:inherit;color:inherit}
   </div>
 </dialog>
 
-<script src="/pfp.js?v=20261215i"></script>
+<script src="/pfp.js?v=20261215j"></script>
 <script>
 (() => {
 "use strict";
