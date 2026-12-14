@@ -127,6 +127,18 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 .chip:hover{background:var(--fill-hi)}
 .chip[aria-pressed="true"]{background:var(--violet);color:var(--accent-ink)}
 .srow .rowin.wide{flex:1;max-width:none}
+/* the card editor: wide, in two columns, so every option shows without scrolling */
+#panel{width:min(940px,calc(100vw - 20px))}
+.edcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.edcols>div{display:flex;flex-direction:column;gap:16px;min-width:0}
+.edcols .sgrp{margin:0}
+#panel #nabout{min-height:64px}
+#panel .chips{padding:8px 16px 16px;gap:8px}
+#panel .chip{padding:4px 12px}
+#panel .lgroup .lrow{padding-block:4px}
+#panel .lgroup .fin{height:30px}
+#panel .me{margin-bottom:0}
+@media (max-width:760px){ .edcols{grid-template-columns:minmax(0,1fr)} }
 .picrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .picrow small{flex-basis:100%;color:var(--muted);font-size:.75rem}
 /* on a card: the timetable link, and what a moderator can take off */
@@ -350,6 +362,7 @@ function openEditor(){
   let colour = old ? colourOf(old) : defaultColour(meEmail);
   $('ptitle').textContent = 'Edit your card';
   $('pbody').innerHTML = `
+    <div class="edcols"><div>
     <div class="me"><button class="pfp" type="button" data-settings2 aria-label="Change your picture in Settings" style="background:${colour}">${pfp() || !window.FACE ? avatar(pfp(), site.name) : `<span class="av gen"><img id="nface" src="${FACE(meEmail, HEX.test(c.colour || '') ? c.colour : '')}" alt=""></span>`}</button>
       <div class="mename"><b>${esc(site.name)}</b><i>${esc(meEmail)}</i><div class="picrow"><button class="btn" type="button" id="npic">${pfp() ? 'Change picture' : 'Choose a picture'}</button>${pfp() ? '<button class="btn danger" type="button" id="npicdel">Remove</button>' : ''}
         <input type="file" id="nfile" accept="image/*" hidden><small id="npicnote" role="status">Any size: it’s made smaller for you.</small></div></div></div>
@@ -360,15 +373,19 @@ function openEditor(){
       <div class="srow stack"><div class="st"><b>About</b></div><textarea class="fin" id="nabout" maxlength="280" placeholder="Subjects, clubs, what you’re into, the best way to reach you…"></textarea></div>
       <div class="srow stack"><div class="st"><b>Interests</b><small>Up to eight, with commas between them</small></div><input class="fin" id="nints" maxlength="220" placeholder="Chess, photography, coding" autocomplete="off"></div>
     </div></section>
+
+    <section class="sgrp"><h3 class="slabel">Privacy</h3><div class="group">
+      <div class="srow"><div class="st"><b>Don’t show me in the list</b><small>Only you will see your card</small></div><button class="tog" type="button" role="switch" id="nunl" aria-checked="${!!c.unlisted}" aria-label="Don’t show me in the list"></button></div>
+    </div></section>
+    </div><div>
     <section class="sgrp"><h3 class="slabel">Looking for</h3><div class="group"><div class="chips" id="nlook" role="group" aria-label="Looking for">${Object.keys(LOOKING).map(k => `<button class="chip" type="button" data-k="${k}" aria-pressed="${lookOf(c).includes(k)}">${cap(LOOKING[k])}</button>`).join('')}</div></div></section>
     <section class="sgrp"><h3 class="slabel">Accounts</h3><div class="group lgroup" id="naccs">${Object.entries(ACCOUNTS.kinds).map(([k, a]) => { const s = ACCOUNTS.show(k, (c.accounts || {})[k]);
       return `<label class="lrow"><span>${a.name}</span><input class="fin" type="text" inputmode="${a.mode || 'text'}" data-k="${k}" maxlength="300" placeholder="${a.hint}" autocomplete="off" autocapitalize="off" spellcheck="false" value="${s ? esc(k === 'discord' || k === 'phone' ? s.text : s.href) : ''}"></label>`; }).join('')}</div></section>
     <section class="sgrp"><h3 class="slabel">Colour</h3><div class="group colours"><div class="swatches" id="ncol">${COLOURS.map(x => `<button class="swatch" type="button" data-c="${x}" style="--c:${x}" aria-label="Colour ${x}"></button>`).join('')}` +
       `<label class="swatch pick" title="Any colour"><input type="color" id="npick" aria-label="Pick any colour"></label></div>
       <div class="hexrow"><input class="fin" id="nhex" maxlength="7" spellcheck="false" autocomplete="off" placeholder="#6B4FD0" aria-label="Hex colour"><span class="prev" id="nprev"></span></div></div></section>
-    <section class="sgrp"><h3 class="slabel">Privacy</h3><div class="group">
-      <div class="srow"><div class="st"><b>Don’t show me in the list</b><small>Only you will see your card</small></div><button class="tog" type="button" role="switch" id="nunl" aria-checked="${!!c.unlisted}" aria-label="Don’t show me in the list"></button></div>
-    </div></section>
+
+    </div></div>
     <p class="err" id="nerr" role="alert"></p>
     <div class="btnrow">${old ? '<button class="btn danger" type="button" id="ndel">Clear card</button>' : ''}<span class="grow"></span>
       <button class="btn" type="button" id="ncancel">Cancel</button><button class="btn primary" type="button" id="nsave">Save</button></div>`;
