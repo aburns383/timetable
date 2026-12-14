@@ -418,8 +418,8 @@ export default async function handler(req, res) {
      ?themes=1). Read-only, worked out at most once an hour per warm instance. */
   if (req.method === "GET" && src.themepop) {
     if (!themePop.at || Date.now() - themePop.at > 3600e3) {
-      let { data: rows, error } = await db.from("prefs").select('updated_at, skin:data->>"tt.skin", votes:data->"tt.themevotes"').limit(5000);
-      if (error) ({ data: rows, error } = await db.from("prefs").select('updated_at, skin:data->>"tt.skin"').limit(5000));
+      let { data: rows, error } = await db.from("prefs").select('updated_at, skin:data->>"tt.skin", votes:data->"tt.themevotes"').not("email", "like", "card:%").limit(5000);
+      if (error) ({ data: rows, error } = await db.from("prefs").select('updated_at, skin:data->>"tt.skin"').not("email", "like", "card:%").limit(5000));
       if (!error) {
         const since = Date.now() - 30 * 864e5, n = {};
         for (const r of rows || []) { const k = String(r.skin || "plain"); const t = n[k] || (n[k] = { a: 0, all: 0 }); t.all++; if (Date.parse(r.updated_at) > since) t.a++; }
@@ -441,10 +441,10 @@ export default async function handler(req, res) {
     let rows, error;
     ({ data: rows, error } = await db.from("prefs")
       .select('email, updated_at, skin:data->>"tt.skin", mode:data->>"tt.mode", glassanim:data->>"tt.glassanim", gameicons:data->>"tt.gameicons", tileicons:data->>"tt.tileicons", iconstyle:data->>"tt.iconstyle", iconcolour:data->>"tt.iconcolour", backdrop:data->"tt.custom"->>backdrop, zen:data->>"tt.zen", votes:data->"tt.themevotes"')
-      .limit(5000));
+      .not("email", "like", "card:%").limit(5000));
     if (error) {                                      // the keys couldn't be picked out: read the settings whole instead
       console.warn("themes (picked):", error.message);
-      ({ data: rows, error } = await db.from("prefs").select("email, updated_at, data").limit(5000));
+      ({ data: rows, error } = await db.from("prefs").select("email, updated_at, data").not("email", "like", "card:%").limit(5000));
       if (error) return res.status(502).json({ error: "Couldn't read the settings." });
       rows = rows.map(r => { const d = r.data || {}, s = v => v == null ? null : String(v);
         return { email: r.email, updated_at: r.updated_at, skin: s(d["tt.skin"]), mode: s(d["tt.mode"]), glassanim: s(d["tt.glassanim"]), gameicons: s(d["tt.gameicons"]),

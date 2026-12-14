@@ -1,0 +1,187 @@
+/* The new site's shared bits for calendar.html and networking.html: light or
+   dark (Settings → Dark mode), the main site's login (tt.creds), your picture
+   (site.pfp), your subjects from the saved timetable (tt.cache), and a fetch
+   helper for the API. index.html keeps its own copy of these. Load it in <head>. */
+(function(){
+  const get = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } };
+  const set = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+  function paintMode(){
+    const m = get('site.mode', 'auto');
+    document.documentElement.dataset.mode = m === 'light' || m === 'dark' ? m : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  paintMode();
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', paintMode);
+  addEventListener('storage', e => { if (e.key === 'site.mode') paintMode(); if (e.key === 'tt.creds') location.reload(); });
+
+  const creds = get('tt.creds', null);
+  const signedIn = !!(creds && creds.email && creds.password);
+  const email = signedIn ? creds.email : '';
+  const esc = s => String(s === undefined || s === null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const titleCase = s => String(s).split(/[-\s]+/).filter(Boolean).map(p => p.charAt(0).toUpperCase() + p.slice(1).toLowerCase()).join(' ');
+  function nameFromEmail(e){
+    const parts = String(e || '').split('@')[0].split('.');
+    if (!parts[0]) return '';
+    return parts.length < 2 ? titleCase(parts[0]) : titleCase(parts[0]) + ' ' + titleCase(parts[1].replace(/\d+$/, ''));
+  }
+  const pfp = () => { const u = get('site.pfp', ''); return typeof u === 'string' && /^https:\/\/\S+$/.test(u) ? u : ''; };
+  /* a round picture: the image, or the first letter of the name */
+  const avatar = (url, name, cls = 'av') =>
+    `<span class="${cls}">${url ? `<img src="${esc(url)}" alt="" referrerpolicy="no-referrer" data-i="${esc((name || '?').charAt(0).toUpperCase())}">` : esc((name || '?').charAt(0).toUpperCase())}</span>`;
+  /* a picture that won't load: its letter instead */
+  document.addEventListener('error', e => { const t = e.target; if (t.tagName === 'IMG' && t.dataset.i) t.replaceWith(document.createTextNode(t.dataset.i)); }, true);
+
+  /* the API, with the login the main site keeps */
+  async function call(path, { query, body, method } = {}){
+    const headers = { Accept:'application/json' };
+    if (signedIn){ headers['X-School-Email'] = creds.email; headers['X-School-Password'] = creds.password; }
+    if (body) headers['Content-Type'] = 'application/json';
+    let res;
+    try { res = await fetch(path + (query ? '?' + new URLSearchParams(query) : ''),
+      { method: method || (body ? 'POST' : 'GET'), headers, body: body ? JSON.stringify(body) : undefined, cache:'no-store' }); }
+    catch { throw new Error('Couldn’t reach the server. Check your connection.'); }
+    const data = await res.json().catch(() => null);
+    if (!res.ok || !data) throw new Error((data && data.error) || 'The server couldn’t be reached (' + res.status + ').');
+    return data;
+  }
+
+  /* your subjects and cycle, from the timetable saved on this device */
+  const pick = (o, keys) => {
+    if (o == null || typeof o !== 'object') return undefined;
+    const lower = {}; for (const k of Object.keys(o)) lower[k.toLowerCase()] = o[k];
+    for (const k of keys){ const v = lower[k.toLowerCase()]; if (v !== undefined && v !== null && v !== '') return v; }
+  };
+  const asArray = v => Array.isArray(v) ? v : (v && typeof v === 'object' ? Object.values(v).find(Array.isArray) || [] : []);
+  function cleanSubject(name, code){
+    const original = String(name || '').trim();
+    let s = original.replace(/\s*[-–—,]?\s*\b(yr|year)\s*\.?\s*\d{1,2}\b\s*$/i, '');
+    const keepsAWord = v => /[A-Za-z]{3,}/.test(v);
+    const noCode = s.replace(/^\d{1,2}\s*[A-Za-z]{2,}[A-Za-z0-9]*(?:\s+[A-Za-z]?\d{1,2})?\s+(?=\S)/, '');
+    if (noCode !== s && keepsAWord(noCode)) s = noCode;
+    if (code){ const c = String(code).trim(); if (c && s.toLowerCase().startsWith(c.toLowerCase())){ const rest = s.slice(c.length); if (keepsAWord(rest)) s = rest; } }
+    s = s.replace(/^[\s:\-–—]+/, '').replace(/\s{2,}/g, ' ').trim();
+    return s || original || 'Class';
+  }
+  const cache = get('tt.cache', null);
+  const payload = cache && cache.payload && (cache.email || '') === (email || get('tt.email', '') || '') ? cache.payload : (cache && cache.payload) || null;
+  const courseKey = s => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  const courses = (() => {
+    const m = new Map();
+    for (const r of asArray(payload && payload.timetable)){
+      const period = String(pick(r, ['Period','period','PeriodNumber','periodNumber']) || '').toLowerCase();
+      if (/recess|lunch|assembly|^r$|^l\d*$/.test(period)) continue;
+      const raw = String(pick(r, ['CourseName','courseName','SubjectName','Subject','subjectName','subject','Description','description','ClassName','className']) || '').trim();
+      if (raw && !m.has(courseKey(raw))) m.set(courseKey(raw), cleanSubject(raw, pick(r, ['ClassCode','classCode','Code','code'])));
+    }
+    return [...m].map(([key, subject]) => ({ key, subject })).sort((a, b) => a.subject.localeCompare(b.subject));
+  })();
+  const sd = payload && payload.startDate;
+  const cycleStart = (s => { const m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; })
+    (typeof sd === 'string' ? sd : pick(sd || {}, ['startDate','StartDate','date','Date']));
+
+  /* subject colours: Settings → Subject colours, else one pastel per faculty (as index.html) */
+  const CAT = {
+    light:{ math:'#FFA9A6', english:'#FEFB99', technology:'#FFD5F4', music:'#E0C0F4', science:'#A4FEFF', hsie:'#D7CDB3', languages:'#F2884B', va:'#FFADFF' },
+    dark: { math:'#FF8582', english:'#FFF06A', technology:'#FF9BDD', music:'#CFA8F4', science:'#76F0F2', hsie:'#D8C99F', languages:'#FF9B63', va:'#E56BE5' }
+  };
+  function categoryFor(name){
+    const n = String(name || '').toLowerCase();
+    if (/\bmath/.test(n) || /\bextension\b/.test(n) || /\bm(a|ax|x)\d?\b/.test(n)) return 'math';
+    if (n.includes('english')) return 'english';
+    if (/engineer|software|technolog|textile|graphic|digital|computing|design|industrial/.test(n)) return 'technology';
+    if (/\bmusic\b/.test(n)) return 'music';
+    if (/physic|chem|biolog|science|investigat/.test(n)) return 'science';
+    if (/history|geograph|business|legal|economic|commerce|society|hsie|studies of religion/.test(n)) return 'hsie';
+    if (/french|japanese|chinese|spanish|german|italian|korean|language|latin/.test(n)) return 'languages';
+    if (/visual art|visual design|photograph|\bart\b/.test(n)) return 'va';
+    return null;
+  }
+  const PALETTE = ['#e0542e','#3b6ef6','#12a594','#a259e6','#e5a000','#d6409f','#2f9e44','#0e7490','#c2410c','#7c3aed','#0891b2','#be123c'];
+  const hash = s => { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); };
+  const colourFor = s => (get('site.colours', {}) || {})[s] ||
+    (c => c ? CAT[document.documentElement.dataset.mode === 'dark' ? 'dark' : 'light'][c] : PALETTE[hash(String(s)) % PALETTE.length])(categoryFor(s));
+
+  window.site = { get, set, esc, signedIn, email, name: nameFromEmail(email), nameFromEmail, pfp, avatar, call, courses, courseKey, cycleStart, colourFor, hash };
+
+  /* the header's "you" chip */
+  const paintWho = () => { const w = document.getElementById('who');
+    if (w) w.innerHTML = signedIn ? avatar(pfp(), site.name) + `<span>${esc(site.name)}</span>` : '<span>Not signed in</span>'; };
+
+  /* ═══ Settings on these pages: only what isn't the timetable's (you, sign in, dark mode).
+     The Compass link, sharing and subject colours are in the timetable page's Settings. ═══ */
+  const SHEET = `
+<dialog class="sheet" id="setdlg" aria-labelledby="settitle">
+  <header class="shd"><h2 id="settitle">Settings</h2><button class="btn icon" type="button" id="setclose" aria-label="Close"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8"/></svg></button></header>
+  <div class="sbody">
+    <section class="me">
+      <button class="pfp" type="button" id="pfpbtn" aria-label="Change your profile picture" aria-expanded="false" aria-controls="pfpedit">
+        <img id="pfpimg" alt="" hidden><span id="pfpini" aria-hidden="true"></span><span class="pfpcam" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></span>
+      </button>
+      <div class="mename"><b id="acname"></b><i id="acmail"></i></div>
+    </section>
+    <div class="pfpedit" id="pfpedit" hidden>
+      <label class="slabel" for="pfpurl">Profile picture link</label>
+      <div class="pfprow"><input class="fin" id="pfpurl" type="url" inputmode="url" placeholder="https://…/picture.jpg" autocomplete="off" spellcheck="false"><button class="btn primary" type="button" id="pfpsave">Save</button></div>
+      <p class="pfpnote" id="pfpnote">A link to an image online. It shows wherever you appear on the site.</p>
+      <button class="lnk" type="button" id="pfpclear">Remove picture</button>
+    </div>
+    <section class="sgrp">
+      <h3 class="slabel">Account</h3>
+      <div class="group">
+        <div class="srow"><span class="sic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l5-5-5-5M15 12H4"/></svg></span>
+          <div class="st"><b id="sititle"></b><small id="sihint"></small></div>
+          <button class="btn" type="button" id="signout">Sign out</button><a class="btn primary" id="signin" href="/?signin">Sign in</a>
+        </div>
+        <div class="srow"><span class="sic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></span>
+          <div class="st"><b>Dark mode</b><small id="modehint"></small></div>
+          <div class="seg" id="modeseg" role="group" aria-label="Dark mode"><button type="button" data-v="light">Off</button><button type="button" data-v="auto">Auto</button><button type="button" data-v="dark">On</button></div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <footer class="sfoot">MSC Unofficial is made by students. It isn’t run by the school or the Department.</footer>
+</dialog>`;
+  function settings(){
+    document.body.insertAdjacentHTML('beforeend', SHEET);
+    const $ = id => document.getElementById(id), dlg = $('setdlg');
+    const note = (t, err) => { $('pfpnote').textContent = t; $('pfpnote').classList.toggle('err', !!err); };
+    function paint(){
+      $('acname').textContent = site.name || 'Not signed in';
+      $('acmail').textContent = email || 'No school account on this device';
+      const u = pfp(); $('pfpimg').hidden = !u; if (u) $('pfpimg').src = u; else $('pfpimg').removeAttribute('src');
+      $('pfpini').textContent = u ? '' : (site.name || '?').charAt(0).toUpperCase();
+      const m = get('site.mode', 'auto');
+      $('modeseg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === m)));
+      $('modehint').textContent = m === 'auto' ? 'Follows your device' : m === 'dark' ? 'Always dark' : 'Always light';
+      $('sititle').textContent = signedIn ? 'Signed in' : 'Not signed in';
+      $('sihint').textContent = signedIn ? 'With your school account' : 'Sign in with your school account on the main site';
+      $('signout').hidden = !signedIn; $('signin').hidden = signedIn;
+      paintWho();
+    }
+    const changed = () => { paint(); if (typeof site.onchange === 'function') site.onchange(); };
+    $('pfpbtn').onclick = () => { const open = $('pfpedit').hidden; $('pfpedit').hidden = !open; $('pfpbtn').setAttribute('aria-expanded', String(open));
+      if (open){ $('pfpurl').value = pfp(); note('A link to an image online. It shows wherever you appear on the site.'); $('pfpurl').focus(); } };
+    function save(){
+      const u = $('pfpurl').value.trim();
+      if (!u) return $('pfpclear').click();
+      if (!/^https:\/\/\S+$/i.test(u)) return note('Use a link that starts with https://', true);
+      note('Checking the picture…');
+      const t = new Image();
+      t.onload = () => { set('site.pfp', u); $('pfpedit').hidden = true; $('pfpbtn').setAttribute('aria-expanded', 'false'); changed(); };
+      t.onerror = () => note('That link didn’t open as a picture. Copy the image’s own address (right-click it, Copy image address).', true);
+      t.src = u;
+    }
+    $('pfpsave').onclick = save;
+    $('pfpurl').onkeydown = e => { if (e.key === 'Enter') save(); };
+    $('pfpclear').onclick = () => { localStorage.removeItem('site.pfp'); $('pfpedit').hidden = true; $('pfpbtn').setAttribute('aria-expanded', 'false'); changed(); };
+    $('modeseg').onclick = e => { const b = e.target.closest('button'); if (!b) return; set('site.mode', b.dataset.v); paintMode(); changed(); };
+    $('signout').onclick = () => { set('tt.creds', null); set('msc.sharing', null); localStorage.removeItem('tt.compass'); localStorage.removeItem('tt.cache'); location.reload(); };
+    $('setclose').onclick = () => dlg.close();
+    dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+    /* a page can add its own group (calendar.html: Week starts on) */
+    const extra = typeof site.extraSettings === 'function' ? site.extraSettings(dlg.querySelector('.sbody')) : null;
+    const open = () => { paint(); if (extra) extra(); dlg.showModal(); };
+    document.querySelectorAll('[data-settings]').forEach(b => b.onclick = open);
+    site.openSettings = open;
+  }
+  addEventListener('DOMContentLoaded', () => { paintWho(); if (document.querySelector('[data-settings]')) settings(); });
+})();

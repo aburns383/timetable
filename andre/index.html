@@ -10,7 +10,7 @@
   The new site, started fresh. Served at /andre/ (and /beta/).
   The main page is the timetable as the main site's Studio theme draws it
   (index.html "Studio's timetable" and skins/studio.css), with the Calendar
-  and Networking modules under it. Those two do nothing yet.
+  and Networking modules under it (calendar.html, networking.html).
   No themes, no theme.js / theme.css: everything is in this one file.
   Data: the same login (tt.creds), Compass link (tt.compass) and saved copy
   (tt.cache) as the main site, and the same POST /api/timetable call.
@@ -212,7 +212,7 @@ button{font:inherit;color:inherit}
 .mods{max-width:var(--wide);margin:0 auto;padding:44px 20px 72px}
 .mg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:150px;gap:8px;margin-inline:44px}
 .mod{--ink:color-mix(in srgb,var(--c) 40%,var(--text));display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left;
-  padding:14px 16px;border:0;border-radius:10px;color:var(--ink);background:color-mix(in srgb,var(--c) var(--tint),var(--paper));cursor:pointer;
+  padding:14px 16px;border:0;border-radius:10px;text-decoration:none;color:var(--ink);background:color-mix(in srgb,var(--c) var(--tint),var(--paper));cursor:pointer;
   transition:filter var(--fast) var(--ease),transform var(--fast) var(--ease)}
 [data-mode="dark"] .mod{--ink:color-mix(in srgb,var(--c) 35%,var(--text))}
 .mod:hover{filter:brightness(.97)}
@@ -328,10 +328,10 @@ button{font:inherit;color:inherit}
   <div class="grid" id="grid"></div>
 </div>
 
-<!-- the modules: they do nothing yet -->
+<!-- the modules: each its own page -->
 <nav class="mods" id="mods" aria-label="Modules"><div class="mg">
-  <button class="mod" type="button" style="--c:#AF52DE"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span><h3>Calendar</h3></button>
-  <button class="mod" type="button" style="--c:#30B0C7"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.2"/><circle cx="5" cy="18" r="2.2"/><circle cx="19" cy="18" r="2.2"/><path d="M11 7 6 16M13 7l5 9M7.2 18h9.6"/></svg></span><h3>Networking</h3></button>
+  <a class="mod" href="/andre/calendar.html" style="--c:#AF52DE"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span><h3>Calendar</h3></a>
+  <a class="mod" href="/andre/networking.html" style="--c:#30B0C7"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.2"/><circle cx="5" cy="18" r="2.2"/><circle cx="19" cy="18" r="2.2"/><path d="M11 7 6 16M13 7l5 9M7.2 18h9.6"/></svg></span><h3>Networking</h3></a>
 </div></nav>
 
 <!-- Settings: a sheet over the page, its rows in grouped surfaces -->

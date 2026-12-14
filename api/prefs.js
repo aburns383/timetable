@@ -11,6 +11,16 @@
  * ~86 KB for the Year 11 subjects alone, and the 100 KB guard below would
  * then reject the whole payload, stopping every other setting from syncing.
  *
+ * Networking cards (the new site's Networking page, andre/networking.html) ride here too:
+ *   GET    /api/prefs?card   → { me, cards: [{ email, name, year, birthday, pfp, about, links, colour, updated_at }, …] }
+ *   PUT    /api/prefs?card   body { year, birthday, pfp, about, links, colour }  → { ok, card }
+ *   DELETE /api/prefs?card   → { ok }   (your own card)
+ * Each card is a row of the prefs table keyed "card:<email>", so no new table is
+ * needed; the theme counts in leaderboard.js leave those rows out. Only people
+ * signed in can read the cards, and only your own can be written. The name and
+ * email come from your sign-in, never from the request. The calendar shows the
+ * birthdays from them.
+ *
  * Per-user settings, keyed by the caller's verified school email. The browser
  * mirrors its `tt.*` localStorage bag here so settings follow the person
  * rather than the device. Nothing here re-implements login: whoami() proves
@@ -39,6 +49,59 @@ const MAX_BYTES = 100_000;   // guard against a runaway client bloating the row
 const MAX_REV_BYTES = 400_000;
 const SUBJECT_RE = /^[a-z0-9][a-z0-9_-]{0,31}$/i;
 
+/* ── networking cards ── */
+const CARD = "card:";
+const CARD_COLOURS = new Set(["#FF375F", "#FF9F0A", "#FFCC00", "#30C05A", "#30B0C7", "#0A84FF", "#5E5CE6", "#AF52DE", "#A2845E"]);
+const titleCase = s => String(s).split(/[-\s]+/).filter(Boolean).map(p => p.charAt(0).toUpperCase() + p.slice(1).toLowerCase()).join(" ");
+function nameOf(email) {
+  const parts = String(email).split("@")[0].split(".");
+  return parts.length < 2 ? titleCase(parts[0]) : titleCase(parts[0]) + " " + titleCase(parts[1].replace(/\d+$/, ""));
+}
+const httpsUrl = (v, max) => typeof v === "string" && v.length <= max && /^https:\/\/[^\s"'<>]+$/i.test(v.trim()) ? v.trim() : "";
+const text = (v, max) => typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f]+/g, " ").trim().slice(0, max) : "";
+/* what's kept from what was sent: anything else is dropped, and an empty field is just left out */
+function cleanCard(b, me) {
+  const out = { name: nameOf(me.email), email: me.email };
+  const year = String(b.year || me.year || "").trim();
+  if (/^(7|8|9|10|11|12)$/.test(year)) out.year = year;
+  const bd = String(b.birthday || "");
+  if (/^\d{4}-\d{2}-\d{2}$/.test(bd)) {
+    const d = new Date(bd + "T00:00:00Z"), y = +bd.slice(0, 4), now = new Date().getUTCFullYear();
+    if (!isNaN(d) && d.toISOString().slice(0, 10) === bd && y >= now - 30 && y <= now - 8) out.birthday = bd;
+  }
+  const pfp = httpsUrl(b.pfp, 500); if (pfp) out.pfp = pfp;
+  const about = text(b.about, 280); if (about) out.about = about;
+  const links = (Array.isArray(b.links) ? b.links : []).slice(0, 6)
+    .map(l => ({ label: text(l && l.label, 40), url: httpsUrl(l && l.url, 300) })).filter(l => l.url);
+  if (links.length) out.links = links;
+  if (CARD_COLOURS.has(b.colour)) out.colour = b.colour;
+  return out;
+}
+async function cards(req, res, me) {
+  if (req.method === "GET") {
+    const { data, error } = await db.from("prefs").select("email, data, updated_at").like("email", CARD + "%").limit(3000);
+    if (error) { console.error("cards GET:", error.message); return res.status(502).json({ error: "Couldn't read the cards." }); }
+    const list = (data || []).map(r => ({ ...(r.data || {}), email: r.email.slice(CARD.length), updated_at: r.updated_at }))
+      .sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")));
+    return res.status(200).json({ me: me.email, year: me.year, cards: list });
+  }
+  if (req.method === "PUT") {
+    let body = req.body;
+    if (typeof body === "string") { try { body = JSON.parse(body); } catch { body = null; } }
+    if (!body || typeof body !== "object" || Array.isArray(body)) return res.status(400).json({ error: "Expected a card." });
+    const card = cleanCard(body, me), updated_at = new Date().toISOString();
+    const { error } = await db.from("prefs").upsert({ email: CARD + me.email, data: card, updated_at });
+    if (error) { console.error("cards PUT:", error.message); return res.status(502).json({ error: "Couldn't save your card." }); }
+    return res.status(200).json({ ok: true, card: { ...card, updated_at } });
+  }
+  if (req.method === "DELETE") {
+    const { error } = await db.from("prefs").delete().eq("email", CARD + me.email);
+    if (error) { console.error("cards DELETE:", error.message); return res.status(502).json({ error: "Couldn't delete your card." }); }
+    return res.status(200).json({ ok: true });
+  }
+  return res.status(405).json({ error: "Method not allowed" });
+}
+
 /* the revision_progress table may not exist yet (see SETUP.md). Treat that as
    "nothing saved" rather than an error, so the site works until it is created. */
 async function revRead(email, subject) {
@@ -59,7 +122,7 @@ export default async function handler(req, res) {
     res.setHeader("Access-Control-Allow-Origin",
       ORIGINS.includes(origin) ? origin : ORIGINS[0]);
   }
-  res.setHeader("Access-Control-Allow-Methods", "GET, PUT, OPTIONS");
+  res.setHeader("Access-Control-Allow-Methods", "GET, PUT, DELETE, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers",
                 "Content-Type, X-School-Email, X-School-Password");
   res.setHeader("Cache-Control", "private, no-store");
@@ -72,6 +135,8 @@ export default async function handler(req, res) {
 
   const me = await whoami(req);
   if (!me) return res.status(401).json({ error: "Sign in with your school account to sync settings." });
+
+  if (req.query.card !== undefined) return cards(req, res, me);
 
   const rev = typeof req.query.rev === "string" ? req.query.rev : null;
 

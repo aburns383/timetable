@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Networking · MSC Unofficial</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png">
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<!--
+  The Networking module: one coloured block per student who has added a card,
+  like the lessons on the timetable, with what others need to get in touch:
+  name, year, age, birthday, email, a few words and links.
+  Your name and email come from your school sign-in (the server sets them),
+  your picture from Settings (site.pfp). Cards are kept by /api/prefs?card,
+  and the Calendar shows the birthdays on them.
+-->
+<script src="/andre/site.js"></script>
+<link rel="stylesheet" href="/andre/site.css">
+<style>
+.tools{display:flex;gap:8px;align-items:center;margin:4px 0 14px}
+.tools .fin{max-width:320px}
+.tools .grow{flex:1}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.pc{--ink:color-mix(in srgb,var(--c) 40%,var(--text));position:relative;display:flex;flex-direction:column;gap:10px;padding:14px 14px 12px;border-radius:10px;min-width:0;
+  background:color-mix(in srgb,var(--c) calc(var(--tint) * 1.6),var(--paper));color:var(--text)}
+[data-mode="dark"] .pc{--ink:color-mix(in srgb,var(--c) 35%,var(--text))}
+.pc.mine{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--c) 70%,var(--text))}
+.pchd{display:flex;align-items:center;gap:12px;min-width:0}
+.pc .av{width:52px;height:52px;font-size:1.25rem;background:color-mix(in srgb,var(--c) 70%,#000);color:#fff}
+.pcname{min-width:0;display:flex;flex-direction:column;gap:1px}
+.pcname b{font:600 1.0625rem/1.2 var(--display);letter-spacing:-.01em;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pcname span{font-size:.8125rem;color:color-mix(in srgb,var(--text) 72%,var(--c))}
+.pc .about{margin:0;font-size:.8125rem;line-height:1.4;overflow-wrap:anywhere;white-space:pre-line}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px}
+.fact{min-width:0}
+.fact.wide{grid-column:1/-1}
+.fact .lbl{font-size:.65625rem;font-weight:600;color:color-mix(in srgb,var(--text) 62%,var(--c));text-transform:uppercase;letter-spacing:.06em}
+.fact .val{font-size:.8125rem;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fact a,.links a{color:var(--ink);text-decoration:none;font-weight:500}
+.fact a:hover,.links a:hover{text-decoration:underline}
+.links{display:flex;flex-wrap:wrap;gap:6px}
+.links a{display:inline-block;max-width:100%;padding:4px 9px;border-radius:7px;font-size:.75rem;background:color-mix(in srgb,var(--paper) 60%,transparent);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc .edit{position:absolute;top:10px;right:10px;padding:4px 9px;font-size:.75rem;background:color-mix(in srgb,var(--paper) 60%,transparent);color:var(--ink)}
+.addcard{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:170px;border:2px dashed color-mix(in srgb,var(--violet) 40%,transparent);
+  border-radius:10px;background:var(--violet-soft);color:var(--violet-ink);font-weight:600;font-size:.9375rem}
+.addcard svg{width:26px;height:26px}
+.addcard small{font-weight:400;font-size:.75rem;color:var(--muted)}
+.addcard:hover{background:color-mix(in srgb,var(--violet) 16%,var(--paper))}
+.empty{grid-column:1/-1;padding:60px 0;text-align:center;color:var(--muted)}
+.empty .btn{margin-top:12px}
+/* the editor */
+.mehd{display:flex;align-items:center;gap:12px}
+.mehd .av{width:52px;height:52px;font-size:1.25rem}
+.mehd b{display:block;font:600 1.0625rem/1.2 var(--display)}
+.mehd i{font-size:.8125rem;color:var(--muted)}
+.lrow{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr) auto;gap:6px}
+.lrow .x{width:34px;height:34px;padding:0;background:none;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="topbar">
+    <h1><b>Networking</b> <span id="count"></span></h1>
+    <div class="headbtns">
+      <button class="who" type="button" id="who" data-settings title="Settings"></button>
+      <button class="btn icon" type="button" data-settings title="Settings" aria-label="Settings" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+      <a class="btn icon" href="/andre/" title="Home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg></a>
+    </div>
+  </header>
+  <div class="tools" id="tools" hidden>
+    <input class="fin" id="q" type="search" placeholder="Search by name, year or anything" aria-label="Search">
+    <span class="grow"></span>
+    <button class="btn primary" type="button" id="mybtn"></button>
+  </div>
+  <div class="cards" id="cards"></div>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="panel" id="panel" aria-labelledby="ptitle" role="dialog">
+  <header class="ph"><h2 id="ptitle">Your card</h2><button class="btn icon" type="button" id="pclose" aria-label="Close"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8"/></svg></button></header>
+  <div class="pbody" id="pbody"></div>
+</aside>
+
+<script>
+(() => {
+"use strict";
+const { esc, call, signedIn, avatar, pfp } = site;
+const $ = id => document.getElementById(id);
+const COLOURS = ['#FF375F','#FF9F0A','#FFCC00','#30C05A','#30B0C7','#0A84FF','#5E5CE6','#AF52DE','#A2845E'];
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const colourOf = c => COLOURS.includes(c.colour) ? c.colour : COLOURS[site.hash(c.email || c.name || '') % COLOURS.length];
+let cards = [], meEmail = site.email, myYear = '', loadErr = '', loaded = false;
+const mine = () => cards.find(c => c.email === meEmail);
+
+function age(bd){
+  const [y, m, d] = bd.split('-').map(Number), now = new Date();
+  return now.getFullYear() - y - (now.getMonth() + 1 < m || (now.getMonth() + 1 === m && now.getDate() < d) ? 1 : 0);
+}
+const bdText = bd => { const [, m, d] = bd.split('-').map(Number); return d + ' ' + MON[m - 1]; };
+const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return u; } };
+
+function cardHtml(c){
+  const isMe = c.email === meEmail, pic = isMe ? pfp() || c.pfp : c.pfp;
+  const facts = [
+    c.year ? ['Year', esc(c.year)] : null,
+    c.birthday ? ['Age', esc(age(c.birthday))] : null,
+    c.birthday ? ['Birthday', esc(bdText(c.birthday))] : null,
+    ['Email', `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>`, true]
+  ].filter(Boolean);
+  return `<article class="pc ${isMe ? 'mine' : ''}" style="--c:${colourOf(c)}">` +
+    (isMe ? `<button class="btn edit" type="button" data-edit>Edit</button>` : '') +
+    `<div class="pchd">${avatar(pic, c.name)}<div class="pcname"><b>${esc(c.name)}</b><span>${c.year ? 'Year ' + esc(c.year) : 'Student'}${isMe ? ' · You' : ''}</span></div></div>` +
+    (c.about ? `<p class="about">${esc(c.about)}</p>` : '') +
+    `<div class="facts">${facts.map(([l, v, w]) => `<div class="fact ${w ? 'wide' : ''}"><div class="lbl">${l}</div><div class="val">${v}</div></div>`).join('')}</div>` +
+    (c.links && c.links.length ? `<div class="links">${c.links.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer nofollow" title="${esc(l.url)}">${esc(l.label || host(l.url))}</a>`).join('')}</div>` : '') +
+    `</article>`;
+}
+function render(){
+  const box = $('cards');
+  $('tools').hidden = !signedIn || !loaded;
+  if (!signedIn){
+    box.innerHTML = `<div class="empty">Sign in with your school account to see everyone’s cards and add your own.<br><a class="btn primary" href="/?signin">Sign in</a></div>`; return;
+  }
+  if (!loaded){ box.innerHTML = `<div class="empty">${esc(loadErr || 'Loading…')}</div>`; return; }
+  const q = $('q').value.trim().toLowerCase(), m = mine();
+  $('mybtn').textContent = m ? 'Edit your card' : '+ Add your card';
+  $('count').textContent = cards.length ? '· ' + cards.length + (cards.length === 1 ? ' student' : ' students') : '';
+  const list = cards.filter(c => !q || [c.name, c.email, c.year && 'year ' + c.year, c.about, ...(c.links || []).map(l => l.label + ' ' + l.url)].join(' ').toLowerCase().includes(q));
+  /* yours first, then everyone by name */
+  list.sort((a, b) => (b.email === meEmail) - (a.email === meEmail) || String(a.name).localeCompare(String(b.name)));
+  box.innerHTML = (m || q ? '' : `<button class="addcard" type="button" data-edit><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add your card<small>So others can get in touch</small></button>`) +
+    list.map(cardHtml).join('') + (!list.length && q ? `<div class="empty">No one matches “${esc(q)}”.</div>` : '');
+  box.querySelectorAll('[data-edit]').forEach(b => b.onclick = openEditor);
+}
+$('q').addEventListener('input', render);
+$('mybtn').onclick = openEditor;
+
+async function load(){
+  if (!signedIn){ render(); return; }
+  try {
+    const d = await call('/api/prefs', { query:{ card:'' } });
+    cards = (d.cards || []).filter(c => c && c.email); meEmail = d.me || meEmail; myYear = d.year || ''; loaded = true;
+    /* your picture follows Settings */
+    const m = mine();
+    if (m && (m.pfp || '') !== pfp()) save({ ...m, pfp:pfp() }).catch(() => {});
+  } catch (err) { loadErr = 'The cards couldn’t load: ' + err.message; }
+  render();
+}
+async function save(card){
+  const d = await call('/api/prefs', { query:{ card:'' }, method:'PUT',
+    body:{ year:card.year, birthday:card.birthday, pfp:pfp(), about:card.about, links:card.links, colour:card.colour } });
+  cards = cards.filter(c => c.email !== meEmail).concat({ ...d.card, email:meEmail });
+  try { site.set('site.bdays', null); } catch {}
+  render();
+}
+
+/* ═══ the editor ═══ */
+function showPanel(on){ document.body.classList.toggle('popen', on); }
+$('pclose').onclick = () => showPanel(false);
+$('scrim').onclick = () => showPanel(false);
+addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('popen')) showPanel(false); });
+function openEditor(){
+  const old = mine(), c = old || { year:myYear, links:[] };
+  let colour = old ? colourOf(old) : COLOURS[site.hash(meEmail) % COLOURS.length];
+  let links = (c.links || []).map(l => ({ ...l }));
+  $('ptitle').textContent = old ? 'Edit your card' : 'Add your card';
+  $('pbody').innerHTML = `
+    <div class="mehd">${avatar(pfp(), site.name)}<div><b>${esc(site.name)}</b><i>${esc(meEmail)}</i></div></div>
+    <p class="note">Your name, email and picture come from Settings. <button class="lnk" type="button" data-settings2>Change your picture</button></p>
+    <div class="fld two"><label for="nyear">Year</label><label for="nbd">Birthday</label>
+      <select class="fin" id="nyear"><option value="">—</option>${[7,8,9,10,11,12].map(y => `<option value="${y}">Year ${y}</option>`).join('')}</select>
+      <input class="fin" id="nbd" type="date"></div>
+    <p class="note">Your age shows from your birthday, and your birthday shows on everyone’s Calendar.</p>
+    <div class="fld"><label for="nabout">About you</label><textarea class="fin" id="nabout" maxlength="280" placeholder="Subjects, clubs, what you’re into, the best way to reach you…"></textarea></div>
+    <div class="fld"><span class="lbl2">Links</span><div id="nlinks" class="fld"></div>
+      <button class="btn" type="button" id="naddlink">+ Add a link</button></div>
+    <div class="fld"><span class="lbl2">Colour</span><div class="swatches" id="ncol">${COLOURS.map(x => `<button class="swatch" type="button" data-c="${x}" style="--c:${x}" aria-label="Colour ${x}"></button>`).join('')}</div></div>
+    <p class="err" id="nerr" role="alert"></p>
+    <div class="btnrow">${old ? '<button class="btn danger" type="button" id="ndel">Delete card</button>' : ''}<span class="grow"></span>
+      <button class="btn" type="button" id="ncancel">Cancel</button><button class="btn primary" type="button" id="nsave">Save</button></div>`;
+  $('nyear').value = c.year || '';
+  $('nbd').value = c.birthday || '';
+  $('nbd').max = (new Date().getFullYear() - 8) + '-12-31';
+  $('nabout').value = c.about || '';
+  const paintLinks = () => {
+    $('nlinks').innerHTML = links.map((l, i) => `<div class="lrow"><input class="fin" data-i="${i}" data-k="label" maxlength="40" placeholder="Instagram" value="${esc(l.label || '')}" aria-label="Link name">` +
+      `<input class="fin" data-i="${i}" data-k="url" type="url" maxlength="300" placeholder="https://…" value="${esc(l.url || '')}" aria-label="Link address">` +
+      `<button class="btn x" type="button" data-x="${i}" aria-label="Remove link">✕</button></div>`).join('');
+    $('naddlink').hidden = links.length >= 6;
+  };
+  $('nlinks').addEventListener('input', e => { const t = e.target; if (t.dataset.i) links[+t.dataset.i][t.dataset.k] = t.value; });
+  $('nlinks').addEventListener('click', e => { const x = e.target.closest('[data-x]'); if (x){ links.splice(+x.dataset.x, 1); paintLinks(); } });
+  $('naddlink').onclick = () => { links.push({ label:'', url:'' }); paintLinks(); $('nlinks').querySelector('.lrow:last-child input').focus(); };
+  const paintCol = () => $('ncol').querySelectorAll('.swatch').forEach(s => s.setAttribute('aria-pressed', String(s.dataset.c === colour)));
+  $('ncol').onclick = e => { const s = e.target.closest('.swatch'); if (s){ colour = s.dataset.c; paintCol(); } };
+  $('pbody').querySelector('[data-settings2]').onclick = () => { showPanel(false); site.openSettings(); };
+  $('ncancel').onclick = () => showPanel(false);
+  if (old) $('ndel').onclick = async () => {
+    const b = $('ndel');
+    if (!b.dataset.armed){ b.dataset.armed = '1'; b.textContent = 'Tap again to delete'; setTimeout(() => { delete b.dataset.armed; b.textContent = 'Delete card'; }, 3000); return; }
+    try { await call('/api/prefs', { query:{ card:'' }, method:'DELETE' }); cards = cards.filter(x => x.email !== meEmail); showPanel(false); render(); }
+    catch (err) { $('nerr').textContent = err.message; }
+  };
+  $('nsave').onclick = async () => {
+    const clean = links.map(l => ({ label:(l.label || '').trim(), url:(l.url || '').trim() })).filter(l => l.label || l.url);
+    const bad = clean.find(l => !/^https:\/\/\S+$/i.test(l.url));
+    if (bad){ $('nerr').textContent = 'Links need to start with https://' + (bad.label ? ' (' + bad.label + ')' : ''); return; }
+    const bd = $('nbd').value;
+    if (bd && (+bd.slice(0, 4) > new Date().getFullYear() - 8 || +bd.slice(0, 4) < new Date().getFullYear() - 30)){ $('nerr').textContent = 'Check the year of your birthday.'; return; }
+    $('nsave').disabled = true; $('nerr').textContent = '';
+    try { await save({ year:$('nyear').value, birthday:bd, about:$('nabout').value.trim(), links:clean, colour }); showPanel(false); }
+    catch (err) { $('nerr').textContent = err.message; $('nsave').disabled = false; }
+  };
+  paintLinks(); paintCol();
+  showPanel(true);
+  setTimeout(() => $('nyear').focus({ preventScroll:true }), 60);
+}
+
+site.onchange = () => { render(); const m = mine(); if (m && (m.pfp || '') !== pfp()) save({ ...m }).catch(() => {}); };
+render();
+load();
+})();
+</script>
+</body>
+</html>
