@@ -259,6 +259,6 @@ select.fin{appearance:auto}
 .sheet .sgrp:has(#resetcolours)>h3.slabel{display:flex;justify-content:flex-end;margin-bottom:4px}
 .sheet .sgrp:has(#resetcolours)>h3.slabel>span{display:none}
 /* Settings: a bar along the bottom, as the title bar is along the top, with About in it */
-.sft{flex:none;display:flex;align-items:center;justify-content:flex-start;gap:16px;padding:8px 24px 14px;font-size:.8125rem}
+.sft{flex:none;display:flex;align-items:center;justify-content:flex-start;gap:16px;padding:4px 24px 20px;font-size:.8125rem;line-height:1}
 .sft .lnk{color:var(--muted);text-decoration:none}
 .sft .lnk:hover{color:var(--text)}
