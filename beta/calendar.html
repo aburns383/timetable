@@ -241,7 +241,7 @@ async function loadBirthdays(){
 }
 birthdays = signedIn ? get('site.bdays', []) || [] : [];
 function eventsOn(day){
-  const bd = birthdays.filter(b => b.md === day.slice(5)).map(b => ({ id:'bd:' + b.email, kind:'bday', title:b.name + '’s birthday', full:b.name, colour:BDAY }));
+  const bd = birthdays.filter(b => b.md === day.slice(5)).map(b => ({ id:'bd:' + b.email, kind:'bday', title:b.name + '’s Birthday', full:b.name, colour:BDAY }));
   const evs = [...personal.filter(e => e.day === day && (!e.user || e.user === me)).map(e => ({ ...e, kind:'personal', colour:e.colour || EV_COLOURS[0] })),
                ...publicEvents.filter(e => e.day === day).map(e => ({ ...e, kind:'public' })),
                ...subjectEvents.filter(e => e.day === day && myKeys.has(e.course)).map(e => ({ ...e, kind:'subject', colour:colourFor(subjectOf(e.course)) }))]
