@@ -498,11 +498,10 @@ a.blk.ev{text-decoration:none;color:inherit}
 .sheet .sgrp>h3.slabel{display:none}
 .sheet .sgrp:has(#resetcolours)>h3.slabel{display:flex;justify-content:flex-end;margin-bottom:4px}
 .sheet .sgrp:has(#resetcolours)>h3.slabel>span{display:none}
-/* Settings → About: a row that goes to the About page */
-.srlink{color:inherit;text-decoration:none}
-.srlink .st{flex:1}
-.srlink .chev{width:16px;height:16px;flex:none;color:var(--muted)}
-.srlink:hover{background:color-mix(in srgb,var(--gc,var(--text)) 6%,transparent)}
+/* Settings: a bar along the bottom, as the title bar is along the top, with About in it */
+.sft{flex:none;display:flex;align-items:center;justify-content:flex-start;gap:16px;padding:8px 24px 14px;font-size:.8125rem}
+.sft .lnk{color:var(--muted);text-decoration:none}
+.sft .lnk:hover{color:var(--text)}
 </style>
 </head>
 <body>
@@ -609,19 +608,11 @@ a.blk.ev{text-decoration:none;color:inherit}
       </div>
     </section>
     <section class="sgrp">
-      <h3 class="slabel">About</h3>
-      <div class="group">
-        <a class="srow srlink" href="/beta/about.html"><span class="sic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span>
-          <div class="st"><b>About</b><small>Who made this, and what it keeps</small></div>
-          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
-        </a>
-      </div>
-    </section>
-    <section class="sgrp">
       <h3 class="slabel"><span>Subject colours</span> <button class="lnk" type="button" id="resetcolours">Reset</button></h3>
       <div class="group cols" id="colours"></div>
     </section>
   </div>
+  <footer class="sft"><a class="lnk" href="/beta/about.html">About</a></footer>
 </dialog>
 
 <script src="/faces.js?v=20261215q"></script>

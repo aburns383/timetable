@@ -190,6 +190,7 @@
       </div>
     </section>
   </div>
+  <footer class="sft"><a class="lnk" href="/beta/about.html">About</a></footer>
 </dialog>`;
   function settings(){
     document.body.insertAdjacentHTML('beforeend', SHEET);
