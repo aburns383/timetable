@@ -36,10 +36,10 @@
 .mcell.hol{--mc:#30C05A;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--mc) 15%,var(--paper)) 0 8px,color-mix(in srgb,var(--mc) 7%,var(--paper)) 8px 16px)}
 .mcell.today{box-shadow:inset 0 0 0 3px var(--mc)}
 /* a day with events: they take the whole day, edge to edge, and the date sits over the first in its corner */
-.mcell.has{background:var(--paper);box-shadow:none}
+.mcell.has{background:color-mix(in srgb,var(--c0) calc(var(--tint) * 1.6),var(--paper));box-shadow:none}
 .mcell.has .mtop{position:relative;z-index:2}
 .mcell.has .mnum,.mcell.has .mwk{color:color-mix(in srgb,var(--c0) 45%,var(--text))}
-.mcell.has .mev{position:absolute;inset:0;z-index:1;gap:2px}
+.mcell.has .mev{position:absolute;inset:0;z-index:1;gap:0}
 .mcell.has .fe{border-radius:0}
 .mcell.has .fe:first-child{padding-top:22px}
 .mcell.has .fe.one{padding-top:4px}
