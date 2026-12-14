@@ -18,7 +18,12 @@
 -->
 <script>
 /* light or dark from the device, before first paint */
-document.documentElement.dataset.mode = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+/* Settings → Mode: light, dark, or auto (the device's) */
+function paintMode(){
+  let m = 'auto'; try { m = JSON.parse(localStorage.getItem('site.mode')) || 'auto'; } catch {}
+  document.documentElement.dataset.mode = m === 'light' || m === 'dark' ? m : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+paintMode();
 </script>
 <style>
 /* ══ Studio's palette (skins/studio.css) ══ */
@@ -103,7 +108,6 @@ button{font:inherit;color:inherit}
 .dh .n{font-size:1.0625rem;font-weight:500;color:var(--text);font-variant-numeric:tabular-nums}
 .dh.today :is(.d,.n){color:var(--text);font-weight:700}
 .stcol{position:relative;min-height:0}
-.hol{position:absolute;inset:0 0 auto;top:30%;text-align:center;font-size:.8125rem;color:var(--muted)}
 
 /* a lesson */
 .blk{position:absolute;left:0;right:0;cursor:pointer;container-type:inline-size}
@@ -216,6 +220,93 @@ button{font:inherit;color:inherit}
 .mod h3{margin:0;font-family:var(--ui);font-size:.9375rem;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
 @media (max-width:860px){ .mods{padding:28px 14px 48px} .mg{grid-auto-rows:110px;margin-inline:0} }
 
+/* icon buttons in the header */
+.btn.icon{width:32px;height:32px;padding:0;justify-content:center;border-radius:8px;background:none;color:var(--muted)}
+.btn.icon:hover{background:var(--fill);color:var(--text)}
+.btn.icon svg{width:18px;height:18px}
+
+/* ══ Settings: a sheet over a dimmed page; rows on grouped surfaces split by hairlines (System Settings) ══ */
+.sheet{width:min(560px,calc(100vw - 20px));max-height:min(760px,calc(100dvh - 28px));padding:0;border:0;border-radius:16px;color:var(--text);
+  background:var(--bg-2);box-shadow:0 0 0 .5px rgba(70,40,60,.16),0 24px 70px rgba(70,40,60,.22);overflow:hidden;flex-direction:column}
+.sheet[open]{display:flex}
+:root{--bg-2:#f7f2ec;--sep:rgba(96,62,84,.11)}
+:root[data-mode="dark"]{--bg-2:#1c1820;--sep:rgba(255,236,250,.075)}
+[data-mode="dark"] .sheet{box-shadow:0 0 0 .5px rgba(255,236,250,.14),0 24px 70px rgba(0,0,0,.6)}
+.sheet::backdrop{background:rgba(40,22,36,.24);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+[data-mode="dark"] .sheet::backdrop{background:rgba(0,0,0,.5)}
+@media (prefers-reduced-motion:no-preference){
+  .sheet[open]{animation:sheetIn .26s cubic-bezier(.2,.9,.3,1.05)}
+  .sheet[open]::backdrop{animation:fadeIn .2s ease}
+}
+@keyframes sheetIn{from{opacity:0;transform:translateY(10px) scale(.98)}}
+@keyframes fadeIn{from{opacity:0}}
+.shd{flex:none;display:flex;align-items:center;justify-content:space-between;padding:14px 12px 10px 22px}
+.shd h2{margin:0;font-family:var(--display);font-size:1.375rem;font-weight:700;letter-spacing:-.022em}
+.sbody{flex:1;min-height:0;overflow:auto;padding:4px 18px 8px;overscroll-behavior:contain}
+.sgrp{margin:0 0 18px}
+.slabel{display:flex;align-items:baseline;justify-content:space-between;margin:0 4px 7px;font-size:.75rem;font-weight:600;color:var(--muted);letter-spacing:.01em}
+.lnk{border:0;background:none;padding:0;font-size:.75rem;font-weight:600;color:var(--violet-ink);cursor:pointer}
+.lnk:hover{text-decoration:underline}
+.group{background:var(--paper);border-radius:12px;box-shadow:0 0 0 1px var(--sep);overflow:hidden}
+.srow{display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 14px;position:relative}
+.srow+.srow::before{content:"";position:absolute;top:0;right:0;left:54px;height:1px;background:var(--sep)}
+.srow.stack{flex-wrap:wrap}
+.srow.stack .seg{flex-basis:100%;margin-left:42px}
+.sic{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--violet-soft);color:var(--violet-ink)}
+.sic svg{width:17px;height:17px}
+.st{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.st b{font-size:.9375rem;font-weight:500;letter-spacing:-.01em}
+.st small{font-size:.78125rem;line-height:1.35;color:var(--muted);overflow:hidden;text-overflow:ellipsis}
+
+/* you, at the top: a round picture (tap it to change), your name, your email under it */
+.me{display:flex;align-items:center;gap:16px;padding:6px 4px 18px}
+.pfp{position:relative;flex:none;width:76px;height:76px;padding:0;border:0;border-radius:50%;background:var(--violet);color:var(--accent-ink);cursor:pointer;
+  box-shadow:0 0 0 1px var(--sep);transition:transform var(--fast) var(--ease)}
+.pfp:active{transform:scale(.96)}
+.pfp img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+#pfpini{font:600 1.875rem/76px var(--display)}
+.pfpcam{position:absolute;right:-2px;bottom:-2px;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--paper);color:var(--violet-ink);
+  box-shadow:0 0 0 1px var(--sep),0 1px 3px rgba(40,20,40,.15)}
+.pfpcam svg{width:13px;height:13px}
+.mename{min-width:0;display:flex;flex-direction:column;gap:3px}
+.mename b{font-family:var(--display);font-size:1.25rem;font-weight:600;letter-spacing:-.018em;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mename i{font-size:.8125rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pfpedit{margin:-6px 0 18px;padding:12px 14px;border-radius:12px;background:var(--paper);box-shadow:0 0 0 1px var(--sep)}
+.pfpedit .slabel{display:block;margin:0 0 7px}
+.pfprow{display:flex;gap:8px}
+.fin{flex:1;min-width:0;height:34px;padding:0 11px;border:1px solid transparent;border-radius:8px;background:var(--fill);color:var(--text);font:inherit;font-size:.875rem;
+  transition:background var(--fast) var(--ease),border-color var(--fast),box-shadow var(--fast)}
+.fin:focus{outline:0;background:var(--paper);border-color:var(--violet);box-shadow:0 0 0 3px color-mix(in srgb,var(--violet) 22%,transparent)}
+.pfpnote{margin:7px 0 6px;font-size:.75rem;color:var(--muted)}
+.pfpnote.err{color:var(--red)}
+@media (prefers-reduced-motion:no-preference){ .pfpedit:not([hidden]){animation:sheetIn .22s var(--ease)} }
+/* segmented controls: a track; the chosen segment lifts and takes the accent's ink */
+.seg{display:flex;gap:2px;padding:2px;border-radius:9px;background:var(--fill)}
+.seg button{flex:1 1 auto;border:0;background:none;border-radius:7px;padding:5px 12px;font-size:.8125rem;font-weight:500;color:var(--text);cursor:pointer;
+  transition:background var(--fast) var(--ease),color var(--fast)}
+.seg button:hover{background:var(--fill)}
+.seg button[aria-pressed="true"]{background:var(--paper);color:var(--violet-ink);font-weight:600;box-shadow:0 0 0 .5px rgba(70,40,60,.12),0 1px 2px rgba(70,40,60,.12)}
+[data-mode="dark"] .seg button[aria-pressed="true"]{background:var(--violet-soft);box-shadow:none}
+/* switches */
+.tog{flex:none;position:relative;width:38px;height:23px;padding:0;border:0;border-radius:12px;background:color-mix(in srgb,var(--text) 18%,transparent);cursor:pointer;transition:background .22s var(--ease)}
+.tog::after{content:"";position:absolute;left:3px;top:3px;width:17px;height:17px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .22s var(--ease)}
+.tog[aria-checked="true"]{background:var(--violet)}
+.tog[aria-checked="true"]::after{transform:translateX(15px)}
+.group.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.crow{display:flex;align-items:center;gap:11px;padding:9px 14px;min-height:48px;box-shadow:1px 0 0 var(--sep),0 1px 0 var(--sep);cursor:pointer;
+  font-size:.875rem;font-weight:500;min-width:0;transition:background var(--fast)}
+.crow:hover{background:color-mix(in srgb,var(--violet) 4%,var(--paper))}
+.crow span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crow .sw{position:relative;flex:none;width:26px;height:26px;border-radius:8px;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.crow .sw input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}
+.crow i{font-style:normal;font-size:.6875rem;font-weight:600;color:var(--violet-ink)}
+.cempty{grid-column:1/-1;padding:16px 14px;font-size:.8125rem;color:var(--muted)}
+@media (max-width:560px){ .group.cols{grid-template-columns:minmax(0,1fr)} }
+.sfoot{flex:none;padding:12px 22px 16px;font-size:.75rem;color:var(--muted);text-align:center}
+
+.srow.sub{padding-left:56px}
+.srow.sub .st{gap:8px}
+.tog:disabled{opacity:.45;cursor:default}
 @media (prefers-reduced-motion:reduce){ #grid *{animation:none!important;transition:none!important} }
 </style>
 </head>
@@ -226,6 +317,8 @@ button{font:inherit;color:inherit}
     <div class="stterm" id="stterm"></div>
     <div class="headbtns">
       <button class="btn" type="button" id="today" hidden>Today</button>
+      <button class="btn icon" type="button" id="settings" title="Settings" aria-label="Settings" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+      <button class="btn icon" type="button" id="home" title="Home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg></button>
     </div>
     <p id="sub"></p>
   </header>
@@ -234,10 +327,73 @@ button{font:inherit;color:inherit}
 </div>
 
 <!-- the modules: they do nothing yet -->
-<nav class="mods" aria-label="Modules"><div class="mg">
+<nav class="mods" id="mods" aria-label="Modules"><div class="mg">
   <button class="mod" type="button" style="--c:#AF52DE"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span><h3>Calendar</h3></button>
   <button class="mod" type="button" style="--c:#30B0C7"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.2"/><circle cx="5" cy="18" r="2.2"/><circle cx="19" cy="18" r="2.2"/><path d="M11 7 6 16M13 7l5 9M7.2 18h9.6"/></svg></span><h3>Networking</h3></button>
 </div></nav>
+
+<!-- Settings: a sheet over the page, its rows in grouped surfaces -->
+<dialog class="sheet" id="setdlg" aria-labelledby="settitle">
+  <header class="shd"><h2 id="settitle">Settings</h2><button class="btn icon" type="button" id="setclose" aria-label="Close"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8"/></svg></button></header>
+  <div class="sbody">
+    <!-- you: your picture, your name, your email -->
+    <section class="me">
+      <button class="pfp" type="button" id="pfpbtn" aria-label="Change your profile picture" aria-expanded="false" aria-controls="pfpedit">
+        <img id="pfpimg" alt="" hidden><span id="pfpini" aria-hidden="true"></span><span class="pfpcam" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></span>
+      </button>
+      <div class="mename"><b id="acname"></b><i id="acmail"></i></div>
+    </section>
+    <div class="pfpedit" id="pfpedit" hidden>
+      <label class="slabel" for="pfpurl">Profile picture link</label>
+      <div class="pfprow">
+        <input class="fin" id="pfpurl" type="url" inputmode="url" placeholder="https://…/picture.jpg" autocomplete="off" spellcheck="false">
+        <button class="btn primary" type="button" id="pfpsave">Save</button>
+      </div>
+      <p class="pfpnote" id="pfpnote">A link to an image online. It shows wherever you appear on the site.</p>
+      <button class="lnk" type="button" id="pfpclear">Remove picture</button>
+    </div>
+    <section class="sgrp">
+      <h3 class="slabel">Appearance</h3>
+      <div class="group">
+        <div class="srow"><span class="sic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></span>
+          <div class="st"><b>Dark mode</b><small id="modehint"></small></div>
+          <div class="seg" id="modeseg" role="group" aria-label="Dark mode"><button type="button" data-v="light">Off</button><button type="button" data-v="auto">Auto</button><button type="button" data-v="dark">On</button></div>
+        </div>
+      </div>
+    </section>
+    <section class="sgrp">
+      <h3 class="slabel">Account</h3>
+      <div class="group">
+        <div class="srow"><span class="sic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l5-5-5-5M15 12H4"/></svg></span>
+          <div class="st"><b id="sititle"></b><small id="sihint"></small></div>
+          <button class="btn" type="button" id="signout">Sign out</button>
+          <a class="btn primary" id="signin" href="/?signin">Sign in</a>
+        </div>
+        <div class="srow"><span class="sic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span>
+          <div class="st"><b>Compass link</b><small id="cpstate"></small></div>
+          <button class="btn" type="button" id="cpgo" aria-expanded="false" aria-controls="cpedit"></button>
+        </div>
+        <div class="srow sub" id="cpedit" hidden>
+          <div class="st">
+            <small>In Compass, open <b>Tools</b> and choose <b>Sync My Schedule</b>, then copy the link and paste it here.</small>
+            <div class="pfprow"><input class="fin" id="cpurl" type="url" inputmode="url" placeholder="Compass calendar link" autocomplete="off" spellcheck="false" aria-label="Compass calendar link"><button class="btn primary" type="button" id="cpsave">Save</button></div>
+            <p class="pfpnote" id="cpnote" hidden></p>
+            <button class="lnk" type="button" id="cpclear">Remove link</button>
+          </div>
+        </div>
+        <div class="srow" id="sharerow"><span class="sic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2A5 5 0 0 1 21 19"/></svg></span>
+          <div class="st"><b>Share with others</b><small id="sharehint"></small></div>
+          <button class="tog" type="button" id="sharetog" role="switch" aria-label="Share with others"></button>
+        </div>
+      </div>
+    </section>
+    <section class="sgrp">
+      <h3 class="slabel">Subject colours <button class="lnk" type="button" id="resetcolours">Reset</button></h3>
+      <div class="group cols" id="colours"></div>
+    </section>
+  </div>
+  <footer class="sfoot">MSC Unofficial is made by students. It isn’t run by the school or the Department.</footer>
+</dialog>
 
 <script>
 (() => {
@@ -255,6 +411,9 @@ const signedIn = () => !!(creds && creds.email && creds.password);
 /* signed in or out on the main site in another tab: start again */
 addEventListener('storage', e => { if (e.key === LS.creds || e.key === LS.compass) location.reload(); });
 const roomMode = 'number';       /* rooms show as 118; the full CR1007.118 is in the details */
+/* do you share your timetable (api/_shared.js)? true, false, or null: not known. The main site's own record (msc.sharing) */
+let sharing = get('msc.sharing', null);
+function setSharing(v){ sharing = v === true || v === false ? v : null; set('msc.sharing', sharing); }
 
 /* ═══ dates ═══ */
 const DN = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
@@ -483,6 +642,7 @@ function onDay(e, date){
 }
 const entryAt = (cyc, slotKey, date) => onDay(entries.find(e => e.dayKey === cyc && mergeKey(e.pnum || e.period) === mergeKey(slotKey)), date);
 function apply(payload){
+  if (!entries.length) viewBase = null;      /* the first timetable in: open on the right week */
   entries = normalise(payload);
   changes = asArray(payload.changes); moved = new Map();
   classYear = +payload.year || 0;
@@ -509,25 +669,29 @@ function categoryFor(name){
 }
 const PALETTE = ['#e0542e','#3b6ef6','#12a594','#a259e6','#e5a000','#d6409f','#2f9e44','#0e7490','#c2410c','#7c3aed','#0891b2','#be123c'];
 const hash = s => { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); };
-const colourFor = s => { const cat = categoryFor(s); return cat ? CAT_COLOURS[document.documentElement.dataset.mode][cat] : PALETTE[hash(String(s)) % PALETTE.length]; };
+const defaultColour = s => { const cat = categoryFor(s); return cat ? CAT_COLOURS[document.documentElement.dataset.mode][cat] : PALETTE[hash(String(s)) % PALETTE.length]; };
+let colours = get('site.colours', {}) || {};      /* Settings → Subject colours: subject -> #hex, over the default */
+const colourFor = s => colours[s] || defaultColour(s);
 
 /* ═══ load: your saved copy first, then a fresh one from Compass (api/_compass.js) ═══ */
 let loading = false, loadError = '', staleNote = '';
 const savedOwn = () => { const c = get(LS.cache, null); return c && c.payload && (c.email || '') === (email || '') ? c : null; };
-async function load(){
-  if (!compass) return;
+/* opts: { keep } keeps a new link with your account; { share } starts sharing. Returns '' or what went wrong. */
+async function load(opts = {}){
+  if (!compass) return 'There is no Compass link.';
   loading = true; render();
   try {
     const headers = { Accept:'application/json', 'Content-Type':'application/json' };
     if (signedIn()){ headers['X-School-Email'] = creds.email; headers['X-School-Password'] = creds.password; }
     let res;
     try { res = await fetch(ENDPOINT, { method:'POST', headers, cache:'no-store',
-            body: JSON.stringify(compass === KEPT ? { action:'compass' } : { action:'compass', url:compass }) }); }
+            body: JSON.stringify(compass === KEPT ? { action:'compass', share:opts.share } : { action:'compass', url:compass, keep:opts.keep, share:opts.share }) }); }
     catch { throw new Error('Couldn’t reach the server. Check your connection.'); }
     const data = await res.json().catch(() => null);
     if (!res.ok || !data){ const e = new Error((data && data.error) || 'The site couldn’t read Compass just now (' + res.status + ').'); e.hint = data && data.hint; throw e; }
     if (data.session && signedIn()){ creds = { email:creds.email, password:data.session }; set(LS.creds, creds); }
     if (data.kept === true && signedIn()){ compass = KEPT; set(LS.compass, KEPT); }
+    if (signedIn() && 'sharing' in data) setSharing(data.sharing);
     delete data.session; delete data.kept; delete data.sharing;
     const own = savedOwn();
     /* the full bell times and subject names Compass leaves out are kept from the saved copy */
@@ -535,10 +699,11 @@ async function load(){
     data.email = email;
     apply(data); loadError = ''; staleNote = '';
     set(LS.cache, { email, at: Date.now(), payload: data });
+    return '';
   } catch (err){
     if (err.hint === 'signin'){ creds = null; set(LS.creds, null); }
-    if (entries.length) staleNote = 'Saved copy. ' + err.message;
-    else loadError = err.message;
+    if (!opts.keep && !opts.share){ if (entries.length) staleNote = 'Saved copy. ' + err.message; else loadError = err.message; }
+    return err.message;
   } finally { loading = false; render(); }
 }
 
@@ -550,28 +715,43 @@ const arrow = d => '<button class="starrow" type="button" data-d="' + d + '" ari
   '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' +
   (d < 0 ? 'M10 3 5 8l5 5' : 'M6 3l5 5-5 5') + '"/></svg></button>';
 
+/* At the weekend the coming week is the one that counts. Weeks are counted from that one. */
+function refDay(now){ return now.getDay() === 0 || now.getDay() === 6 ? addDays(midnight(now), now.getDay() === 6 ? 2 : 1) : now; }
+/* A week's dates, its A/B letter and each day's cycle day (null on a day in the holidays).
+   The classes carry into the next year until Compass has the new ones. */
+function weekAt(off, now = new Date()){
+  const mon = startOfWeek(refDay(now));
+  const days = [0,1,2,3,4].map(i => addDays(mon, i + off * 7));
+  const week = (cycleDayFor(days[0], cycleStart) || 'a').slice(-1);
+  return { days, week, cycles: days.map((d, i) => schoolBreak(d) ? null : DAY_KEYS[i] + week) };
+}
+const hasLessons = off => { const w = weekAt(off); return w.cycles.some((c, i) => items(c, w.days[i]).length > 0); };
+/* the next week that has lessons, going this way from `from` (a year at most); null if there is none */
+function nextWithLessons(from, dir){
+  for (let off = from, n = 0; n <= 53; off += dir, n++) if (hasLessons(off)) return off;
+  return null;
+}
+/* the week to open on: this one, or after the holidays the first one back */
+let homeOff = 0;
+function goHome(){
+  homeOff = entries.length ? (nextWithLessons(0, 1) ?? 0) : 0;
+  weekOff = homeOff;
+  /* phones: in a later week, the first day with lessons */
+  if (homeOff !== 0){ const w = weekAt(homeOff), k = w.cycles.findIndex((c, i) => items(c, w.days[i]).length); if (k >= 0) mobileDay = k; }
+}
 function render(){
   const now = new Date(), nowMin = now.getHours() * 60 + now.getMinutes();
-  /* at the weekend, and in the holidays before a term, it looks ahead to the week school is on */
-  const brk = schoolBreak(now), skip = brk && brk.back.getFullYear() === (classYear || now.getFullYear());
-  const ahead = skip || now.getDay() === 0 || now.getDay() === 6;
-  const refDay = skip ? brk.back : ahead ? addDays(midnight(now), now.getDay() === 6 ? 2 : 1) : now;
-  const base = ymd(startOfWeek(refDay));
-  if (viewBase && viewBase !== base) weekOff = 0;
-  viewBase = base;
-  const days = [0,1,2,3,4].map(i => addDays(startOfWeek(refDay), i + weekOff * 7));
-  const realCycle = brk ? null : cycleDayFor(now, cycleStart), refCycle = cycleDayFor(refDay, cycleStart);
-  const week = (cycleDayFor(days[0], cycleStart) || refCycle || 'a').slice(-1);
+  const ref = refDay(now), base = ymd(startOfWeek(ref));
+  if (viewBase !== base){ viewBase = base; goHome(); }      /* first draw, and a page left open into a new week */
+  const { days, week, cycles } = weekAt(weekOff, now);
+  const ahead = ref !== now;
   const showingCurrentWeek = weekOff === 0;
-  const todayKey = !ahead && realCycle ? realCycle.slice(0, 3) : null;
-  const aheadKey = ahead ? DAY_KEYS[(refDay.getDay() + 6) % 7] : null;
-  const noLessons = d => !!schoolBreak(d) || d.getFullYear() !== (classYear || now.getFullYear());
-  const cycles = days.map((d, i) => noLessons(d) ? null : DAY_KEYS[i] + week);
+  const todayKey = !ahead && !schoolBreak(now) ? DAY_KEYS[(now.getDay() + 6) % 7] : null;
+  const aheadKey = ahead ? DAY_KEYS[(ref.getDay() + 6) % 7] : null;
 
   paintTerm(days, cycleStart ? week : '');
-  $('today').hidden = weekOff === 0;
+  $('today').hidden = weekOff === homeOff;
   $('sub').textContent = loading && entries.length ? 'Loading…' : staleNote;
-  $('sub').className = '';
 
   const ds = $('dayswitch');
   ds.innerHTML = days.map((d, i) => '<button type="button" data-i="' + i + '" aria-pressed="' + (i === mobileDay) + '">' + DN[d.getDay()] + '</button>').join('');
@@ -580,17 +760,14 @@ function render(){
   const idx = phone.matches ? [mobileDay] : [0,1,2,3,4];
   const cols = idx.map(i => ({ i, items: items(cycles[i], days[i]) }));
   grid.style.setProperty('--nd', cols.length);
-  const all = cols.flatMap(c => c.items);
-  const msg = !entries.length
-    ? (loading ? 'Loading…' : loadError || (!signedIn() && !compass ? 'Sign in on the main site to see your timetable here.' : 'Link Compass on the main site to see your timetable here.'))
-    : !all.length ? (cycles.every(c => !c) ? 'School holidays' : 'No classes this week.') : '';
-  if (msg){
-    const fix = !entries.length && !loading;
-    grid.innerHTML = arrow(-1) + cols.map(() => '<div></div>').join('') + arrow(1) +
-      '<div class="msg">' + esc(msg) + (fix ? '<br><a class="btn primary" href="/?signin">Open the main site</a>' : '') + '</div>';
+  if (!entries.length){
+    const msg = loading ? 'Loading…' : loadError || (!signedIn() && !compass ? 'Sign in on the main site to see your timetable here.' : 'Link Compass on the main site to see your timetable here.');
+    grid.innerHTML = '<div class="msg">' + esc(msg) + (loading ? '' : '<br><a class="btn primary" href="/?signin">Open the main site</a>') + '</div>';
     return;
   }
-  const T0 = Math.min(...all.map(x => x.s)), T1 = Math.max(...all.map(x => x.e));
+  /* a day with nothing on (a holiday) is left blank; so is a whole week, with its arrows still there */
+  const all = cols.flatMap(c => c.items);
+  const T0 = all.length ? Math.min(...all.map(x => x.s)) : 535, T1 = all.length ? Math.max(...all.map(x => x.e)) : 925;
   grid.innerHTML = html({ nowMin, week, showingCurrentWeek, todayKey, aheadKey }, cols, idx.map(i => days[i]), T0, T1);
   fit();
 }
@@ -648,7 +825,6 @@ function html(ctx, cols, dates, T0, T1){
   cols.forEach((c, k) => {
     const today = ctx.showingCurrentWeek && DAY_KEYS[c.i] === ctx.todayKey;
     h += '<div class="stcol' + (k === cols.length - 1 && cols.length > 1 ? ' end' : '') + '">';
-    if (!c.items.length) h += '<div class="hol">No school</div>';
     for (const x of c.items){
       const at = pos(x.s, x.drawEnd || x.e);
       const past = today ? x.e <= nowMin : ctx.showingCurrentWeek && ctx.todayKey ? DAY_KEYS.indexOf(ctx.todayKey) > c.i : false;
@@ -719,7 +895,13 @@ function closeAll(){
   });
   openKey = null;
 }
-function toggleWeek(dir){ closeAll(); weekOff += dir < 0 ? -1 : 1; render(); }
+/* the arrows pass over weeks with no lessons (the holidays) */
+function toggleWeek(dir){
+  dir = dir < 0 ? -1 : 1;
+  const to = entries.length ? nextWithLessons(weekOff + dir, dir) : null;
+  if (to === null) return;
+  closeAll(); weekOff = to; render();
+}
 $('grid').addEventListener('click', ev => {
   const arr = ev.target.closest('.starrow');
   if (arr){ toggleWeek(+arr.dataset.d); return; }
@@ -741,7 +923,7 @@ $('grid').addEventListener('click', ev => {
 });
 document.addEventListener('click', e => { if (openKey && !e.target.closest('#grid .blk.open')) closeAll(); });
 $('dayswitch').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b){ closeAll(); mobileDay = +b.dataset.i; render(); } });
-$('today').onclick = () => { closeAll(); weekOff = 0; render(); };
+$('today').onclick = () => { closeAll(); weekOff = homeOff; render(); };
 addEventListener('keydown', e => {
   if (e.key === 'Escape' && openKey) closeAll();
   if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !e.target.closest('input,textarea')) toggleWeek(e.key === 'ArrowLeft' ? -1 : 1);
@@ -771,7 +953,147 @@ function fit(){
 let fitT = 0;
 if (window.ResizeObserver) new ResizeObserver(() => { clearTimeout(fitT); fitT = setTimeout(fit, 40); }).observe($('grid'));
 phone.addEventListener('change', render);
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => { document.documentElement.dataset.mode = e.matches ? 'dark' : 'light'; render(); });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { paintMode(); render(); if (dlg.open) paintSettings(); });
+
+/* ═══ settings ═══ */
+const dlg = $('setdlg');
+const authHeaders = () => ({ 'X-School-Email':creds.email, 'X-School-Password':creds.password });
+const ask = async body => {
+  let res;
+  try { res = await fetch(ENDPOINT, { method:'POST', headers:{ 'Content-Type':'application/json', Accept:'application/json', ...authHeaders() }, body: JSON.stringify(body), cache:'no-store' }); }
+  catch { throw new Error('Couldn’t reach the server. Check your connection.'); }
+  const data = await res.json().catch(() => null);
+  if (!res.ok || !data) throw new Error((data && data.error) || 'That didn’t work (' + res.status + '). Try again in a minute.');
+  return data;
+};
+let busy = '';          /* 'link' or 'share' while the server is asked */
+function paintSettings(){
+  /* you */
+  const who = signedIn() ? creds.email : '';
+  const name = nameFromEmail(who) || (who ? who.split('@')[0] : '');
+  $('acname').textContent = name || 'Not signed in';
+  $('acmail').textContent = who || 'No school account on this device';
+  paintPfp(name);
+  /* dark mode */
+  const m = get('site.mode', 'auto');
+  $('modeseg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === m)));
+  $('modehint').textContent = m === 'auto' ? 'Follows your device' : m === 'dark' ? 'Always dark' : 'Always light';
+  /* Compass */
+  $('cpstate').textContent = busy === 'link' ? 'Reading Compass…' : compass === KEPT ? 'Saved with your account' : compass ? 'Linked on this device' : 'Not linked';
+  $('cpgo').textContent = compass ? 'Change' : 'Link';
+  $('cpclear').hidden = !compass;
+  /* sharing: needs a login and a link */
+  const canShare = signedIn() && !!compass;
+  $('sharetog').disabled = !canShare || !!busy;
+  $('sharetog').setAttribute('aria-checked', String(!!sharing && canShare));
+  $('sharehint').textContent = busy === 'share' ? 'Asking the server…'
+    : !canShare ? 'Sign in and link Compass first'
+    : sharing ? 'Students who share theirs can see your timetable' : 'Share yours to see the timetables of everyone who shares';
+  /* subject colours */
+  const subs = [...new Set(entries.filter(e => e.kind === 'class').map(e => e.subject))].sort();
+  $('resetcolours').hidden = !Object.keys(colours).length;
+  $('colours').innerHTML = subs.length ? subs.map(sub => {
+    const c = colourFor(sub);
+    return '<label class="crow"><span class="sw" style="--c:' + esc(c) + '"><input type="color" value="' + esc(c.toLowerCase()) + '" data-s="' + esc(sub) + '" aria-label="' + esc(sub) + ' colour"></span>' +
+           '<span>' + esc(sub) + '</span>' + (colours[sub] ? '<i>Custom</i>' : '') + '</label>';
+  }).join('') : '<div class="cempty">Colours show here once your timetable has loaded.</div>';
+  /* signed in */
+  $('sititle').textContent = who ? 'Signed in' : 'Signed out';
+  $('sihint').textContent = who ? 'Signing out here signs you out of the main site too' : 'Sign in on the main site';
+  $('signout').hidden = !who; $('signin').hidden = !!who;
+}
+/* ═══ your picture: a link to an image (site.pfp), never an upload. userPic() is how
+   any part of the site shows you: your picture, or your initial on violet. ═══ */
+const pfpUrl = () => { const u = get('site.pfp', ''); return /^https:\/\/\S+$/i.test(u) ? u : ''; };
+window.userPic = () => ({ url: pfpUrl(), initial: (nameFromEmail(signedIn() ? creds.email : '') || '?').charAt(0).toUpperCase() });
+function paintPfp(name){
+  const u = pfpUrl(), img = $('pfpimg');
+  $('pfpini').textContent = (name || '?').charAt(0).toUpperCase();
+  if (!u){ img.hidden = true; img.removeAttribute('src'); $('pfpini').hidden = false; return; }
+  img.onload = () => { img.hidden = false; $('pfpini').hidden = true; };
+  img.onerror = () => { img.hidden = true; $('pfpini').hidden = false; };
+  if (img.getAttribute('src') !== u) img.src = u;
+}
+function pfpNote(text, err){ $('pfpnote').textContent = text; $('pfpnote').classList.toggle('err', !!err); }
+$('pfpbtn').onclick = () => {
+  const open = $('pfpedit').hidden;
+  $('pfpedit').hidden = !open; $('pfpbtn').setAttribute('aria-expanded', String(open));
+  if (open){ $('pfpurl').value = pfpUrl(); pfpNote('A link to an image online. It shows wherever you appear on the site.'); $('pfpclear').hidden = !pfpUrl(); $('pfpurl').focus(); }
+};
+function savePfp(){
+  const u = $('pfpurl').value.trim();
+  if (!u){ $('pfpclear').click(); return; }
+  if (!/^https:\/\/\S+$/i.test(u)){ pfpNote('Use a link that starts with https://', true); return; }
+  /* try it first: only a link that opens as a picture is kept */
+  pfpNote('Checking the picture…');
+  const test = new Image();
+  test.onload = () => { set('site.pfp', u); $('pfpedit').hidden = true; $('pfpbtn').setAttribute('aria-expanded', 'false'); paintSettings(); };
+  test.onerror = () => pfpNote('That link didn’t open as a picture. Copy the image’s own address (right-click it, Copy image address).', true);
+  test.src = u;
+}
+$('pfpsave').onclick = savePfp;
+$('pfpurl').onkeydown = e => { if (e.key === 'Enter') savePfp(); };
+$('pfpclear').onclick = () => { localStorage.removeItem('site.pfp'); $('pfpedit').hidden = true; $('pfpbtn').setAttribute('aria-expanded', 'false'); paintSettings(); };
+function openSettings(){ paintSettings(); dlg.showModal(); }
+$('settings').onclick = openSettings;
+$('setclose').onclick = () => dlg.close();
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });       /* a click on the dimmed page */
+$('home').onclick = () => $('mods').scrollIntoView({ behavior: noMotion() ? 'auto' : 'smooth' });
+$('modeseg').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  set('site.mode', b.dataset.v); paintMode(); paintSettings(); render();
+};
+/* the Compass link: pasted here, read by the server, and (signed in) kept with your account */
+const cpNote = (t, err) => { $('cpnote').hidden = !t; $('cpnote').textContent = t || ''; $('cpnote').classList.toggle('err', !!err); };
+$('cpgo').onclick = () => {
+  const open = $('cpedit').hidden;
+  $('cpedit').hidden = !open; $('cpgo').setAttribute('aria-expanded', String(open));
+  if (open){ $('cpurl').value = compass && compass !== KEPT ? compass : ''; cpNote(''); $('cpurl').focus(); }
+};
+async function saveLink(){
+  const url = $('cpurl').value.trim(), was = compass;
+  if (!/^(https|webcals?):\/\//i.test(url)){ cpNote('That doesn’t look like a link. Copy the whole link from Compass.', true); return; }
+  busy = 'link'; cpNote('Reading Compass…'); paintSettings();
+  compass = url;
+  const err = await load({ keep: signedIn() });
+  busy = '';
+  if (err){ compass = was; cpNote(err, true); paintSettings(); return; }
+  if (compass !== KEPT) set(LS.compass, compass);
+  $('cpedit').hidden = true; $('cpgo').setAttribute('aria-expanded', 'false'); paintSettings();
+}
+$('cpsave').onclick = saveLink;
+$('cpurl').onkeydown = e => { if (e.key === 'Enter') saveLink(); };
+$('cpclear').onclick = async () => {
+  if (signedIn() && (compass === KEPT || sharing)){       /* off the account too, so off every device; a shared copy goes with it */
+    try { await ask({ action:'unlink' }); } catch (e){ cpNote(e.message, true); return; }
+  }
+  compass = ''; localStorage.removeItem(LS.compass); if (sharing) setSharing(false);
+  $('cpedit').hidden = true; $('cpgo').setAttribute('aria-expanded', 'false'); paintSettings();
+};
+/* sharing on: the server reads your link again and keeps a shared copy; off: it is deleted */
+$('sharetog').onclick = async () => {
+  if (busy || !signedIn() || !compass) return;
+  busy = 'share'; paintSettings();
+  let err = '';
+  if (sharing){ try { await ask({ action:'unshare' }); setSharing(false); } catch (e){ err = e.message; } }
+  else { err = await load({ share:true }); if (!err && sharing !== true) err = 'That couldn’t be shared just now. Try again in a minute.'; }
+  set('tt.shareasked', 1);
+  busy = ''; paintSettings();
+  if (err) $('sharehint').textContent = err;
+};
+$('colours').addEventListener('input', e => {
+  const i = e.target.closest('input[data-s]'); if (!i) return;
+  colours[i.dataset.s] = i.value; set('site.colours', colours);
+  i.parentElement.style.setProperty('--c', i.value); render();
+});
+$('colours').addEventListener('change', paintSettings);
+$('resetcolours').onclick = () => { colours = {}; set('site.colours', colours); paintSettings(); render(); };
+/* signing out here signs out of the main site too: it's the same login */
+$('signout').onclick = () => {
+  set(LS.creds, null); setSharing(null);
+  localStorage.removeItem(LS.compass); localStorage.removeItem(LS.cache);
+  location.reload();
+};
 
 /* ═══ boot ═══ */
 const own = savedOwn();
