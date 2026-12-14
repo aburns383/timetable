@@ -213,6 +213,18 @@ select.fin{appearance:auto}
 :is(.sheet,.panel) .group .chip[aria-pressed="true"]{background:var(--gc);color:#fff}
 :is(.sheet,.panel) .btn{border-radius:999px}
 :is(.sheet,.panel) .btn.icon{background:var(--fill)}
-:is(.sheet,.panel) .me{padding:16px;margin-bottom:16px;border-radius:20px;background:color-mix(in srgb,var(--sc1) var(--gamt),var(--paper))}
+:is(.sheet,.panel) .me{padding:16px;margin-bottom:16px;border-radius:20px;background:color-mix(in srgb,var(--sc6) var(--gamt),var(--paper))}
 :is(.sheet,.panel) .pfp{box-shadow:none}
 :is(.sheet,.panel) .pfpedit{border-radius:18px;background:color-mix(in srgb,var(--sc1) var(--gamt),var(--paper));box-shadow:none}
+
+/* moving between Timetable, Calendar and Networking: one smooth crossfade (no slide) */
+@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.22s;animation-timing-function:ease}
+/* Settings closes with a short fade, as it opens */
+.sheet.closing{animation:sheetOut .16s ease forwards}
+.sheet.closing::backdrop{animation:fadeOut .16s ease forwards}
+@keyframes sheetOut{to{opacity:0;transform:translateY(6px) scale(.98)}}
+@keyframes fadeOut{to{opacity:0}}
+:is(.sheet,.panel) .panel .me,.panel .me{align-items:flex-start}
+/* the month's title: the year the same size, in grey */
+.topbar h1 b .yr{color:var(--muted);font-weight:600}

@@ -308,7 +308,7 @@ function render(){
   const g = $('mgrid');
   g.style.setProperty('--rows', weeks);
   g.innerHTML = h;
-  $('title').innerHTML = `<b>${MONTHS[first.getMonth()]}</b> ${first.getFullYear()}`;
+  $('title').innerHTML = `<b>${MONTHS[first.getMonth()]} <span class="yr">${first.getFullYear()}</span></b>`;
   $('today').hidden = monthOff === 0;
   $('mnote').textContent = !signedIn ? 'Sign in on the timetable page to see your subjects’ events, public events and everyone’s birthdays.' : '';
 }

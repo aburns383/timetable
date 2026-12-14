@@ -220,8 +220,11 @@
     $('pfpclear').onclick = async () => { try { await PFP.remove(); shut(); } catch (err) { note(err.message, true); } };
     $('modeseg').onclick = e => { const b = e.target.closest('button'); if (!b) return; set('site.mode', b.dataset.v); paintMode(); changed(); };
     $('signout').onclick = () => { set('tt.creds', null); set('msc.sharing', null); localStorage.removeItem('tt.compass'); localStorage.removeItem('tt.cache'); location.reload(); };
-    $('setclose').onclick = () => dlg.close();
-    dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+    const shutDlg = () => { if (!dlg.open || dlg.classList.contains('closing')) return; if (matchMedia('(prefers-reduced-motion: reduce)').matches) return dlg.close();
+      dlg.classList.add('closing'); setTimeout(() => { dlg.classList.remove('closing'); dlg.close(); }, 160); };
+    dlg.addEventListener('cancel', e => { e.preventDefault(); shutDlg(); });
+    $('setclose').onclick = shutDlg;
+    dlg.addEventListener('click', e => { if (e.target === dlg) shutDlg(); });
     /* a page can add its own group (calendar.html: Week starts on) */
     const extra = typeof site.extraSettings === 'function' ? site.extraSettings(dlg.querySelector('.sbody')) : null;
     const open = () => { paint(); if (extra) extra(); dlg.showModal(); };
