@@ -325,7 +325,11 @@ button{font:inherit;color:inherit}
 .gap.asm b{font-weight:600}
 /* phones: one day, its heading between two arrows that go a day back or forward (as the week's on a computer) */
 @media (max-width:860px){
-  #grid{grid-template-columns:32px minmax(0,1fr) 32px;column-gap:var(--sp-1)}
+  /* the day takes the whole width; the arrows sit over the ends of its heading */
+  #grid{grid-template-columns:0 minmax(0,1fr) 0;column-gap:0}
+  #grid>.starrow{position:relative;z-index:2}
+  #grid>.starrow[data-d="-1"]{justify-self:start}
+  #grid>.starrow[data-d="1"]{justify-self:end}
   .dayswitch{display:none!important}
   .dh{padding:8px 4px 8px;margin-bottom:8px}
   .blk.open .blk-card{width:var(--bw,100cqw)}
