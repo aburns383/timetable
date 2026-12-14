@@ -7643,4 +7643,4 @@ before".
 - `themes7`'s date in NEWS is the owner's change (13 December).
 - Not tested: a real phone, Safari, Firefox, the real database.
 
-- Next free stamp: `20261215g` / v191.
+- Next free stamp: fetch first, then take the one after `ASSET_V` in origin's theme.js (`20261215h` is used, by 5c3bf60); the cache is v190, next v191.
