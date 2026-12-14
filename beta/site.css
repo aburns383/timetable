@@ -228,3 +228,13 @@ select.fin{appearance:auto}
 :is(.sheet,.panel) .panel .me,.panel .me{align-items:flex-start}
 /* the month's title: the year the same size, in grey */
 .topbar h1 b .yr{color:var(--muted);font-weight:600}
+/* the controls in a section take that section's colour, not the blue */
+:is(.sheet,.panel) .group .btn:not(.danger):not(.icon){background:color-mix(in srgb,var(--gc) 18%,var(--paper));color:color-mix(in srgb,var(--gc) 72%,var(--text))}
+:is(.sheet,.panel) .group .btn:not(.danger):not(.icon):hover{background:color-mix(in srgb,var(--gc) 26%,var(--paper))}
+:is(.sheet,.panel) .group .btn.primary:not(.danger):not(.icon){background:var(--gc);color:#fff}
+:is(.sheet,.panel) .me .pfp{background:var(--gc)}
+:is(.sheet,.panel) .group .tog[aria-checked="true"]{background:var(--gc)}
+:is(.sheet,.panel) .group .lnk,:is(.sheet,.panel) .me .lnk{color:color-mix(in srgb,var(--gc) 72%,var(--text))}
+:is(.sheet,.panel) .audgrp .srow[aria-checked="true"] .tick{box-shadow:inset 0 0 0 6px var(--gc)}
+:is(.sheet,.panel) .me{--gc:var(--sc6)}
+:is(.sheet,.panel) .me .btn:not(.danger){background:color-mix(in srgb,var(--gc) 18%,var(--paper));color:color-mix(in srgb,var(--gc) 72%,var(--text))}
