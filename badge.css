@@ -54,7 +54,7 @@
 html[data-motion="reduced"] .stk-glass .stk-gl{animation:none!important}
 
 /* Sydney: on paper. The theme's dusk photograph, printed matte, with a paper's grain and no shine */
-.stk-sydney .stk-in{background:url(images/badge/syd-night.webp) center/cover no-repeat}
+.stk-sydney .stk-in{background:url(images/badge/syd-night.webp) center/cover no-repeat #5b4f86}
 .stk-sydney .stk-yr{position:absolute;left:8%;top:6%;font:800 calc(var(--s,24px)*.2)/1 Unbounded,system-ui,sans-serif;letter-spacing:-.04em;color:#fff;text-shadow:0 0 .3em rgba(60,30,90,.4)}
 .stk-sydney .stk-fx{background:var(--stk-paper),linear-gradient(115deg,rgba(255,255,255,0) calc(25% + var(--tx)*20%),rgba(255,255,255,.1) calc(50% + var(--tx)*20%),rgba(0,0,0,.05) 100%);mix-blend-mode:multiply;opacity:.9}
 .stk-sydney{background:#f7f3ec}
@@ -73,6 +73,13 @@ html[data-motion="reduced"] .stk-glass .stk-gl{animation:none!important}
 /* a small one, as a button that opens the inspect view */
 .bdgm{appearance:none;display:inline-grid;flex:none;width:var(--s,20px);height:var(--s,20px);padding:0;margin:0;border:0;border-radius:30%;background:none;line-height:0;cursor:pointer;vertical-align:middle}
 .bdgm:is(:hover,:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+/* at 16 to 26px (beside a name, in a card) the numerals are a little larger and firmer so they still read; the embroidery is only the render lit from above (the other two are for tilting, and
+   not fetching them saves 90 KB); Sydney has its dusk colour under the photograph, so there is no blank square before the photograph arrives */
+.bdgm .stk-aero .stk-n{font-size:calc(var(--s,20px)*.4)}
+.bdgm .stk-glass .stk-n{font-size:calc(var(--s,20px)*.42);font-weight:800;-webkit-text-stroke:.1em #3f4199;paint-order:stroke fill;text-shadow:0 .04em .1em rgba(42,42,120,.55)}
+.bdgm .stk-glass :is(.stk-gl,.stk-fx){opacity:.5}
+.bdgm .stk-sydney .stk-yr{font-size:calc(var(--s,20px)*.27);letter-spacing:-.07em}
+.bdgm .stk-emb :is(.l,.r){display:none}
 /* in the card editor: grey until it's on; on, it's in colour and a little larger */
 .bdgtog{appearance:none;display:inline-grid;padding:0;margin:0;border:0;background:none;cursor:pointer;line-height:0;filter:grayscale(1) opacity(.5);transform:scale(.9);transition:filter .15s,transform .15s}
 .bdgtog[aria-pressed="true"]{filter:none;transform:scale(1.12)}

@@ -7850,4 +7850,11 @@ Settings → Display → **Weeks** (`index.html`, saved as `tt.weekmode`, `'date
 - Only the week grid and its notes change (`gridBlank`, `weekMode` in `render` and `paintChanges`). Now and Next, Home, Free periods and the .ics export still leave holidays out. Changing the mode goes back to the current week.
 - Checked on the made-up school: both modes, switching, reload keeps it, a holiday week (Dates: 0 lessons and the "Back" note; Week A and B: 20 lessons, no note), Display dialog layout. Pushed as `20261215x` / v205; the default stays **Dates** (the owner, 15 Dec: "default to the dates behaviour").
 
-- Next free stamp: `20261215y` / v206 (`20261215x` / v205 was used for 8.294 and 8.295).
+## 8.296 The small badges, checked at 16 to 26px (the owner: "make sure the mini versions of the badges in the forums and whatnot appear correctly")
+
+Where they show: the forum row (home.html, now 18px; was 16), Networking's card and editor (finder.html, 18 and 36), the card that opens from a name (cardview.js, 26). Looked at all five designs at 16, 18, 20 and 26px on light and dark, in the real forum row and the real card overlay (the card's data stubbed with a made-up person), and every skin (47, light and dark) for anything restyling the button: none did; the size, border, padding and background are the same everywhere. Clicking one opens the inspect view.
+- **What was wrong**: Glass's numerals were white on pale lilac and barely there; Frutiger Evil's were small blobs; Sydney was a square of nothing until its photograph arrived (and its year is too small to read at these sizes, which is left); Coquette was blank until three renders (140 KB) arrived.
+- **Fixed** (badge.css, rules scoped to `.bdgm`, so the inspect view and the story's big sticker are untouched): Aero's and Glass's numerals larger; Glass's with a blue outline and its cloud layers at half strength so the white digits stand out; Sydney's year a little bigger and its dusk colour under the photograph; Coquette's mini uses only the render lit from above (the other two, for tilting, are not fetched: 90 KB less); the forum row's badge 18px, aligned with the picture and name (same midline).
+- Not checked: a phone or Safari. Pushed as `20261215y` / v206.
+
+- Next free stamp: `20261215z` / v207 (fetch first and check origin's theme.js and sw.js; `20261215y` / v206 was used for 8.296).
