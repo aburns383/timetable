@@ -504,6 +504,8 @@ a.blk.ev{text-decoration:none;color:inherit}
 .sft .lnk:hover{color:var(--text)}
 /* Settings: one corner size (18px) and one gap (16px) between every box, the subject colours too */
 .sheet .sgrp:has(#resetcolours)>h3.slabel:not(:has(#resetcolours:not([hidden]))){display:none}
+/* in two columns a margin at the foot of a column is dropped, so the gap under each box is padding (it stays) */
+@media (min-width:880px){ .sbody:has(>.sgrp~.sgrp)>.sgrp{margin-bottom:0;padding-bottom:16px} .sbody:has(>.sgrp~.sgrp)>.sgrp:last-child{padding-bottom:0} }
 </style>
 </head>
 <body>
