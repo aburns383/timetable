@@ -7,22 +7,22 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Caveat:wght@500;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;700&family=Patrick+Hand&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261215y">
-<script src="theme.js?v=20261215y"></script>
-<script src="faces.js?v=20261215y"></script>
-<script src="avatar.js?v=20261215y"></script>
-<script src="cardview.js?v=20261215y"></script>
-<script src="badge.js?v=20261215y"></script>
-<script src="icons.js?v=20261215y"></script>
+<link rel="stylesheet" href="theme.css?v=20261215z">
+<script src="theme.js?v=20261215z"></script>
+<script src="faces.js?v=20261215z"></script>
+<script src="avatar.js?v=20261215z"></script>
+<script src="cardview.js?v=20261215z"></script>
+<script src="badge.js?v=20261215z"></script>
+<script src="icons.js?v=20261215z"></script>
 <script src="study.js"></script>
 <script src="tour.js"></script>
 <script src="suggest.js"></script>
 <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/images/favicon-192.png">
 <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
-<link rel="stylesheet" href="site.css?v=20261215y">
-<link rel="stylesheet" href="settings.css?v=20261215y">
-<link rel="stylesheet" href="poll.css?v=20261215y">
+<link rel="stylesheet" href="site.css?v=20261215z">
+<link rel="stylesheet" href="settings.css?v=20261215z">
+<link rel="stylesheet" href="poll.css?v=20261215z">
 </head>
 <body>
 <div class="wrap hub">
@@ -325,6 +325,12 @@ function greeting(now){
    The greeting wishes you happy holidays (Christmas Day and New Year's Day their own),
    the date names the break, and the class card says when school's back, instead of
    classes the timetable can't know are off. */
+/* the last day of term (the owner, 15 December 2026): "Happy Chrismanly" all of Thursday 17 December until the last bell at 3:20pm, then "Happy holidays" */
+const LAST_DAY = { y:2026, m:11, d:17 }, LAST_BELL = 15 * 60 + 20;
+function lastDayHello(now){
+  if (now.getFullYear() !== LAST_DAY.y || now.getMonth() !== LAST_DAY.m || now.getDate() !== LAST_DAY.d) return null;
+  return now.getHours() * 60 + now.getMinutes() < LAST_BELL ? 'Happy Chrismanly' : 'Happy holidays';
+}
 function holidayHello(now){
   if (now.getMonth() === 11 && now.getDate() === 25) return 'Merry Christmas';
   if (now.getMonth() === 0 && now.getDate() === 1) return 'Happy New Year';
@@ -345,6 +351,7 @@ function paintHub(){
   const brk = window.TT && TT.schoolBreak ? TT.schoolBreak(now) : null;
   let part = signedIn ? greeting(now) : 'Welcome';
   if (signedIn && brk) part = holidayHello(now);
+  else if (signedIn && lastDayHello(now)) part = lastDayHello(now);
   const payload = ownPayload();                       // (a timetable kept on this device shows signed in or not)
   const first = String(profileOf(payload).firstname || '').trim();
   const date = DAYS[now.getDay()] + ' ' + now.getDate() + ' ' + MONTHS[now.getMonth()];
@@ -389,6 +396,8 @@ function paintHub(){
     '<div class="subj">No classes coming up</div><div class="meta">Open your timetable</div></a>';
 }
 paintHub();
+/* the greeting changes at the last bell on the last day of term: once, if the page is open then */
+{ const n = new Date(), t = new Date(LAST_DAY.y, LAST_DAY.m, LAST_DAY.d, 15, 20, 1) - n; if (t > 0 && t < 24 * 3600e3) setTimeout(paintHub, t); }
 /* The greeting stays on one line: if it's too long for the space (a long
    name, big text, a narrow phone) it's set a little smaller, down to a floor,
    and only then cut short. */
@@ -915,10 +924,10 @@ if (!signedIn){
 }
 loadForum();
 </script>
-<script src="settings.js?v=20261215y"></script>
-<script src="poll.js?v=20261215y"></script>
-<script src="wrap.js?v=20261215y"></script>
-<script src="extra.js?v=20261215y"></script>
+<script src="settings.js?v=20261215z"></script>
+<script src="poll.js?v=20261215z"></script>
+<script src="wrap.js?v=20261215z"></script>
+<script src="extra.js?v=20261215z"></script>
 <script>
 /* ── Today: the daily games, and where you are with them ─────────────
    From what the games remember (games.js markDay, synced with your account),
@@ -1166,7 +1175,7 @@ loadForum();
   async function load(){
     if (data) return data;
     let c = null; try { c = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch {}
-    if (c && c.e === myEmail() && Date.now() - c.at < TTL && c.d) return (data = c.d);
+    if (c && c.e === myEmail() && Date.now() - c.at < TTL && c.d && (!released || c.at >= RELEASE)) return (data = c.d);       // (not what a moderator's try-out kept before the release)
     const d = await TT.api('/api/leaderboard', { params:{ wrap:1 } });
     if (!d || d.hidden) throw new Error('none');
     try { localStorage.setItem(KEY, JSON.stringify({ at:Date.now(), e:myEmail(), d })); } catch {}
@@ -1253,6 +1262,7 @@ loadForum();
   function finish(){
     if (host !== st){ const dlg = $('yrdlg'); if (dlg && dlg.open) dlg.close(); }
     st.hidden = true; st.innerHTML = ''; R.classList.remove('yrplay', 'yrpend'); ctl = null; host = null;
+    if (typeof addReplay === 'function') addReplay();          // (it says Replay now)
   }
   async function start(isAuto){
     try { await load(); } catch (e){ R.classList.remove('yrpend'); return; }
@@ -1269,7 +1279,21 @@ loadForum();
       if (isAuto) TT.set('tt.wrap26', 'seen');            // the poll is only ever held back once
     }
   }
-  fbtn.onclick = () => { if (host === st) return; start(false); if (!own()) setTimeout(() => st.scrollIntoView({ block:'nearest', behavior:W.reduced() ? 'auto' : 'smooth' }), 80); };
+  const reopen = () => { if (host === st) return; start(false); if (!own()) setTimeout(() => st.scrollIntoView({ block:'nearest', behavior:W.reduced() ? 'auto' : 'smooth' }), 80); };
+  fbtn.onclick = reopen;
+  /* and a button on the poll's card, at the top of it where it's easy to see (the footer one stays, for when there's no poll on show) */
+  const pollEl = $('poll'), replayText = () => (seen() ? 'Replay ' : 'Play ') + LABEL;
+  const addReplay = () => {
+    const r = pollEl && pollEl.querySelector('.phead .pright'); if (!r) return;
+    let b = r.querySelector('.preplay');
+    if (!b){
+      b = document.createElement('button'); b.type = 'button'; b.className = 'preplay'; b.onclick = reopen;
+      b.innerHTML = (window.Icon && Icon.svg ? Icon.svg('play') : '') + '<span></span>'; r.insertBefore(b, r.firstChild);
+    }
+    b.querySelector('span').innerHTML = (seen() ? 'Replay' : 'Play') + ' <span class="prn">MSC Unofficial </span>2026';       // (on a phone it's just "Replay 2026")
+    b.setAttribute('aria-label', replayText());
+  };
+  if (pollEl){ new MutationObserver(addReplay).observe(pollEl, { childList:true }); addReplay(); }
   if (auto) start(true);
 })();
 </script>

@@ -310,6 +310,12 @@ body.pshow{overflow-x:hidden}
 
 
 /* minimise: a small round button in the corner; minimised, the card is one line */
+/* MSC Unofficial 2026's button at the top of the card (home.html adds it once the story is out) */
+.preplay{flex:none;display:inline-flex;align-items:center;gap:6px;padding:5px 12px 5px 9px;border-radius:999px;border:1px solid var(--accent);background:transparent;color:var(--accent);
+  font:inherit;font-size:0.75rem;font-weight:700;cursor:pointer;transition:background .15s,color .15s}
+.preplay svg{width:12px;height:12px;flex:none}
+@media (max-width:520px){.preplay .prn{display:none}}
+.preplay:hover,.preplay:focus-visible{background:var(--accent);color:var(--accent-ink)}
 .pminbtn{flex:none;width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
   padding:0;color:var(--muted);background:var(--panel-2);border:1px solid var(--line);transition:color .15s,border-color .15s}
 .pminbtn:hover,.pminbtn:focus-visible{color:var(--accent);border-color:var(--accent)}

@@ -21,6 +21,7 @@ import { createHmac, randomBytes } from "node:crypto";
 import { db } from "./_supabase.js";
 import { keyFor } from "./_session.js";
 import { safeEqual } from "./_limit.js";
+import { badgeLive } from "./_release.js";
 
 const TABLE = "profile_picture", LIMIT = 64 * 1024, SIDE = 1024, PERIOD = 90;      // (pfp.js aims for 40 KB and 384 across)
 const fail = (status, message) => Object.assign(new Error(message), { status });
@@ -111,10 +112,10 @@ async function readDir() {
   try {
     let [pics, cards] = await Promise.all([
       pages(() => db.from(TABLE).select("email, id")),
-      pages(() => db.from(CARDS).select("email, unlisted:data->>unlisted, colour:data->>colour, badges:data->>badges, bstyle:data->>badgeStyle"))
+      pages(() => db.from(CARDS).select("email, unlisted:data->>unlisted, colour:data->>colour, badges:data->>badges, bstyle:data->>badgeStyle, at:data->>earnedAt"))
     ]);
     if (cards.error && missing(cards.error)) {                                  // (cards are in prefs until the table's been made)
-      cards = await pages(() => db.from("prefs").select("email, unlisted:data->>unlisted, colour:data->>colour, badges:data->>badges, bstyle:data->>badgeStyle").like("email", OLDCARD + "%"));
+      cards = await pages(() => db.from("prefs").select("email, unlisted:data->>unlisted, colour:data->>colour, badges:data->>badges, bstyle:data->>badgeStyle, at:data->>earnedAt").like("email", OLDCARD + "%"));
       cards.data = (cards.data || []).map(r => ({ ...r, email: String(r.email).slice(OLDCARD.length) }));
     }
     if (pics.error) return missing(pics.error) ? none : (console.error("avatars:", pics.error.message), none);
@@ -125,7 +126,7 @@ async function readDir() {
       if (r.unlisted === "true" || r.unlisted === true) hide.add(e);
       if (/^#[0-9a-f]{6}$/i.test(String(r.colour || ""))) colour.set(e, String(r.colour).toUpperCase());
       /* the 2026 badge, only when they are showing it (a card save keeps badges to what they have earned, prefs.js) */
-      if (/2026/.test(JSON.stringify(r.badges || ""))) badge.set(e, BADGE_STYLES.includes(r.bstyle) ? r.bstyle : "plain");
+      if (/2026/.test(JSON.stringify(r.badges || "")) && badgeLive(r.at)) badge.set(e, BADGE_STYLES.includes(r.bstyle) ? r.bstyle : "plain");
     }
     return { pic: new Map(pics.data.map(r => [String(r.email).toLowerCase(), r.id])), hide, colour, badge };
   } catch (e) { console.error("avatars:", e.message); return none; }

@@ -9,7 +9,7 @@
    are checked before they're used. */
 (() => {
   const PIC = /^\/api\/prefs\?pic=[\w-]{16}\.[0-9a-z]{1,6}\.[\w-]{24}$/, KEY = /^[a-z0-9._'-]{1,60}$/, COL = /^#[0-9a-f]{6}$/i;
-  const KEPT = 'msc.avme';
+  const KEPT = 'msc.avme', RELEASE = Date.parse('2026-12-17T07:00:00+11:00');       // (what's earned is read afresh once MSC Unofficial 2026 is out: api/_release.js)
   const AV = window.AV = {
     html(w){
       if (!w || typeof w !== 'object' || !window.FACE) return '';
@@ -20,7 +20,7 @@
     },
     async card(){
       const email = String((TT.myEmail && TT.myEmail()) || '').toLowerCase(); if (!email) return null;
-      try { const s = JSON.parse(sessionStorage.getItem(KEPT) || 'null'); if (s && Date.now() - s.at < 6e5 && s.who === email) return s.v; } catch {}
+      try { const s = JSON.parse(sessionStorage.getItem(KEPT) || 'null'); if (s && Date.now() - s.at < 6e5 && s.who === email && !(s.at < RELEASE && Date.now() >= RELEASE)) return s.v; } catch {}
       const v = { k:email.split('@')[0] };
       try { const d = await TT.api('/api/prefs', { params:{ card:'me' } }); if (d && d.pfp) v.p = d.pfp; if (d && d.colour) v.c = d.colour; if (d && Array.isArray(d.earned) && d.earned.length) v.earned = d.earned; }
       catch { return v; }                    // (not kept: asked again next time)

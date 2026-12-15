@@ -61,7 +61,7 @@ import { sharers } from "./_shared.js";
 import { limited, slowDown } from "./_limit.js";
 import { readAccounts, fromLinks } from "./_accounts.js";
 import { picUrl, savePic, dropPic, servePic } from "./_pics.js";
-import { WRAP_RELEASE } from "./_release.js";
+import { WRAP_RELEASE, badgeLive } from "./_release.js";
 
 const ORIGINS = String(process.env.ALLOWED_ORIGIN || "")
   .split(",").map(s => s.trim().toLowerCase()).filter(Boolean);
@@ -91,19 +91,25 @@ async function every(query) {
   }
   return { error: null, data };
 }
+/* a card as it stands now: a 2026 badge accepted before the release (a moderator's, to try it) is left out from the release on (_release.js badgeLive) */
+function fresh(c) {
+  if (!c || !Array.isArray(c.earned) || !c.earned.includes("2026") || badgeLive(c.earnedAt)) return c;
+  const { earned, badges, badgeStyle, earnedAt, ...rest } = c;
+  return rest;
+}
 async function readCards() {
   const now = await every(() => db.from(CARDS).select("email, data, updated_at"));
-  if (!now.error || !missing(now.error)) return now;
-  const old = await every(() => db.from("prefs").select("email, data, updated_at").like("email", CARD + "%"));
-  return { error: old.error, data: (old.data || []).map(r => ({ ...r, email: r.email.slice(CARD.length) })) };
+  const old = !now.error || !missing(now.error) ? null : await every(() => db.from("prefs").select("email, data, updated_at").like("email", CARD + "%"));
+  const got = old ? { error: old.error, data: (old.data || []).map(r => ({ ...r, email: r.email.slice(CARD.length) })) } : now;
+  return { ...got, data: (got.data || []).map(r => ({ ...r, data: fresh(r.data) })) };
 }
 async function readCard(email) {
   const now = await db.from(CARDS).select("data").eq("email", email).maybeSingle();
-  if (!now.error) return now.data ? now.data.data || {} : null;
+  if (!now.error) return now.data ? fresh(now.data.data || {}) : null;
   if (!missing(now.error)) throw new Error(now.error.message);
   const old = await db.from("prefs").select("data").eq("email", CARD + email).maybeSingle();
   if (old.error) throw new Error(old.error.message);
-  return old.data ? old.data.data || {} : null;
+  return old.data ? fresh(old.data.data || {}) : null;
 }
 async function writeCard(email, data, updated_at) {
   const { error } = await db.from(CARDS).upsert({ email, data, updated_at });
@@ -154,6 +160,7 @@ function cleanCard(b, me, prev) {
   const earned = BADGES.filter(x => Array.isArray(prev.earned) && prev.earned.includes(x)); if (earned.length) out.earned = earned;
   const wear = BADGES.filter(x => earned.includes(x) && list("badges").includes(x)); if (wear.length) out.badges = wear;
   const style = prev && prev.badgeStyle; if (earned.length && BADGE_STYLES.includes(style)) out.badgeStyle = style;
+  if (earned.length && Number(prev.earnedAt) > 0) out.earnedAt = Number(prev.earnedAt);        // when it was accepted (_release.js badgeLive)
   if (from("unlisted") === true) out.unlisted = true;
   return out;
 }
@@ -164,7 +171,7 @@ const shown = ({ pic, links, accounts, ...c }) => {
 };
 /* somebody else's: that they have a phone number, not the number */
 /* the card as somebody else sees it: what badges it wears, not what it has earned */
-const hideEarned = ({ earned, ...c }) => c;
+const hideEarned = ({ earned, earnedAt, ...c }) => c;
 const noPhone = c => c.accounts && c.accounts.phone ? { ...c, accounts: { ...c.accounts, phone: true } } : c;
 
 /* everyone on the list, kept for a minute: the same for whoever asks */
@@ -254,7 +261,7 @@ async function cards(req, res, me) {
       /* new: it goes on the card in the design asked for. Already earned: nothing changes (taking it off the card is the card's own setting),
          except that someone who earned it before it came in designs may choose once */
       const card = had ? cleanCard({}, me, picked || !set ? prev : { ...prev, badgeStyle: set })
-        : cleanCard({ badges: [...wearing, id] }, me, { ...prev, earned: [...(Array.isArray(prev.earned) ? prev.earned : []), id], badgeStyle: set || "plain" });
+        : cleanCard({ badges: [...wearing, id] }, me, { ...prev, earned: [...(Array.isArray(prev.earned) ? prev.earned : []), id], badgeStyle: set || "plain", earnedAt: Date.now() });
       const updated_at = new Date().toISOString(), change = !had || (!picked && !!set);
       if (change) { const error = await writeCard(me.email, card, updated_at); if (error) throw error; forget(); }
       return res.status(200).json({ ok: true, card: { ...shown(card), updated_at: change ? updated_at : (prev.updated_at || updated_at) } });
