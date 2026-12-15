@@ -30,7 +30,7 @@ const set = (k, v) => {
 
 /* the version on the shared files this script loads itself (each theme's
    stylesheet in /skins, fx.js and its scenes); the pages carry the same one */
-const ASSET_V = '20261215u';
+const ASSET_V = '20261215v';
 
 /* Every theme, in the picker's order; `custom` last so it lands bottom-right.
    css:  its stylesheet, /skins/<css>.css (Plain, Classic and Glass are in theme.css)
@@ -1057,14 +1057,14 @@ function accountBox(el, own){
     el.classList.add('stg');
     el.innerHTML = '<div class="stgbox stgme"><button type="button" class="stgpic" aria-label="Change your picture" aria-expanded="false"><img alt="" hidden><span aria-hidden="true"></span><i aria-hidden="true">' + stgIcon('pencil-simple') + '</i></button>' +
         '<div class="stgname"><b></b><small></small></div>' +
-        '<div class="stgopen" data-p="pic" hidden><div class="stgline"><button type="button" class="btn primary" data-a="pick">Choose a picture</button><button type="button" class="btn" data-a="drop">Remove picture</button><input type="file" accept="image/*" hidden></div><p class="hint" role="status"></p></div></div>' +
+        '<div class="stgopen" data-p="pic" hidden><div class="stgline"><button type="button" class="btn primary" data-a="pick">Choose a picture</button><button type="button" class="btn" data-a="drop">Remove picture</button><input type="file" accept="image/*" hidden></div><p class="hint" role="status"></p></div>' +
+        '<div class="stgcard" hidden><a class="btn" href="finder.html?edit" data-a="card">Edit card</a></div></div>' +
       '<div class="stgbox">' +
         stgRow('user', '', '<button type="button" class="btn" data-a="sign"></button>', 'r-sign') +
         stgRow('link', 'Compass link', '<button type="button" class="btn" data-a="link" aria-expanded="false"></button>', 'r-link') +
         '<div class="stgopen" data-p="link" hidden><p class="hint">In <a href="https://nbscmanly-nsw.compass.education/" target="_blank" rel="noopener noreferrer">Compass</a>, open the <b>Tools</b> menu and choose <b>Sync My Schedule</b>. Copy the link it gives you and paste it here.</p>' +
           '<form class="stgline"><input type="text" inputmode="url" class="stgin" placeholder="Compass calendar link" aria-label="Compass calendar link" autocomplete="off" autocapitalize="none" spellcheck="false"><button class="btn primary">Save</button></form>' +
           '<p class="hint err" role="alert"></p><div class="crline"><button type="button" class="flinklike danger" data-a="unlink">Remove link</button></div></div>' +
-        stgRow('pencil-simple', 'Your card', '<a class="btn" href="finder.html?edit" data-a="card">Edit card</a>', 'r-card') +
         stgRow('share-network', 'Share with others', '<button type="button" class="tsw bare" role="switch" data-a="share" aria-label="Share with others"><i></i></button>', 'r-share') +
       '</div>';
     const q = s => el.querySelector(s), a = k => q('[data-a="' + k + '"]'), say = (row, t) => { q('.' + row + ' small').textContent = t; };
@@ -1083,13 +1083,14 @@ function accountBox(el, own){
     function paint(){
       const c = get('tt.creds', null), mail = hasCreds() ? String(c.email) : '', link = get('tt.compass', ''), sharing = get('msc.sharing', null), can = !!(mail && link);
       const staff = document.documentElement.hasAttribute('data-staff');                       // (cards and sharing are for students)
-      q('.stgname b').textContent = mail ? ownName(mail) : 'Not signed in'; q('.stgname small').textContent = mail || 'Sign in with your school email';
+      q('.stgname b').textContent = mail ? ownName(mail) : 'Not signed in'; q('.stgname small').textContent = mail || 'Sign in with your school account';
       pic.disabled = !mail || staff; if (pic.disabled) open(picP, pic, false); face(mail); a('drop').hidden = !ownPic();
       q('.r-sign b').textContent = mail ? 'Signed in' : 'Signed out'; say('r-sign', mail ? 'Your settings are saved with your account' : 'Your settings stay on this device');
       a('sign').textContent = mail ? 'Sign out' : 'Sign in'; a('sign').classList.toggle('primary', !mail);
-      say('r-link', busy === 'link' ? 'Reading Compass…' : link === KEPT_LINK ? 'Saved with your account' : link ? 'Linked on this device' : 'Not linked');
+      say('r-link', busy === 'link' ? 'Reading Compass…' : link === KEPT_LINK ? 'Your Compass calendar, saved with your account' : link ? 'Your Compass calendar, on this device' : schoolSigned() ? 'Optional: link your Compass calendar for room changes as they happen' : 'Not linked');
       a('link').textContent = link ? 'Change' : 'Link'; a('unlink').hidden = a('unlink').parentNode.hidden = !link; linkP.querySelector('.btn').disabled = !!busy;
-      q('.r-share').hidden = staff; q('.r-card').hidden = staff || !mail; say('r-card', 'Your picture, a few words, your accounts and your badge');
+      q('.r-share').hidden = staff || schoolSigned(); q('.stgcard').hidden = staff || !mail;
+      q('.r-link b').textContent = schoolSigned() ? 'Live timetable' : 'Compass link';
       const sw = a('share'); sw.setAttribute('aria-checked', String(can && sharing === true)); sw.disabled = !can || !!busy; sw.setAttribute('aria-disabled', String(sw.disabled));
       say('r-share', busy === 'share' ? 'One moment…' : !mail ? (link ? 'Sign in first' : 'Sign in and link Compass first') : !link ? 'Link Compass first'
         : sharing ? 'Students who share theirs can see your timetable' : 'Share yours to search timetables, compare free periods and play the timetable games');
@@ -1738,7 +1739,7 @@ function staffNote(w){
    owner, 14 December 2026; it was Home's greeting for an evening, which was too much). Closing it is remembered with the
    account (tt.sharenote). It waits for the tour, an open box or another note, and never takes the keyboard. */
 if (PG === 'home' && !PREVIEW) (function shareNote(){
-  const done = () => !hasCreds() || get('tt.sharenote', false) || get('msc.sharing', null) !== false || !get('tt.compass', '') || !(window.Tour && window.Tour.seen('home'));
+  const done = () => !hasCreds() || schoolSigned() || get('tt.sharenote', false) || get('msc.sharing', null) !== false || !get('tt.compass', '') || !(window.Tour && window.Tour.seen('home'));
   let tries = 0;
   const show = () => {
     const w = who(); if (done() || (w && w.staff)) return;
@@ -1761,7 +1762,7 @@ if (PG === 'home' && !PREVIEW) (function shareNote(){
    holds the same rule (api/_shared.js, api/daily.js); this is so nobody meets an error. Signed out, each page asks you to
    sign in as before; staff have nothing to share and aren't asked; not known yet counts as open, and the server answers. */
 const SHARE_GAMES = ['dailyguess', 'whose', 'quartets', 'fours', 'guesswho', 'classroom', 'chain', 'oddone'];
-const shareLocked = () => { if (PREVIEW || !hasCreds() || get('msc.sharing', null) !== false) return false; const w = who(); return !(w && w.staff); };
+const shareLocked = () => { if (PREVIEW || !hasCreds() || schoolSigned() || get('msc.sharing', null) !== false) return false; const w = who(); return !(w && w.staff); };
 let shareHow = {};                             // the timetable page's own ways of sharing and linking (index.html), as with its Settings
 function shareBox(el, then, no){               // the message and its buttons, in a page or in the box below
   const link = get('tt.compass', '');
@@ -1834,11 +1835,17 @@ const myEmail = () => {
   const c = get('tt.creds', null);
   return get('tt.email', (c && c.email) || '');
 };
-/* The school's old system closed on 12 December 2026 and passwords went with it: a saved one can't sign anyone in, so it's
-   taken off the device. Who you are stays, and so does everything else; signing in again is a code sent to your school email
-   (index.html, api/_session.js), kept where the password was. */
+/* The school's own system is back (15 December 2026): signing in is the school username and password again, kept on this device
+   only and sent with each request, never stored by the site (index.html, api/timetable.js). The sign-in the email code earned
+   (12 to 15 December) isn't a password: it's taken off once, so the page asks for the real one. Who you are stays, and so does
+   everything else. */
 { const c = get('tt.creds', null);
-  if (c && c.password && !/^msc1\./.test(c.password)){ try { localStorage.setItem('tt.creds', JSON.stringify({ email:c.email, password:'' })); } catch {} } }
+  try {
+    if (!localStorage.getItem('msc.schoolback')){
+      localStorage.setItem('msc.schoolback', '1');
+      if (c && /^msc1\./.test(String(c.password || ''))) localStorage.setItem('tt.creds', JSON.stringify({ email:c.email, password:'' }));
+    }
+  } catch {} }
 markWho(who());          // Years 7 to 9 and staff, from this device's copy, before anything else loads (see who())
 
 /* ── settings sync (Phase 1) ───────────────────────────────────────────
@@ -1852,6 +1859,11 @@ const SYNC_SKIP = new Set(['tt.creds', 'tt.compass', 'tt.cache', 'tt.notes', 'tt
 function hasCreds(){
   const c = get('tt.creds', null);
   return !!(c && c.email && c.password);
+}
+/* signed in with the school's own password (not the emailed-code sign-in of 12 to 15 December): everything is open, and there's nothing to share */
+function schoolSigned(){
+  const c = get('tt.creds', null);
+  return !!(c && c.email && c.password && !/^msc1\./.test(String(c.password)));
 }
 function apiUrl(path){
   const u = new URL(path, location.href);
@@ -2102,7 +2114,7 @@ function newsRead(){ if (NEWS.length && newsUnread().length) set('tt.news_read',
 window.TT = { LS, get, set, SKINS, skinName, SKIN_IDS, QUICK_SKINS, ASSET_V, PG, nav, fxOn, warmSkins, fxButtons, lookRow, accountBox, lookRows, fxRows, origBox, skinFold, skinPicker, schoolBreak, iconChoice, themeCode, parseThemeCode, useThemeCode, codeBox, iconButtons,
               NEWS, newsActive, newsTag, newsSeen, themesNew, themesSeen, tagKeys, newsUnread, newsRead, preview: !!PREVIEW, SHOWCASE, setMod, isMod: isModHere,
               CUSTOM_FONTS, CUSTOM_DEFAULTS, inkFor, readState, apply,
-              apiGet, api, siteCfg, forgetSite, who, shareLocked, shareAsk, shareBox, shareGames: SHARE_GAMES, shareWays: w => { shareHow = w; }, solidBg, surScene, surShift, SU_SCENES, edinburgh, loader, myEmail, EMAIL_DOMAIN, syncPull, syncPush, layout,
+              apiGet, api, siteCfg, forgetSite, who, shareLocked, schoolSigned, shareAsk, shareBox, shareGames: SHARE_GAMES, shareWays: w => { shareHow = w; }, solidBg, surScene, surShift, SU_SCENES, edinburgh, loader, myEmail, EMAIL_DOMAIN, syncPull, syncPush, layout,
               /* has a school login saved on this device. Note this is not the
                  same as myEmail(), which is whose timetable you are looking at
                  and can be set without ever signing in. */

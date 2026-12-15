@@ -7,11 +7,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Caveat:wght@500;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;700&family=Patrick+Hand&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261215u">
-<script src="theme.js?v=20261215u"></script>
-<script src="icons.js?v=20261215u"></script>
-<link rel="stylesheet" href="site.css?v=20261215u">
-<link rel="stylesheet" href="settings.css?v=20261215u">
+<link rel="stylesheet" href="theme.css?v=20261215v">
+<script src="theme.js?v=20261215v"></script>
+<script src="icons.js?v=20261215v"></script>
+<link rel="stylesheet" href="site.css?v=20261215v">
+<link rel="stylesheet" href="settings.css?v=20261215v">
 <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/images/favicon-192.png">
 <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
@@ -381,10 +381,10 @@ const DOMAIN = (window.TT && TT.EMAIL_DOMAIN) || 'education.nsw.gov.au';
 /* Not a tt.* key, so theme.js never syncs it: other people's periods stay on
    this device. Tagged with whose login fetched it. */
 const CACHE_KEY = 'msc.free';
-const CACHE_V = 4;                        // 4: since Compass, only people who share; 2: class lists carry each student’s year; 3: names as people go by (overrides)
+const CACHE_V = 5;                        // 5: the school's own sign-in is back, so everyone again; 4: since Compass, only people who share; 2: class lists carry each student’s year; 3: names as people go by (overrides)
 const freshCache = () => ({ v:CACHE_V, owner:ME, rosters:{}, busy:{} });
 const BUSY_TTL = 3 * 3600e3, MISS_TTL = 1800e3, ROSTER_TTL = 3 * 3600e3;      // (short: people start and stop sharing)
-let needShare = !!(window.TT && TT.get('msc.sharing', null) === false);      // you don't share yours, so there's nobody to compare with
+let needShare = !!(window.TT && TT.get('msc.sharing', null) === false && !(TT.schoolSigned && TT.schoolSigned()));      // you don't share yours, so there's nobody to compare with
 const signedIn = !!(window.TT && TT.signedIn && TT.signedIn());
 const ME = signedIn ? userOf((TT.get('tt.creds', null) || {}).email) : '';
 
@@ -877,6 +877,6 @@ $('refresh').onclick = () => {
 };
 boot();
 </script>
-<script src="settings.js?v=20261215u"></script>
+<script src="settings.js?v=20261215v"></script>
 </body>
 </html>

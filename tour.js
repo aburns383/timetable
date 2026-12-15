@@ -299,7 +299,7 @@ const TOUCH = (() => { try { return matchMedia('(hover: none) and (pointer: coar
 const TOURS = {
   timetable: [
     { id:'email',      target:'.idrow',      title:'Other people’s timetables',
-      text:'Type a student’s name here to see their timetable, if you both share.' },
+      text:'Type a student’s name here to see their timetable' + (window.TT && TT.schoolSigned && TT.schoolSigned() ? '.' : ', if you both share.') },
     { id:'week',       target:'#weeklabel',  title:'Week A or B',
       text:'The school timetable runs over two weeks. This is the week you’re looking at.' },
     { id:'weekarrows', target:'.weekswitch', title:TOUCH ? 'Tap to switch week' : 'Click to switch week' },

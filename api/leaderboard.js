@@ -41,6 +41,7 @@ import { noteFlag, flagCount, settleFlag, heldList, takeHeld, writeTetris, tetri
 import { tasHandler, tasBoard } from "./_tas.js";
 import { usage } from "./_usage.js";
 import { shares } from "./_shared.js";
+import { schoolOpen } from "./timetable.js";
 import { wrapStats, WRAP_RELEASE } from "./_wrap.js";
 
 /* the server runs Six Degrees' map-making and the runs: give it time */
@@ -345,7 +346,7 @@ export default async function handler(req, res) {
     /* moderators also get how many flagged scores are waiting (the ping on the Moderator button; one count, theirs only) */
     const mod = isAdmin(me.email), flagged = mod ? await flagCount().catch(() => 0) : 0;
     /* whether you share your timetable: without it, what uses other people's is locked (theme.js shareLocked). null: staff, or not known */
-    const sharing = year ? await shares(me.email, true).catch(() => null) : null;
+    const sharing = year && !schoolOpen() ? await shares(me.email, true).catch(() => null) : null;       // (nothing to share while the school's own system is connected: everything's open)
     return res.status(200).json({ ...(await siteSettings()), isMod: mod, canReview: mod, ...(mod ? { flagged } : {}),
       bannedFrom: await bannedFrom(me.email),             // only your own bans, never anyone else's
       year, staff, sharing, usage: await usage(me.email, false) });

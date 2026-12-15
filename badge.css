@@ -1,0 +1,106 @@
+/* The 2026 sticker (badge.js). Each is a die-cut sticker made from one of the five most used themes' own look, with a finish that answers to a tilt
+   (--tx, --ty, each -1 to 1, which only the inspect view changes): Plain holographic foil, Frutiger Evil lenticular with the theme's own fire photograph
+   (flickering), Glass (the theme's procedural clouds, pastel, drifting slowly), Sydney on paper (the theme's dusk photograph), Coquette embroidered
+   (rendered offline from a height map of the stitching and lit three ways, so the tilt moves real light and shadow). Sized by --s. */
+.stkw{display:inline-block;width:var(--s,24px);height:var(--s,24px);line-height:0;filter:drop-shadow(0 calc(var(--s,24px)*.025) calc(var(--s,24px)*.045) rgba(0,0,0,.32))}
+.stk{--tx:-.25;--ty:-.15;position:relative;display:block;width:100%;height:100%;box-sizing:border-box;background:#fff;border-radius:18%;overflow:hidden;font-size:calc(var(--s,24px)*.3);line-height:.9;isolation:isolate}
+.stk::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:4;box-shadow:inset calc(var(--tx)*var(--s,24px)*-.012) calc(var(--s,24px)*.012 - var(--ty)*var(--s,24px)*.01) calc(var(--s,24px)*.012) rgba(255,255,255,.85),inset calc(var(--tx)*var(--s,24px)*.012) calc(var(--s,24px)*-.012 + var(--ty)*var(--s,24px)*.01) calc(var(--s,24px)*.014) rgba(0,0,0,.2)}
+.stk::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:5;background:linear-gradient(calc(135deg + var(--tx)*38deg),rgba(255,255,255,.26),rgba(255,255,255,0) 44%,rgba(0,0,0,0) 56%,rgba(0,0,0,.17));mix-blend-mode:soft-light}
+.stk-in{position:absolute;inset:5.5%;border-radius:13%;overflow:hidden}
+.stk-in>svg{display:block;width:100%;height:100%}
+.stk-fx{position:absolute;inset:0;pointer-events:none;border-radius:inherit;z-index:3}
+.stk-n{position:absolute;inset:0;display:grid;place-content:center;text-align:center;z-index:1}
+.stk-n b{display:block;font-weight:inherit}
+
+/* Plain: the logo's own letters in holographic foil on the logo's blue; a soft rainbow that turns with the tilt, and one band of light across */
+.stk-plain .stk-holo{position:absolute;inset:0;-webkit-mask:var(--stk-glyph) center/100% 100% no-repeat;mask:var(--stk-glyph) center/100% 100% no-repeat;
+  background:conic-gradient(from calc(var(--tx)*160deg) at calc(50% + var(--tx)*22%) calc(50% + var(--ty)*22%),#ffb3dc,#ffe58a,#9dffd2,#8fdcff,#c4b2ff,#ffb3dc)}
+.stk-plain .stk-fx{background:conic-gradient(from calc(var(--tx)*160deg) at calc(50% + var(--tx)*22%) calc(50% + var(--ty)*22%),#ff5fa8,#ffd23f,#4dffb0,#38c8ff,#8a6bff,#ff5fa8);mix-blend-mode:overlay;opacity:.4}
+.stk-plain .stk-fx::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent calc(24% + var(--tx)*34%),rgba(255,255,255,.55) calc(44% + var(--tx)*34%),transparent calc(64% + var(--tx)*34%));mix-blend-mode:screen;opacity:.5}
+
+/* Frutiger Evil: lenticular lens ridges over the dark theme's gel orb and its own fire photograph, three layers of it, which flicker (in the inspect view and the story) and lean with the tilt */
+.stk-aero{border-radius:50%}
+.stk-aero .stk-in{border-radius:50%;background:radial-gradient(120% 95% at 50% 108%,#8a110c 0,#3a0709 45%,#120203 70%,#0b0102 100%);box-shadow:inset 0 0 0 1px rgba(255,130,110,.55),inset 0 calc(var(--s,24px)*-.05) calc(var(--s,24px)*.09) rgba(255,60,40,.55)}
+.stk-aero .stk-in::before{content:"";position:absolute;left:10%;right:10%;top:3.5%;height:44%;border-radius:50% 50% 46% 46%/90% 90% 24% 24%;background:linear-gradient(180deg,rgba(255,170,150,.4),rgba(255,90,70,.04));z-index:3}
+.stk-aero .stk-in::after{content:"";position:absolute;inset:0;background:radial-gradient(75% 48% at 50% 100%,rgba(255,110,30,.6),transparent 72%);z-index:0}
+.stk-aero .stk-n{font:600 calc(var(--s,24px)*.31)/.88 Hind,"Segoe UI",system-ui,sans-serif;color:#fff;text-shadow:0 .04em 0 #5a0705,0 0 .22em rgba(255,50,30,.85);padding-top:3%;z-index:2}
+.stk-aero .stk-fire{position:absolute;inset:0;z-index:1;overflow:hidden;border-radius:50%}
+.stk-aero .stk-fire{transition:filter .3s}
+.stk-aero .fr{position:absolute;left:-12%;right:-12%;bottom:-4%;display:block;background:url(images/badge/flames.webp) 50% 100%/100% 100% no-repeat;transform-origin:50% 100%;transform:translateX(var(--sx,0%)) scaleX(var(--m,1))}
+/* A lenticular: the flames are three frames of the photograph, and which of them shows, how tall they stand and which way they lean all follow the
+   tilt (--tx, --ty), so they only ever move while the sticker is being turned, and stand still the moment it stops. */
+.stk-aero .fr{transform:translateX(var(--sx,0%)) scale(calc(var(--m,1)*(1 + var(--wx,0))),var(--hy,1)) skewX(var(--lean,0deg))}
+.stk-aero .fr.c{height:112%;left:-22%;right:-22%;z-index:1;filter:brightness(1.2) saturate(1.2);--m:1;
+  opacity:clamp(.3,calc(.62 + var(--tx)*.55),.9);--sx:calc(var(--tx)*-12%);--hy:calc(.9 + var(--tx)*.1 + sin(var(--tx)*11 + var(--ty)*5)*.07);--lean:calc(sin(var(--tx)*9)*-3deg);--wx:calc(sin(var(--tx)*7 + 2)*.025)}
+.stk-aero .fr.b{height:88%;z-index:2;--m:-1;
+  opacity:clamp(.5,calc(1.05 - max(var(--tx),var(--tx)*-1)*.7),1);--sx:calc(var(--tx)*-8%);--hy:calc(1 + sin(var(--tx)*8 + 1 - var(--ty)*4)*.09);--lean:calc(var(--tx)*-6deg + sin(var(--tx)*13)*2.5deg);--wx:calc(sin(var(--tx)*9 + 4)*.03)}
+.stk-aero .fr.a{height:58%;z-index:3;--m:1;
+  opacity:clamp(.55,calc(.78 - var(--tx)*.55),1);--sx:calc(var(--tx)*-4%);--hy:calc(1 + sin(var(--tx)*15 + 3 + var(--ty)*6)*.12);--lean:calc(sin(var(--tx)*11 + 1)*4deg);--wx:calc(sin(var(--tx)*12)*.03)}
+.stk-aero .stk-fx{inset:5.5%;border-radius:50%;background:repeating-linear-gradient(90deg,rgba(255,255,255,.08) 0 calc(var(--s,24px)*.006),rgba(0,0,0,.09) calc(var(--s,24px)*.006) calc(var(--s,24px)*.014)),radial-gradient(circle at calc(50% + var(--tx)*26%) calc(26% + var(--ty)*14%),rgba(255,225,215,.4),transparent 36%);background-position:calc(var(--tx)*var(--s,24px)*.04) 0,0 0}
+
+/* Glass: the theme's own procedural clouds (noise, blurred) over its dark, with its grain, in a clear edge; in the inspect view the clouds drift slowly */
+.stk-glass{background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 1px rgba(255,255,255,.6)}
+.stk-glass .stk-in{border-radius:15%;background:#7f83c2;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 0 calc(var(--s,24px)*.1) rgba(255,255,255,.2)}
+.stk-glass .stk-gl{position:absolute;inset:-14%;display:block;background:var(--stk-ga) center/100% 100% no-repeat}
+.stk-glass .stk-gl.b{background-image:var(--stk-gb)}
+.stk-glass .stk-in::after{content:"";position:absolute;inset:0;background:var(--stk-grain);z-index:1}
+.stk-glass .stk-n{font:700 calc(var(--s,24px)*.33)/.88 "Space Grotesk",system-ui,sans-serif;letter-spacing:-.04em;color:#fff;text-shadow:calc(var(--tx)*-.03em) 0 0 rgba(255,60,130,.5),calc(var(--tx)*.03em) 0 0 rgba(40,200,255,.5),0 .03em .14em rgba(40,40,100,.55);z-index:2}
+.stk-glass .stk-fx{background:linear-gradient(112deg,transparent calc(28% + var(--tx)*36%),rgba(255,255,255,.4) calc(40% + var(--tx)*36%),rgba(255,255,255,.06) calc(46% + var(--tx)*36%),transparent calc(54% + var(--tx)*36%))}
+@keyframes stk-dra{0%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(6%,-5%,0) scale(1.15)}100%{transform:translate3d(-5%,5%,0) scale(1.04)}}
+@keyframes stk-drb{0%{transform:translate3d(0,0,0) scale(1.08)}50%{transform:translate3d(-6%,4%,0) scale(1.01)}100%{transform:translate3d(5%,-6%,0) scale(1.18)}}
+.kitdlg .stk-glass .stk-gl.a,.yrbadge .stk-glass .stk-gl.a{animation:stk-dra 26s ease-in-out infinite alternate}
+.kitdlg .stk-glass .stk-gl.b,.yrbadge .stk-glass .stk-gl.b{animation:stk-drb 33s ease-in-out infinite alternate}
+@media (prefers-reduced-motion:reduce){.stk-glass .stk-gl{animation:none!important}}
+html[data-motion="reduced"] .stk-glass .stk-gl{animation:none!important}
+
+/* Sydney: on paper. The theme's dusk photograph, printed matte, with a paper's grain and no shine */
+.stk-sydney .stk-in{background:url(images/badge/syd-night.webp) center/cover no-repeat}
+.stk-sydney .stk-yr{position:absolute;left:8%;top:6%;font:800 calc(var(--s,24px)*.2)/1 Unbounded,system-ui,sans-serif;letter-spacing:-.04em;color:#fff;text-shadow:0 0 .3em rgba(60,30,90,.4)}
+.stk-sydney .stk-fx{background:var(--stk-paper),linear-gradient(115deg,rgba(255,255,255,0) calc(25% + var(--tx)*20%),rgba(255,255,255,.1) calc(50% + var(--tx)*20%),rgba(0,0,0,.05) 100%);mix-blend-mode:multiply;opacity:.9}
+.stk-sydney{background:#f7f3ec}
+
+/* Coquette: an embroidered patch, rendered offline from a height map of real stitching (a tatami fill in brick-set rows, a merrowed rope border, a satin ring, satin-stitch
+   numerals with a darker satin outline), shaded from the normals, matte thread. Three renders, lit from the left, above and the right; the tilt cross-fades them, so the ridges and the
+   shadows between the raised parts move the way raised thread does. */
+.stk-coquette{background:none;overflow:visible;box-shadow:none}
+.stk-coquette::before,.stk-coquette::after{display:none}
+.stk-emb{position:absolute;inset:0;display:block}
+.stk-emb .e{position:absolute;inset:0;display:block;background:center/100% 100% no-repeat}
+.stk-emb .c{background-image:url(images/badge/emb-c.webp)}
+.stk-emb .l{background-image:url(images/badge/emb-l.webp);opacity:clamp(0,calc(var(--tx)*-1.3),1)}
+.stk-emb .r{background-image:url(images/badge/emb-r.webp);opacity:clamp(0,calc(var(--tx)*1.3),1)}
+
+/* a small one, as a button that opens the inspect view */
+.bdgm{appearance:none;display:inline-grid;flex:none;width:var(--s,20px);height:var(--s,20px);padding:0;margin:0;border:0;border-radius:30%;background:none;line-height:0;cursor:pointer;vertical-align:middle}
+.bdgm:is(:hover,:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+/* in the card editor: grey until it's on; on, it's in colour and a little larger */
+.bdgtog{appearance:none;display:inline-grid;padding:0;margin:0;border:0;background:none;cursor:pointer;line-height:0;filter:grayscale(1) opacity(.5);transform:scale(.9);transition:filter .15s,transform .15s}
+.bdgtog[aria-pressed="true"]{filter:none;transform:scale(1.12)}
+.bdgtog:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:14px}
+
+/* the inspect view */
+:root dialog.newsdlg.kitdlg{width:min(400px,calc(100vw - 24px))}
+.kitbody{padding:16px 18px 18px}
+.kithead{display:grid;gap:2px;margin:0 0 6px}
+.kitkind{font-size:.6875rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.kithead h2{margin:0;font-size:1.25rem;line-height:1.2}
+.kitfin{margin:0;font-size:.875rem;color:var(--muted)}
+.kitstage{position:relative;display:grid;place-items:center;height:330px;margin:8px 0;overflow:hidden;border-radius:var(--radius);background:radial-gradient(70% 60% at 50% 42%,color-mix(in srgb,var(--text) 9%,var(--panel-2)),var(--panel-2));cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.kitstage:active{cursor:grabbing}
+.kitstage:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.kitobj{position:relative;z-index:1;transition:transform .12s ease-out}
+.kitobj.turning{transition:none}
+.kitsh{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:0;transition:transform .12s ease-out}
+.kitstage.turn .kitsh{transition:none}
+.kitsh .stkw{filter:brightness(0) blur(var(--b));opacity:var(--o)}
+.kitsh *{animation:none!important}
+.kitsh.a{--b:5px;--o:.27}
+.kitsh.b{--b:17px;--o:.17}
+.kitwho{min-height:1.3em;margin:4px 0 0;font-size:.875rem;color:var(--muted)}
+.kitpick{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.kchip{appearance:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--text);font:600 .8125rem/1.3 inherit;cursor:pointer}
+.kchip[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--panel));color:var(--accent)}
+.kitfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+html[data-motion="reduced"] .bdgtog,html[data-motion="reduced"] .kitobj{transition:none}
+@media (prefers-reduced-motion:reduce){.bdgtog,.kitobj{transition:none}}
+.stk-glass::after{display:none}

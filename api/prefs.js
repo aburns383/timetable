@@ -127,8 +127,8 @@ const gradOf = y => /^(7|8|9|10|11|12)$/.test(String(y ?? "")) ? schoolYear() + 
 /* badges a card can carry. Earned by doing something on the site, never by asking for one with a card: PUT ?card&badge=<id> (below) adds the id to
    earned, and the card says which of them it shows in badges. */
 const BADGES = ["2026"];
-/* the designs a badge comes in (badge.js draws them); one is chosen when it's accepted, and can be changed in the card */
-const BADGE_STYLES = ["classic", "aero", "y2k", "vapor", "synth", "scifi"];
+/* the designs a badge comes in (badge.js draws them): one theme's sticker each. It's chosen once, when the badge is accepted, and can't be changed after */
+const BADGE_STYLES = ["plain", "aero", "glass", "sydney", "coquette"];
 const LOOKING = ["friends", "connections", "study", "tutor", "tutoring", "games", "team"];
 /* what's kept from what was sent: anything else is dropped, and an empty field is just left out. prev: the card as it was */
 function cleanCard(b, me, prev) {
@@ -153,7 +153,7 @@ function cleanCard(b, me, prev) {
   /* earned is only ever what was already there; what's shown is theirs to choose, but only among those earned */
   const earned = BADGES.filter(x => Array.isArray(prev.earned) && prev.earned.includes(x)); if (earned.length) out.earned = earned;
   const wear = BADGES.filter(x => earned.includes(x) && list("badges").includes(x)); if (wear.length) out.badges = wear;
-  const style = from("badgeStyle"); if (earned.length && BADGE_STYLES.includes(style)) out.badgeStyle = style;
+  const style = prev && prev.badgeStyle; if (earned.length && BADGE_STYLES.includes(style)) out.badgeStyle = style;
   if (from("unlisted") === true) out.unlisted = true;
   return out;
 }
@@ -249,12 +249,15 @@ async function cards(req, res, me) {
     try {
       const prev = (await readCard(me.email)) || {};
       const had = Array.isArray(prev.earned) && prev.earned.includes(id);
-      const wearing = Array.isArray(prev.badges) ? prev.badges : [], style = String(req.query.style || "");
-      /* new: it goes on the card. Already earned: nothing changes (taking it off the card is the card's own setting) */
-      const card = had ? cleanCard({}, me, prev) : cleanCard({ badges: [...wearing, id], ...(BADGE_STYLES.includes(style) ? { badgeStyle: style } : {}) }, me, { ...prev, earned: [...(Array.isArray(prev.earned) ? prev.earned : []), id] });
-      const updated_at = new Date().toISOString();
-      if (!had) { const error = await writeCard(me.email, card, updated_at); if (error) throw error; forget(); }
-      return res.status(200).json({ ok: true, card: { ...shown(card), updated_at: had ? (prev.updated_at || updated_at) : updated_at } });
+      const wearing = Array.isArray(prev.badges) ? prev.badges : [], asked = String(req.query.style || ""), set = BADGE_STYLES.includes(asked) ? asked : "";
+      const picked = BADGE_STYLES.includes(prev.badgeStyle);                   // its design, once chosen, is never changed
+      /* new: it goes on the card in the design asked for. Already earned: nothing changes (taking it off the card is the card's own setting),
+         except that someone who earned it before it came in designs may choose once */
+      const card = had ? cleanCard({}, me, picked || !set ? prev : { ...prev, badgeStyle: set })
+        : cleanCard({ badges: [...wearing, id] }, me, { ...prev, earned: [...(Array.isArray(prev.earned) ? prev.earned : []), id], badgeStyle: set || "plain" });
+      const updated_at = new Date().toISOString(), change = !had || (!picked && !!set);
+      if (change) { const error = await writeCard(me.email, card, updated_at); if (error) throw error; forget(); }
+      return res.status(200).json({ ok: true, card: { ...shown(card), updated_at: change ? updated_at : (prev.updated_at || updated_at) } });
     } catch (e) { console.error("badge:", e.message); return res.status(502).json({ error: "Couldn't add the badge." }); }
   }
   if (req.method === "PUT") {

@@ -23,10 +23,11 @@
  *                               the caller's own school login. Class lists, the
  *                               directories, the finder and free periods always do.
  *   EMAIL_DOMAIN      optional  default: the domain of SCHOOL_EMAIL
- *   SCHOOL_INTRANET   optional  "on" only if the school's old system ever comes back
+ *   SCHOOL_INTRANET   optional  "off" switches the school's own system off (it is on whenever the three above are set)
  *
- * 12 December 2026: the school moved to Compass and the old system closed. Until
- * SCHOOL_INTRANET is "on", nothing here calls it:
+ * 12 to 15 December 2026 the school's old system was closed and the site ran on Compass. It is back (15 December), so signing in is the
+ * school username and password again, and a Compass calendar link is only an option, for a live timetable. With SCHOOL_INTRANET "off"
+ * (or SCHOOL_API_BASE, SCHOOL_EMAIL or SCHOOL_PASSWORD missing) nothing here calls the school, and this is how it ran then:
  *   POST {action:"compass", url}         the caller's own Compass calendar, as a
  *                                        timetable (_compass.js). Nothing is kept, unless
  *                                        they're signed in and ask: {keep:true} (_links.js)
@@ -56,11 +57,12 @@ import { canMail, sendMail } from "./_mail.js";
 import { fetchFeed, fromIcs, fromJson, toTimetable, changesIn, BELLS, CYCLE_START, yearOfClasses } from "./_compass.js";
 
 /* ── the old system, closed ────────────────────────────────────────────── */
-export const schoolOpen = () => String(process.env.SCHOOL_INTRANET || "").toLowerCase() === "on";
-export const CLOSED_MESSAGE = "This came from the school's old system, which closed when the school moved to Compass.";
+export const schoolOpen = () => String(process.env.SCHOOL_INTRANET || "").toLowerCase() !== "off"
+  && !!(process.env.SCHOOL_API_BASE && process.env.SCHOOL_EMAIL && process.env.SCHOOL_PASSWORD);
+export const CLOSED_MESSAGE = "This needs the school's own system, which the site isn't connected to right now.";
 /* (the hint is the outage one: every page and route already passes that message on) */
 const closedError = () => Object.assign(new Error(CLOSED_MESSAGE), { status: 503, hint: "school-outage" });
-const signInAgain = () => Object.assign(new Error("Sign-in has changed since the school moved to Compass. Sign in again from the timetable page."), { status: 401, hint: "sign-in" });
+const signInAgain = () => Object.assign(new Error("Sign in again from the timetable page."), { status: 401, hint: "sign-in" });
 /* a class list or directory, wrapped or bare, with overrides written over the names */
 const renameRoster = (map, x) => Array.isArray(x) ? renameList(map, x)
   : x && typeof x === "object" ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, Array.isArray(v) ? renameList(map, v) : v])) : x;
@@ -578,10 +580,16 @@ async function post(req, res) {
   const ip = ipOf(req), min10 = 10 * 60e3;       // (a whole school shares one network address: those limits are loose)
 
   /* signed in? (the calendar link kept with an account is only ever used for that account) */
-  const signed = () => { const s = readSession(req.headers["x-school-password"]); return s && s.email === normaliseEmail(req.headers["x-school-email"], DOMAIN()) ? s : null; };
+  const signed = async () => {
+    const pw = String(req.headers["x-school-password"] || ""), em = normaliseEmail(req.headers["x-school-email"], DOMAIN());
+    const s = readSession(pw); if (s) return s.email === em ? s : null;
+    if (!schoolOpen() || !pw || !em) return null;
+    try { await getToken((process.env.SCHOOL_API_BASE || "").replace(/\/+$/, ""), em, pw, ip); return { email: em, year: null, school: true }; }     // (the school's own sign-in has the say; wrong ones are counted there)
+    catch { return null; }
+  };
 
   if (body.action === "unlink" || body.action === "unshare") {
-    const me = signed(); if (!me) return res.status(401).json({ error: "Sign in again to do that.", hint: "signin" });
+    const me = await signed(); if (!me) return res.status(401).json({ error: "Sign in again to do that.", hint: "signin" });
     if (limited("unlink:" + me.email, 12, min10)) return slowDown(res);
     try { await stopSharing(me.email); if (body.action === "unlink") await dropLink(me.email); return res.status(200).json({ ok: true }); }
     catch (e) { console.error(e.message); return res.status(502).json({ error: "That couldn't be removed just now. Try again in a minute." }); }
@@ -590,12 +598,12 @@ async function post(req, res) {
   /* a timetable, from: a link ({ url }, kept with the account too if { keep: true }), the link kept with the account
      (neither url nor events), or Compass's own data ({ events }) */
   if (body.action === "compass") {
-    const me = signed(), given = String(body.url || "").slice(0, 1000), own = !given && !Array.isArray(body.events);
+    const me = await signed(), given = String(body.url || "").slice(0, 1000), own = !given && !Array.isArray(body.events);
     /* signed in: counted by person. The whole school shares one address, so that limit is only for everyone else */
     if (me ? limited("compass-own:" + me.email, 60, min10) : limited("compass:" + ip, 400, min10)) return slowDown(res);
     let link = Array.isArray(body.events) ? "" : given;
     if (own) {
-      if (!canSign()) return res.status(503).json({ error: "Signing in isn't ready yet. Your timetable works without it.", hint: "no-mail" });
+      if (!canSign() && !(me && me.school)) return res.status(503).json({ error: "Signing in isn't ready yet. Your timetable works without it.", hint: "no-mail" });
       if (!me) return res.status(401).json({ error: "Sign in again to refresh your timetable.", hint: "signin" });
       try { link = await keptLink(me.email); }
       catch (e) { console.error(e.message); return res.status(502).json({ error: "Your calendar link couldn't be read just now. Try again in a minute." }); }
@@ -612,9 +620,9 @@ async function post(req, res) {
       /* signed in too: a fresh sign-in that also says which classes are theirs (only from a link, which Compass itself answered) */
       const read = link && !Array.isArray(body.events) ? me : null;
       const kept = own || (read && body.keep === true ? await keepLink(read.email, link).catch(e => { console.error("calendar link save:", e.message); return false; }) : false);
-      const sharing = read ? await refreshShare(read, timetable, body.share === true, year || undefined) : undefined;
+      const sharing = read && !read.school ? await refreshShare(read, timetable, body.share === true, year || undefined) : undefined;
       const classes = [...new Map(timetable.map(r => [r.ClassCode, r.CourseName]))];
-      const session = read ? mintSession(read.email, read.year, classes) : undefined;
+      const session = read && !read.school ? mintSession(read.email, read.year, classes) : undefined;       // (a school password stays the sign-in: nothing replaces it)
       return res.status(200).json({ timetable, weeks, year, changes: changesIn(rows, timetable), bellTimes: BELLS, startDate: CYCLE_START, source: "compass", at: Date.now(),
                                     profile: { groups: y ? ["student", "yr" + y] : ["student"] }, ownLogin: true, session, kept, sharing });
     } catch (e) {

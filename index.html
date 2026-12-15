@@ -7,13 +7,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Caveat:wght@500;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;700&family=Patrick+Hand&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261215u">
+<link rel="stylesheet" href="theme.css?v=20261215v">
 <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/images/favicon-192.png">
 <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
-<script src="theme.js?v=20261215u"></script>
-<script src="icons.js?v=20261215u"></script>
-<script src="suggest.js?v=20261215u"></script>
+<script src="theme.js?v=20261215v"></script>
+<script src="icons.js?v=20261215v"></script>
+<script src="suggest.js?v=20261215v"></script>
 <script src="tour.js"></script>
 <style>
 *{box-sizing:border-box}
@@ -448,9 +448,30 @@ dialog::backdrop{background:rgba(0,0,0,.55);backdrop-filter:blur(3px)}
 <div class="gate" id="gate" hidden>
   <div class="gatecard">
     <div class="gatebrand">MSC Unofficial</div>
-    <section id="signin">
+    <section id="pwstep">
       <h2>Sign in</h2>
-      <p>With your school email. There’s no password: we send you a link to tap, and you stay signed in on this device.</p>
+      <p>Use your school username and password to see your own timetable.</p>
+      <ul class="gatefacts">
+        <li>Your login is saved <b>only on this device</b>.</li>
+        <li>It is passed to the school’s own timetable system to fetch your classes, and never stored anywhere else.</li>
+      </ul>
+      <form id="pwform">
+        <div class="emailrow">
+          <input type="text" id="pwemail" autocomplete="username" autocapitalize="none"
+                 autocorrect="off" spellcheck="false" placeholder="first.last1" aria-label="School username">
+          <span class="dom" id="pwdomain"></span>
+        </div>
+        <input type="password" id="pwpass" class="gatepass" autocomplete="current-password"
+               placeholder="School password" aria-label="School password">
+        <button class="btn primary" type="submit" id="pwgo">Show my timetable</button>
+      </form>
+      <div class="gateerr" id="pwerr"></div>
+      <p class="gatesmall" id="pwmailline" hidden>The school’s system isn’t answering. <button type="button" class="flinklike" id="gatemail">Get a sign-in code by email</button> instead.</p>
+      <p class="gatesmall">No school login? <button type="button" class="flinklike" id="pwalone">Use just your Compass calendar</button>.</p>
+    </section>
+    <section id="signin" hidden>
+      <h2>Sign in by email</h2>
+      <p>The school’s system isn’t answering, so we can email you a link to tap. There’s no password: you stay signed in on this device, and your timetable comes from your Compass calendar.</p>
       <form id="gateform">
         <div class="emailrow">
           <input type="text" id="gateemail" autocomplete="username" autocapitalize="none"
@@ -468,9 +489,10 @@ dialog::backdrop{background:rgba(0,0,0,.55);backdrop-filter:blur(3px)}
       </form>
       <div class="gateerr" id="gateerr"></div>
       <p class="gatesmall">New to the school, or no email? <button type="button" class="flinklike" id="gatealone">Use just your calendar</button></p>
+      <p class="gatesmall"><button type="button" class="flinklike" id="gatepw">Use your school password instead</button></p>
     </section>
     <section id="linkstep" hidden>
-      <h2>Sync your calendar</h2>
+      <h2 id="linkh">Sync your calendar</h2>
       <p id="linkwhy"></p>
       <form id="linkform">
         <ol class="gatefacts">
@@ -812,6 +834,8 @@ let compass        = get(LS.compass, '');          /* your Compass calendar link
 /* whoever was being looked at when the old system closed, you're back on your own */
 if (creds && creds.email && email !== creds.email){ email = creds.email; set(LS.email, email); }
 const signedIn = () => !!(creds && creds.email && creds.password);
+/* signed in with the school's own password (the site passes it on to the school's system), not the sign-in a code earned */
+const schoolSigned = () => signedIn() && !/^msc1\./.test(creds.password);
 /* do you share your timetable (api/_shared.js)? true, false, or null: not known, or sharing isn't set up. As the server last said */
 let sharing = get('msc.sharing', null);
 function setSharing(v){ sharing = v === true || v === false ? v : null; set('msc.sharing', sharing);
@@ -1239,9 +1263,10 @@ async function load(useCache, events, keep, share){
   loadError = ''; staleNote = ''; unread = false;
   if (!endpoint) return;
   const own = savedOwn();
+  if (!events && schoolSigned() && !compass) return loadSchool(useCache);          // the school's own system: the usual way in
   if (!events && (!compass || (useCache && savedAge() < 6*60*60*1000))){
     if (own){ apply(own.payload); if (!loadError && !compass) staleNote = 'Saved copy from ' + savedWhen(own.at) + '.'; }
-    else { loadError = 'Link Compass to see your timetable.'; entries = []; slots = []; }
+    else { loadError = signedIn() ? 'Link Compass to see your timetable.' : 'Sign in to see your timetable.'; entries = []; slots = []; }
     return;
   }
   loading = true; loadingAt = Date.now();
@@ -1268,17 +1293,66 @@ async function load(useCache, events, keep, share){
     apply(payload);
     set(LS.cache, { email, at: Date.now(), payload });
   } catch (err) {
-    if (err.hint === 'signin'){ creds = null; set(LS.creds, null); }                       // the sign-in has run out
+    const school = schoolSigned() && !events && !keep && !share;                           // (the school's own sign-in: its timetable stands in when the calendar fails)
+    if (err.hint === 'signin' && !schoolSigned()){ creds = null; set(LS.creds, null); }     // the sign-in has run out
     if (err.hint === 'no-link'){                                                           // none kept (or removed on another device)
       compass = ''; localStorage.removeItem(LS.compass); try { sessionStorage.setItem('msc.nolink', '1'); } catch {}
+      if (school){ await loadSchool(false); return; }
       if (own){ apply(own.payload); if (!loadError) staleNote = 'Saved copy from ' + savedWhen(own.at) + '.'; }
       else { loadError = 'Link Compass to see your timetable.'; entries = []; slots = []; }
     }
+    else if (school){ await loadSchool(false); if (!loadError && !staleNote) staleNote = 'Your Compass calendar couldn’t be read just now, so this is the school’s timetable.'; return; }
     /* Compass (or the network) can't be reached: keep showing the last copy, however old */
     else if (own && !events){ apply(own.payload); if (!loadError) staleNote = 'Saved copy from ' + savedWhen(own.at) + '. ' + err.message; }
     else if (events && own){ apply(own.payload); loadError = err.message; }
     else { loadError = err.message; entries = []; slots = [];
       unread = !!compass && !events && !/^(signin|compass-link|compass-empty)$/.test(err.hint || ''); }
+  } finally { loading = false; clearTimeout(slowTimer); if (stall) clearTimeout(stall); }
+}
+/* The school's own system, with your school login (GET /api/timetable, as it was before 12 December 2026). The last copy stays
+   up if the school can't be reached; a wrong password, or the site not connected to the school, says so. */
+function endpointUrl(){
+  const u = new URL(endpoint, location.href);
+  u.searchParams.set('email', email);
+  return u.origin === location.origin ? u.pathname + u.search : u.toString();      // (same origin: a relative address, so CORS never comes into it)
+}
+async function loadSchool(useCache){
+  loadError = ''; staleNote = ''; unread = false;
+  if (!endpoint || !email) return;
+  const own = savedOwn();
+  if (useCache && own && Date.now() - own.at < 6*60*60*1000){ apply(own.payload); return; }
+  loading = true; loadingAt = Date.now();
+  try { render(); } catch {}                                                  // show that it's loading straight away
+  const slowTimer = setTimeout(() => { if (loading) render(); }, 8000);     // "still loading"
+  const ctl = typeof AbortController === 'function' ? new AbortController() : null;
+  const stall = ctl ? setTimeout(() => ctl.abort(), 70000) : null;        // never wait for ever
+  try {
+    let res;
+    try { res = await fetch(endpointUrl(), { headers:{ Accept:'application/json', 'X-School-Email':creds.email, 'X-School-Password':creds.password },
+                                              cache:'no-store', signal: ctl ? ctl.signal : undefined }); }
+    catch (e){ throw new Error(e && e.name === 'AbortError' ? 'The school’s system took too long to answer.' : 'Couldn’t reach the server. Check your connection.'); }
+    const text = await res.text();
+    let data = null; try { data = JSON.parse(text); } catch {}
+    if (!res.ok){
+      const isPage = /^\s*<(!doctype|html)/i.test(text);
+      const e = new Error(data && data.hint === 'sign-in' ? 'The site isn’t connected to the school’s system right now. Use the email code below, or just your calendar.'
+        : (data && data.error) || (isPage ? 'The timetable service is not reachable at this address.' : res.status + ' ' + res.statusText));
+      e.status = res.status; e.hint = data && data.hint; throw e;
+    }
+    if (!data) throw new Error('The timetable service returned an unreadable response.');
+    schoolDown = false;
+    if (sharing !== null) setSharing(null);               // (nothing to share with the school's own sign-in: everything it has is open)
+    data.email = email;
+    apply(data);
+    set(LS.cache, { email, at: Date.now(), payload: data });
+  } catch (err){
+    schoolDown = /^(sign-in|check-api-base|auth-failed|school-outage)$/.test(err.hint || '');
+    /* the school (or the network) can't be reached: the last copy for this person, however old, rather than an empty page.
+       A wrong password, or an unknown person, fails as it should */
+    const c = savedOwn();
+    if (c && err.hint !== 'check-credentials' && err.hint !== 'sign-in' && err.status !== 404 && err.status !== 401){
+      apply(c.payload); if (!loadError) staleNote = 'Saved copy from ' + savedWhen(c.at) + '. ' + err.message;
+    } else { loadError = err.message; entries = []; slots = []; }
   } finally { loading = false; clearTimeout(slowTimer); if (stall) clearTimeout(stall); }
 }
 /* ── someone else's timetable: they share theirs and you share yours (api/_shared.js). Never saved on this device ── */
@@ -1304,7 +1378,7 @@ async function loadOther(next){
 /* signed in, with no link on this device: is there one with the account? (once a visit, and after signing in) */
 async function findLink(){
   let tried = null; try { tried = sessionStorage.getItem('msc.nolink'); } catch {}
-  if (!signedIn() || compass || tried) return;
+  if (!signedIn() || schoolSigned() || compass || tried) return;
   compass = KEPT; await load(false);
   if (get(LS.compass, '') !== KEPT) compass = '';
 }
@@ -1392,7 +1466,7 @@ function paintChanges(ctx){
   if (off.every(Boolean)) out.push('<b>' + esc(h.name) + '</b> Back ' + esc(h.back.toLocaleDateString('en-AU', { weekday:'long', day:'numeric', month:'long' })));
   else if (h) out.push('<b>' + ctx.days.filter((d, i) => off[i]).map(d => DAY[d.getDay()].slice(0, 3)).join(', ') + '</b> No school');
   const y = ctx.days[4].getFullYear(), ny = ctx.now.getFullYear();
-  if (!off.every(Boolean) && y > (classYear || ny)) out.push(y + '’s timetable will show here ' + (y > ny ? 'from January, ' : '') + 'once Compass has it');
+  if (!off.every(Boolean) && y > (classYear || ny)) out.push(y + '’s timetable will show here ' + (y > ny ? 'from January, ' : '') + 'once ' + (compass ? 'Compass' : 'the school') + ' has it');
   ctx.days.forEach((d, i) => {
     const date = ymd(d), lessons = entries.filter(e => e.dayKey === ctx.cycles[i] && e.kind === 'class' && e.start != null);
     if (date < today) return;
@@ -2038,7 +2112,7 @@ function render(){
 
   $('title').textContent = displayName || 'Timetable';
   $('sub').textContent = !loading ? (loadError || staleNote || '')
-    : Date.now() - loadingAt > 7900 ? 'Still loading. Compass is slow right now…' : 'Loading…';
+    : Date.now() - loadingAt > 7900 ? 'Still loading. ' + (compass ? 'Compass' : 'The school’s system') + ' is slow right now…' : 'Loading…';
   paintLinkNote();
   $('sub').className = loading ? 'ldinline' : loadError ? 'err' : (staleNote ? 'stale' : '');
   if (document.activeElement !== $('whoami')){
@@ -2456,34 +2530,49 @@ $('gatedomain').textContent = '@' + CONFIG.EMAIL_DOMAIN;
 function startTour(){
   if (window.Tour && gate.hidden) Tour.start('timetable');
 }
-let alone = false, shareStep = false;                  // going without signing in; asking about sharing
+/* The way in is the school username and password (the card's first step). If the school's system is down, a link emailed to the
+   school address stands in (api/_session.js), with your Compass calendar giving the timetable; and without either, just a calendar.
+   A Compass calendar link is otherwise optional: it makes the timetable live (room changes, events). */
+let alone = false, shareStep = false, mailStep = false, linkStep = false, gateStep = 'pass', schoolDown = false;   // going without signing in; asking about sharing; the emailed link; the optional calendar
+const linkGoText = () => schoolSigned() ? 'Link my calendar' : 'Show my timetable';
 function paintGate(){
-  const link = signedIn() || alone, share = link && shareStep, again = !share && signedIn() && unread;
-  $('againstep').hidden = !again; $('againwhy').textContent = loadError;
-  $('signin').hidden = link; $('linkstep').hidden = !link || share || again; $('sharestep').hidden = !share; $('linksign').hidden = signedIn();
-  $('linkwhy').textContent = signedIn() ? 'Your timetable comes from your Compass calendar. You only do this once: it’s saved with your account, so it’s there on every device you sign in on.'
+  const sch = schoolSigned(), sess = signedIn() && !sch;
+  gateStep = sess ? (shareStep ? 'share' : unread ? 'again' : 'link') : sch ? (linkStep ? 'link' : 'pass') : alone ? 'link' : mailStep ? 'mail' : 'pass';
+  $('pwstep').hidden = gateStep !== 'pass'; $('signin').hidden = gateStep !== 'mail'; $('linkstep').hidden = gateStep !== 'link';
+  $('againstep').hidden = gateStep !== 'again'; $('sharestep').hidden = gateStep !== 'share';
+  $('againwhy').textContent = loadError; $('linksign').hidden = signedIn(); $('pwmailline').hidden = !schoolDown;      // (a code by email is only offered when the school's system isn't answering)
+  $('linkh').textContent = sch ? 'Link your calendar' : 'Sync your calendar';
+  $('linkwhy').textContent = sch ? 'Your timetable already comes from the school’s own system. Linking your Compass calendar is optional: it makes the timetable live, with room changes and events as they happen. It’s saved with your account, so it’s there on every device you sign in on.'
+    : signedIn() ? 'Your timetable comes from your Compass calendar. You only do this once: it’s saved with your account, so it’s there on every device you sign in on.'
     : 'Your timetable comes from your Compass calendar.';
   $('linkkept').textContent = 'The link shows your own calendar and nothing else. ' + (signedIn() ? 'It’s kept encrypted, used only to read your classes, and you can remove it in Settings.'
     : 'It’s saved only on this device. If you sign in later, you can save it with your account.');
-  $('gateclose').hidden = !entries.length || shareStep; document.querySelector('.gatecard .gateskip').hidden = !!entries.length;
+  $('linkgo').textContent = linkGoText();
+  $('gateclose').hidden = !entries.length || gateStep === 'share'; document.querySelector('.gatecard .gateskip').hidden = !!entries.length;
 }
-/* at: 'link' (your calendar; asks you to sign in first, unless this device already goes without), 'signin', or 'share' */
+/* at: 'signin' (the card's first step; also what nothing at all means), 'mail' (the emailed link), 'link' (your calendar; asks you to sign in
+   first, unless this device already goes without), or 'share' */
 function showGate(msg, at){
-  alone = !signedIn() && at !== 'signin' && !!compass && compass !== KEPT;
-  shareStep = at === 'share' && signedIn(); $('shareerr').textContent = '';
-  $('linkerr').textContent = signedIn() || alone ? msg || '' : ''; $('gateerr').textContent = signedIn() || alone ? '' : msg || '';
-  $('gateemail').value = String((creds && creds.email) || email || '').split('@')[0];
-  $('gatelink').value = '';
+  const sch = schoolSigned();
+  alone = !signedIn() && at !== 'signin' && at !== 'mail' && !!compass && compass !== KEPT;
+  mailStep = !signedIn() && at === 'mail'; linkStep = sch && at === 'link';
+  shareStep = at === 'share' && signedIn() && !sch; $('shareerr').textContent = '';
+  ['pwerr', 'gateerr', 'linkerr'].forEach(id => { $(id).textContent = ''; });
+  $('gateemail').value = $('pwemail').value = String((creds && creds.email) || email || '').split('@')[0];
+  $('pwpass').value = ''; $('gatelink').value = '';
   paintGate();
+  $(gateStep === 'pass' ? 'pwerr' : gateStep === 'mail' ? 'gateerr' : 'linkerr').textContent = msg || '';
   gate.hidden = false;
   gateFocus();
 }
 function gateFocus(){
-  const f = !$('sharestep').hidden ? $('sharestep') : !$('againstep').hidden ? $('againgo') : !$('linkstep').hidden ? $('gatelink') : $('codeform').hidden ? $('gateemail') : $('gatecode');
+  const f = gateStep === 'share' ? $('sharestep') : gateStep === 'again' ? $('againgo') : gateStep === 'link' ? $('gatelink')
+    : gateStep === 'pass' ? ($('pwemail').value ? $('pwpass') : $('pwemail')) : $('codeform').hidden ? $('gateemail') : $('gatecode');
   setTimeout(() => { f.focus({ preventScroll:true }); gate.scrollTop = 0; }, 30);
 }
-/* sharing is asked about once (tt.shareasked follows the account), after your calendar is in; neither answer is picked for you */
-const askShare = () => signedIn() && sharing === false && !get('tt.shareasked', 0);
+/* sharing is asked about once (tt.shareasked follows the account), after your calendar is in; neither answer is picked for you.
+   Not with the school's own sign-in: everyone's timetable is open there, so there's nothing to share */
+const askShare = () => signedIn() && !schoolSigned() && sharing === false && !get('tt.shareasked', 0);
 async function startSharing(){
   await load(false, null, false, true);
   if (sharing === true){ set('tt.shareasked', 1); return ''; }
@@ -2497,8 +2586,40 @@ $('shareyes').onclick = async () => {
   gate.hidden = true; startTour();
 };
 $('shareno').onclick = () => { set('tt.shareasked', 1); gate.hidden = true; render(); startTour(); };
-$('gatealone').onclick = () => { alone = true; paintGate(); gateFocus(); };
-$('gatesign').onclick = () => { alone = false; paintGate(); gateFocus(); };
+$('gatealone').onclick = () => { alone = true; mailStep = false; paintGate(); gateFocus(); };
+$('pwalone').onclick = () => { alone = true; paintGate(); gateFocus(); };
+$('gatesign').onclick = () => { alone = false; mailStep = false; paintGate(); gateFocus(); };
+$('gatemail').onclick = () => { mailStep = true; alone = false; $('gateemail').value = $('pwemail').value.trim().split('@')[0] || $('gateemail').value; paintGate(); gateFocus(); };
+$('gatepw').onclick = () => { mailStep = false; alone = false; paintGate(); gateFocus(); };
+$('pwdomain').textContent = '@' + CONFIG.EMAIL_DOMAIN;
+$('pwform').onsubmit = async ev => {
+  ev.preventDefault();
+  const v = $('pwemail').value.trim().toLowerCase(), pass = $('pwpass').value, user = v.includes('@') ? v.split('@')[0] : v, btn = $('pwgo');
+  if (!/^[a-z0-9][a-z0-9._-]*$/.test(user)){ $('pwerr').textContent = 'That does not look like a school username.'; return; }
+  if (!pass){ $('pwerr').textContent = 'Enter your school password.'; return; }
+  const wasCreds = creds, wasEmail = email, wasCache = get(LS.cache, null);
+  stopViewing();
+  email = user + '@' + CONFIG.EMAIL_DOMAIN; creds = { email, password:pass };
+  $('pwerr').textContent = ''; btn.disabled = true; btn.textContent = 'Signing in…';
+  localStorage.removeItem(LS.cache);
+  await load(false);
+  btn.disabled = false; btn.textContent = 'Show my timetable';
+  if (loadError){
+    const msg = loadError; creds = wasCreds; email = wasEmail; if (wasCache) set(LS.cache, wasCache);        // (nothing is kept from a sign-in that didn't work)
+    loadError = ''; const c = savedOwn(); if (c) apply(c.payload); else { entries = []; slots = []; }
+    render(); paintGate(); $('pwerr').textContent = msg; return;
+  }
+  set(LS.email, email); set(LS.creds, creds);
+  try { sessionStorage.removeItem('msc.nolink'); } catch {}
+  /* now that we're signed in: adopt any settings saved under this account (syncPull reloads if it finds newer ones), otherwise seed the server */
+  if (window.TT){
+    if (TT.forgetSite) TT.forgetSite();
+    if (TT.syncPull) await TT.syncPull(true);           // (signing in: always, not once every 5 minutes)
+    if (TT.syncPush) TT.syncPush();
+  }
+  gate.hidden = true; render();
+  startTour();          /* first sign-in: this is the moment to show them around */
+};
 $('gateclose').onclick = () => { gate.hidden = true; render(); startTour(); };
 const ask = async (body, headers) => {
   let res;
@@ -2527,7 +2648,7 @@ $('linkform').onsubmit = async ev => {
   $('linkerr').textContent = ''; btn.disabled = true; btn.textContent = 'Reading Compass…';
   if (!events) compass = text;
   await load(false, events, signedIn());                  // (signed in: kept with the account, as the card says)
-  btn.disabled = false; btn.textContent = 'Show my timetable';
+  btn.disabled = false; btn.textContent = linkGoText();
   const failed = loadError || (!events && staleNote);
   if (failed){ compass = was; $('linkerr').textContent = loadError || staleNote.replace(/^Saved copy from .*?\. /, ''); if (savedOwn()) await load(true); render(); return; }
   if (!events) set(LS.compass, compass);                  // (KEPT, if the account has it now)
@@ -2569,7 +2690,7 @@ function tapped(){
   const m = location.hash.match(/^#in=([a-z0-9][a-z0-9._-]*)\.([0-9A-Z]{8})$/); if (!/^#in=/.test(location.hash)) return false;
   try { history.replaceState(null, '', location.pathname); } catch {}
   if (!m || signedIn()) return false;
-  codeFor = m[1]; showGate('', 'signin'); $('codeto').textContent = codeFor + '@' + CONFIG.EMAIL_DOMAIN; codeStep(true);
+  codeFor = m[1]; showGate('', 'mail'); $('codeto').textContent = codeFor + '@' + CONFIG.EMAIL_DOMAIN; codeStep(true);
   $('gatecode').value = m[2]; $('codeform').requestSubmit();
   return true;
 }
@@ -2602,21 +2723,20 @@ $('codeform').onsubmit = async ev => {
   } catch (e){ $('gateerr').textContent = e.message; }
   btn.disabled = false; btn.textContent = 'Sign in';
 };
-/* a line above the timetable while something's still to do: the old copy needs Compass, or you need to sign in again */
+/* a line above the timetable while something's still to do: you need to sign in (again) */
 function paintLinkNote(){
-  const old = !compass && entries.length && !(savedOwn() && savedOwn().payload.source === 'compass'), out = !signedIn() && entries.length;
+  const out = !signedIn() && entries.length;
   /* a link added before links could be kept, when the card said it would stay on this device: asked, never moved without a yes */
   const here = signedIn() && entries.length && compass && compass !== KEPT && !get('msc.linkhere', 0);
-  const n = $('linknote'), key = viewing ? '' : old ? 'link' : out ? 'signin' : here ? 'keep' : entries.length && compass && askShare() ? 'share' : '';
+  const n = $('linknote'), key = viewing ? '' : out ? 'signin' : here ? 'keep' : entries.length && compass && askShare() ? 'share' : '';
   n.hidden = !key;
   if (n.dataset.k === key) return;
   n.dataset.k = key;
-  $('linknotetext').textContent = old ? 'The school has moved to Compass. This is your last saved timetable: link Compass to keep it up to date.'
-    : out ? 'Sign in to use the forum, polls and leaderboards, and to have your timetable on every device. There’s no password now: just a link sent to your school email.'
+  $('linknotetext').textContent = out ? 'Sign in with your school username and password to keep your timetable up to date, and to use the forum, polls and leaderboards.'
     : here ? 'Your calendar link is only on this device. Save it with your account and your timetable comes up wherever you sign in.'
     : key === 'share' ? 'You can see other students’ timetables again, if you share yours.' : '';
-  $('linknotego').textContent = old ? 'Link Compass' : key === 'keep' ? 'Save it' : key === 'share' ? 'How it works' : 'Sign in';
-  $('linknotego').onclick = key !== 'keep' ? () => showGate('', key) : async () => {
+  $('linknotego').textContent = key === 'keep' ? 'Save it' : key === 'share' ? 'How it works' : 'Sign in';
+  $('linknotego').onclick = key !== 'keep' ? () => showGate('', key) : async () => {      // ('signin': the school password)
     $('linknotego').disabled = true;
     await load(false, null, true); render();
     $('linknotego').disabled = false;
@@ -2852,7 +2972,7 @@ function bindCustom(){
 }
 bindCustom();
 
-/* you, your sign-in, your Compass link and sharing (theme.js accountBox). This page has its own copy of each, and a timetable to
+/* you, your sign-in, your optional Compass calendar and (for those who signed in by email) sharing (theme.js accountBox). This page has its own copy of each, and a timetable to
    draw again, so it does the work itself; the box reads how things stand from what's saved */
 const asMe = () => ({ 'X-School-Email':creds.email, 'X-School-Password':creds.password });
 const sayStatus = () => { $('status').textContent = loadError || staleNote || ''; $('status').className = 'status' + (loadError ? ' err' : ''); };
@@ -2879,7 +2999,7 @@ function renderYou(){
     async unlink(){
       if (compass === KEPT || sharing) await ask({ action:'unlink' }, asMe());      // off the account too, so off every device; a shared copy goes with it
       stopViewing(); compass = ''; localStorage.removeItem(LS.compass); if (sharing) setSharing(false);
-      await load(true); render(); sayStatus();
+      await load(!schoolSigned()); render(); sayStatus();
     },
     async share(on){
       if (on){ const err = await startSharing(); render(); return err; }
@@ -3283,18 +3403,20 @@ function growFrom(origin, sheet){
   const asks = new URLSearchParams(location.search).has('signin'), asksShare = new URLSearchParams(location.search).has('share');
   if (asks || asksShare){ try { history.replaceState(null, '', location.pathname + location.hash); } catch {} }
   if (tapped()) return;
-  if (signedIn() && !compass){ await findLink(); render(); }
-  if (loadError){ showGate(compass ? loadError : '', asks ? 'signin' : ''); return; }
+  if (!signedIn() && !compass){ showGate('', asks ? 'signin' : ''); return; }          // (a copy saved earlier can't be refreshed: sign in)
+  if (signedIn() && !schoolSigned() && !compass){ await findLink(); render(); }
+  if (loadError){ showGate(compass || schoolSigned() ? loadError : '', asks ? 'signin' : ''); return; }
   if (asks && !signedIn()){ showGate('', 'signin'); return; }
-  if (asksShare && compass && signedIn()){ if (sharing === null) await load(false); if (sharing === false){ showGate('', 'share'); return; } }
-  if (askedFor){ if (sharing === null && compass) await load(false); await openUser(askedFor); if (viewing || !gate.hidden || document.querySelector('dialog.sharelock')) return; }
+  if (asksShare && compass && signedIn() && !schoolSigned()){ if (sharing === null) await load(false); if (sharing === false){ showGate('', 'share'); return; } }
+  if (askedFor){ if (sharing === null && compass && !schoolSigned()) await load(false); await openUser(askedFor); if (viewing || !gate.hidden || document.querySelector('dialog.sharelock')) return; }
   startTour();          /* a real timetable is on screen now, so it can be pointed at */
   if (compass && savedAge() > 20*60*1000) load(false).then(render);      // (a copy under 20 minutes old is fresh enough)
+  else if (schoolSigned() && !compass && savedOwn() && Date.now() - savedOwn().at > 60*1000) load(false).then(render);          // (the school's own: fresh on every open, as before)
 })();
 setInterval(render, 30000);
 /* a fresh copy every 30 minutes while the page is on screen (it was every 15, hidden tabs too: cut for Vercel's CPU allowance,
    28 November 2026; opening the page, and the refresh button, still fetch as before) */
-setInterval(() => { if (document.visibilityState === 'visible' && endpoint && compass) load(false).then(render); }, 30*60*1000);
+setInterval(() => { if (document.visibilityState === 'visible' && endpoint && (compass || schoolSigned())) load(false).then(render); }, 30*60*1000);
 })();
 </script>
 <script>

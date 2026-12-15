@@ -1,133 +1,113 @@
-/* The 2026 badge (the owner, 15 December 2026). The MSCU logo's square, with its two-by-two stack of letters, but 2026 where MSCU is, and drawn
-   a few ways: one for the school's own blue and one each for the themes people use most. It's the badge's picture on a card, and what you look at
-   when you open it, like a music kit: a sleeve with the record half out, which you turn by dragging (or with the arrow keys). Nothing moves by itself.
-     BADGE.styles                     [{ id, name }]   classic, aero, y2k, vapor, synth, scifi (api/prefs.js BADGE_STYLES has the same ids)
-     BADGE.svg(style)                 the picture, an <svg> (200 square)
-     BADGE.mini(style, name, px)      a small button with the picture, which opens the kit when pressed (name: whose it is)
-     BADGE.inspect({ style, name, mine, onPick })   the kit. mine + onPick(style): you can try the designs and keep one
-     BADGE.styleFor(skin)             the design that goes with a theme (the badge you're given to start with) */
+/* The 2026 sticker (the owner, 15 December 2026): a small die-cut sticker, one for each of the five most used themes (Plain, Frutiger Evil,
+   Glass, Sydney, Coquette), each with its own finish (matte, gel, clear, lenticular, holographic). It's picked once, when the badge is accepted,
+   and can't be changed after. Pressing a small one opens it to inspect: it floats, and tilts when it's dragged (or with the arrow keys), and the
+   finish answers to the tilt. Nothing moves by itself. Styles are in badge.css, loaded when the first one is drawn.
+     BADGE.styles                      [{ id, name, finish }]  (api/prefs.js BADGE_STYLES has the same ids)
+     BADGE.sticker(style, px)          the sticker as html (a .stkw)
+     BADGE.mini(style, name, px)       a small button holding one, which opens the inspect view; its title says what it is
+     BADGE.inspect({ style, name, mine, onPick })   the inspect view. mine + onPick(style): choose which one, before accepting
+     BADGE.styleFor(skin)              the one that goes with a theme (what you're offered to start with) */
 window.BADGE = (() => {
   const STYLES = [
-    { id:'classic', name:'Classic' }, { id:'aero', name:'Aero' }, { id:'y2k', name:'Y2K' },
-    { id:'vapor', name:'Vaporwave' }, { id:'synth', name:'Synthwave' }, { id:'scifi', name:'Techwear' }
+    { id:'plain', name:'Plain', finish:'Holographic' }, { id:'aero', name:'Frutiger Evil', finish:'Lenticular' }, { id:'glass', name:'Glass', finish:'Clear' },
+    { id:'sydney', name:'Sydney', finish:'Paper' }, { id:'coquette', name:'Coquette', finish:'Embroidered' }
   ];
-  const known = id => STYLES.some(s => s.id === id) ? id : 'classic';
+  const known = id => STYLES.some(s => s.id === id) ? id : 'plain';
+  const info = id => STYLES.find(s => s.id === known(id));
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
-  const reduced = () => document.documentElement.getAttribute('data-motion') === 'reduced' || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const ver = () => (window.TT && TT.ASSET_V) || '';
 
-  /* the numerals: centre lines of heavy strokes in a 60 by 80 box, leant over like the logo's italic letters */
-  const D = {
-    2:'M12,24 C12,12 21,8 31,8 C44,8 50,16 50,27 C50,38 41,46 31,54 L11,70 L52,70',
-    0:'M30,8 C45,8 50,22 50,40 C50,58 45,72 30,72 C15,72 10,58 10,40 C10,22 15,8 30,8 Z',
-    6:'M46,13 C41,10 36,8 30,8 C18,8 10,22 10,46 C10,60 18,72 30,72 C43,72 50,64 50,52 C50,40 43,32 30,32 C20,32 12,38 10,48'
+  /* the theme's own procedural clouds and grain for Glass (theme.css --glass-a, --glass-b, --bg-img), and a paper's grain for Sydney */
+  const GA = "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27240%27%20height%3D%27240%27%20viewBox%3D%270%200%20240%20240%27%3E%3Cfilter%20id%3D%27f%27%20x%3D%270%27%20y%3D%270%27%20width%3D%27100%25%27%20height%3D%27100%25%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%270.0052%200.0062%27%20numOctaves%3D%272%27%20seed%3D%277%27%20result%3D%27n0%27%2F%3E%3CfeColorMatrix%20in%3D%27n0%27%20type%3D%27matrix%27%20values%3D%270%200%200%200%200.78%200%200%200%200%200.7%200%200%200%200%201%204.4%200%200%200%20-2.0%27%20result%3D%27c0%27%2F%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%270.0062%200.0052%27%20numOctaves%3D%272%27%20seed%3D%2719%27%20result%3D%27n1%27%2F%3E%3CfeColorMatrix%20in%3D%27n1%27%20type%3D%27matrix%27%20values%3D%270%200%200%200%200.6%200%200%200%200%200.95%200%200%200%200%200.85%204.4%200%200%200%20-2.0%27%20result%3D%27c1%27%2F%3E%3CfeMerge%20result%3D%27m%27%3E%3CfeMergeNode%20in%3D%27c0%27%2F%3E%3CfeMergeNode%20in%3D%27c1%27%2F%3E%3C%2FfeMerge%3E%3CfeGaussianBlur%20in%3D%27m%27%20stdDeviation%3D%277%27%2F%3E%3CfeComponentTransfer%3E%3CfeFuncA%20type%3D%27table%27%20tableValues%3D%270%200.95%27%2F%3E%3C%2FfeComponentTransfer%3E%3C%2Ffilter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url(%23f)%27%2F%3E%3C%2Fsvg%3E\")", GB = "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27240%27%20height%3D%27240%27%20viewBox%3D%270%200%20240%20240%27%3E%3Cfilter%20id%3D%27f%27%20x%3D%270%27%20y%3D%270%27%20width%3D%27100%25%27%20height%3D%27100%25%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%270.0058%200.0058%27%20numOctaves%3D%272%27%20seed%3D%2731%27%20result%3D%27n0%27%2F%3E%3CfeColorMatrix%20in%3D%27n0%27%20type%3D%27matrix%27%20values%3D%270%200%200%200%201%200%200%200%200%200.7%200%200%200%200%200.84%204.4%200%200%200%20-2.0%27%20result%3D%27c0%27%2F%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%270.0068%200.0058%27%20numOctaves%3D%272%27%20seed%3D%2743%27%20result%3D%27n1%27%2F%3E%3CfeColorMatrix%20in%3D%27n1%27%20type%3D%27matrix%27%20values%3D%270%200%200%200%200.62%200%200%200%200%200.82%200%200%200%200%201%204.4%200%200%200%20-2.0%27%20result%3D%27c1%27%2F%3E%3CfeMerge%20result%3D%27m%27%3E%3CfeMergeNode%20in%3D%27c0%27%2F%3E%3CfeMergeNode%20in%3D%27c1%27%2F%3E%3C%2FfeMerge%3E%3CfeGaussianBlur%20in%3D%27m%27%20stdDeviation%3D%277%27%2F%3E%3CfeComponentTransfer%3E%3CfeFuncA%20type%3D%27table%27%20tableValues%3D%270%200.95%27%2F%3E%3C%2FfeComponentTransfer%3E%3C%2Ffilter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url(%23f)%27%2F%3E%3C%2Fsvg%3E\")", GRAIN = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23g%29'/%3E%3C/svg%3E\")", PAPER = "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'160'%20height%3D'160'%3E%3Cfilter%20id%3D'p'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'.8'%20numOctaves%3D'3'%20stitchTiles%3D'stitch'%2F%3E%3CfeColorMatrix%20values%3D'0%200%200%200%20.46%200%200%200%200%20.4%200%200%200%200%20.34%200%200%200%20.75%20-.18'%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D'100%25'%20height%3D'100%25'%20filter%3D'url(%23p)'%2F%3E%3C%2Fsvg%3E\")";
+  /* what it needs: its styles, the three typefaces the themes use for it (just the digits), and the scallop for Coquette's edge */
+  let ready = false;
+  function ensure(){
+    if (ready || !document.head) return; ready = true;
+    const link = (href, extra) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; if (extra) l.dataset.badge = extra; document.head.appendChild(l); };
+    link('badge.css?v=' + ver());
+    const st = document.createElement('style'); st.textContent = ':root{--stk-glyph:url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><path transform="translate(100 100) scale(1.12 1) translate(-100 -100)" d="' + GLYPHS + '"/></svg>') + '")'
+      + ';--stk-ga:' + GA + ';--stk-gb:' + GB + ';--stk-grain:' + GRAIN + ';--stk-paper:' + PAPER + '}'; document.head.appendChild(st);
+    link('https://fonts.googleapis.com/css2?family=Unbounded:wght@800&family=Space+Grotesk:wght@700&family=Playfair+Display:ital,wght@1,700&family=Hind:wght@600&text=2026&display=swap');
+    const n = 6, m = 1 / (2 * n + 2), r = m; let d = 'M' + m + ',' + m;
+    for (let i = 1; i <= n; i++) d += 'A' + r + ',' + r + ' 0 0 1 ' + (m + 2 * r * i) + ',' + m;
+    for (let i = 1; i <= n; i++) d += 'A' + r + ',' + r + ' 0 0 1 ' + (1 - m) + ',' + (m + 2 * r * i);
+    for (let i = 1; i <= n; i++) d += 'A' + r + ',' + r + ' 0 0 1 ' + (1 - m - 2 * r * i) + ',' + (1 - m);
+    for (let i = 1; i <= n; i++) d += 'A' + r + ',' + r + ' 0 0 1 ' + m + ',' + (1 - m - 2 * r * i);
+    const s = document.createElement('div'); s.setAttribute('aria-hidden', 'true'); s.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+    s.innerHTML = '<svg width="0" height="0"><clipPath id="stk-scal" clipPathUnits="objectBoundingBox"><path d="' + d + 'Z"/></clipPath></svg>';
+    document.body.appendChild(s);
+  }
+
+  /* Plain is the logo itself: the blue square, the heavy italic digits stacked 20 over 26 (the outlines of the logo's own typeface, Franklin Gothic Heavy Italic) */
+  const GLYPHS = 'M94.4 76.1 91.5 93.4H37L39.9 76.1Q49.5 70.8 60.9 62.8Q72.2 54.8 75.5 50.5Q78.8 46.1 78.8 42.9Q78.8 39.8 76.8 38Q74.8 36.2 71.9 36.2Q64 36.2 60.5 48.3L44.4 41.9Q52.5 19.2 73.7 19.2Q84.7 19.2 92 25.5Q99.2 31.8 99.2 41.7Q99.2 51 93.1 58.5Q86.9 66 65 76.1Z M128.6 95Q120.8 95 115.6 91.5Q110.4 88 107.1 81Q103.7 74.1 103.7 64.3Q103.7 45.8 112.6 32.4Q121.6 19 136 19Q147.5 19 154.3 27.6Q161 36.2 161 50.4Q161 67.4 152.4 81.2Q143.8 95 128.6 95ZM129.3 79.6Q133.1 79.6 135.6 75.6Q138.2 71.5 140 60.7Q141.8 49.9 141.8 43.6Q141.8 34.4 135.2 34.4Q131.1 34.4 128.9 38.3Q126.6 42.3 124.7 53.7Q122.8 65.1 122.8 69.6Q122.8 79.6 129.3 79.6Z M94.4 162.1 91.5 179.4H37L39.9 162.1Q49.5 156.8 60.9 148.8Q72.2 140.8 75.5 136.5Q78.8 132.1 78.8 128.9Q78.8 125.8 76.8 124Q74.8 122.2 71.9 122.2Q64 122.2 60.5 134.3L44.4 127.9Q52.5 105.2 73.7 105.2Q84.7 105.2 92 111.5Q99.2 117.8 99.2 127.7Q99.2 137 93.1 144.5Q86.9 152 65 162.1Z M163.4 124.8 145.8 128Q145.3 125.1 143.1 122.9Q140.8 120.7 137.5 120.7Q131.1 120.7 128 128.8Q124.9 136.9 124.7 141.5Q130.4 133.1 140.2 133.1Q148.2 133.1 154 138.7Q159.8 144.2 159.8 153.6Q159.8 164.5 152 172.5Q144.1 180.6 130.9 180.6Q117.8 180.6 110.8 172.4Q103.9 164.2 103.9 150.5Q103.9 133.3 112.9 119.3Q121.8 105.3 138.7 105.3Q148.5 105.3 155.2 110.6Q161.9 115.9 163.4 124.8ZM131.4 165.9Q135.2 165.9 137.6 162.9Q140 160 140 156.6Q140 152.2 137.6 150.1Q135.2 147.9 132.2 147.9Q128.7 147.9 126.1 150.7Q123.4 153.5 123.4 157.6Q123.4 161.7 126 163.8Q128.5 165.9 131.4 165.9Z';
+  const PLAIN = '<svg viewBox="0 0 200 200" aria-hidden="true"><rect width="200" height="200" fill="#1244a3"/><path fill="#e6ecfb" transform="translate(100 100) scale(1.12 1) translate(-100 -100)" d="' + GLYPHS + '"/></svg>';
+  const stack = '<span class="stk-n"><b>20</b><b>26</b></span>';
+  /* Frutiger Evil's fire: the theme's own photograph of flames (cut out; images/badge/flames.webp), in three frames of it (low, tall and mirrored, tallest
+     and brighter) that flip as the sticker is tilted, the way a lenticular does, each leaning against the tilt by a different amount */
+  const FIRE = '<span class="stk-fire" aria-hidden="true"><i class="fr a"></i><i class="fr b"></i><i class="fr c"></i></span>';
+  const BODY = {
+    plain: '<span class="stk-in">' + PLAIN + '<i class="stk-holo"></i></span>',
+    aero: '<span class="stk-in">' + FIRE + stack + '</span>',
+    glass: '<span class="stk-in"><i class="stk-gl a"></i><i class="stk-gl b"></i>' + stack + '</span>',
+    sydney: '<span class="stk-in"><b class="stk-yr">2026</b></span>',
+    coquette: '<span class="stk-emb" aria-hidden="true"><i class="e c"></i><i class="e l"></i><i class="e r"></i></span>'
   };
-  const PLACE = [[2, 14, 6], [0, 104, 6], [2, 14, 103], [6, 104, 103]];                  // 20 over 26, the way MS sits over CU
-  const SLANT = 'matrix(1 0 -0.14 1 11 0)';
-  /* every digit, with the paint for it (shift: a copy moved over, for shadows) */
-  const digits = (attrs, dx = 0, dy = 0) => PLACE.map(([d, x, y]) =>
-    '<g transform="translate(' + (x + dx) + ' ' + (y + dy) + ') scale(1.12)"><path d="' + D[d] + '" transform="' + SLANT + '" fill="none" ' + attrs + '/></g>').join('');
-  const star = (x, y, r, f) => '<path d="M' + x + ',' + (y - r) + ' Q' + x + ',' + y + ' ' + (x + r) + ',' + y + ' Q' + x + ',' + y + ' ' + x + ',' + (y + r) + ' Q' + x + ',' + y + ' ' + (x - r) + ',' + y + ' Q' + x + ',' + y + ' ' + x + ',' + (y - r) + 'Z" fill="' + f + '"/>';
+  const sticker = (style, px) => { ensure(); const id = known(style);
+    return '<span class="stkw"' + (px ? ' style="--s:' + px + 'px"' : '') + '><span class="stk stk-' + id + '">' + BODY[id] + '<i class="stk-fx"></i></span></span>'; };
+  const label = style => { const i = info(style); return 'MSC Unofficial 2026 badge: ' + i.name + ', ' + i.finish.toLowerCase(); };
+  const mini = (style, name, px) => '<button type="button" class="bdgm" data-kit="' + known(style) + '" data-name="' + esc(name || '') + '" style="--s:' + (px || 20) + 'px" title="' + esc(label(style)) + '" aria-label="' + esc(label(style) + ', inspect') + '">' + sticker(style) + '</button>';
+  const styleFor = skin => ({ plain:'plain', aero:'aero', glass:'glass', sydney:'sydney', coquette:'coquette' }[skin] || 'plain');
 
-  let uid = 0;
-  const ART = {
-    classic: () => '<rect width="200" height="200" fill="#1244a3"/>' + digits('stroke="#fff" stroke-width="17" stroke-linejoin="miter" stroke-miterlimit="2.2"'),
-
-    aero: u => '<defs><linearGradient id="a' + u + 's" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fe0ff"/><stop offset=".5" stop-color="#2394ff"/><stop offset="1" stop-color="#0a56c8"/></linearGradient>' +
-      '<linearGradient id="a' + u + 'g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".8"/><stop offset="1" stop-color="#fff" stop-opacity=".05"/></linearGradient>' +
-      '<radialGradient id="a' + u + 'b" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".6" stop-color="#bfeaff" stop-opacity=".25"/><stop offset="1" stop-color="#fff" stop-opacity=".05"/></radialGradient></defs>' +
-      '<rect width="200" height="200" fill="url(#a' + u + 's)"/>' +
-      '<circle cx="20" cy="184" r="15" fill="url(#a' + u + 'b)" stroke="#fff" stroke-opacity=".6"/><circle cx="182" cy="172" r="10" fill="url(#a' + u + 'b)" stroke="#fff" stroke-opacity=".6"/><circle cx="160" cy="30" r="8" fill="url(#a' + u + 'b)" stroke="#fff" stroke-opacity=".6"/>' +
-      digits('stroke="#06408f" stroke-opacity=".4" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"', 0, 4) +
-      digits('stroke="#fff" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"') +
-      '<path d="M0,0H200V86C150,112 56,110 0,78Z" fill="url(#a' + u + 'g)" opacity=".55"/><rect x="3" y="3" width="194" height="194" rx="14" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2"/>',
-
-    y2k: u => '<defs><linearGradient id="y' + u + 'b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7f8ff"/><stop offset=".55" stop-color="#b3bddb"/><stop offset="1" stop-color="#eef0fb"/></linearGradient>' +
-      '<linearGradient id="y' + u + 'c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".42" stop-color="#8a98e8"/><stop offset=".5" stop-color="#262d6e"/><stop offset=".72" stop-color="#9aa6ff"/><stop offset="1" stop-color="#fff"/></linearGradient></defs>' +
-      '<rect width="200" height="200" fill="url(#y' + u + 'b)"/><circle cx="20" cy="20" r="70" fill="#ff7ad9" opacity=".28"/><circle cx="190" cy="190" r="80" fill="#35d4ff" opacity=".3"/>' +
-      digits('stroke="#161a4a" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"') +
-      digits('stroke="url(#y' + u + 'c)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"') +
-      star(176, 24, 15, '#ff3cac') + star(24, 178, 11, '#1cc8ff') + star(182, 112, 7, '#ff3cac'),
-
-    vapor: u => '<defs><linearGradient id="v' + u + 'b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb8e6"/><stop offset=".55" stop-color="#d3b6ff"/><stop offset="1" stop-color="#8fdcff"/></linearGradient>' +
-      '<linearGradient id="v' + u + 's" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset="1" stop-color="#ff8fc0"/></linearGradient></defs>' +
-      '<rect width="200" height="200" fill="url(#v' + u + 'b)"/><circle cx="100" cy="104" r="78" fill="url(#v' + u + 's)" opacity=".55"/>' +
-      '<g stroke="#fff" stroke-opacity=".5" stroke-width="1.5">' + [0, 1, 2, 3, 4, 5, 6].map(i => '<path d="M' + (100 + (i - 3) * 8) + ',176 L' + (100 + (i - 3) * 40) + ',200"/>').join('') + '<path d="M0,184H200M0,193H200"/></g>' +
-      digits('stroke="#27e6ff" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"', -4, -1) +
-      digits('stroke="#ff4fb8" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"', 4, 3) +
-      digits('stroke="#fff" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"') +
-      '<rect x="4" y="4" width="192" height="192" rx="12" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2"/>',
-
-    synth: u => '<defs><linearGradient id="s' + u + 'b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14002f"/><stop offset=".62" stop-color="#3b0f72"/><stop offset="1" stop-color="#8a1f95"/></linearGradient>' +
-      '<linearGradient id="s' + u + 's" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe66d"/><stop offset="1" stop-color="#ff3d8b"/></linearGradient>' +
-      '<linearGradient id="s' + u + 'd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4a8"/><stop offset="1" stop-color="#ff5fb0"/></linearGradient>' +
-      '<clipPath id="s' + u + 'c"><circle cx="100" cy="112" r="66"/></clipPath><filter id="s' + u + 'f" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3.2"/></filter></defs>' +
-      '<rect width="200" height="200" fill="url(#s' + u + 'b)"/><g clip-path="url(#s' + u + 'c)"><circle cx="100" cy="112" r="66" fill="url(#s' + u + 's)" opacity=".8"/>' +
-      [118, 132, 146, 160].map((y, i) => '<rect x="30" y="' + y + '" width="140" height="' + (2.5 + i * 2.2) + '" fill="#2a0a55"/>').join('') + '</g>' +
-      '<g stroke="#ff5fb0" stroke-opacity=".55" stroke-width="1.2"><path d="M0,178H200"/>' + [0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => '<path d="M' + (100 + (i - 4) * 10) + ',178 L' + (100 + (i - 4) * 44) + ',200"/>').join('') + '</g>' +
-      digits('stroke="#ff2fa0" stroke-width="20" stroke-linejoin="round" filter="url(#s' + u + 'f)" opacity=".8"') +
-      digits('stroke="url(#s' + u + 'd)" stroke-width="16" stroke-linejoin="miter" stroke-miterlimit="2.2"') +
-      '<rect x="3" y="3" width="194" height="194" rx="12" fill="none" stroke="#ff5fb0" stroke-opacity=".6" stroke-width="1.5"/>',
-
-    scifi: () => '<rect width="200" height="200" fill="#0b0d10"/><g stroke="#2a2f36" stroke-width="1"><path d="M0,100H200M100,0V200"/></g>' +
-      digits('stroke="#f1f1ec" stroke-width="16" stroke-linejoin="miter" stroke-miterlimit="2.2"') +
-      '<rect x="0" y="97" width="200" height="6" fill="#0b0d10"/><path d="M0,100H200" stroke="#ffd400" stroke-width="2"/>' +
-      '<g fill="none" stroke="#ffd400" stroke-width="3"><path d="M8,28V8H28"/><path d="M172,8H192V28"/><path d="M8,172V192H28"/><path d="M192,172V192H172"/></g>' +
-      '<g fill="#ffd400"><rect x="186" y="98" width="8" height="4"/><rect x="6" y="98" width="8" height="4"/></g>'
-  };
-
-  const svg = style => { const id = known(style), u = ++uid;
-    return '<svg class="bdgsvg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="MSC Unofficial 2026 badge"><clipPath id="k' + u + '"><rect width="200" height="200" rx="16"/></clipPath><g clip-path="url(#k' + u + ')">' + ART[id](u) + '</g></svg>'; };
-  const mini = (style, name, px) => '<button type="button" class="bdgm" data-kit="' + known(style) + '" data-name="' + esc(name || '') + '" style="--s:' + (px || 24) + 'px" title="MSC Unofficial 2026 badge" aria-label="MSC Unofficial 2026 badge, look at it">' + svg(style) + '</button>';
-  const styleFor = skin => ({ aero:'aero', y2k:'y2k', vapor:'vapor', synth:'synth', scifi:'scifi' }[skin] || 'classic');
-
-  /* the record: grooves, a label with the badge on it, a hole */
-  const disc = style => { const u = ++uid; return '<svg viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="d' + u + '" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#2a2a2e"/><stop offset=".3" stop-color="#101012"/><stop offset=".62" stop-color="#1b1b1f"/><stop offset="1" stop-color="#0a0a0b"/></radialGradient>' +
-    '<clipPath id="dl' + u + '"><circle cx="100" cy="100" r="30"/></clipPath></defs><circle cx="100" cy="100" r="99" fill="url(#d' + u + ')"/>' +
-    [92, 84, 76, 68, 60, 52, 44].map(r => '<circle cx="100" cy="100" r="' + r + '" fill="none" stroke="#fff" stroke-opacity=".06"/>').join('') +
-    '<path d="M100,100 L100,4 A96,96 0 0 1 178,40Z" fill="#fff" opacity=".05"/><path d="M100,100 L100,196 A96,96 0 0 1 22,160Z" fill="#fff" opacity=".05"/>' +
-    '<g clip-path="url(#dl' + u + ')"><g transform="translate(70 70) scale(.3)">' + ART[known(style)](u + 1000) + '</g></g><circle cx="100" cy="100" r="30" fill="none" stroke="#000" stroke-opacity=".5"/><circle cx="100" cy="100" r="3.5" fill="#0a0a0b"/></svg>'; };
-
-  /* ── the kit ── */
+  /* ── the inspect view ── */
   let dlg = null;
   function inspect(o){
-    let style = known(o.style), ay = -26, ax = 7;
+    ensure();
+    let style = known(o.style), ay = -14, ax = 6;
+    const pick = !!(o.mine && o.onPick);
     if (!dlg){
       dlg = document.createElement('dialog'); dlg.className = 'newsdlg kitdlg'; dlg.setAttribute('aria-labelledby', 'kitnm');
       document.body.appendChild(dlg);
       dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
     }
-    const name = () => (STYLES.find(s => s.id === style) || STYLES[0]).name;
-    dlg.innerHTML = '<div class="kitbody"><div class="kithead"><span class="kitkind">MSC Unofficial 2026</span><h2 id="kitnm"></h2><i class="kitbar" aria-hidden="true"></i></div>' +
-      '<div class="kitstage" tabindex="0" role="group" aria-label="The badge. Drag, or use the arrow keys, to turn it."><div class="kitscene"><div class="kitobj"><div class="kitdisc"></div><div class="kitsleeve">' +
-        '<div class="kface kfront"></div><div class="kface kback"><b>MSC Unofficial</b><span>2026</span></div><div class="kface kl"></div><div class="kface kr"></div><div class="kface kt"></div><div class="kface kb"></div></div></div></div></div>' +
+    dlg.innerHTML = '<div class="kitbody"><div class="kithead"><span class="kitkind">MSC Unofficial 2026</span><h2 id="kitnm"></h2><p class="kitfin"></p></div>' +
+      '<div class="kitstage" tabindex="0" role="group" aria-label="The sticker. Drag, or use the arrow keys, to tilt it."><div class="kitsh a"><span class="kitshs"></span></div><div class="kitsh b"><span class="kitshs"></span></div><div class="kitobj"><span class="kitst"></span></div></div>' +
       '<p class="kitwho"></p>' +
-      (o.mine && o.onPick ? '<div class="kitpick" role="group" aria-label="Design">' + STYLES.map(s => '<button type="button" class="kchip" data-s="' + s.id + '" aria-pressed="false">' + esc(s.name) + '</button>').join('') + '</div>' : '') +
-      '<div class="kitfoot">' + (o.mine && o.onPick ? '<button type="button" class="btn primary" data-use>Use this design</button>' : '') + '<button type="button" class="btn" data-turn>Reset</button><button type="button" class="btn' + (o.mine && o.onPick ? '' : ' primary') + '" data-close>Close</button></div></div>';
+      (pick ? '<div class="kitpick" role="group" aria-label="Which one">' + STYLES.map(s => '<button type="button" class="kchip" data-s="' + s.id + '" aria-pressed="false">' + esc(s.name) + '</button>').join('') + '</div>' : '') +
+      '<div class="kitfoot">' + (pick ? '<button type="button" class="btn primary" data-use>Use this one</button>' : '') + '<button type="button" class="btn" data-turn>Reset</button><button type="button" class="btn' + (pick ? '' : ' primary') + '" data-close>Close</button></div></div>';
     const q = s => dlg.querySelector(s), obj = q('.kitobj'), stage = q('.kitstage');
-    const pose = () => { obj.style.transform = 'rotateX(' + ax + 'deg) rotateY(' + ay + 'deg)'; };
-    const paint = () => {
-      q('#kitnm').textContent = name(); q('.kfront').innerHTML = svg(style);
-      q('.kitdisc').innerHTML = disc(style);
-      q('.kitwho').textContent = o.name ? (o.mine ? 'Yours' : 'Issued to ' + o.name) : '';
-      dlg.style.setProperty('--kb', ({ classic:'#1244a3', aero:'#2394ff', y2k:'#ff3cac', vapor:'#ff4fb8', synth:'#ff2fa0', scifi:'#ffd400' })[style]);
-      dlg.querySelectorAll('.kchip').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === style)));
+    const pose = () => {
+      const rot = 'perspective(900px) rotateX(' + ax + 'deg) rotateY(' + ay + 'deg)'; obj.style.transform = rot;
+      /* It hangs off the panel, lit from above left, and its shadow is what the light leaves of it on the panel: the sticker's outline, every point of it
+         thrown down and to the right by as much as it stands out from the panel. So the shadow is the sticker's own shape, turns with it (the edge turned
+         away from you is nearer the panel, so it's thrown less) and moves as it's tilted. The wider, fainter one is the same shadow from further out. */
+      const D = Math.PI / 180, cy = Math.cos(ay * D), sy = Math.sin(ay * D), cx = Math.cos(ax * D), sx = Math.sin(ax * D), Lx = .34, Ly = .46;
+      dlg.querySelectorAll('.kitsh').forEach((s, i) => { const h = i ? 100 : 62;
+        s.style.transform = 'matrix(' + [cy - sy * cx * Lx, sy * sx - sy * cx * Ly, sx * Lx, cx + sx * Ly, h * Lx, h * Ly].map(n => n.toFixed(4)).join(',') + ')'; });
+      const st = q('.kitst .stk'); if (st){ st.style.setProperty('--tx', clamp(ay / 30, -1, 1).toFixed(3)); st.style.setProperty('--ty', clamp(ax / 24, -1, 1).toFixed(3)); }
     };
-    /* turning it: dragging, or the arrow keys; it stays where it's put */
-    let down = null;
-    stage.onpointerdown = e => { down = { x:e.clientX, y:e.clientY, ay, ax }; obj.classList.add('turning'); try { stage.setPointerCapture(e.pointerId); } catch {} };
-    stage.onpointermove = e => { if (!down) return; ay = down.ay + (e.clientX - down.x) * .6; ax = Math.max(-40, Math.min(40, down.ax - (e.clientY - down.y) * .4)); pose(); };
-    const up = () => { down = null; obj.classList.remove('turning'); };
+    const paint = () => {
+      const i = info(style); q('#kitnm').textContent = i.name; q('.kitfin').textContent = i.finish;
+      q('.kitst').innerHTML = sticker(style, 210); dlg.querySelectorAll('.kitshs').forEach(e => e.innerHTML = sticker(style, 210));
+      q('.kitwho').textContent = pick ? 'You can\u2019t change it after you accept.' : o.mine ? 'Yours' : o.name ? 'Issued to ' + o.name : '';
+      dlg.querySelectorAll('.kchip').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === style)));
+      pose();
+    };
+    /* tilting it: dragging, or the arrow keys; it stays where it's put */
+    let down = null, kt = 0;
+    stage.onpointerdown = e => { down = { x:e.clientX, y:e.clientY, ay, ax }; obj.classList.add('turning'); stage.classList.add('turn'); try { stage.setPointerCapture(e.pointerId); } catch {} };
+    stage.onpointermove = e => { if (!down) return; ay = clamp(down.ay + (e.clientX - down.x) * .35, -38, 38); ax = clamp(down.ax - (e.clientY - down.y) * .3, -28, 28); pose(); };
+    const up = () => { down = null; obj.classList.remove('turning'); stage.classList.remove('turn'); };
     stage.onpointerup = stage.onpointercancel = up;
-    stage.onkeydown = e => { const k = { ArrowLeft:[-12, 0], ArrowRight:[12, 0], ArrowUp:[0, -8], ArrowDown:[0, 8] }[e.key]; if (!k) return; e.preventDefault(); e.stopPropagation(); ay += k[0]; ax = Math.max(-40, Math.min(40, ax + k[1])); pose(); };
-    q('[data-turn]').onclick = () => { ay = -26; ax = 7; pose(); };
+    stage.onkeydown = e => { const k = { ArrowLeft:[-6, 0], ArrowRight:[6, 0], ArrowUp:[0, 5], ArrowDown:[0, -5] }[e.key]; if (!k) return; e.preventDefault(); e.stopPropagation(); ay = clamp(ay + k[0], -38, 38); ax = clamp(ax + k[1], -28, 28); pose(); obj.classList.add('turning'); stage.classList.add('turn'); clearTimeout(kt); kt = setTimeout(() => { obj.classList.remove('turning'); stage.classList.remove('turn'); }, 450); };
+    q('[data-turn]').onclick = () => { ay = -14; ax = 6; pose(); };
     q('[data-close]').onclick = () => dlg.close();
     dlg.querySelectorAll('.kchip').forEach(b => b.onclick = () => { style = b.dataset.s; paint(); });
-    const use = q('[data-use]'); if (use) use.onclick = async () => { use.disabled = true; try { await o.onPick(style); dlg.close(); } catch (e){ use.disabled = false; q('.kitwho').textContent = 'That didn’t save. Try again.'; } };
-    paint(); pose();
-    dlg.classList.remove('kitin'); if (!reduced()) requestAnimationFrame(() => requestAnimationFrame(() => dlg.classList.add('kitin'))); else dlg.classList.add('kitin');
+    const use = q('[data-use]'); if (use) use.onclick = async () => { use.disabled = true; try { await o.onPick(style); dlg.close(); } catch (e){ use.disabled = false; q('.kitwho').textContent = 'That didn\u2019t save. Try again.'; } };
+    paint();
     if (!dlg.open) dlg.showModal();
     stage.focus({ preventScroll:true });
   }
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-kit]'); if (!b) return; e.preventDefault(); e.stopPropagation(); inspect({ style:b.dataset.kit, name:b.dataset.name }); }, true);
-  return { styles:STYLES, svg, mini, inspect, styleFor };
+  return { styles:STYLES, sticker, mini, inspect, styleFor };
 })();

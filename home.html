@@ -7,22 +7,22 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Caveat:wght@500;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;700&family=Patrick+Hand&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261215u">
-<script src="theme.js?v=20261215u"></script>
-<script src="faces.js?v=20261215u"></script>
-<script src="avatar.js?v=20261215u"></script>
-<script src="cardview.js?v=20261215u"></script>
-<script src="badge.js?v=20261215u"></script>
-<script src="icons.js?v=20261215u"></script>
+<link rel="stylesheet" href="theme.css?v=20261215v">
+<script src="theme.js?v=20261215v"></script>
+<script src="faces.js?v=20261215v"></script>
+<script src="avatar.js?v=20261215v"></script>
+<script src="cardview.js?v=20261215v"></script>
+<script src="badge.js?v=20261215v"></script>
+<script src="icons.js?v=20261215v"></script>
 <script src="study.js"></script>
 <script src="tour.js"></script>
 <script src="suggest.js"></script>
 <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/images/favicon-192.png">
 <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
-<link rel="stylesheet" href="site.css?v=20261215u">
-<link rel="stylesheet" href="settings.css?v=20261215u">
-<link rel="stylesheet" href="poll.css?v=20261215u">
+<link rel="stylesheet" href="site.css?v=20261215v">
+<link rel="stylesheet" href="settings.css?v=20261215v">
+<link rel="stylesheet" href="poll.css?v=20261215v">
 </head>
 <body>
 <div class="wrap hub">
@@ -120,11 +120,11 @@
       <h3>How it was made</h3>
       <p>Put bluntly, the website was almost entirely coded by large language models with minimal human supervision. We guided the general functionality, look and details of the website; Claude Opus 5.5 wrote and implemented our ideas. Of course, we would much rather be able to proclaim the website as the hard work of humans alone, but with other commitments and the purpose of the website in mind, we felt that the extensive use of AI was justified.</p>
       <h3>What this means for you</h3>
-      <p>AI generated code is prone to mistakes and blind spots. If you catch any such issues, please report them through "Send a suggestion" at the bottom of the homepage. The site stores strictly what is required for it to function, for example: your settings, game scores, forum posts and reactions, poll suggestions, who has voted in each poll, calendar events you share, your Networking card and profile picture, and the school's list of students and teachers. Any user can only access their own information or what's public, and what you vote for in polls is completely private to everyone including us. The site never asks for a password: you sign in with a code sent to your school email. If you save your Compass calendar link with your account, it's kept encrypted, used only to read your classes, and deleted when you press Remove in Settings on the timetable. Your timetable is private unless you choose to share it. If you do, other students who share theirs can see it, and your year's daily games can use it.</p>
+      <p>AI generated code is prone to mistakes and blind spots. If you catch any such issues, please report them through "Send a suggestion" at the bottom of the homepage. The site stores strictly what is required for it to function, for example: your settings, game scores, forum posts and reactions, poll suggestions, who has voted in each poll, calendar events you share, your Networking card and profile picture, and the school's list of students and teachers. Any user can only access their own information or what's public, and what you vote for in polls is completely private to everyone including us. Your school password is only ever stored on your own device, and is passed to the school's own timetable system to fetch your classes. If you choose to link your Compass calendar for a live timetable, the link is kept encrypted with your account, used only to read your classes, and deleted when you press Remove in Settings on the timetable.</p>
       <h3>AI and your data</h3>
       <p>No AIs are involved in the actual function and access of the site; AI was ONLY used to code it. Your data is never sent to any kind of AI when you access the site. AI was strictly used for development alone. We can see site statistics (theme popularity, total user count and game popularity), suggestions and bans. Some of this we can see by name: who sent each suggestion, who uses which theme, who has signed in and when, and forum posts in every year and class. We use this to decide what areas need to be developed and what's working well, and to keep the site safe.</p>
       <h3>Technical</h3>
-      <p>Compass (your timetable, read from your own calendar link), Supabase (database), Vercel (hosting), Firebase (live games), Cloudflare (DNS) and Google Fonts (fonts). All communication is encrypted.</p>
+      <p>The school's timetable system (and Compass, if you link your calendar), Supabase (database), Vercel (hosting), Firebase (live games), Cloudflare (DNS) and Google Fonts (fonts). All communication is encrypted.</p>
       <h3>Photographs</h3>
       <p>Some themes use real photographs from Wikimedia Commons and museum open-access collections, under their free licences. They were cropped, recoloured and combined; the edited versions are shared under the same licences.</p>
       <details class="aboutcred"><summary>Photo credits</summary><ul>
@@ -355,7 +355,7 @@ function paintHub(){
     $('hubnow').innerHTML =
       '<div class="nowcard hubsign"><div class="hstext"><div class="lbl">Get started</div>' +
       '<div class="subj">See your timetable</div>' +
-      '<div class="meta">Sign in with your school email.</div></div>' +
+      '<div class="meta">Sign in with your school account. Your login is saved only on this device.</div></div>' +
       '<a class="btn primary" href="./">Get started</a></div>';
     return;
   }
@@ -537,7 +537,7 @@ function postCard(p, isReply, thread){
     showBtn('SHOW POST <span class="fshowby">' + esc(p.name) + ' · ' + esc(ago(p.at)) + (nRep ? ' · ' + plural(nRep, 'reply', 'replies') : '') + '</span>') +
     '<div class="factions"><span class="fcorner">' + (forumMod ? clearBtn(p) : '') + '</span></div>' + replyBox + '</div>';
   return '<div class="fpost' + (isReply ? ' freply' : '') + (p.official ? ' fofficial' : '') + (voting ? ' fvoting' : '') + '" data-id="' + esc(p.id) + '">' +
-    '<div class="fmeta">' + (window.AV && !p.official && p.handle ? AV.html({ k:p.handle, p:p.p, c:p.c }) : '') + '<b' + (window.CARDV && !p.official && p.handle ? CARDV.attr(p.handle) + ' class="cvn"' : '') + '>' + esc(p.name) + '</b>' +
+    '<div class="fmeta">' + (window.AV && !p.official && p.handle ? AV.html({ k:p.handle, p:p.p, c:p.c }) : '') + '<b' + (window.CARDV && !p.official && p.handle ? CARDV.attr(p.handle) + ' class="cvn"' : '') + '>' + esc(p.name) + '</b>' + (window.BADGE && p.b && !p.official ? BADGE.mini(p.b, p.name, 16) : '') +
       (p.yr ? '<span class="fyr" title="Year ' + esc(p.yr) + '">' + esc(p.yr) + '</span>' : '') +     // their year (the owner, 25 November 2026)
       '<span>' + esc(ago(p.at)) + '</span>' +
       (p.edited ? '<span class="fedited" title="Edited ' + esc(ago(p.edited)) + '">edited</span>' : '') +     // (3 December 2026)
@@ -915,10 +915,10 @@ if (!signedIn){
 }
 loadForum();
 </script>
-<script src="settings.js?v=20261215u"></script>
-<script src="poll.js?v=20261215u"></script>
-<script src="wrap.js?v=20261215u"></script>
-<script src="extra.js?v=20261215u"></script>
+<script src="settings.js?v=20261215v"></script>
+<script src="poll.js?v=20261215v"></script>
+<script src="wrap.js?v=20261215v"></script>
+<script src="extra.js?v=20261215v"></script>
 <script>
 /* ── Today: the daily games, and where you are with them ─────────────
    From what the games remember (games.js markDay, synced with your account),
@@ -1234,8 +1234,8 @@ loadForum();
       out.push(slide('<p class="yrcap">Your awards</p>' + lines(m.awards.map(x => '<b>' + esc(x.title) + '</b><span class="yrsm">' + esc(x.note) + '</span>'))));
     if (badge.known && window.BADGE){
       const st = badge.style || BADGE.styleFor(document.documentElement.getAttribute('data-skin'));
-      out.push(slide('<button type="button" class="yrbadge bdgbig" data-kitpick aria-label="Look at the badge">' + BADGE.svg(st) + '</button>' + (badge.has ? '<p class="yrcap">On your card</p><div class="yrask"><button type="button" class="btn" data-kitpick>Look at it</button></div>'
-        : '<p class="yrcap">For your card</p><div class="yrask yrbtns"><button type="button" class="btn" data-kitpick>Choose a design</button><button type="button" class="btn primary" data-badge>Accept</button></div>' + (badge.err ? '<p class="yrsm">' + esc(badge.err) + '</p>' : ''))));
+      out.push(slide('<button type="button" class="yrbadge bdgbig" data-kitpick aria-label="Inspect the badge">' + BADGE.sticker(st, 150) + '</button>' + (badge.has ? '<p class="yrcap">On your card</p><div class="yrask"><button type="button" class="btn" data-kitpick>Inspect</button></div>'
+        : '<p class="yrcap">For your card</p><div class="yrask yrbtns"><button type="button" class="btn" data-kitpick>Inspect</button><button type="button" class="btn primary" data-badge>Accept</button></div><p class="yrsm">The one you pick stays. You can\u2019t change it later.</p>' + (badge.err ? '<p class="yrsm">' + esc(badge.err) + '</p>' : ''))));
     }
     return out.filter(Boolean);
   }

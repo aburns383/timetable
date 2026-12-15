@@ -1290,7 +1290,8 @@ BUILD.guesswho = host => {
     if (!alive) return;
     if (!pool || pool.length < 3){
       body.innerHTML = '<p class="how">' + (diff === 'myclasses' && gwData.noTimetable
-        ? 'My classes needs classmates who share their timetables, and you to share yours (in Settings on the timetable page). Try My grade or Whole school.'
+        ? (window.TT && TT.schoolSigned && TT.schoolSigned() ? 'My classes needs your timetable to be open on the timetable page first. Try My grade or Whole school.'
+          : 'My classes needs classmates who share their timetables, and you to share yours (in Settings on the timetable page). Try My grade or Whole school.')
         : 'Not enough people in this pool to play. Try another difficulty, or open a timetable first.') + '</p>';
       return;
     }
@@ -2305,7 +2306,7 @@ let roomsLoad = null;
 function loadRooms(){
   if (window.Rooms) return Promise.resolve(window.Rooms);
   return roomsLoad || (roomsLoad = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'rooms.js?v=20261215u';
+    const s = document.createElement('script'); s.src = 'rooms.js?v=20261215v';
     s.onload = () => window.Rooms ? res(window.Rooms) : rej(new Error('Couldn’t load the online rooms.'));
     s.onerror = () => { roomsLoad = null; rej(new Error('Couldn’t load the online rooms.')); };
     document.head.appendChild(s);

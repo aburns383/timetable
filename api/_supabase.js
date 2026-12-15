@@ -6,12 +6,12 @@
  *   db         a Supabase client built with the SERVICE ROLE key. It bypasses
  *              row-level security, so it must never be imported into anything
  *              that ships to the browser. Only /api/* code may touch it.
- *   whoami()   proves who the caller is. Since the school moved to Compass (12
- *              December 2026) that is the sign-in earned by a code sent to the
- *              school address (_session.js), carried in the header the password
- *              used to be in. Before, the school's system checked the password
- *              and its JWT named the address; that still works if it's ever back
- *              (SCHOOL_INTRANET=on, timetable.js).
+ *   whoami()   proves who the caller is: the school's own system checks the
+ *              password and its JWT names the address (on again since 15 December
+ *              2026; SCHOOL_INTRANET=off, timetable.js, switches it off), or it is
+ *              the sign-in earned by a code sent to the school address
+ *              (_session.js, how it was done 12 to 15 December), carried in the
+ *              header the password is in.
  *
  * Environment variables (Vercel → Settings → Environment Variables):
  *   SUPABASE_URL                 https://<project-ref>.supabase.co

@@ -519,7 +519,13 @@ copy too).
 
 ---
 
-## Signing in by email (since the school moved to Compass)
+## The school's own system is back (15 December 2026)
+
+The school's intranet came back after being closed from 12 December. Signing in is the school username and password again, passed to the school's system, never stored by the site. A Compass calendar link is only an option, for a live timetable. Nothing needs setting up if `SCHOOL_API_BASE`, `SCHOOL_EMAIL` and `SCHOOL_PASSWORD` are still in Cloudflare's secrets: the site connects whenever all three are there. Check they are; if one is missing the site quietly runs as it did 12 to 15 December (below).
+
+To go back to Compass-only (if the school closes it again) set `SCHOOL_INTRANET` to `off`. Nothing else changes: the email sign-in below is the way in, and the people-and-timetable features that need sharing come back by themselves.
+
+## Signing in by email (the fallback, and how it was done 12 to 15 December)
 
 People sign in with a link or code sent to their school address. It's sent from `signin@mscunofficial.com` through Resend (resend.com), which only needs to be allowed to send for the domain; there's no mailbox to make.
 
@@ -541,7 +547,7 @@ Leave click tracking off in Resend: it would send the sign-in link through their
 
 **Gmail instead:** leave out `MAIL_FROM` and `MAIL_HOST`, set `MAIL_USER` to the Gmail address and `MAIL_PASS` to an app password (Google Account, Security, App passwords; needs 2-Step Verification). About 500 a day.
 
-Optional: `MAIL_PORT` (TLS, default 465); `SESSION_SECRET`, 20 characters or more, to sign sign-ins with something other than the Supabase key (changing it signs everyone out); `SCHOOL_INTRANET=on` if the old intranet ever comes back. `SCHOOL_PASSWORD` is no longer used and can be deleted; keep `SCHOOL_EMAIL` or set `EMAIL_DOMAIN`.
+Optional: `MAIL_PORT` (TLS, default 465); `SESSION_SECRET`, 20 characters or more, to sign sign-ins with something other than the Supabase key (changing it signs everyone out); `SCHOOL_INTRANET=off` to switch the school's own system off (it is on whenever `SCHOOL_API_BASE`, `SCHOOL_EMAIL` and `SCHOOL_PASSWORD` are all set).
 
 ## Calendar links (so people paste theirs once)
 

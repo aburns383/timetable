@@ -164,11 +164,9 @@ a.nowcard:hover{border-color:var(--accent)}
 .fmeta{display:flex;align-items:center;gap:9px;font-size:0.78125rem;color:var(--muted);margin-bottom:5px}
 .fmeta b{color:var(--text);font-size:0.84375rem}
 /* the 2026 badge (api/prefs.js BADGES): a small pill in the theme's own accent, on a card and at the end of the story */
-.bdg{display:inline-flex;align-items:center;flex:none;padding:1px 8px;border-radius:999px;border:1px solid color-mix(in srgb,var(--accent) 70%,transparent);color:var(--accent);font:700 .6875rem/1.5 var(--font-num,inherit);letter-spacing:.06em;font-variant-numeric:tabular-nums;white-space:nowrap}
-.bdg.big{font-size:2.5rem;line-height:1.2;padding:.1em .6em;border-width:2px;letter-spacing:.04em}
 .yrbadge{display:flex;margin:4px 0 12px}
-.yrbadge.bdgbig{appearance:none;width:168px;height:168px;padding:0;border:0;border-radius:24px;background:none;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35)}
-.yrbadge.bdgbig:is(:hover,:focus-visible){outline:2px solid var(--accent);outline-offset:3px}
+.yrbadge.bdgbig{appearance:none;padding:0;border:0;background:none;cursor:pointer;line-height:0;border-radius:30%}
+.yrbadge.bdgbig:is(:hover,:focus-visible){outline:2px solid var(--accent);outline-offset:6px}
 .yrbtns{display:flex;flex-wrap:wrap;gap:8px}
 .yrask{margin-top:14px}
 /* a person's card, opened from any name (cardview.js; Networking uses the same) */
@@ -199,45 +197,16 @@ a.nowcard:hover{border-color:var(--accent)}
 .pbtns{display:flex;flex-wrap:wrap;gap:8px}
 .pbtns small{flex-basis:100%;color:var(--muted);font-size:0.8125rem}
 .pmod{display:flex;flex-wrap:wrap;gap:8px;padding-top:12px;border-top:1px solid var(--line)}
-/* the badge's picture, small (badge.js BADGE.mini), and the kit you look at it in: a sleeve with the record half out, turned by dragging */
-.bdgm{appearance:none;display:inline-block;flex:none;width:var(--s,24px);height:var(--s,24px);padding:0;margin:0;border:0;border-radius:calc(var(--s,24px)*.14);background:none;line-height:0;cursor:pointer;vertical-align:middle;box-shadow:0 1px 3px rgba(0,0,0,.35)}
-.bdgm:is(:hover,:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
-.bdgsvg{display:block;width:100%;height:100%}
-:root dialog.newsdlg.kitdlg{width:min(420px,calc(100vw - 24px))}
-.kitbody{padding:16px 18px 18px}
-.kithead{display:grid;gap:3px;margin:0 0 10px}
-.kitkind{font-size:.6875rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.kithead h2{margin:0;font-size:1.25rem;line-height:1.2}
-.kitbar{display:block;height:3px;margin-top:6px;background:var(--kb,var(--accent))}
-.kitstage{display:grid;place-items:center;height:300px;margin:6px 0 8px;overflow:hidden;border-radius:var(--radius);background:var(--panel-2);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
-.kitstage:active{cursor:grabbing} .kitstage:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.kitscene{position:relative;width:200px;height:200px;margin-right:112px;perspective:900px}
-.kitobj{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .25s ease} .kitobj.turning{transition:none}
-.kitdisc{position:absolute;inset:4px;transform:translateX(0) translateZ(-2px);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
-.kitin .kitdisc{transform:translateX(112px) translateZ(-2px)}
-.kitdisc svg{display:block;width:100%;height:100%;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
-.kitsleeve{position:absolute;inset:0;transform-style:preserve-3d}
-.kface{position:absolute;backface-visibility:hidden}
-.kfront{inset:0;transform:translateZ(9px)} .kfront svg{display:block;width:100%;height:100%;border-radius:11px}
-.kback{inset:0;transform:rotateY(180deg) translateZ(9px);display:grid;place-content:center;gap:2px;text-align:center;border-radius:11px;background:#15171c;color:#fff;font-size:.75rem;letter-spacing:.06em;text-transform:uppercase}
-.kback span{font-size:1.4rem;font-weight:800;letter-spacing:.1em}
-.kl,.kr{top:0;left:91px;width:18px;height:100%;background:color-mix(in srgb,var(--kb,#1244a3) 55%,#000)} .kl{transform:rotateY(-90deg) translateZ(100px)} .kr{transform:rotateY(90deg) translateZ(100px)}
-.kt,.kb{left:0;top:91px;width:100%;height:18px;background:color-mix(in srgb,var(--kb,#1244a3) 55%,#000)} .kt{transform:rotateX(90deg) translateZ(100px)} .kb{transform:rotateX(-90deg) translateZ(100px)}
-.cbdgd{margin:-2px 0 4px}
-.pbn{font-size:.875rem;color:var(--muted)}
+.cbtop{display:flex;align-items:center;gap:12px;min-height:44px}
+.cbtop:empty{display:none}
+.cbtop small{color:var(--muted);font-size:.8125rem}
 .cvn{cursor:pointer}
 .cvn:hover{text-decoration:underline}
 .cvn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
-.kitwho{min-height:1.3em;margin:4px 0 0;font-size:.875rem;color:var(--muted)}
-.kitpick{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
-.kchip{appearance:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--text);font:600 .8125rem/1.3 inherit;cursor:pointer}
-.kchip[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--panel));color:var(--accent)}
-.kitfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
-html[data-motion="reduced"] .kitobj,html[data-motion="reduced"] .kitdisc{transition:none}
-@media (prefers-reduced-motion:reduce){.kitobj,.kitdisc{transition:none}}
 /* pictures beside names (avatar.js): round, a hair of ring so a pale one still has an edge, and no more than the text is tall */
 .av{display:inline-block;flex:none;width:1.45em;height:1.45em;margin-right:.45em;border-radius:50%;object-fit:cover;vertical-align:-.38em;background:var(--panel-2);box-shadow:0 0 0 1px color-mix(in srgb,currentColor 16%,transparent)}
 .fmeta .av{width:24px;height:24px;margin:0 -1px 0 0;vertical-align:baseline}
+.fmeta .bdgm{margin-left:-5px}
 .ftext{font-size:0.90625rem;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
 .flink{
   background:none;border:0;padding:0;margin-top:7px;cursor:pointer;

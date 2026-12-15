@@ -7,11 +7,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Caveat:wght@500;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;700&family=Patrick+Hand&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261215u">
-<script src="theme.js?v=20261215u"></script>
-<script src="icons.js?v=20261215u"></script>
-<link rel="stylesheet" href="site.css?v=20261215u">
-<link rel="stylesheet" href="settings.css?v=20261215u">
+<link rel="stylesheet" href="theme.css?v=20261215v">
+<script src="theme.js?v=20261215v"></script>
+<script src="icons.js?v=20261215v"></script>
+<link rel="stylesheet" href="site.css?v=20261215v">
+<link rel="stylesheet" href="settings.css?v=20261215v">
 <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/images/favicon-192.png">
 <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
@@ -130,6 +130,7 @@ button.fname:is(:hover,:focus-visible),.frow:hover button.fname{color:var(--acce
   <div class="newshead"><h2 id="cardhd">Your card</h2>
     <button type="button" class="btn icon" id="cardx" aria-label="Close"><span data-icon="x"></span></button></div>
   <form class="cform" id="cform" novalidate>
+    <div class="cbtop" id="cbdgrow"></div>
     <p class="cnote">All of it is optional. Any student who’s signed in can see it, with your name and email.</p>
     <div class="cf"><b>Picture</b><div class="cpic"><span id="cface"></span><div><button type="button" class="btn" id="cpicbtn">Choose a picture</button><button type="button" class="linkbtn" id="cpicdel">Remove</button>
       <input type="file" id="cfile" accept="image/*" tabindex="-1" aria-hidden="true"><small id="cpicnote" role="status"></small></div></div></div>
@@ -139,17 +140,16 @@ button.fname:is(:hover,:focus-visible),.frow:hover button.fname{color:var(--acce
     <div class="cf"><b>Accounts</b><div class="caccs" id="caccs"></div><small>Your number stays hidden until someone opens your card and presses the phone icon.</small></div>
     <label class="cf"><span>Birthday</span><input type="date" id="cbd"><small>Your age shows too.</small></label>
     <div class="cf"><b>Colour</b><div class="cswatches" id="ccol" role="group" aria-label="Colour"></div></div>
-    <div id="cbdgrow"></div>
     <label class="ccheck"><input type="checkbox" id="cunl"><span>Don’t show me in the list</span></label>
     <p class="cerr" id="cerr" role="alert"></p>
     <div class="cbtns"><button type="button" class="btn" id="cdel" hidden>Remove card</button><button type="submit" class="btn primary" id="csave">Save</button></div>
   </form>
 </dialog>
 
-<script src="accounts.js?v=20261215u"></script>
-<script src="faces.js?v=20261215u"></script>
-<script src="badge.js?v=20261215u"></script>
-<script src="pfp.js?v=20261215u"></script>
+<script src="accounts.js?v=20261215v"></script>
+<script src="faces.js?v=20261215v"></script>
+<script src="badge.js?v=20261215v"></script>
+<script src="pfp.js?v=20261215v"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c =>
@@ -157,9 +157,12 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c =>
 
 /* the finder needs a working school login — the same one the timetable uses */
 const signedIn = !!(window.TT && TT.signedIn && TT.signedIn());
+/* signed in with the school's own password: every timetable is open, so there's no sharing to show or ask for */
+const wholeSchool = !!(window.TT && TT.schoolSigned && TT.schoolSigned());
 let year = 0, seq = 0, timer = null;
 
 const filters = { card:false, shares:false };
+if (wholeSchool){ const b = document.querySelector('[data-f="shares"]'); if (b) b.hidden = true; }
 function paintYears(){
   $('years').innerHTML = [0, 7, 8, 9, 10, 11, 12].map(y =>
     '<button type="button" data-y="' + y + '" aria-pressed="' + (y === year) + '">' + (y ? 'Year ' + y : 'Any year') + '</button>').join('');
@@ -282,7 +285,7 @@ function lineOf(c){
   return [c.email === me ? 'You' : '', y ? 'Year ' + y : '', said || (y ? '' : c.email)].filter(Boolean).join(' · ');
 }
 /* the badges a card shows (the server only sends the ones it wears; api/prefs.js BADGES) */
-const bdgs = c => (c.badges || []).includes('2026') && window.BADGE ? BADGE.mini(c.badgeStyle, c.name, 22) : '';
+const bdgs = c => (c.badges || []).includes('2026') && window.BADGE ? BADGE.mini(c.badgeStyle, c.name, 18) : '';
 const named = c => { const b = bdgs(c), n = '<button type="button" class="fname" aria-haspopup="dialog">' + esc(c.name) + '</button>'; return b ? '<span class="fn">' + n + b + '</span>' : n; };
 const letter = c => esc(String(c.name || '?').charAt(0).toUpperCase());
 /* their picture, or the one that's made for them (faces.js) */
@@ -299,7 +302,7 @@ async function copyTo(b){
 function show(results, more){
   shown = results; if (!more) upTo = PAGE;
   $('list').innerHTML = results.slice(0, upTo).map(c => { const mine = cardsIn && c.email === me, todo = mine && blank(c); return '<li class="frow' + (c.bare ? ' bare' : '') + (mine ? ' mine' : '') + (todo ? ' todo' : '') + '" data-who="' + esc(c.email) + '">' + face(c) +
-    named(c) + (mine ? '<button type="button" class="btn' + (todo ? ' primary' : '') + '" data-edit>' + (todo ? 'Set up your card' : 'Edit') + '</button>' : c.shares ? '<span class="fshares" role="img" aria-label="Shares their timetable" title="Shares their timetable">' + Icon.svg('table') + '</span>' : '') +
+    named(c) + (mine ? '<button type="button" class="btn' + (todo ? ' primary' : '') + '" data-edit>' + (todo ? 'Set up your card' : 'Edit') + '</button>' : c.shares && !wholeSchool ? '<span class="fshares" role="img" aria-label="Shares their timetable" title="Shares their timetable">' + Icon.svg('table') + '</span>' : '') +
     '<p class="fsub">' + esc(lineOf(c)) + '</p></li>'; }).join('');
   FACE.watch($('list'));
   const left = results.length - upTo;
@@ -318,12 +321,12 @@ function openPerson(c){
     .filter(f => f[1]).map(f => '<dt>' + f[0] + '</dt><dd>' + esc(f[1]) + '</dd>');
   const accs = accsOf(c).map(([k, a, s]) => { const says = a.name + (s.text ? ': ' + s.text : ''), more = ' data-says="' + esc(says) + '" aria-label="' + esc(says) + '">' + ACCOUNTS.icon(k);
     return s.href ? '<a class="acc" href="' + esc(s.href) + '"' + (k === 'phone' ? '' : ' target="_blank" rel="noopener noreferrer nofollow"') + more + '</a>' : '<button type="button" class="acc" ' + (s.text ? 'data-take="' + esc(s.text) + '"' : 'data-phone') + more + '</button>'; }).join('');
-  $('ptop').innerHTML = face(c, true) + '<div><h2 id="personnm">' + esc(c.name) + '</h2>' + (y ? '<span>Year ' + esc(y) + (c.grad ? ', class of ' + esc(c.grad) : '') + '</span>' : '') + (bdgs(c) ? '<p class="pbdg">' + BADGE.mini(c.badgeStyle, c.name, 30) + '<span class="pbn">2026 badge</span></p>' : '') + '</div>';
+  $('ptop').innerHTML = face(c, true) + '<div><h2 id="personnm">' + esc(c.name) + '</h2>' + (y ? '<span>Year ' + esc(y) + (c.grad ? ', class of ' + esc(c.grad) : '') + '</span>' : '') + (bdgs(c) ? '<p class="pbdg">' + BADGE.mini(c.badgeStyle, c.name, 26) + '</p>' : '') + '</div>';
   $('person').innerHTML = (c.about ? '<p>' + esc(c.about) + '</p>' : c.bare ? '<p class="cnote">' + (mine ? 'You haven’t made a card yet.' : 'No card yet.') + '</p>' : '') + (accs ? '<div class="paccs">' + accs + '<span class="accnow" role="status"></span></div>' : '') + '<dl class="pfacts">' + facts.join('') + '</dl>' +
     '<div class="pbtns">' + (mine ? '<button type="button" class="btn primary" data-edit>' + (blank(c) ? 'Set up your card' : 'Edit your card') + '</button>'
-      : (c.shares ? '<a class="btn primary" href="./?user=' + esc(encodeURIComponent(c.email.split('@')[0])) + '">Open timetable</a>' : '') +
+      : (c.shares || wholeSchool ? '<a class="btn primary" href="./?user=' + esc(encodeURIComponent(c.email.split('@')[0])) + '">Open timetable</a>' : '') +
         '<a class="btn" href="mailto:' + esc(c.email) + '">Email</a><button type="button" class="btn" data-copy="' + esc(c.email) + '">Copy email</button>' +
-        (c.shares && !sharing ? '<small>To open it you have to share yours first.</small>' : '')) + '</div>' +
+        (c.shares && !sharing && !wholeSchool ? '<small>To open it you have to share yours first.</small>' : '')) + '</div>' +
     (mod && !mine && !c.bare ? '<div class="pmod">' + (c.pfp ? '<button type="button" class="btn" data-drop="pic">Remove picture</button>' : '') + '<button type="button" class="btn" data-drop="card">Remove card</button></div>' : '') +
     '<p class="cerr" id="perr" role="alert"></p>';
   $('person').onclick = async e => {
@@ -410,10 +413,8 @@ function openEditor(){
   $('cerr').textContent = ''; $('csave').disabled = false;
   $('cabout').value = c.about || ''; $('cbd').value = hasBd(c) ? c.birthday : ''; $('cbd').max = (new Date().getFullYear() - 8) + '-12-31';
   $('cints').value = intsOf(c).join(', '); $('cunl').checked = !!c.unlisted;
-  let bstyle = BADGE.styles.some(x => x.id === c.badgeStyle) ? c.badgeStyle : 'classic';
-  const bname = () => BADGE.styles.find(x => x.id === bstyle).name;
-  $('cbdgrow').innerHTML = (c.earned || []).includes('2026') ? '<label class="ccheck"><input type="checkbox" id="cbdg"' + ((c.badges || []).includes('2026') ? ' checked' : '') + '><span>Show the 2026 badge</span></label><div class="cbdgd"><button type="button" class="btn" id="cbdgbtn"></button></div>' : '';
-  if ($('cbdgbtn')){ const lab = () => { $('cbdgbtn').textContent = 'Badge design: ' + bname(); }; lab(); $('cbdgbtn').onclick = () => BADGE.inspect({ style:bstyle, name:c.name, mine:true, onPick: async x => { bstyle = x; lab(); } }); }
+  $('cbdgrow').innerHTML = (c.earned || []).includes('2026') && window.BADGE ? '<button type="button" class="bdgtog" id="cbdg" aria-pressed="' + (c.badges || []).includes('2026') + '" aria-label="MSC Unofficial 2026 badge">' + BADGE.sticker(c.badgeStyle, 36) + '</button><small id="cbdgnote"></small>' : '';
+  if ($('cbdg')){ const say = () => { const on = $('cbdg').getAttribute('aria-pressed') === 'true'; $('cbdg').title = 'MSC Unofficial 2026 badge: ' + (on ? 'showing on your card. Press to hide it.' : 'hidden. Press to show it on your card.'); $('cbdgnote').textContent = on ? 'Showing on your card' : 'Hidden'; }; say(); $('cbdg').onclick = () => { $('cbdg').setAttribute('aria-pressed', String($('cbdg').getAttribute('aria-pressed') !== 'true')); say(); }; }
   /* the picture: chosen here, squared up and compressed at once, sent when you save */
   let pic = null, gone = false;
   const paintPic = note => {
@@ -456,7 +457,7 @@ function openEditor(){
     $('csave').disabled = true;
     try {
       const d = await TT.api('/api/prefs', { params:{ card:'' }, method:'PUT', body:{ grad:c.grad || myGrad, birthday:bd, about:$('cabout').value.trim(), looking:[...want],
-        interests:$('cints').value.split(/[,\n]/).map(x => x.trim()).filter(Boolean), accounts, colour, unlisted:$('cunl').checked, ...($('cbdg') ? { badges:$('cbdg').checked ? ['2026'] : [], badgeStyle:bstyle } : {}) } });
+        interests:$('cints').value.split(/[,\n]/).map(x => x.trim()).filter(Boolean), accounts, colour, unlisted:$('cunl').checked, ...($('cbdg') ? { badges:$('cbdg').getAttribute('aria-pressed') === 'true' ? ['2026'] : [] } : {}) } });
       after(d.card);                                                                    // the card is saved, whatever becomes of the picture
       if (pic){ const p = await TT.api('/api/prefs', { params:{ pic:'' }, method:'PUT', body:{ data:pic.data } }); after({ ...d.card, pfp:p.pfp }); }
       else if (gone && d.card.pfp){ await TT.api('/api/prefs', { params:{ pic:'' }, method:'DELETE' }); after({ ...d.card, pfp:undefined }); }
@@ -469,6 +470,6 @@ function openEditor(){
 $('cardx').onclick = () => $('carddlg').close();
 $('carddlg').addEventListener('mousedown', e => { if (e.target === $('carddlg')) $('carddlg').close(); });
 </script>
-<script src="settings.js?v=20261215u"></script>
+<script src="settings.js?v=20261215v"></script>
 </body>
 </html>

@@ -41,7 +41,7 @@ window.CARDV = (() => {
     const sharing = window.TT && TT.get ? TT.get('msc.sharing', null) === true : false;
     const nm = c.name || handle;
     dlg.querySelector('.ptop').innerHTML = face(c) + '<div><h2 id="cvnm">' + esc(nm) + '</h2>' + (y ? '<span>Year ' + esc(y) + (c.grad ? ', class of ' + esc(c.grad) : '') + '</span>' : '') +
-      (wears ? '<p class="pbdg">' + BADGE.mini(c.badgeStyle, nm, 30) + '<span class="pbn">2026 badge</span></p>' : '') + '</div>';
+      (wears ? '<p class="pbdg">' + BADGE.mini(c.badgeStyle, nm, 26) + '</p>' : '') + '</div>';
     dlg.querySelector('.pbody').innerHTML = (c.about ? '<p>' + esc(c.about) + '</p>' : c.bare ? '<p class="cnote">' + (mine ? 'You haven’t made a card yet.' : 'No card yet.') + '</p>' : '') +
       (accs ? '<div class="paccs">' + accs + '<span class="accnow" role="status"></span></div>' : '') + (facts.length ? '<dl class="pfacts">' + facts.join('') + '</dl>' : '') +
       '<div class="pbtns">' + (mine ? '<a class="btn primary" href="finder.html?edit">' + (c.bare ? 'Set up your card' : 'Edit your card') + '</a>'

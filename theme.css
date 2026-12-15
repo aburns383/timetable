@@ -494,6 +494,8 @@ html[data-staff] #forum,html[data-staff] a[href="home.html?show=forum"]{display:
 .stgrow .btn{flex:none;padding:7px 13px;font-size:.8125rem}
 .stgopen{flex:1 0 100%;display:grid;gap:8px;justify-items:start;padding:0 12px 14px 54px}
 .stgme .stgopen{padding:12px 0 0}
+.stgcard{flex:0 0 100%;display:flex;justify-content:flex-start;padding-top:10px}
+.stgcard[hidden]{display:none}
 .stgopen .hint{margin:0;line-height:1.45}
 .stgopen .hint.err{color:#e5484d}
 .stgopen .hint a{color:inherit}

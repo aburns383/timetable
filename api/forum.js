@@ -396,7 +396,7 @@ export default async function handler(req, res) {
                mine: mine ? (mine.emoji === HIDE ? "yes" : "no") : null, hidden: v.over === "hidden", kept: v.over === "kept" }; };
     /* their picture and chosen colour beside the name (the made picture is drawn from the handle, which is sent anyway) */
     const AVD = await avatars();
-    const avx = r => { if (isSite(r.email)) return {}; const { k, ...o } = avatarOf(AVD, r.email); return o; };
+    const avx = r => { if (isSite(r.email)) return {}; const { k, ...o } = avatarOf(AVD, r.email, true); return o; };
     const shape = r => ({
       ...avx(r),
       id: r.id, name: isSite(r.email) ? MSC_NAME : withName(NAMES, r.email, nameFromEmail(r.email)), body: r.body, at: r.created_at,
