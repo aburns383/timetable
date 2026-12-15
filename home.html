@@ -7,20 +7,22 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Caveat:wght@500;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;700&family=Patrick+Hand&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261215t">
-<script src="theme.js?v=20261215t"></script>
-<script src="faces.js?v=20261215t"></script>
-<script src="avatar.js?v=20261215t"></script>
-<script src="icons.js?v=20261215t"></script>
+<link rel="stylesheet" href="theme.css?v=20261215u">
+<script src="theme.js?v=20261215u"></script>
+<script src="faces.js?v=20261215u"></script>
+<script src="avatar.js?v=20261215u"></script>
+<script src="cardview.js?v=20261215u"></script>
+<script src="badge.js?v=20261215u"></script>
+<script src="icons.js?v=20261215u"></script>
 <script src="study.js"></script>
 <script src="tour.js"></script>
 <script src="suggest.js"></script>
 <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/images/favicon-192.png">
 <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
-<link rel="stylesheet" href="site.css?v=20261215t">
-<link rel="stylesheet" href="settings.css?v=20261215t">
-<link rel="stylesheet" href="poll.css?v=20261215t">
+<link rel="stylesheet" href="site.css?v=20261215u">
+<link rel="stylesheet" href="settings.css?v=20261215u">
+<link rel="stylesheet" href="poll.css?v=20261215u">
 </head>
 <body>
 <div class="wrap hub">
@@ -506,7 +508,7 @@ function bodyHtml(p){
   const long = !p.official && (t.length > LONG_CHARS + 40 || lines.length > LONG_LINES + 1) && !openLong.has(p.id);
   let s = t;
   if (long){ s = lines.slice(0, LONG_LINES).join('\n'); if (s.length > LONG_CHARS) s = s.slice(0, LONG_CHARS).replace(/\s+\S*$/, ''); s = s.replace(/\s+$/, '') + '…'; }
-  const html = esc(s).replace(TAG_RE, (m, pre, h) => pre + '<span class="ftag' + (h.toLowerCase() === myHandle ? ' fme' : '') + '">@' + h + '</span>');
+  const html = esc(s).replace(TAG_RE, (m, pre, h) => pre + '<span class="ftag' + (h.toLowerCase() === myHandle ? ' fme' : '') + '"' + (window.CARDV ? CARDV.attr(h.toLowerCase()) : '') + '>@' + h + '</span>');
   return '<div class="ftext">' + html + '</div>' +
     (long ? '<button class="flink flong" type="button" data-id="' + esc(p.id) + '">Show full message</button>' : '');
 }
@@ -535,7 +537,7 @@ function postCard(p, isReply, thread){
     showBtn('SHOW POST <span class="fshowby">' + esc(p.name) + ' · ' + esc(ago(p.at)) + (nRep ? ' · ' + plural(nRep, 'reply', 'replies') : '') + '</span>') +
     '<div class="factions"><span class="fcorner">' + (forumMod ? clearBtn(p) : '') + '</span></div>' + replyBox + '</div>';
   return '<div class="fpost' + (isReply ? ' freply' : '') + (p.official ? ' fofficial' : '') + (voting ? ' fvoting' : '') + '" data-id="' + esc(p.id) + '">' +
-    '<div class="fmeta">' + (window.AV && !p.official && p.handle ? AV.html({ k:p.handle, p:p.p, c:p.c }) : '') + '<b>' + esc(p.name) + '</b>' +
+    '<div class="fmeta">' + (window.AV && !p.official && p.handle ? AV.html({ k:p.handle, p:p.p, c:p.c }) : '') + '<b' + (window.CARDV && !p.official && p.handle ? CARDV.attr(p.handle) + ' class="cvn"' : '') + '>' + esc(p.name) + '</b>' +
       (p.yr ? '<span class="fyr" title="Year ' + esc(p.yr) + '">' + esc(p.yr) + '</span>' : '') +     // their year (the owner, 25 November 2026)
       '<span>' + esc(ago(p.at)) + '</span>' +
       (p.edited ? '<span class="fedited" title="Edited ' + esc(ago(p.edited)) + '">edited</span>' : '') +     // (3 December 2026)
@@ -913,10 +915,10 @@ if (!signedIn){
 }
 loadForum();
 </script>
-<script src="settings.js?v=20261215t"></script>
-<script src="poll.js?v=20261215t"></script>
-<script src="wrap.js?v=20261215t"></script>
-<script src="extra.js?v=20261215t"></script>
+<script src="settings.js?v=20261215u"></script>
+<script src="poll.js?v=20261215u"></script>
+<script src="wrap.js?v=20261215u"></script>
+<script src="extra.js?v=20261215u"></script>
 <script>
 /* ── Today: the daily games, and where you are with them ─────────────
    From what the games remember (games.js markDay, synced with your account),
@@ -1156,7 +1158,7 @@ loadForum();
   const seen = () => TT.get('tt.wrap26', '') === 'seen';
   let data = null, ctl = null, host = null;
   /* the 2026 badge, at the end: only someone who reaches it can accept it (the server adds it to their card: api/prefs.js, PUT ?card&badge=2026) */
-  const badge = { known:false, has:false, busy:false, err:'' };
+  const badge = { known:false, has:false, busy:false, err:'', style:'' };
   fbtn.hidden = false;
   const auto = released && !own() && !seen();
   if (auto) R.classList.add('yrpend');          // the poll waits while the numbers load
@@ -1230,18 +1232,23 @@ loadForum();
       out.push(slide('<p class="yrcap">' + (i ? 'More poll suggestions' : 'Poll suggestions') + '</p>' + lines(d.notable.slice(i, i + 4).map(x => '\u201c' + esc(cap1(x.q)) + '\u201d' + (x.by ? '<span class="yrsm">' + esc(x.by) + '</span>' : '')))));
     if ((m.awards || []).length)
       out.push(slide('<p class="yrcap">Your awards</p>' + lines(m.awards.map(x => '<b>' + esc(x.title) + '</b><span class="yrsm">' + esc(x.note) + '</span>'))));
-    if (badge.known)
-      out.push(slide('<div class="yrbadge"><span class="bdg big" role="img" aria-label="2026 badge">2026</span></div>' + (badge.has ? '<p class="yrcap">On your card</p>'
-        : '<p class="yrcap">For your card</p><div class="yrask"><button type="button" class="btn primary" data-badge>Accept</button></div>' + (badge.err ? '<p class="yrsm">' + esc(badge.err) + '</p>' : ''))));
+    if (badge.known && window.BADGE){
+      const st = badge.style || BADGE.styleFor(document.documentElement.getAttribute('data-skin'));
+      out.push(slide('<button type="button" class="yrbadge bdgbig" data-kitpick aria-label="Look at the badge">' + BADGE.svg(st) + '</button>' + (badge.has ? '<p class="yrcap">On your card</p><div class="yrask"><button type="button" class="btn" data-kitpick>Look at it</button></div>'
+        : '<p class="yrcap">For your card</p><div class="yrask yrbtns"><button type="button" class="btn" data-kitpick>Choose a design</button><button type="button" class="btn primary" data-badge>Accept</button></div>' + (badge.err ? '<p class="yrsm">' + esc(badge.err) + '</p>' : ''))));
+    }
     return out.filter(Boolean);
   }
   async function accept(b, c){
     if (badge.busy) return; badge.busy = true; b.disabled = true; b.textContent = 'Adding\u2026';
-    try { await TT.api('/api/prefs', { params:{ card:'', badge:'2026' }, method:'PUT' }); badge.has = true; badge.err = ''; if (window.AV) AV.drop(); try { sessionStorage.removeItem('msc.people'); } catch {} }
+    try { await TT.api('/api/prefs', { params:{ card:'', badge:'2026', style: badge.style || BADGE.styleFor(document.documentElement.getAttribute('data-skin')) }, method:'PUT' }); badge.has = true; badge.err = ''; if (window.AV) AV.drop(); try { sessionStorage.removeItem('msc.people'); } catch {} }
     catch (e){ badge.err = 'That didn\u2019t save. Try again.'; }
     badge.busy = false; c.rebuild();
   }
-  const onClick = (b, c) => { if (b.dataset.badge !== undefined) accept(b, c); };
+  const onClick = (b, c) => {
+    if (b.dataset.badge !== undefined) accept(b, c);
+    else if (b.dataset.kitpick !== undefined && window.BADGE){ const st = badge.style || BADGE.styleFor(document.documentElement.getAttribute('data-skin')); BADGE.inspect(badge.has ? { style:st, name:'', mine:false } : { style:st, name:'', mine:true, onPick: async x => { badge.style = x; c.rebuild(); } }); }
+  };
 
   function finish(){
     if (host !== st){ const dlg = $('yrdlg'); if (dlg && dlg.open) dlg.close(); }
@@ -1249,7 +1256,7 @@ loadForum();
   }
   async function start(isAuto){
     try { await load(); } catch (e){ R.classList.remove('yrpend'); return; }
-    if (window.AV && !badge.known){ try { const c = await AV.card(); if (c && c.k){ badge.known = true; badge.has = (c.earned || []).includes('2026'); } } catch {} }      // (if it can't be read, no badge slide)
+    if (window.AV && !badge.known){ try { const c = await AV.card(); if (c && c.k){ badge.known = true; badge.has = (c.earned || []).includes('2026'); if (c.badgeStyle) badge.style = c.badgeStyle; } } catch {} }      // (if it can't be read, no badge slide)
     if (own()){
       const dlg = W.dialog('yrdlg', LABEL); host = dlg.querySelector('.yrdlgbody');
       dlg.addEventListener('close', () => { if (host === dlg.querySelector('.yrdlgbody')){ ctl = null; host = null; } }, { once:true });

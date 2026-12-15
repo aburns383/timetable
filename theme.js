@@ -30,7 +30,7 @@ const set = (k, v) => {
 
 /* the version on the shared files this script loads itself (each theme's
    stylesheet in /skins, fx.js and its scenes); the pages carry the same one */
-const ASSET_V = '20261215t';
+const ASSET_V = '20261215u';
 
 /* Every theme, in the picker's order; `custom` last so it lands bottom-right.
    css:  its stylesheet, /skins/<css>.css (Plain, Classic and Glass are in theme.css)
@@ -1064,6 +1064,7 @@ function accountBox(el, own){
         '<div class="stgopen" data-p="link" hidden><p class="hint">In <a href="https://nbscmanly-nsw.compass.education/" target="_blank" rel="noopener noreferrer">Compass</a>, open the <b>Tools</b> menu and choose <b>Sync My Schedule</b>. Copy the link it gives you and paste it here.</p>' +
           '<form class="stgline"><input type="text" inputmode="url" class="stgin" placeholder="Compass calendar link" aria-label="Compass calendar link" autocomplete="off" autocapitalize="none" spellcheck="false"><button class="btn primary">Save</button></form>' +
           '<p class="hint err" role="alert"></p><div class="crline"><button type="button" class="flinklike danger" data-a="unlink">Remove link</button></div></div>' +
+        stgRow('pencil-simple', 'Your card', '<a class="btn" href="finder.html?edit" data-a="card">Edit card</a>', 'r-card') +
         stgRow('share-network', 'Share with others', '<button type="button" class="tsw bare" role="switch" data-a="share" aria-label="Share with others"><i></i></button>', 'r-share') +
       '</div>';
     const q = s => el.querySelector(s), a = k => q('[data-a="' + k + '"]'), say = (row, t) => { q('.' + row + ' small').textContent = t; };
@@ -1088,7 +1089,7 @@ function accountBox(el, own){
       a('sign').textContent = mail ? 'Sign out' : 'Sign in'; a('sign').classList.toggle('primary', !mail);
       say('r-link', busy === 'link' ? 'Reading Compass…' : link === KEPT_LINK ? 'Saved with your account' : link ? 'Linked on this device' : 'Not linked');
       a('link').textContent = link ? 'Change' : 'Link'; a('unlink').hidden = a('unlink').parentNode.hidden = !link; linkP.querySelector('.btn').disabled = !!busy;
-      q('.r-share').hidden = staff;
+      q('.r-share').hidden = staff; q('.r-card').hidden = staff || !mail; say('r-card', 'Your picture, a few words, your accounts and your badge');
       const sw = a('share'); sw.setAttribute('aria-checked', String(can && sharing === true)); sw.disabled = !can || !!busy; sw.setAttribute('aria-disabled', String(sw.disabled));
       say('r-share', busy === 'share' ? 'One moment…' : !mail ? (link ? 'Sign in first' : 'Sign in and link Compass first') : !link ? 'Link Compass first'
         : sharing ? 'Students who share theirs can see your timetable' : 'Share yours to search timetables, compare free periods and play the timetable games');
