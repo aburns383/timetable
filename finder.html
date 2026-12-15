@@ -7,11 +7,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Caveat:wght@500;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;700&family=Patrick+Hand&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261215s">
-<script src="theme.js?v=20261215s"></script>
-<script src="icons.js?v=20261215s"></script>
-<link rel="stylesheet" href="site.css?v=20261215s">
-<link rel="stylesheet" href="settings.css?v=20261215s">
+<link rel="stylesheet" href="theme.css?v=20261215t">
+<script src="theme.js?v=20261215t"></script>
+<script src="icons.js?v=20261215t"></script>
+<link rel="stylesheet" href="site.css?v=20261215t">
+<link rel="stylesheet" href="settings.css?v=20261215t">
 <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/images/favicon-192.png">
 <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
@@ -37,6 +37,8 @@ button.fname:is(:hover,:focus-visible),.frow:hover button.fname{color:var(--acce
 .frow .btn{grid-column:2;grid-row:1 / span 2;padding:6px 12px;font-size:0.8125rem} .frow.mine .fsub{grid-column:1}
 .frow.todo{grid-column:1 / -1;border:2px dashed var(--accent)} .frow.todo .fsub{white-space:normal} .frow.todo .btn{padding:9px 15px;font-size:0.875rem}
 .fshares{display:grid;color:var(--muted);font-size:1rem}
+.fn{display:flex;align-items:center;gap:7px;min-width:0}
+.pbdg{margin:6px 0 0}
 .fnote{font-size:0.78125rem;color:var(--muted);margin-top:18px;line-height:1.5}
 .fav{position:absolute;left:13px;top:12px;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;overflow:hidden;
   background:color-mix(in srgb,var(--cc,var(--accent)) 70%,#000);color:#fff;font-weight:700;font-size:1.0625rem}
@@ -164,15 +166,16 @@ button.fname:is(:hover,:focus-visible),.frow:hover button.fname{color:var(--acce
     <div class="cf"><b>Accounts</b><div class="caccs" id="caccs"></div><small>Your number stays hidden until someone opens your card and presses the phone icon.</small></div>
     <label class="cf"><span>Birthday</span><input type="date" id="cbd"><small>Your age shows too.</small></label>
     <div class="cf"><b>Colour</b><div class="cswatches" id="ccol" role="group" aria-label="Colour"></div></div>
+    <div id="cbdgrow"></div>
     <label class="ccheck"><input type="checkbox" id="cunl"><span>Don’t show me in the list</span></label>
     <p class="cerr" id="cerr" role="alert"></p>
     <div class="cbtns"><button type="button" class="btn" id="cdel" hidden>Remove card</button><button type="submit" class="btn primary" id="csave">Save</button></div>
   </form>
 </dialog>
 
-<script src="accounts.js?v=20261215s"></script>
-<script src="faces.js?v=20261215s"></script>
-<script src="pfp.js?v=20261215s"></script>
+<script src="accounts.js?v=20261215t"></script>
+<script src="faces.js?v=20261215t"></script>
+<script src="pfp.js?v=20261215t"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c =>
@@ -302,6 +305,9 @@ function lineOf(c){
   const said = c.unlisted ? 'Only you can see this' : found ? c.email : look.length && (looking || !c.about) ? 'Looking for ' + andList(look.map(k => LOOKING[k])) : c.about || '';
   return [c.email === me ? 'You' : '', y ? 'Year ' + y : '', said || (y ? '' : c.email)].filter(Boolean).join(' · ');
 }
+/* the badges a card shows (the server only sends the ones it wears; api/prefs.js BADGES) */
+const bdgs = c => (c.badges || []).includes('2026') ? '<span class="bdg" title="MSC Unofficial 2026">2026</span>' : '';
+const named = c => { const b = bdgs(c), n = '<button type="button" class="fname" aria-haspopup="dialog">' + esc(c.name) + '</button>'; return b ? '<span class="fn">' + n + b + '</span>' : n; };
 const letter = c => esc(String(c.name || '?').charAt(0).toUpperCase());
 /* their picture, or the one that's made for them (faces.js) */
 const face = (c, now) => '<span class="fav ' + (isPic(c.pfp) ? 'pic' : 'gen') + '" aria-hidden="true" data-i="' + letter(c) + '" data-who="' + esc(c.email) + '" data-lead="' + esc(c.colour || '') + '" style="--cc:' + colourOf(c) + '">' +
@@ -317,7 +323,7 @@ async function copyTo(b){
 function show(results, more){
   shown = results; if (!more) upTo = PAGE;
   $('list').innerHTML = results.slice(0, upTo).map(c => { const mine = cardsIn && c.email === me, todo = mine && blank(c); return '<li class="frow' + (c.bare ? ' bare' : '') + (mine ? ' mine' : '') + (todo ? ' todo' : '') + '" data-who="' + esc(c.email) + '">' + face(c) +
-    '<button type="button" class="fname" aria-haspopup="dialog">' + esc(c.name) + '</button>' + (mine ? '<button type="button" class="btn' + (todo ? ' primary' : '') + '" data-edit>' + (todo ? 'Set up your card' : 'Edit') + '</button>' : c.shares ? '<span class="fshares" role="img" aria-label="Shares their timetable" title="Shares their timetable">' + Icon.svg('table') + '</span>' : '') +
+    named(c) + (mine ? '<button type="button" class="btn' + (todo ? ' primary' : '') + '" data-edit>' + (todo ? 'Set up your card' : 'Edit') + '</button>' : c.shares ? '<span class="fshares" role="img" aria-label="Shares their timetable" title="Shares their timetable">' + Icon.svg('table') + '</span>' : '') +
     '<p class="fsub">' + esc(lineOf(c)) + '</p></li>'; }).join('');
   FACE.watch($('list'));
   const left = results.length - upTo;
@@ -336,7 +342,7 @@ function openPerson(c){
     .filter(f => f[1]).map(f => '<dt>' + f[0] + '</dt><dd>' + esc(f[1]) + '</dd>');
   const accs = accsOf(c).map(([k, a, s]) => { const says = a.name + (s.text ? ': ' + s.text : ''), more = ' data-says="' + esc(says) + '" aria-label="' + esc(says) + '">' + ACCOUNTS.icon(k);
     return s.href ? '<a class="acc" href="' + esc(s.href) + '"' + (k === 'phone' ? '' : ' target="_blank" rel="noopener noreferrer nofollow"') + more + '</a>' : '<button type="button" class="acc" ' + (s.text ? 'data-take="' + esc(s.text) + '"' : 'data-phone') + more + '</button>'; }).join('');
-  $('ptop').innerHTML = face(c, true) + '<div><h2 id="personnm">' + esc(c.name) + '</h2>' + (y ? '<span>Year ' + esc(y) + (c.grad ? ', class of ' + esc(c.grad) : '') + '</span>' : '') + '</div>';
+  $('ptop').innerHTML = face(c, true) + '<div><h2 id="personnm">' + esc(c.name) + '</h2>' + (y ? '<span>Year ' + esc(y) + (c.grad ? ', class of ' + esc(c.grad) : '') + '</span>' : '') + (bdgs(c) ? '<p class="pbdg">' + bdgs(c) + '</p>' : '') + '</div>';
   $('person').innerHTML = (c.about ? '<p>' + esc(c.about) + '</p>' : c.bare ? '<p class="cnote">' + (mine ? 'You haven’t made a card yet.' : 'No card yet.') + '</p>' : '') + (accs ? '<div class="paccs">' + accs + '<span class="accnow" role="status"></span></div>' : '') + '<dl class="pfacts">' + facts.join('') + '</dl>' +
     '<div class="pbtns">' + (mine ? '<button type="button" class="btn primary" data-edit>' + (blank(c) ? 'Set up your card' : 'Edit your card') + '</button>'
       : (c.shares ? '<a class="btn primary" href="./?user=' + esc(encodeURIComponent(c.email.split('@')[0])) + '">Open timetable</a>' : '') +
@@ -428,6 +434,7 @@ function openEditor(){
   $('cerr').textContent = ''; $('csave').disabled = false;
   $('cabout').value = c.about || ''; $('cbd').value = hasBd(c) ? c.birthday : ''; $('cbd').max = (new Date().getFullYear() - 8) + '-12-31';
   $('cints').value = intsOf(c).join(', '); $('cunl').checked = !!c.unlisted;
+  $('cbdgrow').innerHTML = (c.earned || []).includes('2026') ? '<label class="ccheck"><input type="checkbox" id="cbdg"' + ((c.badges || []).includes('2026') ? ' checked' : '') + '><span>Show the 2026 badge</span></label>' : '';
   /* the picture: chosen here, squared up and compressed at once, sent when you save */
   let pic = null, gone = false;
   const paintPic = note => {
@@ -470,7 +477,7 @@ function openEditor(){
     $('csave').disabled = true;
     try {
       const d = await TT.api('/api/prefs', { params:{ card:'' }, method:'PUT', body:{ grad:c.grad || myGrad, birthday:bd, about:$('cabout').value.trim(), looking:[...want],
-        interests:$('cints').value.split(/[,\n]/).map(x => x.trim()).filter(Boolean), accounts, colour, unlisted:$('cunl').checked } });
+        interests:$('cints').value.split(/[,\n]/).map(x => x.trim()).filter(Boolean), accounts, colour, unlisted:$('cunl').checked, ...($('cbdg') ? { badges:$('cbdg').checked ? ['2026'] : [] } : {}) } });
       after(d.card);                                                                    // the card is saved, whatever becomes of the picture
       if (pic){ const p = await TT.api('/api/prefs', { params:{ pic:'' }, method:'PUT', body:{ data:pic.data } }); after({ ...d.card, pfp:p.pfp }); }
       else if (gone && d.card.pfp){ await TT.api('/api/prefs', { params:{ pic:'' }, method:'DELETE' }); after({ ...d.card, pfp:undefined }); }
@@ -483,6 +490,6 @@ function openEditor(){
 $('cardx').onclick = () => $('carddlg').close();
 $('carddlg').addEventListener('mousedown', e => { if (e.target === $('carddlg')) $('carddlg').close(); });
 </script>
-<script src="settings.js?v=20261215s"></script>
+<script src="settings.js?v=20261215t"></script>
 </body>
 </html>

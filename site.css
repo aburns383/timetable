@@ -163,6 +163,14 @@ a.nowcard:hover{border-color:var(--accent)}
 .fpost.freply{margin-left:26px;background:var(--panel-2)}
 .fmeta{display:flex;align-items:center;gap:9px;font-size:0.78125rem;color:var(--muted);margin-bottom:5px}
 .fmeta b{color:var(--text);font-size:0.84375rem}
+/* the 2026 badge (api/prefs.js BADGES): a small pill in the theme's own accent, on a card and at the end of the story */
+.bdg{display:inline-flex;align-items:center;flex:none;padding:1px 8px;border-radius:999px;border:1px solid color-mix(in srgb,var(--accent) 70%,transparent);color:var(--accent);font:700 .6875rem/1.5 var(--font-num,inherit);letter-spacing:.06em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bdg.big{font-size:2.5rem;line-height:1.2;padding:.1em .6em;border-width:2px;letter-spacing:.04em}
+.yrbadge{display:flex;margin:4px 0 12px}
+.yrask{margin-top:14px}
+/* pictures beside names (avatar.js): round, a hair of ring so a pale one still has an edge, and no more than the text is tall */
+.av{display:inline-block;flex:none;width:1.45em;height:1.45em;margin-right:.45em;border-radius:50%;object-fit:cover;vertical-align:-.38em;background:var(--panel-2);box-shadow:0 0 0 1px color-mix(in srgb,currentColor 16%,transparent)}
+.fmeta .av{width:24px;height:24px;margin:0 -1px 0 0;vertical-align:baseline}
 .ftext{font-size:0.90625rem;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
 .flink{
   background:none;border:0;padding:0;margin-top:7px;cursor:pointer;

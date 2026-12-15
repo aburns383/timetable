@@ -22,7 +22,8 @@
  * Sprint sends every piece placed and gets replayed. Anything off is held for Alex.
  */
 
-import { db, whoami, isAdmin } from "./_supabase.js";
+import { db, whoami, isAdmin, isStaff } from "./_supabase.js";
+import { avatars, avatarOf } from "./_pics.js";
 import { displayNames, withName, yearTags, withYear } from "./_names.js";
 import { yearMap, boardScope } from "./leaderboard.js";
 import { ticketOf, scoreFits, boardWeek } from "./_runs.js";
@@ -73,26 +74,28 @@ const SPRINT_MIN = 3000, SPRINT_MAX = 3600000;   // 3s … 1h
 const ZEN_MIN = 2000, ZEN_MAX = 7200000;         // 2s … 2h
 
 const yr = me => ({ year: me.scope || "all" });
+/* the picture beside a name (k, p, c): on this request's own "me", and not for staff */
+const av = (me, r) => me.av ? avatarOf(me.av, r.email) : {};
 async function sprintBoard(me, week, adm) {
   const b = await boardOf({ table: "tetris_score", col: "time_ms", asc: true, narrow: q => q.eq("week", week) }, me, adm);
-  return { mode: "sprint", ...yr(me), top: b.rows.map(r => ({ name: withYear(withName(NAMES, r.email, r.name), TAGS, r.email), time_ms: r.time_ms, you: r.email === me.email, email: adm ? r.email : undefined, banned: out(me, r) })), meBest: b.meBest, meRank: b.meRank, canWipe: adm };
+  return { mode: "sprint", ...yr(me), top: b.rows.map(r => ({ name: withYear(withName(NAMES, r.email, r.name), TAGS, r.email), time_ms: r.time_ms, you: r.email === me.email, email: adm ? r.email : undefined, banned: out(me, r), ...av(me, r) })), meBest: b.meBest, meRank: b.meRank, canWipe: adm };
 }
 
 async function zenBoard(me, adm) {
   const b = await boardOf({ table: "zen_score", col: "ms", asc: false }, me, adm);   // longer is better
-  return { mode: "zen", ...yr(me), top: b.rows.map(r => ({ name: withYear(withName(NAMES, r.email, r.name), TAGS, r.email), time_ms: r.ms, you: r.email === me.email, email: adm ? r.email : undefined, banned: out(me, r) })), meBest: b.meBest, meRank: b.meRank, canWipe: adm };
+  return { mode: "zen", ...yr(me), top: b.rows.map(r => ({ name: withYear(withName(NAMES, r.email, r.name), TAGS, r.email), time_ms: r.ms, you: r.email === me.email, email: adm ? r.email : undefined, banned: out(me, r), ...av(me, r) })), meBest: b.meBest, meRank: b.meRank, canWipe: adm };
 }
 
 /* all-time fastest Sprint clears (separate table from the weekly tetris_score) */
 async function sprintAllBoard(me, adm) {
   const b = await boardOf({ table: "sprint_best", col: "time_ms", asc: true }, me, adm);
-  return { mode: "sprintall", ...yr(me), top: b.rows.map(r => ({ name: withYear(withName(NAMES, r.email, r.name), TAGS, r.email), time_ms: r.time_ms, you: r.email === me.email, email: adm ? r.email : undefined, banned: out(me, r) })), meBest: b.meBest, meRank: b.meRank, canWipe: adm };
+  return { mode: "sprintall", ...yr(me), top: b.rows.map(r => ({ name: withYear(withName(NAMES, r.email, r.name), TAGS, r.email), time_ms: r.time_ms, you: r.email === me.email, email: adm ? r.email : undefined, banned: out(me, r), ...av(me, r) })), meBest: b.meBest, meRank: b.meRank, canWipe: adm };
 }
 
 /* Zen scoreboard: each player's most recent score alongside their all-time best */
 async function zenScoreBoard(me, adm) {
   const b = await boardOf({ table: "zen_board", col: "best", asc: false, extra: "current" }, me, adm);
-  return { mode: "zenscore", ...yr(me), top: b.rows.map(r => ({ name: withYear(withName(NAMES, r.email, r.name), TAGS, r.email), current: r.current, best: r.best, you: r.email === me.email, email: adm ? r.email : undefined, banned: out(me, r) })),
+  return { mode: "zenscore", ...yr(me), top: b.rows.map(r => ({ name: withYear(withName(NAMES, r.email, r.name), TAGS, r.email), current: r.current, best: r.best, you: r.email === me.email, email: adm ? r.email : undefined, banned: out(me, r), ...av(me, r) })),
     meBest: b.meBest, meCurrent: b.mine ? b.mine.current : null, meRank: b.meRank, canWipe: adm };
 }
 
@@ -117,6 +120,7 @@ export default async function handler(req, res) {
   [NAMES, TAGS, me.banned] = await Promise.all([displayNames(), yearTags(), bannedIn("tetris")]);
   /* which year's boards (kept on this request's own "me", so two requests at once never mix) */
   me.years = await yearMap();
+  if (req.method === "GET" && !(isStaff(me) && !isAdmin(me.email))) me.av = await avatars();
   me.scope = boardScope((req.method === "GET" ? req.query : (typeof req.body === "object" && req.body) || {}).year, me, me.years);
   if (isAdmin(me.email) && ((req.query && req.query.admin) || (req.body && typeof req.body === "object" && req.body.action))) me.scope = null;   // the moderator page: everyone
 

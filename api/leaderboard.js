@@ -32,7 +32,8 @@
  * (_anticheat.js, _review.js). TAS boards: _tas.js.
  */
 
-import { db, whoami, isAdmin } from "./_supabase.js";
+import { db, whoami, isAdmin, isStaff } from "./_supabase.js";
+import { avatars, avatarOf } from "./_pics.js";
 import { nameOverrides, displayNames, withName, forgetNameOverrides, rosterList, yearTags, withYear } from "./_names.js";
 import { runHandler, RUN_GAMES, issueTicket, ticketOf, scoreFits, TICKET_GAMES } from "./_runs.js";
 import { inputSigns, vetSnake, vet2048, vetOther } from "./_anticheat.js";
@@ -174,9 +175,10 @@ async function siteUsers() {
 
 /* A ban only stops new scores: banned people stay on the boards until a moderator removes their scores, marked
    `banned` (the page puts a "!" by the name: "User banned from this game"). The owner, 26 November 2026. */
-async function board(game, metric, period, dir, meEmail, withEmail, year, years, banned) {
-  const asc = dir === "min", [names, tags] = await Promise.all([displayNames(), yearTags()]);
-  const flag = (o, r) => { if (banned && banned.has(String(r.email).toLowerCase())) o.banned = true; return o; };
+async function board(game, metric, period, dir, meEmail, withEmail, year, years, banned, avP) {
+  const asc = dir === "min", [names, tags, AVD] = await Promise.all([displayNames(), yearTags(), avP ? avP() : null]);
+  /* (and the picture beside the name: k, p, c, see avatarOf; not for staff) */
+  const flag = (o, r) => { if (banned && banned.has(String(r.email).toLowerCase())) o.banned = true; if (AVD) Object.assign(o, avatarOf(AVD, r.email)); return o; };
   /* one year's board: everyone's scores, filtered to that year, ranked here */
   if (year) {
     const { data } = await db.from("game_score")
@@ -322,6 +324,8 @@ export default async function handler(req, res) {
 
   const me = await whoami(req);
   if (!me) return res.status(401).json({ error: "Sign in to use the leaderboard." });
+  /* pictures beside names go to students (and moderators), not staff */
+  const avP = isStaff(me) && !isAdmin(me.email) ? null : () => avatars();
 
   const weekOf = v => { const n = parseInt(v, 10); return Number.isInteger(n) && n >= 0 && n < 100000 ? n : null; };
 
@@ -553,7 +557,7 @@ export default async function handler(req, res) {
       const out = { year: scope || "all", boards: {}, tetris: {}, tas: {} };
       await Promise.all(list(src.boards).filter(k => DIRS[k] && !DAILY_GAMES[k]).map(async k => {
         const [g, m] = k.split(":");
-        out.boards[k] = await board(g, m, "all", DIRS[k], me.email, false, scope, years, await bannedIn(g));
+        out.boards[k] = await board(g, m, "all", DIRS[k], me.email, false, scope, years, await bannedIn(g), avP);
       }));
       /* Tetris's all-time boards, as api/tetris.js gives them (same tables, columns and shapes) */
       const TB = { sprintall: { table: "sprint_best", col: "time_ms", asc: true, key: "time_ms" },
@@ -561,7 +565,7 @@ export default async function handler(req, res) {
                    zenscore: { table: "zen_board", col: "best", asc: false, key: "best", extra: "current" } };
       const wantT = list(src.tetris).filter(k => TB[k]);
       if (wantT.length) {
-        const [names, tags, banned] = await Promise.all([displayNames(), yearTags(), bannedIn("tetris")]);
+        const [names, tags, banned, AVD] = await Promise.all([displayNames(), yearTags(), bannedIn("tetris"), avP ? avP() : null]);
         await Promise.all(wantT.map(async k => {
           const t = TB[k];
           const { data } = await db.from(t.table).select("name, email, " + t.col + (t.extra ? ", " + t.extra : ""))
@@ -572,6 +576,7 @@ export default async function handler(req, res) {
             const o = { name: withYear(withName(names, r.email, r.name), tags, r.email), you: r.email === me.email };
             o[t.key] = r[t.col]; if (t.extra) o[t.extra] = r[t.extra];
             if (banned && banned.has(String(r.email).toLowerCase())) o.banned = true;
+            if (AVD) Object.assign(o, avatarOf(AVD, r.email));
             return o; }) };
         }));
       }
@@ -711,8 +716,8 @@ export default async function handler(req, res) {
   const scope = isOwner && ["wipe", "set", "delete"].includes(src.action) ? null : boardScope(src.year, me, years);
   const banned = await bannedIn(game);                 // (read with the settings: no extra trip)
   return res.status(200).json({
-    week: await board(game, metric, wperiod, dir, me.email, isOwner, scope, years, banned),
-    all:  await board(game, metric, "all", dir, me.email, isOwner, scope, years, banned),
+    week: await board(game, metric, wperiod, dir, me.email, isOwner, scope, years, banned, avP),
+    all:  await board(game, metric, "all", dir, me.email, isOwner, scope, years, banned, avP),
     ...(dperiod ? { day: await board(game, metric, dperiod, dir, me.email, isOwner, scope, years, banned) } : {}),
     year: scope || "all", myYear: me.year || years.get(me.email) || null,
     canWipe: isOwner, ...(held ? { held } : {})

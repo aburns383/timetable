@@ -78,6 +78,7 @@ import { pollGet, pollPost, pollPreview, pollClock, pickFor, hasAudience } from 
 import { resolveYear } from "./_daily.js";
 import { fetchAsOwner } from "./timetable.js";
 import { noticeGet, noticePost, noticeSent } from "./_notice.js";
+import { avatars, avatarOf } from "./_pics.js";
 import { extraFor, extraGet, extraPost } from "./_extra.js";
 
 /* ── who a thread is for ─────────────────────────────────────────────── */
@@ -393,7 +394,11 @@ export default async function handler(req, res) {
       const mine = (rows || []).find(r => r.email === me.email);
       return { yes: v.yes, no: v.no, by: withName(NAMES, v.start.email, nameFromEmail(v.start.email)), byMe: v.start.email === me.email,
                mine: mine ? (mine.emoji === HIDE ? "yes" : "no") : null, hidden: v.over === "hidden", kept: v.over === "kept" }; };
+    /* their picture and chosen colour beside the name (the made picture is drawn from the handle, which is sent anyway) */
+    const AVD = await avatars();
+    const avx = r => { if (isSite(r.email)) return {}; const { k, ...o } = avatarOf(AVD, r.email); return o; };
     const shape = r => ({
+      ...avx(r),
       id: r.id, name: isSite(r.email) ? MSC_NAME : withName(NAMES, r.email, nameFromEmail(r.email)), body: r.body, at: r.created_at,
       handle: handleOf(r.email),                    // for tagging them in a reply
       yr: !SHOW_YEARS_ON_POSTS || isSite(r.email) ? undefined : Number(years.get(String(r.email).toLowerCase())) || undefined,   // their year, beside the name

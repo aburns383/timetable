@@ -1,5 +1,5 @@
 // Stands in for api/_supabase.js when running tools/local.mjs: an in-memory database and no real login.
-const KEYS = { game_score: ["game", "metric", "period", "email"], game_state: ["email", "mode"], tetris_score: ["email", "week"],
+const KEYS = { networking_card: ["email"], profile_picture: ["email"], game_score: ["game", "metric", "period", "email"], game_state: ["email", "mode"], tetris_score: ["email", "week"],
   sprint_best: ["email"], zen_score: ["email"], zen_board: ["email"], name_override: ["email"], site_setting: ["key"] };
 const tables = {};
 const rowsOf = t => tables[t] || (tables[t] = []);
@@ -63,6 +63,7 @@ class Query {
 export const db = { from: t => new Query(t) };
 const ADMINS = new Set(["andre.kwok2@education.nsw.gov.au", "alex.burns6@education.nsw.gov.au"]);
 export const isAdmin = email => ADMINS.has(String(email).toLowerCase());
+export const isStaff = me => (me.groups || []).some(g => /^(teacher|staff|executive|admin)/i.test(String(g))) || /@det\.nsw\.edu\.au$/i.test(String(me.email || ""));
 export const REVIEWER = "alex.burns6@education.nsw.gov.au";
 export const isReviewer = email => String(email).toLowerCase() === REVIEWER;
 export async function whoami(req) {

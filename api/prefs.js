@@ -16,6 +16,8 @@
  *                                unlisted, shares, bare, updated_at }, …] }
  *   GET    /api/prefs?card=me → { me, pfp, colour }   only your own picture and colour (Settings)
  *   PUT    /api/prefs?card   body { grad, birthday, about, accounts, colour, looking, interests, unlisted }  → { ok, card }
+ *   PUT    /api/prefs?card&badge=2026  → { ok, card }   accept the badge at the end of MSC Unofficial 2026 (BADGES): earned is set here and nowhere
+ *                                else, badges (the ones shown on the card) is theirs to change with the card
  *   GET    /api/prefs?card&phone=<email>  → { phone }   one person's number: the list only says phone:true, so nobody gets everyone's at once
  *   DELETE /api/prefs?card   → { ok }   (your own card and picture; a moderator can add &who=<email>, and &only=pic for the picture)
  *   PUT    /api/prefs?pic    body { data }  → { ok, pfp, bytes }     your picture, already compressed (_pics.js)
@@ -57,6 +59,7 @@ import { sharers } from "./_shared.js";
 import { limited, slowDown } from "./_limit.js";
 import { readAccounts, fromLinks } from "./_accounts.js";
 import { picUrl, savePic, dropPic, servePic } from "./_pics.js";
+import { WRAP_RELEASE } from "./_release.js";
 
 const ORIGINS = String(process.env.ALLOWED_ORIGIN || "")
   .split(",").map(s => s.trim().toLowerCase()).filter(Boolean);
@@ -119,6 +122,9 @@ const text = (v, max) => typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f
 /* the graduating year of someone in Year 7–12 now */
 const gradOf = y => /^(7|8|9|10|11|12)$/.test(String(y ?? "")) ? schoolYear() + 12 - Number(y) : null;
 /* what people can say they're here for (the words for these are in finder.html) */
+/* badges a card can carry. Earned by doing something on the site, never by asking for one with a card: PUT ?card&badge=<id> (below) adds the id to
+   earned, and the card says which of them it shows in badges. */
+const BADGES = ["2026"];
 const LOOKING = ["friends", "connections", "study", "tutor", "tutoring", "games", "team"];
 /* what's kept from what was sent: anything else is dropped, and an empty field is just left out. prev: the card as it was */
 function cleanCard(b, me, prev) {
@@ -140,6 +146,9 @@ function cleanCard(b, me, prev) {
   const looking = LOOKING.filter(x => list("looking").includes(x)); if (looking.length) out.looking = looking;
   const seen = new Set(), interests = list("interests").slice(0, 40).map(x => text(x, 24)).filter(x => x && !seen.has(x.toLowerCase()) && seen.add(x.toLowerCase())).slice(0, 8);
   if (interests.length) out.interests = interests;
+  /* earned is only ever what was already there; what's shown is theirs to choose, but only among those earned */
+  const earned = BADGES.filter(x => Array.isArray(prev.earned) && prev.earned.includes(x)); if (earned.length) out.earned = earned;
+  const wear = BADGES.filter(x => earned.includes(x) && list("badges").includes(x)); if (wear.length) out.badges = wear;
   if (from("unlisted") === true) out.unlisted = true;
   return out;
 }
@@ -149,6 +158,8 @@ const shown = ({ pic, links, accounts, ...c }) => {
   return { ...c, ...(pic ? { pfp: picUrl(pic) } : {}), ...(Object.keys(a).length ? { accounts: a } : {}) };
 };
 /* somebody else's: that they have a phone number, not the number */
+/* the card as somebody else sees it: what badges it wears, not what it has earned */
+const hideEarned = ({ earned, ...c }) => c;
 const noPhone = c => c.accounts && c.accounts.phone ? { ...c, accounts: { ...c.accounts, phone: true } } : c;
 
 /* everyone on the list, kept for a minute: the same for whoever asks */
@@ -192,9 +203,9 @@ async function cards(req, res, me) {
   /* just your own picture and colour, for the top of Settings: one row, where the list is everybody */
   if (req.method === "GET" && req.query.card === "me") {
     try {
-      const { pfp, colour } = shown((await readCard(me.email)) || {});
+      const card = (await readCard(me.email)) || {}, { pfp, colour } = shown(card), earned = BADGES.filter(x => Array.isArray(card.earned) && card.earned.includes(x));
       res.setHeader("Cache-Control", "private, no-store");
-      return res.status(200).json({ me: me.email, ...(pfp ? { pfp } : {}), ...(colour ? { colour } : {}) });
+      return res.status(200).json({ me: me.email, ...(pfp ? { pfp } : {}), ...(colour ? { colour } : {}), ...(earned.length ? { earned } : {}) });
     } catch (e) { console.error("card GET:", e.message); return res.status(502).json({ error: "Couldn't read your card." }); }
   }
   if (req.method === "GET") {
@@ -207,13 +218,30 @@ async function cards(req, res, me) {
       res.setHeader("Cache-Control", "private, no-store");
       return phone ? res.status(200).json({ phone }) : res.status(404).json({ error: "They haven't added a number." });
     }
-    const list = [...all.values()].filter(c => !c.unlisted || c.email === mine).map(c => c.email === mine ? c : noPhone(c));
+    const list = [...all.values()].filter(c => !c.unlisted || c.email === mine).map(c => c.email === mine ? c : noPhone(hideEarned(c)));
     if (!all.has(mine)) {
       const grad = gradOf(me.year);
       list.unshift({ email: mine, bare: true, name: withName(await displayNames().catch(() => new Map()), mine, nameOf(mine)), ...(grad ? { grad } : {}) });
     }
     res.setHeader("Cache-Control", "private, no-store");
     return res.status(200).json({ me: me.email, grad: gradOf(me.year), ...(isAdmin(me.email) ? { mod: true } : {}), cards: list });
+  }
+  if (req.method === "PUT" && req.query.badge !== undefined) {
+    const id = String(req.query.badge);
+    if (!BADGES.includes(id)) return res.status(400).json({ error: "There isn't a badge like that." });
+    /* the 2026 badge comes with the story, which comes out on the day (moderators can try it before) */
+    if (id === "2026" && Date.now() < WRAP_RELEASE && !isAdmin(me.email)) return res.status(403).json({ error: "Not out yet." });
+    if (limited("badge:" + mine, 20, 3600e3)) return slowDown(res);
+    try {
+      const prev = (await readCard(me.email)) || {};
+      const had = Array.isArray(prev.earned) && prev.earned.includes(id);
+      const wearing = Array.isArray(prev.badges) ? prev.badges : [];
+      /* new: it goes on the card. Already earned: nothing changes (taking it off the card is the card's own setting) */
+      const card = had ? cleanCard({}, me, prev) : cleanCard({ badges: [...wearing, id] }, me, { ...prev, earned: [...(Array.isArray(prev.earned) ? prev.earned : []), id] });
+      const updated_at = new Date().toISOString();
+      if (!had) { const error = await writeCard(me.email, card, updated_at); if (error) throw error; forget(); }
+      return res.status(200).json({ ok: true, card: { ...shown(card), updated_at: had ? (prev.updated_at || updated_at) : updated_at } });
+    } catch (e) { console.error("badge:", e.message); return res.status(502).json({ error: "Couldn't add the badge." }); }
   }
   if (req.method === "PUT") {
     let body = req.body;

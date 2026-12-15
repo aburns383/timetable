@@ -26,8 +26,9 @@ import { rosterList, displayNames, withName, nameFromLocal } from "./_names.js";
 import { schoolYear } from "./_session.js";
 import { pollWrap } from "./_poll.js";
 import { bannedIn } from "./_settings.js";
+import { WRAP_RELEASE } from "./_release.js";
 
-export const WRAP_RELEASE = Date.parse("2026-12-17T07:00:00+11:00");
+export { WRAP_RELEASE };
 const YEAR = 2026, FROM = YEAR + "-01-01", TO = (YEAR + 1) + "-01-01";
 const TTL = 6 * 3600e3, STAFF = /@det\.nsw\.edu\.au$/i, ADDRESS = /^[^\s:@]+@[^\s:@]+$/;
 let kept = null, running = null;

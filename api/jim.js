@@ -27,7 +27,8 @@
  *   jim_press(p_name text, p_add int) returns bigint
  */
 
-import { db, whoami } from "./_supabase.js";
+import { db, whoami, isStaff, isAdmin } from "./_supabase.js";
+import { avatars, avatarOf } from "./_pics.js";
 import { limited, slowDown, ipOf, crossSite } from "./_limit.js";
 import { displayNames, withName, nameFromLocal, yearTags, withYear } from "./_names.js";
 import { isBanned, bannedIn } from "./_settings.js";
@@ -77,7 +78,7 @@ async function totalCached() {
 const TOP = 20;
 
 /* the shared count and the biggest contributors, by their usual names. Signed out, the count only: students' names need a sign-in */
-async function together(signedIn) {
+async function together(signedIn, pics) {
   if (!signedIn) { const t = await totalCached(); return { total: t.sum, anon: t.anon, top: [], signin: true }; }
   const [total, { data: rows, error: e2 }] = await Promise.all([
     totalCached(),
@@ -85,10 +86,10 @@ async function together(signedIn) {
       .order("score", { ascending: false }).limit(TOP)
   ]);
   if (e2) throw new Error(e2.message);
-  const [names, tags, banned] = await Promise.all([displayNames(), yearTags(), bannedIn("jimall")]);
+  const [names, tags, banned, AVD] = await Promise.all([displayNames(), yearTags(), bannedIn("jimall"), pics ? avatars() : null]);
   return { total: total.sum, anon: total.anon,
            top: (rows || []).map(r => { const email = r.name.slice(1);
-             return { name: withYear(withName(names, email, nameFromLocal(email.split("@")[0])), tags, email), score: Number(r.score) || 0,
+             return { name: withYear(withName(names, email, nameFromLocal(email.split("@")[0])), tags, email), score: Number(r.score) || 0, ...(AVD ? avatarOf(AVD, email) : {}),
                       ...(banned.has(email.toLowerCase()) ? { banned: true } : {}) }; }) };     // "!" by the name on the page
 }
 
@@ -114,7 +115,7 @@ export default async function handler(req, res) {
   if (req.method === "GET" && req.query && req.query.together) {
     try {
       const me = await whoami(req).catch(() => null), known = !!(me && me.email);
-      const out = await together(known);
+      const out = await together(known, known && !(isStaff(me) && !isAdmin(me.email)));      // (pictures: students, not staff)
       /* ?me=1: your own row too (signed in), so the page knows your name and share */
       if (req.query.me) {
         if (known) {

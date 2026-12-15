@@ -1471,6 +1471,10 @@ html.beta .chwrap{justify-content:center}
 .lbmem li.me{border-color:var(--accent)}
 .lbmem li.so{opacity:.6}
 .lbmem em{font-style:normal;font-size:.625rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.lbbr .av{width:18px;height:18px;margin-right:6px;vertical-align:-4px}
+.tlbrow .av{width:20px;height:20px;margin-right:7px;vertical-align:-5px}
+.lbmem .av{width:24px;height:24px;margin:0 -2px 0 -4px;vertical-align:baseline;box-shadow:0 0 0 2px var(--c,var(--line))}
+.lbppl .av{width:20px;height:20px;margin:0 6px 0 0;vertical-align:middle}
 .lbdot{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
 .lbkick{margin-left:2px;padding:2px 7px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--muted);font:inherit;font-size:.6875rem;cursor:pointer}
 .lbkick:hover{color:#e5484d;border-color:#e5484d}

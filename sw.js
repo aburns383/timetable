@@ -19,10 +19,10 @@
      every cache, so a broken release can always be undone from the browser.
    ══════════════════════════════════════════════════════════════════════════ */
 
-const CACHE_VERSION = 'v200';
+const CACHE_VERSION = 'v201';
 /* the pages link the shared files they changed with ?v=ASSET_V, so a new deploy never pairs a
    fresh page with a stale stylesheet; the shell pre-caches those same URLs */
-const ASSET_V = '20261215s';
+const ASSET_V = '20261215t';
 const VA = f => f + '?v=' + ASSET_V;
 const CACHE = 'msc-' + CACHE_VERSION;
 
@@ -36,7 +36,7 @@ const SHELL = [
   VA('/site.css'), VA('/games.css'), VA('/theme.css'), VA('/settings.css'),
   VA('/theme.js'), VA('/fx.js'), '/tour.js', VA('/settings.js'), VA('/icons.js'), '/study.js', '/tracker.js', '/bento.js',
   /* the beta */
-  '/beta/', '/beta/calendar.html', '/beta/networking.html', '/beta/site.css', '/beta/site.js', '/beta/sync.js', VA('/pfp.js'), VA('/faces.js'), VA('/accounts.js')
+  '/beta/', '/beta/calendar.html', '/beta/networking.html', '/beta/site.css', '/beta/site.js', '/beta/sync.js', VA('/pfp.js'), VA('/faces.js'), VA('/avatar.js'), VA('/accounts.js')
 ];
 
 self.addEventListener('install', e => {

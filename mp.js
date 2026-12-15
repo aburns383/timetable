@@ -125,6 +125,9 @@ window.MPL = L;
 const SS = 'mp.lobby';
 const save = () => { try { if (L.room) sessionStorage.setItem(SS, JSON.stringify({ code:L.code, name:L.name })); else sessionStorage.removeItem(SS); } catch {} };
 const nameOf = p => MPF.name(p && p.presence && p.presence.n);
+/* their picture (what they put in their presence: avatar.js checks it), or in the lobby the dot in the colour they have in games */
+const picOf = p => window.AV && p && p.presence ? AV.html(p.presence.a) : '';
+const memPic = (p, col) => { const h = picOf(p); return h ? h.replace('<img ', '<img style="--c:' + col + '" ') : '<i class="lbdot" style="--c:' + col + '"></i>'; };
 const members = () => L.room ? L.room.peers().filter(p => !p.presence.w) : [];
 const hostPeer = () => members().find(p => p.presence.h);
 const ordered = () => members().slice().sort((a, b) => (b.presence.h ? 1 : 0) - (a.presence.h ? 1 : 0) || (a.presence.j || 0) - (b.presence.j || 0) || (a.id < b.id ? -1 : 1));
@@ -252,6 +255,8 @@ async function connect(kind, code, name){
     }
     L.room = r.room; L.code = r.code; L.me = r.room.id; L.joinedAt = r.room.now(); L.chat = []; L.unread = 0; L.seen = new Set(); L.primed = false; L.round = null; L.left = '';
     await L.room.presence({ n:L.name, j:L.joinedAt, h:L.isHost ? 1 : 0 });
+    /* your picture, for the list of people (avatar.js; a moment later, so joining doesn't wait on it) */
+    if (window.AV) AV.me().then(a => { if (a && L.room) L.room.presence({ a }).catch(() => {}); }).catch(() => {});
     if (L.isHost){ L.ls = null; writeLs({ pub:L.pub }); sys('You made the lobby. Share the code: ' + L.code); }
     wire(); save(); pill();
     if (!L.isHost) sys('You joined ' + L.code + '.');
@@ -593,7 +598,7 @@ function hub(host, opts){
         '<span class="mpbtns"><button class="btn" type="button" id="lbcopy">Copy code</button>' + (L.isHost ? '<button class="btn" type="button" id="lbvis">Make ' + (ls.pub ? 'private' : 'public') + '</button>' : '') +
         '<button class="btn" type="button" id="lbleave">Leave</button></span></div>' +
       '<section class="lbsec"><h3>People <small>' + ms.length + '/' + MAXLOBBY + '</small></h3><ul class="lbmem">' + ms.map((p, i) =>
-        '<li class="' + (p.isMe ? 'me' : '') + (p.presence.so ? ' so' : '') + '"><i class="lbdot" style="--c:' + LCOL[i % LCOL.length] + '"></i><span>' + esc(nameOf(p)) + '</span>' +
+        '<li class="' + (p.isMe ? 'me' : '') + (p.presence.so ? ' so' : '') + '">' + memPic(p, LCOL[i % LCOL.length]) + '<span>' + esc(nameOf(p)) + '</span>' +
           (p.presence.h ? '<em>host</em>' : '') + (p.isMe ? '<em>you</em>' : '') + (p.presence.so ? '<em>sitting out</em>' : '') + memberActs(p) + '</li>').join('') + '</ul>' +
         '<label class="lbso"><input type="checkbox" id="lbso"' + (sitting ? ' checked' : '') + '> Sit out the next game</label></section>' +
       '<section class="lbsec"><h3>Game</h3><div class="lbgames">' + GORDER.map(id => '<button type="button" class="lbg' + (id === gid ? ' cur' : '') + '" data-g="' + id + '"' + (L.isHost ? '' : ' disabled') + ' aria-pressed="' + (id === gid) + '">' +
@@ -654,7 +659,7 @@ function hub(host, opts){
       '<span class="mpbtns">' +
         (L.isHost ? '<button class="btn" type="button" id="lbpz">' + (paused ? 'Resume' : 'Pause') + '</button>' : '<button class="btn" type="button" id="lbvpz">' + (paused ? 'Vote to resume' : 'Vote to pause') + '</button>') +
         (others.length ? '<details class="lbppl" id="lbppl"' + (pplOpen ? ' open' : '') + '><summary class="btn">People</summary><ul>' +
-          others.map(p => '<li><span>' + esc(nameOf(p)) + '</span>' + memberActs(p) + '</li>').join('') + '</ul></details>' : '') +
+          others.map(p => '<li>' + picOf(p) + '<span>' + esc(nameOf(p)) + '</span>' + memberActs(p) + '</li>').join('') + '</ul></details>' : '') +
         (L.isHost ? '<button class="btn" type="button" id="lbend2">End the round</button>' : '') +
         '<button class="btn" type="button" id="lbback">' + (S && S.watch ? 'Stop watching' : 'Back to lobby') + '</button></span>';
     if ($('lbpz')) $('lbpz').onclick = () => setPause(!isPaused());

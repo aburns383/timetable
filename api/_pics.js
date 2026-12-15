@@ -14,6 +14,8 @@
  *   servePic(req, res, token) answers it
  *   savePic(email, data)      → { id, bytes }, or throws with .status
  *   dropPic(email)
+ *   avatars() / avatarOf(dir, email)   who has a picture and who has chosen a colour, for the forum, the boards and
+ *                             lobbies (the owner, 15 December 2026): { k, p?, c? } to put on a row. Read-only, kept two minutes.
  */
 import { createHmac, randomBytes } from "node:crypto";
 import { db } from "./_supabase.js";
@@ -85,4 +87,57 @@ export async function servePic(req, res, token) {
   res.setHeader("Cache-Control", "private, max-age=2592000, immutable");
   res.setHeader("Cross-Origin-Resource-Policy", "same-origin");
   return res.status(200).send(pic.body);
+}
+
+/* ── pictures beside names (the forum, the boards, lobbies) ──
+   One directory for the whole site, kept two minutes: who has a picture, whose card is set to stay off the list (their picture is
+   left out everywhere, and only theirs: the made one is drawn from the name that's already shown), and the colour somebody chose for
+   their made picture. Only the picture's id and the colour are read, never its bytes. If any part can't be read, nobody's
+   picture is sent (the made ones still are: they come from the name). Reads only. */
+const CARDS = "networking_card", OLDCARD = "card:";
+async function pages(query) {
+  const data = [];
+  for (let from = 0; from < 10000; from += 1000) {
+    const r = await query().order("email").range(from, from + 999);
+    if (r.error) return { error: r.error, data };
+    data.push(...(r.data || []));
+    if (!r.data || r.data.length < 1000) break;
+  }
+  return { error: null, data };
+}
+let dir = null, dirAt = 0, dirNow = null;
+async function readDir() {
+  const none = { pic: new Map(), hide: new Set(), colour: new Map() };
+  try {
+    let [pics, cards] = await Promise.all([
+      pages(() => db.from(TABLE).select("email, id")),
+      pages(() => db.from(CARDS).select("email, unlisted:data->>unlisted, colour:data->>colour"))
+    ]);
+    if (cards.error && missing(cards.error)) {                                  // (cards are in prefs until the table's been made)
+      cards = await pages(() => db.from("prefs").select("email, unlisted:data->>unlisted, colour:data->>colour").like("email", OLDCARD + "%"));
+      cards.data = (cards.data || []).map(r => ({ ...r, email: String(r.email).slice(OLDCARD.length) }));
+    }
+    if (pics.error) return missing(pics.error) ? none : (console.error("avatars:", pics.error.message), none);
+    if (cards.error) return (console.error("avatars:", cards.error.message), { ...none, colour: new Map() });
+    const hide = new Set(), colour = new Map();
+    for (const r of cards.data) {
+      const e = String(r.email || "").toLowerCase();
+      if (r.unlisted === "true" || r.unlisted === true) hide.add(e);
+      if (/^#[0-9a-f]{6}$/i.test(String(r.colour || ""))) colour.set(e, String(r.colour).toUpperCase());
+    }
+    return { pic: new Map(pics.data.map(r => [String(r.email).toLowerCase(), r.id])), hide, colour };
+  } catch (e) { console.error("avatars:", e.message); return none; }
+}
+export async function avatars() {
+  if (dir && Date.now() - dirAt < 120e3) return dir;
+  if (!dirNow) dirNow = readDir().then(d => { dir = d; dirAt = Date.now(); return d; }).finally(() => { dirNow = null; });
+  return dirNow;
+}
+/* what goes on a row beside a name: k seeds the made picture (the part before the @, which the forum already sends as a tagging handle),
+   p is the uploaded one's address, c the colour they chose */
+export function avatarOf(d, email) {
+  const e = String(email || "").toLowerCase(), k = e.split("@")[0];
+  if (!k || !d) return {};
+  const id = d.pic.get(e), c = d.colour.get(e);
+  return { k, ...(id && !d.hide.has(e) ? { p: picUrl(id) } : {}), ...(c ? { c } : {}) };
 }
