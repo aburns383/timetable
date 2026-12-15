@@ -71,7 +71,7 @@ window.BADGE = (() => {
       dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
     }
     dlg.innerHTML = '<div class="kitbody"><div class="kithead"><span class="kitkind">MSC Unofficial 2026</span><h2 id="kitnm"></h2><p class="kitfin"></p></div>' +
-      '<div class="kitstage" tabindex="0" role="group" aria-label="The sticker. Drag, or use the arrow keys, to tilt it."><div class="kitsh a"><span class="kitshs"></span></div><div class="kitsh b"><span class="kitshs"></span></div><div class="kitobj"><span class="kitst"></span></div></div>' +
+      '<div class="kitstage" tabindex="0" role="group" aria-label="The sticker. Drag, or use the arrow keys, to tilt it."><div class="kitsh amb"><span class="kitshs"></span></div><div class="kitsh hard"><span class="kitshs"></span></div><div class="kitsh soft"><span class="kitshs"></span></div><div class="kitobj"><span class="kitst"></span></div></div>' +
       '<p class="kitwho"></p>' +
       (pick ? '<div class="kitpick" role="group" aria-label="Which one">' + STYLES.map(s => '<button type="button" class="kchip" data-s="' + s.id + '" aria-pressed="false">' + esc(s.name) + '</button>').join('') + '</div>' : '') +
       '<div class="kitfoot">' + (pick ? '<button type="button" class="btn primary" data-use>Use this one</button>' : '') + '<button type="button" class="btn" data-turn>Reset</button><button type="button" class="btn' + (pick ? '' : ' primary') + '" data-close>Close</button></div></div>';
@@ -80,10 +80,15 @@ window.BADGE = (() => {
       const rot = 'perspective(900px) rotateX(' + ax + 'deg) rotateY(' + ay + 'deg)'; obj.style.transform = rot;
       /* It hangs off the panel, lit from above left, and its shadow is what the light leaves of it on the panel: the sticker's outline, every point of it
          thrown down and to the right by as much as it stands out from the panel. So the shadow is the sticker's own shape, turns with it (the edge turned
-         away from you is nearer the panel, so it's thrown less) and moves as it's tilted. The wider, fainter one is the same shadow from further out. */
-      const D = Math.PI / 180, cy = Math.cos(ay * D), sy = Math.sin(ay * D), cx = Math.cos(ax * D), sx = Math.sin(ax * D), Lx = .34, Ly = .46;
-      dlg.querySelectorAll('.kitsh').forEach((s, i) => { const h = i ? 100 : 62;
-        s.style.transform = 'matrix(' + [cy - sy * cx * Lx, sy * sx - sy * cx * Ly, sx * Lx, cx + sx * Ly, h * Lx, h * Ly].map(n => n.toFixed(4)).join(',') + ')'; });
+         away from you is nearer the panel, so it's thrown less) and moves as it's tilted.
+         A real shadow is sharp where the thing is close to the panel and soft where it's far, so there are two of it, one crisp and one soft, faded into one another
+         along the way the sticker stands out (the near edge crisp, the far edge soft; evenly mixed when it hangs flat), and a faint wide one right under it where the
+         light can't get. */
+      const D = Math.PI / 180, cy = Math.cos(ay * D), sy = Math.sin(ay * D), cx = Math.cos(ax * D), sx = Math.sin(ax * D), Lx = .3, Ly = .4;
+      const out = [-sy * cx, sx], m = Math.min(1, Math.hypot(out[0], out[1]) * 3.4), ang = Math.atan2(out[0], -out[1]) / D;      // (which way, in its own plane, it stands further out; and how much it matters)
+      dlg.querySelectorAll('.kitsh').forEach(s => { const h = s.classList.contains('amb') ? 10 : 52, near = s.classList.contains('hard') ? .5 + .5 * m : .5 - .5 * m;
+        s.style.transform = 'matrix(' + [cy - sy * cx * Lx, sy * sx - sy * cx * Ly, sx * Lx, cx + sx * Ly, h * Lx, h * Ly].map(n => n.toFixed(4)).join(',') + ')';
+        s.style.setProperty('--ang', ang.toFixed(1) + 'deg'); s.style.setProperty('--na', near.toFixed(3)); s.style.setProperty('--fa', (1 - near).toFixed(3)); });
       const st = q('.kitst .stk'); if (st){ st.style.setProperty('--tx', clamp(ay / 30, -1, 1).toFixed(3)); st.style.setProperty('--ty', clamp(ax / 24, -1, 1).toFixed(3)); }
     };
     const paint = () => {
