@@ -218,7 +218,7 @@ select.fin{appearance:auto}
 :is(.sheet,.panel) .group .chip[aria-pressed="true"]{background:var(--gc);color:#fff}
 :is(.sheet,.panel) .btn{border-radius:999px}
 :is(.sheet,.panel) .btn.icon{background:var(--fill)}
-:is(.sheet,.panel) .me{padding:16px;margin-bottom:16px;border-radius:20px;background:color-mix(in srgb,var(--sc6) var(--gamt),var(--paper))}
+:is(.sheet,.panel) .me{padding:16px;margin-bottom:16px;border-radius:18px;background:color-mix(in srgb,var(--sc6) var(--gamt),var(--paper))}
 :is(.sheet,.panel) .pfp{box-shadow:none}
 :is(.sheet,.panel) .pfpedit{border-radius:18px;background:color-mix(in srgb,var(--sc1) var(--gamt),var(--paper));box-shadow:none}
 
@@ -262,3 +262,5 @@ select.fin{appearance:auto}
 .sft{flex:none;display:flex;align-items:center;justify-content:flex-start;gap:16px;padding:4px 24px 20px;font-size:.8125rem;line-height:1}
 .sft .lnk{color:var(--muted);text-decoration:none}
 .sft .lnk:hover{color:var(--text)}
+/* Settings: one corner size (18px) and one gap (16px) between every box, the subject colours too */
+.sheet .sgrp:has(#resetcolours)>h3.slabel:not(:has(#resetcolours:not([hidden]))){display:none}

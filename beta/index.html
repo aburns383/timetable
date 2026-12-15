@@ -448,12 +448,12 @@ a.blk.ev{text-decoration:none;color:inherit}
 :is(.sheet,.panel) .group .chip[aria-pressed="true"]{background:var(--gc);color:#fff}
 :is(.sheet,.panel) .btn{border-radius:999px}
 :is(.sheet,.panel) .btn.icon{background:var(--fill)}
-:is(.sheet,.panel) .me{padding:16px;margin-bottom:16px;border-radius:20px;background:color-mix(in srgb,var(--sc6) var(--gamt),var(--paper))}
+:is(.sheet,.panel) .me{padding:16px;margin-bottom:16px;border-radius:18px;background:color-mix(in srgb,var(--sc6) var(--gamt),var(--paper))}
 :is(.sheet,.panel) .pfp{box-shadow:none}
 :is(.sheet,.panel) .pfpedit{border-radius:18px;background:color-mix(in srgb,var(--sc1) var(--gamt),var(--paper));box-shadow:none}
 /* subject colours: each subject is a small tile in its own colour, like its lessons */
-.sheet .group.cols{gap:8px;background:none;box-shadow:none;border-radius:0;overflow:visible}
-.sheet .crow{border-radius:14px;box-shadow:none;background:color-mix(in srgb,var(--c) var(--tint),var(--paper))}
+.sheet .group.cols{gap:16px;background:none;box-shadow:none;border-radius:0;overflow:visible}
+.sheet .crow{border-radius:18px;min-height:56px;box-shadow:none;background:color-mix(in srgb,var(--c) var(--tint),var(--paper))}
 .sheet .crow:hover{background:color-mix(in srgb,var(--c) calc(var(--tint) + 14%),var(--paper))}
 .sheet .crow .sw{box-shadow:0 0 0 2px var(--paper)}
 
@@ -502,6 +502,8 @@ a.blk.ev{text-decoration:none;color:inherit}
 .sft{flex:none;display:flex;align-items:center;justify-content:flex-start;gap:16px;padding:4px 24px 20px;font-size:.8125rem;line-height:1}
 .sft .lnk{color:var(--muted);text-decoration:none}
 .sft .lnk:hover{color:var(--text)}
+/* Settings: one corner size (18px) and one gap (16px) between every box, the subject colours too */
+.sheet .sgrp:has(#resetcolours)>h3.slabel:not(:has(#resetcolours:not([hidden]))){display:none}
 </style>
 </head>
 <body>
@@ -597,7 +599,7 @@ a.blk.ev{text-decoration:none;color:inherit}
           <div class="seg" id="roomseg" role="group" aria-label="Room on each lesson"><button type="button" data-v="full" title="CR1007.118">Full</button><button type="button" data-v="building" title="CR1007">New</button><button type="button" data-v="number" title="118">Legacy</button></div>
         </div>
         <div class="srow"><span class="sic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span>
-          <div class="st"><b>Week letter</b><small>The A or B after the week and each day</small></div>
+          <div class="st"><b>Week letter</b><small>The A or B on each day</small></div>
           <button class="tog" type="button" role="switch" data-p="tt.wkletter" aria-label="Week letter"></button>
         </div>
         <div class="srow"><span class="sic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16"/><circle cx="9" cy="12" r="2.4" fill="currentColor"/></svg></span>
@@ -992,7 +994,7 @@ function render(){
   const todayKey = !ahead && !schoolBreak(now) ? DAY_KEYS[(now.getDay() + 6) % 7] : null;
   const aheadKey = ahead ? DAY_KEYS[(ref.getDay() + 6) % 7] : null;
 
-  paintTerm(days, cycleStart && pref('tt.wkletter') ? week : '');
+  paintTerm(days, cycleStart ? week : '');                       /* the top bar always says A or B; the switch is for the day headings only */
   $('today').hidden = weekOff === homeOff && (!phone.matches || mobileDay === homeDay);
   $('sub').textContent = loading && entries.length ? 'Loading…' : staleNote;
 
