@@ -40,6 +40,7 @@ import { noteFlag, flagCount, settleFlag, heldList, takeHeld, writeTetris, tetri
 import { tasHandler, tasBoard } from "./_tas.js";
 import { usage } from "./_usage.js";
 import { shares } from "./_shared.js";
+import { wrapStats, WRAP_RELEASE } from "./_wrap.js";
 
 /* the server runs Six Degrees' map-making and the runs: give it time */
 export const config = { maxDuration: 60 };
@@ -503,6 +504,14 @@ export default async function handler(req, res) {
     if (!isAdmin(me.email))
       return res.status(403).json({ error: "Only moderators can see this." });
     return res.status(200).json(await siteStats());
+  }
+
+  /* MSC Unofficial 2026 on Home (api/_wrap.js): totals, awards and your own figures, kept six hours; staff get nothing, as with the rest of the students' side */
+  if (req.method === "GET" && src.wrap) {
+    if ((me.groups || []).some(g => /^(teacher|staff|executive|admin)/i.test(String(g))) || /@det\.nsw\.edu\.au$/i.test(me.email)) return res.status(200).json({ hidden: true });
+    if (Date.now() < WRAP_RELEASE && !isAdmin(me.email)) return res.status(200).json({ hidden: true });       // out on the morning of Thursday 17 December; moderators can look before
+    try { const y = Number(me.year || (await yearMap()).get(me.email)) || 0; const d = await wrapStats(me.email, y >= 7 && y <= 9, y); res.setHeader("Cache-Control", "private, max-age=900"); return res.status(200).json(d); }
+    catch (e) { console.error("wrap:", e.message); return res.status(502).json({ error: "Couldn't load the year." }); }
   }
 
   /* owner-only roster of who has signed in — answered before the game/metric

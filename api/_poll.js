@@ -141,6 +141,9 @@ const MIN_SHOW = 1;                 // results show from the first vote (was 5; 
 const OPENS_AT = 9 * 3600 + 30 * 60;           // Monday 09:30, in seconds after Monday 00:00: the question opens
 const RESULTS_AT = 4 * 86400 + 12 * 3600;      // Friday 12:00: voting closes, the winner is out
 const WEEK_ENDS = 7 * 86400 + OPENS_AT;        // next Monday 09:30
+/* a week whose voting closes on another day (the owner, 15 December 2026): the week of Monday 14 December 2026 closes on
+   Thursday 12:00, the students' last day of the year, so the year's recap and the final results land together */
+const RESULTS_AT_WEEK = { "2026-12-14": 3 * 86400 + 12 * 3600 };
 const MAX_Q = 120;
 /* Suggestions (poll questions, ideas for the site) have no weekly cap since 26 November 2026 (the owner); there was 3 a
    week each. Only a flood brake is left: SUGGEST_PER_MIN a minute each, counted in memory, so it costs no database read. */
@@ -222,10 +225,11 @@ export function pollClock(d = new Date()) {
   const nowMs = d.getTime(), base = nowMs - (nowMs % 1000);
   /* the instant a wall-clock moment happens (one correction step covers a daylight-saving change in between) */
   const instant = target => { let t = base + (target - atSec) * 1000; t += (target - wallSince(week, t)) * 1000; return t; };
-  const resultsAt = instant(RESULTS_AT), nextAt = instant(WEEK_ENDS);
+  const closeAt = RESULTS_AT_WEEK[week] ?? RESULTS_AT;
+  const resultsAt = instant(closeAt), nextAt = instant(WEEK_ENDS);
   return {
     week,
-    phase: atSec >= RESULTS_AT ? "results" : "open",        // "results": voting closed, final
+    phase: atSec >= closeAt ? "results" : "open",        // "results": voting closed, final
     resultsIn: Math.max(0, Math.round((resultsAt - nowMs) / 1000)),   // seconds until the winner is announced
     nextIn: Math.max(0, Math.round((nextAt - nowMs) / 1000)),         // seconds until next week's question
     now: nowMs,
@@ -836,4 +840,55 @@ export async function pollPreview(req, res) {
 <meta http-equiv="refresh" content="0;url=/home.html?poll=1">
 </head><body><script>location.replace('/home.html?poll=1')</script>
 <p><a href="/home.html?poll=1">Open the poll</a></p></body></html>`);
+}
+
+/* ── the year's polls, for Home's wrap-up (the owner, 15 December 2026) ──────────────────────────────────────────
+   How many polls ran, how many votes were cast, and the three best attended. Only questions asked of everyone whose
+   answers are things, not people (a custom question or a period): nobody is named, and each was written by a moderator.
+   Every poll in a past week is final, so this only ever reads. Weeks named in WRAP_SKIP are left out. */
+const WRAP_SKIP = new Set([]);
+export async function pollWrap(from, to) {
+  const clock = pollClock();
+  const [{ data: rows, error }, voted] = await Promise.all([
+    db.from("poll").select(await cols("week, question, kind, choices, pick")).gte("week", from).lt("week", to).limit(500),
+    db.from("poll_voter").select("week", { count: "exact", head: true }).gte("week", from).lt("week", to)
+  ]);
+  if (error) throw new Error(error.message);
+  const opened = (rows || []).filter(r => r.week <= clock.week);
+  const closed = [...byWeek((rows || []).filter(r => r.week < clock.week && !WRAP_SKIP.has(r.week))).values()]
+    .map(rs => rs.find(r => audOf(r) === "all")).filter(p => p && (p.kind === "custom" || p.kind === "period"));
+  const weeks = closed.map(p => p.week);
+  const { data: tally } = weeks.length ? await db.from("poll_tally").select("week, choice, votes").eq("scope", "all").in("week", weeks) : { data: [] };
+  const best = [];
+  for (const p of closed) {
+    const t = (tally || []).filter(r => r.week === p.week), total = votersIn(t);
+    const top = t.filter(r => r.choice !== VOTERS && r.votes > 0).sort((a, b) => b.votes - a.votes)[0];
+    if (!top || total < 10) continue;
+    const name = await labeller(p, "all", null);
+    best.push({ question: String(p.question).slice(0, 160), voters: total, answer: String(name(top.choice)).slice(0, 80), pct: Math.round(top.votes / total * 100) });
+  }
+  best.sort((a, b) => b.voters - a.voters);
+  return { ran: new Set(opened.map(r => r.week)).size, votes: voted.error ? null : voted.count, best: best.slice(0, 3),
+           received: await receivedWrap((rows || []).filter(r => r.week < clock.week && r.kind === "student")).catch(e => { console.error("wrap received:", e.message); return []; }) };
+}
+/* the votes each student got across the closed student polls: [{ year, id, votes }] (id is the part of their address before the @).
+   A student poll's counts sit under a scope that is the voter's year ("11"), or the group and the year ("senior:12") when the
+   week's poll was one group's own; only those rows count, so another kind of poll in the same week can't mix in. Read only. */
+async function receivedWrap(polls) {
+  if (!polls.length) return [];
+  const ok = new Map();                                          // week -> the scopes that belong to its student poll
+  for (const p of polls) { const a = audOf(p); (ok.get(p.week) || ok.set(p.week, []).get(p.week)).push(a === "all" ? /^\d{1,2}$/ : new RegExp("^" + a + ":\\d{1,2}$")); }
+  const sums = new Map();
+  for (let from = 0; from < 40000; from += 1000) {
+    const { data, error } = await db.from("poll_tally").select("week, scope, choice, votes").in("week", [...ok.keys()])
+      .order("week").order("scope").order("choice").range(from, from + 999);
+    if (error) throw new Error(error.message);
+    for (const r of data || []) {
+      if (r.choice === VOTERS || !(r.votes > 0) || !(ok.get(r.week) || []).some(re => re.test(String(r.scope)))) continue;
+      const year = String(r.scope).split(":").pop(), k = year + "|" + r.choice;
+      sums.set(k, (sums.get(k) || 0) + r.votes);
+    }
+    if (!data || data.length < 1000) break;
+  }
+  return [...sums].map(([k, votes]) => { const [year, id] = k.split("|"); return { year: +year, id, votes }; });
 }

@@ -7,18 +7,18 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Caveat:wght@500;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;700&family=Patrick+Hand&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261215r">
-<script src="theme.js?v=20261215r"></script>
-<script src="icons.js?v=20261215r"></script>
+<link rel="stylesheet" href="theme.css?v=20261215s">
+<script src="theme.js?v=20261215s"></script>
+<script src="icons.js?v=20261215s"></script>
 <script src="study.js"></script>
 <script src="tour.js"></script>
 <script src="suggest.js"></script>
 <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/images/favicon-192.png">
 <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
-<link rel="stylesheet" href="site.css?v=20261215r">
-<link rel="stylesheet" href="settings.css?v=20261215r">
-<link rel="stylesheet" href="poll.css?v=20261215r">
+<link rel="stylesheet" href="site.css?v=20261215s">
+<link rel="stylesheet" href="settings.css?v=20261215s">
+<link rel="stylesheet" href="poll.css?v=20261215s">
 </head>
 <body>
 <div class="wrap hub">
@@ -42,6 +42,8 @@
 
   <!-- the weekly anonymous poll (poll.js): the one thing that changes every week -->
   <section class="pollwrap" id="poll" hidden aria-live="polite"></section>
+  <!-- MSC Unofficial 2026, from Thursday 17 December 2026: plays here, in the poll's place, once (script at the foot of the page) -->
+  <section class="pollwrap yrstory" id="yrstory" aria-label="MSC Unofficial 2026" hidden></section>
   <a class="pollskip" id="pollskip" href="#" hidden>Skip to the site</a>
 
   <div class="hubrest" id="hubrest">
@@ -80,6 +82,7 @@
   <footer class="hubfoot">
     <span class="footlinks">
       <button type="button" class="footbtn" id="newsbtn">What’s new<span class="newsdot" id="newsdot" hidden></span></button>
+      <button type="button" class="footbtn" id="yrbtn" hidden>MSC Unofficial 2026</button>
       <button type="button" class="footbtn" id="aboutbtn">About</button>
       <button type="button" class="footbtn" id="ideabtn" aria-expanded="false" aria-controls="ideaform" hidden>Send a suggestion</button>
     </span>
@@ -908,9 +911,10 @@ if (!signedIn){
 }
 loadForum();
 </script>
-<script src="settings.js?v=20261215r"></script>
-<script src="poll.js?v=20261215r"></script>
-<script src="extra.js?v=20261215r"></script>
+<script src="settings.js?v=20261215s"></script>
+<script src="poll.js?v=20261215s"></script>
+<script src="wrap.js?v=20261215s"></script>
+<script src="extra.js?v=20261215s"></script>
 <script>
 /* ── Today: the daily games, and where you are with them ─────────────
    From what the games remember (games.js markDay, synced with your account),
@@ -1118,6 +1122,133 @@ loadForum();
       forum.parentNode.insertBefore(note, forum);
     }
   }
+})();
+</script>
+<script>
+/* MSC Unofficial 2026 (the owner, December 2026): one figure at a time on the poll's card, from Thursday 17 December 2026,
+   07:00 to the end of January (moderators can open it before). It plays by itself once, in the poll's place (the poll is held
+   back until it's done or skipped), and is then remembered with the account (tt.wrap26 = 'seen'); the footer button plays it
+   again. The numbers are /api/leaderboard?wrap=1: totals, the awards (who leads each category), and your own figures with a
+   place among the students only when it's in the top half. One call at most every twelve hours per device (kept under your
+   address: it holds your figures); none for staff, signed-out visitors or a poll preview. Years 7 to 9 get no arcade slides
+   and no poll suggestions. Cyberpunk and XP lay Home out as a poster and as windows, so there it doesn't play by itself:
+   the footer button opens it in a box. The player is wrap.js, which the Mahjong club's page uses for its own. */
+(function(){
+  const R = document.documentElement, st = document.getElementById('yrstory'), W = window.MSCWrap;
+  if (!st || !W || !(window.TT && TT.signedIn && TT.signedIn()) || /[?&]pollpreview=/.test(location.search)) return;
+  const RELEASE = Date.parse('2026-12-17T07:00:00+11:00'), END = Date.parse('2027-02-01T00:00:00+11:00'), t0 = Date.now();
+  const released = t0 >= RELEASE;
+  if (t0 >= END || (!released && !(TT.isMod && TT.isMod()))) return;
+  const $ = id => document.getElementById(id), KEY = 'msc.wrap26', TTL = 12 * 3600e3, OWN = ['grunge', 'xp'];
+  const { esc, n, ord, cnt, lines, ring, dots, slide } = W.H;
+  const fbtn = $('yrbtn'), LABEL = 'MSC Unofficial 2026';
+  const who = () => (window.TT && TT.who && TT.who()) || {};
+  const young = () => { const y = Number(who().year); return y >= 7 && y <= 9; };
+  if (who().staff) return;
+  const skinName = id => { const s = (TT.SKINS || []).find(x => x.id === id); return s ? s.name : ''; };
+  const GAMES = { tetris:'Tetris', snake:'Snake', g2048:'2048', memory:'Memory', mines:'Minesweeper', typing:'Typing race', react:'Reaction', chess:'Chess' };
+  const ARCADE = ['Snake', '2048', 'Typing race', 'Reaction', 'Tetris sprint'];
+  const T = { dedicated:'Most dedicated Daily Guess Who player', streak:'Longest Daily Guess Who streak', forum:'Most forum posts', polls:'Voted in the most polls' };
+  const myEmail = () => String((TT.myEmail && TT.myEmail()) || '').toLowerCase();
+  const own = () => OWN.includes(R.getAttribute('data-skin'));
+  const seen = () => TT.get('tt.wrap26', '') === 'seen';
+  let data = null, ctl = null, host = null;
+  fbtn.hidden = false;
+  const auto = released && !own() && !seen();
+  if (auto) R.classList.add('yrpend');          // the poll waits while the numbers load
+
+  async function load(){
+    if (data) return data;
+    let c = null; try { c = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch {}
+    if (c && c.e === myEmail() && Date.now() - c.at < TTL && c.d) return (data = c.d);
+    const d = await TT.api('/api/leaderboard', { params:{ wrap:1 } });
+    if (!d || d.hidden) throw new Error('none');
+    try { localStorage.setItem(KEY, JSON.stringify({ at:Date.now(), e:myEmail(), d })); } catch {}
+    return (data = d);
+  }
+
+  /* a category's leader: the name, and what they did */
+  const holds = t => ((data.me && data.me.awards) || []).some(x => x.title === t);
+  function award(title, w, note){
+    if (!w || !w.names || !w.names.length) return null;
+    return slide('<p class="yrcap">' + esc(title) + '</p><div class="yrname' + (w.names.length > 1 || w.names.join('').length > 20 ? ' sm' : '') + '">' + w.names.map(esc).join(', ') + '</div>' +
+      '<p class="yrsm">' + esc(note) + '</p>' + (holds(title) ? '<p class="yrsm yrself">That\u2019s you</p>' : ''));
+  }
+  const cap1 = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+  function build(){
+    const d = data, m = d.me || {}, yg = young(), a = d.awards || {}, out = [];
+    out.push(slide('<h2 class="pq yrtitle">' + LABEL + '</h2>', { intro:true }));
+    if (d.people && d.people.total)
+      out.push(slide('<div class="yrrow">' + (d.people.pct != null ? ring(d.people.pct) : '') + '<div><div class="yrbig">' + cnt(d.people.total) + '</div><p class="yrcap">signed in</p>' +
+        (d.people.pct != null ? '<p class="yrsm">' + d.people.pct + '% of students</p>' : '') + '</div></div>'));
+    if ((d.years || []).length)
+      out.push(slide('<p class="yrcap">Joined, by year</p><ul class="yrbars">' + d.years.map((g, i) => '<li><span class="yrbl">Year ' + g.year + '</span><span class="yrbar" aria-hidden="true"><i style="--w:' + Math.max(2, g.pct || 0) + '%;--d:' + i * 110 + 'ms"></i></span>' +
+        '<span class="yrpc">' + (g.pct == null ? '' : g.pct + '%') + '<small> ' + n(g.joined) + ' of ' + n(g.of) + '</small></span></li>').join('') + '</ul>'));
+    if (d.forum && d.forum.posts)
+      out.push(slide('<div class="yrbig">' + cnt(d.forum.posts) + '</div><p class="yrcap">' + (d.forum.posts === 1 ? 'forum post' : 'forum posts') + '</p>' + (m.posts ? '<p class="yrsm">You wrote ' + n(m.posts) + '</p>' : '')));
+    if (d.daily && d.daily.plays)
+      out.push(slide('<div class="yrbig">' + cnt(d.daily.plays) + '</div><p class="yrcap">Daily Guess Who games</p>' + (d.daily.winPct != null ? '<p class="yrsm">' + d.daily.winPct + '% found the student</p>' : '')));
+    if (m.plays){
+      const top = m.playsBeat >= 50;
+      out.push(slide('<p class="yrsm">You played</p><div class="yrbig">' + cnt(m.plays) + '</div><p class="yrcap">daily games</p>' + (top ? dots(m.playsBeat) + '<p class="yrsm">More than ' + m.playsBeat + '% of students played fewer</p>' : '')));
+    }
+    if (m.dailyDone)
+      out.push(slide('<p class="yrsm">You found the student in</p><div class="yrbig">' + cnt(m.dailyWins) + '</div><p class="yrcap">of ' + n(m.dailyDone) + ' Daily Guess Who games</p>' + (m.streak >= 3 ? '<p class="yrsm">Longest streak: ' + n(m.streak) + ' days</p>' : '')));
+    const sc = (m.scores || []).filter(x => !(yg && ARCADE.includes(x.name))).slice(0, 3);
+    if (sc.length)
+      out.push(slide('<p class="yrcap">Your best scores</p><ul class="yrscores">' + sc.map(x => '<li><span class="yrw">' + esc(x.name) + '</span><b>' + esc(x.value) + '</b><span class="yrn">' + (x.rank / x.of <= .5 ? ord(x.rank) + ' of ' + n(x.of) + ' players' : '') + '</span></li>').join('') + '</ul>'));
+    if (d.polls && d.polls.ran)
+      out.push(slide('<div class="yrbig">' + cnt(d.polls.ran) + '</div><p class="yrcap">' + (d.polls.ran === 1 ? 'poll' : 'polls') + '</p><p class="yrsm">' + (d.polls.votes ? n(d.polls.votes) + ' votes' : '') +
+        (m.votes ? (d.polls.votes ? '. ' : '') + 'You voted in ' + n(m.votes) + (m.votesBeat >= 50 ? ', more than ' + m.votesBeat + '% of students' : '') : '') + '</p>'));
+    if ((m.voted || []).length)
+      out.push(slide('<p class="yrcap">Most votes in polls, in your year</p><ul class="yrscores">' + m.voted.map(x => '<li><span class="yrw">' + esc(x.name) + '</span><b>' + n(x.votes) + '</b></li>').join('') + '</ul>'));
+    const best = ((d.polls || {}).best || []).slice(0, 3);
+    if (best.length)
+      out.push(slide('<p class="yrcap">The most voted polls</p><ul class="yrpolls">' + best.map((p, i) => '<li><span>' + esc(p.question) + '</span><span class="yrbar" aria-hidden="true"><i style="--w:' + Math.max(2, p.pct) + '%;--d:' + (300 + i * 200) + 'ms"></i></span>' +
+        '<span class="yrsm">' + esc(p.answer) + ', ' + p.pct + '% of ' + n(p.voters) + ' votes</span></li>').join('') + '</ul>'));
+    out.push(award(T.dedicated, a.dedicated, a.dedicated && n(a.dedicated.n) + ' games'));
+    out.push(award(T.streak, a.streak, a.streak && n(a.streak.n) + ' days in a row'));
+    out.push(award(T.forum, a.forum, a.forum && n(a.forum.n) + ' posts'));
+    if (a.polls && !(a.polls.names || []).length && a.polls.count > 3)
+      out.push(slide('<div class="yrbig">' + cnt(a.polls.count) + '</div><p class="yrcap">people voted in ' + n(a.polls.n) + (a.polls.of ? ' of ' + n(a.polls.of) : '') + ' polls</p>' + (holds(T.polls) ? '<p class="yrsm yrself">That\u2019s you</p>' : '')));
+    else out.push(award(T.polls, a.polls, a.polls && n(a.polls.n) + (a.polls.of ? ' of ' + n(a.polls.of) : '') + ' polls'));
+    if (!yg && (a.champs || []).length)
+      out.push(slide('<p class="yrcap">Champions</p><ul class="yrscores yrchamps">' + a.champs.slice(0, 4).map(c => '<li><span class="yrw">' + esc(c.game) + '</span><b>' + esc(c.name) + '</b><span class="yrn">' + esc(c.value) + (holds(c.game + ' champion') ? ' \u00b7 you' : '') + '</span></li>').join('') + '</ul>'));
+    if (!yg && a.lead) out.push(award('Biggest lead: ' + a.lead.game, { names:[a.lead.name] }, a.lead.ahead + '% ahead of second, ' + a.lead.value));
+    const th = (d.themes || []).filter(x => skinName(x.id)).slice(0, 4), mine = m.skin && skinName(m.skin);
+    if (th.length)
+      out.push(slide('<p class="yrcap">Themes</p><div class="yrstack" aria-hidden="true">' + th.map((x, i) => '<i style="--w:' + x.pct + '%;--d:' + i * 140 + 'ms;--k:' + i + '"></i>').join('') + '</div>' +
+        '<ul class="yrkey">' + th.map((x, i) => '<li style="--k:' + i + '">' + esc(skinName(x.id)) + ' <span class="yrsm">' + x.pct + '%</span></li>').join('') + '</ul>' +
+        (mine ? '<p class="yrsm">You used ' + esc(mine) + (m.skinPct != null ? ', as ' + m.skinPct + '% of students do' : '') + '</p>' : '')));
+    if (!yg && d.jim) out.push(slide('<div class="yrbig">' + cnt(d.jim) + '</div><p class="yrcap">Jim Button presses</p>'));
+    if (!yg) for (let i = 0; i < (d.notable || []).length; i += 4)
+      out.push(slide('<p class="yrcap">' + (i ? 'More poll suggestions' : 'Poll suggestions') + '</p>' + lines(d.notable.slice(i, i + 4).map(x => '\u201c' + esc(cap1(x.q)) + '\u201d' + (x.by ? '<span class="yrsm">' + esc(x.by) + '</span>' : '')))));
+    if ((m.awards || []).length)
+      out.push(slide('<p class="yrcap">Your awards</p>' + lines(m.awards.map(x => '<b>' + esc(x.title) + '</b><span class="yrsm">' + esc(x.note) + '</span>'))));
+    return out.filter(Boolean);
+  }
+
+  function finish(){
+    if (host !== st){ const dlg = $('yrdlg'); if (dlg && dlg.open) dlg.close(); }
+    st.hidden = true; st.innerHTML = ''; R.classList.remove('yrplay', 'yrpend'); ctl = null; host = null;
+  }
+  async function start(isAuto){
+    try { await load(); } catch (e){ R.classList.remove('yrpend'); return; }
+    if (own()){
+      const dlg = W.dialog('yrdlg', LABEL); host = dlg.querySelector('.yrdlgbody');
+      dlg.addEventListener('close', () => { if (host === dlg.querySelector('.yrdlgbody')){ ctl = null; host = null; } }, { once:true });
+      ctl = W.play({ host, label:LABEL, slides:build, onEnd:finish });
+      R.classList.remove('yrpend'); if (!dlg.open) dlg.showModal();
+    } else {
+      host = st; st.hidden = false;
+      ctl = W.play({ host, label:LABEL, inPage:true, slides:build, onEnd:finish });
+      R.classList.remove('yrpend'); R.classList.add('yrplay');
+      if (isAuto) TT.set('tt.wrap26', 'seen');            // the poll is only ever held back once
+    }
+  }
+  fbtn.onclick = () => { if (host === st) return; start(false); if (!own()) setTimeout(() => st.scrollIntoView({ block:'nearest', behavior:W.reduced() ? 'auto' : 'smooth' }), 80); };
+  if (auto) start(true);
 })();
 </script>
 </body>

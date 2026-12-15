@@ -1349,7 +1349,7 @@ const CELEBS = {
     const [l, r] = s.querySelectorAll('.pbeam');
     play(l, sweep(34, 2.2, 14, 70), { duration:6200, easing:'linear', keep:true });
     play(r, sweep(-34, 2.6, -14, 70).map(k => ({ transform:'scaleX(-1) ' + k.transform.replace(/-?[\d.]+deg/, m => (-parseFloat(m)) + 'deg') })), { duration:6200, easing:'linear', keep:true });
-    const k = put(s, 'pkick', 'Friday’s results');
+    const k = put(s, 'pkick', ((data && data.clock && data.clock.resultsAt && new Date(data.clock.resultsAt).toLocaleDateString('en-AU', { weekday:'long', timeZone:'Australia/Sydney' })) || 'Friday') + '’s results');
     play(k, [{ opacity:0, letterSpacing:'.5em' }, { opacity:1, letterSpacing:'.22em' }], { duration:800 });
     await beat(900);
     const t = await sayLine(s, o.line);

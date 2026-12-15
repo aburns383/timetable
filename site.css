@@ -141,6 +141,7 @@ a.nowcard:hover{border-color:var(--accent)}
 .footlinks{display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap}
 .footbtn{background:none;border:0;padding:0;font:inherit;font-weight:700;color:var(--muted);cursor:pointer;display:inline-flex;align-items:center;gap:5px}
 .footbtn:hover{color:var(--accent)}
+#yrbtn[hidden]{display:none}
 .newsdot{width:7px;height:7px;border-radius:50%;background:var(--accent)}
 .newsdot[hidden]{display:none}
 
@@ -429,6 +430,87 @@ html[data-tileicons="accent"] .qtile .ico{color:var(--accent)}
 .tday.done .tdstat{color:var(--muted);font-weight:500}
 @media (max-width:560px){ .hubtoday{gap:7px} .tday{position:relative;padding:9px 11px;gap:9px} .tdname{font-size:0.8125rem} .tdstat{font-size:0.71875rem}
   .tday .newpill{position:absolute;top:-6px;right:8px;padding:0 6px;font-size:0.5625rem} }
+/* ── Home: the year's story (December 2026): one number at a time in the poll's place, on the poll card, built from the theme's own tokens.
+   Motion is small (a fade and a short rise, bars and counters filling) and is off with Reduced motion or the system setting. ── */
+html.yrplay #poll,html.yrpend #poll{display:none !important}
+.yrstory[hidden]{display:none}
+.yrstory .yrcard{display:flex;flex-direction:column}
+.yrcard .phead{margin-bottom:6px;flex-wrap:nowrap}
+.yrchip0::before{animation:none}
+.yrdlg .yrchip0{display:none}
+.yrsegs{display:flex;gap:4px;flex:1 1 auto;max-width:300px;margin:0 6px}
+.yrseg{flex:1 1 0;height:3px;border-radius:2px;background:color-mix(in srgb,var(--text) 14%,transparent);transition:background .3s}
+.yrseg.on{background:var(--accent)}
+.yrcard .yrskip[hidden],.yrcard .yrback[hidden]{display:none}
+.yrstage{min-height:236px;display:flex;flex-direction:column;justify-content:center;padding:8px 0;outline:0}
+.yrstage>*{margin-top:0;margin-bottom:0;opacity:0;transform:translateY(12px);transition:opacity .55s ease,transform .55s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--i,0) * 120ms)}
+.yrstage.go>*{opacity:1;transform:none}
+.yrstage.yrout{opacity:0;transition:opacity .2s ease}
+.yrsr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.yrbig{font-family:var(--font-display);font-weight:var(--display-w);letter-spacing:var(--display-ls);font-size:clamp(3.4rem,13vw,6rem);line-height:1;color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap}
+.yrnum{white-space:nowrap}
+.yrcap{margin:8px 0 0;font-size:clamp(1.125rem,2.6vw,1.5rem);font-weight:700;line-height:1.2}
+.yrsm{margin:10px 0 0;color:var(--muted);font-size:0.9375rem;line-height:1.45;max-width:46ch}
+.yrtitle{margin:0 0 10px}
+.yrrow{display:flex;align-items:center;gap:24px}
+.yrring{flex:none;width:clamp(92px,22vw,128px);height:auto;transform:rotate(-90deg)}
+.yrrt,.yrrf{fill:none;stroke-width:9}
+.yrrt{stroke:color-mix(in srgb,var(--text) 12%,transparent)}
+.yrrf{stroke:var(--accent);stroke-linecap:round;stroke-dasharray:100 100;stroke-dashoffset:100;transition:stroke-dashoffset 1.1s cubic-bezier(.2,.7,.2,1) .2s}
+.yrstage.go .yrrf{stroke-dashoffset:calc(100 - var(--p))}
+.yrbars,.yrlines,.yrscores,.yrpolls,.yrkey{list-style:none;margin:0;padding:0}
+.yrbars{display:grid;gap:9px;margin-top:14px !important}
+.yrbars li{display:grid;grid-template-columns:4rem minmax(0,1fr) auto;gap:12px;align-items:center;font-size:0.9375rem}
+.yrbl{font-weight:700}
+.yrbar{display:block;height:12px;border-radius:99px;background:color-mix(in srgb,var(--text) 10%,transparent);overflow:hidden}
+.yrbar i{display:block;height:100%;width:0;border-radius:inherit;background:var(--accent);transition:width .95s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--d,0ms) + 250ms)}
+.yrstage.go .yrbar i{width:var(--w)}
+.yrpc{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+.yrpc small{font-weight:500;color:var(--muted);font-size:0.75rem}
+.yrdots{display:grid;grid-template-columns:repeat(25,minmax(0,1fr));gap:4px;margin-top:16px !important;max-width:440px}
+.yrdots i{position:relative;aspect-ratio:1;border-radius:50%;background:color-mix(in srgb,var(--text) 12%,transparent)}
+.yrdots i.on::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--accent);opacity:0;transform:scale(.3);transition:opacity .3s ease,transform .3s ease;transition-delay:calc(var(--d,0ms) + 350ms)}
+.yrstage.go .yrdots i.on::after{opacity:1;transform:none}
+.yrscores{display:grid;gap:12px;margin-top:12px !important}
+.yrscores li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 16px;align-items:baseline}
+.yrscores b{font-family:var(--font-display);font-size:clamp(1.5rem,5vw,2.25rem);line-height:1.1;color:var(--accent);font-variant-numeric:tabular-nums}
+.yrscores .yrw{font-weight:700;color:var(--text)}
+.yrscores .yrn{grid-column:1 / -1;text-align:left}
+.yrpolls{display:grid;gap:14px;margin-top:12px !important}
+.yrpolls li{display:grid;gap:6px;font-weight:700}
+.yrpolls .yrsm{margin:0;font-weight:500}
+.yrstack,.yrline{display:flex;gap:3px;border-radius:8px;overflow:hidden;margin-top:14px !important}
+.yrstack{height:18px}
+.yrline{height:16px}
+.yrstack i,.yrline i,.yrkey li::before{background:color-mix(in srgb,var(--accent) calc(100% - var(--k,0) * 22%),var(--panel-2))}
+.yrstack i{display:block;flex:none;width:0;transition:width .95s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--d,0ms) + 250ms)}
+.yrstage.go .yrstack i{width:var(--w)}
+.yrline i{display:block;min-width:4px;transform:scaleX(0);transform-origin:left;transition:transform .8s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--d,0ms) + 250ms)}
+.yrstage.go .yrline i{transform:none}
+.yrkey{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:10px !important;font-weight:700;font-size:0.9375rem}
+.yrkey li::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px}
+.yrlines{display:grid;gap:10px;margin-top:12px !important;font-size:1.0625rem;line-height:1.4}
+.yrlines li{opacity:0;transform:translateY(8px);transition:opacity .5s ease,transform .5s ease;transition-delay:calc(var(--j,0) * 140ms + 250ms)}
+.yrstage.go .yrlines li{opacity:1;transform:none}
+.yrchips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0 !important}
+.yrchip{font:inherit;font-size:0.8125rem;padding:6px 12px;border-radius:min(var(--radius),14px);border:var(--card-border);background:var(--panel-2);color:var(--text);cursor:pointer}
+.yrchip:hover{background:var(--panel)}
+.yrchip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.yrends{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px !important}
+.yrctl{display:flex;align-items:center;gap:10px;margin-top:12px}
+.yrctl .yrnext{margin-left:auto}
+@media (prefers-reduced-motion:reduce){ .yrstory *,.yrdlg .yrcard *{transition:none !important;animation:none !important} .yrstage>*,.yrlines li{opacity:1 !important;transform:none !important} }
+/* an award: the person, large */
+.yrname{font-family:var(--font-display);font-weight:var(--display-w);letter-spacing:var(--display-ls);font-size:clamp(2.2rem,9vw,3.9rem);line-height:1.05;color:var(--accent);overflow-wrap:anywhere;margin-top:6px}
+.yrname.sm{font-size:clamp(1.6rem,6vw,2.6rem)}
+.yrself{color:var(--accent);font-weight:700}
+.yrchamps b{font-size:clamp(1.125rem,3.6vw,1.5rem);text-align:right;overflow-wrap:anywhere}
+.yrlines li b{font-weight:700}
+.yrlines .yrsm{display:block;margin:2px 0 0}
+.yrdlgbody{padding:12px 18px 18px}
+:root dialog.newsdlg.yrdlg{width:min(640px,calc(100vw - 32px));max-width:none;overflow:auto}
+@media (max-width:560px){ .yrrow{gap:16px} .yrstage{min-height:216px} }
+@media (max-width:560px){ .yrbars li{grid-template-columns:3.6rem minmax(0,1fr) auto;gap:10px} .yrpc small{display:none} }
 /* one panel, a part for each game: .tdbg is the panel, dressed by the theme as a .tday, never hovered; the links lie on it */
 .hubtoday.one{position:relative;gap:0;grid-template-columns:repeat(var(--td,3),minmax(0,1fr))}
 .hubtoday.one .tdbg.tdbg.tdbg{position:absolute;inset:0;display:block;padding:0;pointer-events:none}

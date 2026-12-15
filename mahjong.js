@@ -423,6 +423,7 @@ function mount(host){
   function paint(err){
     const st = mjStandings(state), last = state.rounds[state.rounds.length - 1];
     $('sc').textContent = state.rounds.length + ' game' + (state.rounds.length === 1 ? '' : 's');
+    if ($('mj26')) $('mj26').hidden = !(state.rounds.length && wrapOn());
     const was = {}; box.querySelectorAll('.mjsrow').forEach(r => was[r.dataset.id] = r.getBoundingClientRect().top);
     studioHistory();
     if (studio()){ box.innerHTML = studioHTML(err); reorder(was); } else box.innerHTML =
@@ -503,6 +504,105 @@ function mount(host){
   }
   addEventListener('resize', fitPage);
   fitPage();
+  /* ── Mahjong club 2026 (the owner, December 2026): the club's year, one figure at a time, in a box. It is only here, on the
+     club's page (not on Home). Out from Thursday 17 December 2026, 07:00, to the end of January (moderators can open it
+     before). The sheet has names, not accounts, so you say which player you are (tt.mjme, with the account) for your own
+     part. The player is wrap.js. ── */
+  const WRAP_FROM = Date.parse('2026-12-17T07:00:00+11:00'), WRAP_TO = Date.parse('2027-02-01T00:00:00+11:00');
+  const wrapOn = () => { const t = Date.now(); return window.MSCWrap && !document.documentElement.classList.contains('embedded') && t < WRAP_TO && (t >= WRAP_FROM || !!(TT.isMod && TT.isMod())); };
+  function clubYear(){
+    const day = ms => new Date(ms).toLocaleDateString('en-CA', { timeZone:'Australia/Sydney' });
+    const month = ms => new Date(ms).toLocaleDateString('en-AU', { timeZone:'Australia/Sydney', month:'long' });
+    const P = state.players || [], name = new Map(P.map(p => [String(p.id), p.name])), pts = {};
+    P.forEach(p => pts[p.id] = MJ_START);
+    const order = () => P.slice().sort((a, b) => pts[b.id] - pts[a.id] || a.id - b.id).map(p => String(p.id));
+    const games = []; let startOrder = null;
+    for (const r of (state.rounds || []).slice().sort((a, b) => a.t - b.t)){
+      const y26 = day(r.t).slice(0, 4) === '2026';
+      if (y26 && !startOrder) startOrder = order();
+      for (const id in r.d) if (id in pts) pts[id] += r.d[id];
+      if (y26){ const o = order(); games.push({ t:r.t, d:r.d, lead:o[0], gap:pts[o[0]] - (o[1] != null ? pts[o[1]] : pts[o[0]]) }); }
+    }
+    const N = games.length; if (!N) return null;
+    const endOrder = order(), nm = id => name.get(String(id)) || 'Someone';
+    const lead = {}, months = {}, wins = {}, played = new Set(), run = {}, bestRun = {}; let changes = 0, big = null, gap = null;
+    games.forEach((g, i) => {
+      lead[g.lead] = (lead[g.lead] || 0) + 1; if (i && g.lead !== games[i - 1].lead) changes++;
+      const m = month(g.t); months[m] = (months[m] || 0) + 1;
+      if (!gap || g.gap > gap.v) gap = { id:g.lead, v:g.gap, m };
+      for (const id in g.d){ played.add(id); const v = g.d[id];
+        if (v > 0){ wins[id] = (wins[id] || 0) + 1; run[id] = (run[id] || 0) + 1; if (run[id] > (bestRun[id] || 0)) bestRun[id] = run[id]; if (!big || v > big.v) big = { id, v, m }; } else if (v < 0) run[id] = 0; }
+    });
+    const segs = []; games.forEach(g => { const l = segs[segs.length - 1]; if (!l || l.id !== g.lead) segs.push({ id:g.lead, m:month(g.t), n:1 }); else l.n++; });
+    const topOf = o => { const e = Object.entries(o).sort((a, b) => b[1] - a[1]); return e[0] ? { id:e[0][0], v:e[0][1] } : null; };
+    const r0 = {}, r1 = {}; startOrder.forEach((id, i) => r0[id] = i + 1); endOrder.forEach((id, i) => r1[id] = i + 1);
+    const climb = endOrder.map(id => ({ id, up:r0[id] - r1[id] })).sort((a, b) => b.up - a.up)[0];
+    return { games, N, players:played.size, changes, segs:segs.slice(-5), nm, pts, endOrder, startOrder, r0, r1, lead, month, big, gap, climb,
+             wins:topOf(wins), run:topOf(bestRun), busy:topOf(months) };
+  }
+  function clubSlides(){
+    const W = MSCWrap.H, { esc, n, ord, pl, sgn, cnt, lines, slide } = W, y = clubYear(); if (!y) return [];
+    const nm = id => esc(y.nm(id)), out = [];
+    const award = (cap, who, note) => slide('<p class="yrcap">' + esc(cap) + '</p><div class="yrname' + (who.length > 18 ? ' sm' : '') + '">' + who + '</div><p class="yrsm">' + esc(note) + '</p>');
+    out.push(slide('<h2 class="pq yrtitle">Mahjong club 2026</h2>', { intro:true }));
+    out.push(slide('<div class="yrbig">' + cnt(y.N) + '</div><p class="yrcap">games</p><p class="yrsm">' + pl(y.players, 'player') + '</p>'));
+    if (y.segs.length > 1)
+      out.push(slide('<p class="yrcap">The lead</p><div class="yrline" aria-hidden="true">' + y.segs.map((x, i) => '<i style="flex:' + x.n + ';--d:' + i * 200 + 'ms;--k:' + i + '"></i>').join('') + '</div>' +
+        '<ul class="yrkey">' + y.segs.map((x, i) => '<li style="--k:' + i + '">' + nm(x.id) + ' <span class="yrsm">from ' + esc(x.m) + '</span></li>').join('') + '</ul>' +
+        '<p class="yrsm">Changed hands ' + pl(y.changes, 'time') + '</p>'));
+    out.push(award('Leading now', nm(y.endOrder[0]), n(y.pts[y.endOrder[0]]) + ' points'));
+    if (y.gap && y.gap.v > 0) out.push(award('Biggest lead', nm(y.gap.id), '+' + n(y.gap.v) + ' over second, in ' + y.gap.m));
+    if (y.big) out.push(award('Biggest win', nm(y.big.id), '+' + n(y.big.v) + ' in one game, ' + y.big.m));
+    if (y.wins && y.wins.v >= 3) out.push(award('Most wins', nm(y.wins.id), y.wins.v + ' of ' + y.N + ' games'));
+    if (y.run && y.run.v >= 3) out.push(award('Longest winning run', nm(y.run.id), y.run.v + ' games in a row'));
+    if (y.climb && y.climb.up >= 2) out.push(award('Biggest climb', nm(y.climb.id), ord(y.r0[y.climb.id]) + ' to ' + ord(y.r1[y.climb.id])));
+    if (y.busy) out.push(award('Busiest month', esc(y.busy.id), pl(y.busy.v, 'game')));
+    /* your own part: which player you are */
+    const me = String(TT.get('tt.mjme', '') || '');
+    if (!me){
+      out.push(slide('<p class="yrcap">Which player are you?</p><p class="yrchips">' + (state.players || []).map(p => '<button type="button" class="yrchip" data-id="' + esc(p.id) + '">' + esc(p.name) + '</button>').join('') +
+        '<button type="button" class="yrchip" data-id="none">None of these</button></p>', { ask:true }));
+    } else if (me !== 'none' && y.nm(me) !== 'Someone'){
+      const mineG = y.games.filter(g => me in g.d), losses = mineG.filter(g => g.d[me] < 0).length, wins = mineG.filter(g => g.d[me] > 0).length;
+      const net = (state.players || []).map(p => [String(p.id), y.games.reduce((a, g) => a + (g.d[p.id] || 0), 0)]), myNet = (net.find(x => x[0] === me) || [0, 0])[1];
+      const netRank = 1 + net.filter(x => x[1] > myNet).length;
+      const best = mineG.slice().sort((a, b) => b.d[me] - a.d[me])[0], worst = mineG.slice().sort((a, b) => a.d[me] - b.d[me])[0];
+      const lede = y.endOrder[0] === me && y.startOrder[0] !== me ? 'From ' + ord(y.r0[me]) + ' to first' : y.lead[me] ? 'On top after ' + y.lead[me] + ' of the ' + y.N + ' games' :
+        y.r1[me] < y.r0[me] ? ord(y.r0[me]) + ' to ' + ord(y.r1[me]) : y.r1[me] > y.r0[me] ? ord(y.r0[me]) + ' to ' + ord(y.r1[me]) : 'Finished ' + ord(y.r1[me]);
+      out.push(slide('<p class="yrsm">You played</p><div class="yrbig">' + cnt(mineG.length) + '</div><p class="yrcap">of ' + y.N + ' games</p><p class="yrsm">' + esc(lede) + '</p>' +
+        '<p class="yrsm"><button type="button" class="plink yrchange">Change player</button></p>'));
+      out.push(slide('<p class="yrsm">Your net</p><div class="yrbig">' + cnt(myNet, true) + '</div><p class="yrcap">points, ' + ord(netRank) + ' of ' + (state.players || []).length + '</p>'));
+      if (best && worst) out.push(slide('<p class="yrcap">Best and hardest game</p><ul class="yrscores"><li><span class="yrw">Best</span><b>' + sgn(best.d[me]) + '</b><span class="yrn">' + esc(y.month(best.t)) + '</span></li>' +
+        '<li><span class="yrw">Hardest</span><b>' + sgn(worst.d[me]) + '</b><span class="yrn">' + esc(y.month(worst.t)) + '</span></li></ul>'));
+      const lostTo = {}, tookFrom = {}; let run = 0, bestRun = 0;
+      for (const g of mineG){
+        const v = g.d[me], ids = Object.keys(g.d).filter(id => id !== me);
+        run = v > 0 ? run + 1 : 0; bestRun = Math.max(bestRun, run);
+        if (v < 0){ const w = ids.sort((a, b) => g.d[b] - g.d[a])[0]; if (w && g.d[w] > 0) lostTo[w] = (lostTo[w] || 0) + 1; }
+        if (v > 0){ const l = ids.sort((a, b) => g.d[a] - g.d[b])[0]; if (l && g.d[l] < 0) tookFrom[l] = (tookFrom[l] || 0) + 1; }
+      }
+      const top = o => Object.entries(o).sort((a, b) => b[1] - a[1])[0], rv = top(lostTo), pr = top(tookFrom);
+      const ls = [bestRun >= 3 ? 'Longest winning run: ' + bestRun + ' games' : '',
+        rv && rv[1] >= 2 ? esc(y.nm(rv[0])) + (rv[1] === losses ? ' won every game you lost' : ' won ' + rv[1] + ' of the ' + losses + ' games you lost') : '',
+        pr && pr[1] >= 2 ? esc(y.nm(pr[0])) + (pr[1] === wins ? ' paid the most in every win of yours' : ' paid the most in ' + pr[1] + ' of your ' + wins + ' wins') : ''].filter(Boolean);
+      if (ls.length) out.push(slide(lines(ls)));
+    }
+    return out;
+  }
+  let wrapCtl = null;
+  function openWrap(){
+    const dlg = MSCWrap.dialog('mjwrap', 'Mahjong club 2026'), body = dlg.querySelector('.yrdlgbody');
+    wrapCtl = MSCWrap.play({ host:body, label:'Mahjong club 2026', slides:clubSlides, onEnd:() => dlg.close(),
+      onClick:(b, ctl) => { if (b.classList.contains('yrchip')){ TT.set('tt.mjme', b.dataset.id); ctl.rebuild(); } else if (b.classList.contains('yrchange')){ TT.set('tt.mjme', ''); ctl.rebuild(); } } });
+    if (!dlg.open) dlg.showModal();
+  }
+  /* the way in sits in the page's header, with the other buttons (the intro line above the sheet is hidden in most themes) */
+  const crumbs = document.querySelector('.pagehead .crumbs');
+  if (crumbs && !$('mj26')){
+    const wb = document.createElement('button'); wb.type = 'button'; wb.className = 'btn'; wb.id = 'mj26'; wb.hidden = true;
+    wb.textContent = '2026'; wb.title = wb.ariaLabel = 'Mahjong club 2026'; wb.onclick = openWrap;
+    crumbs.insertBefore(wb, crumbs.firstChild);
+  }
   mjFetch().then(d => { state = d.state; paint(); }, e => { if (e.status === 401) signIn('Your sign-in has run out. Sign in again to see the scores.'); else box.innerHTML = '<p class="how">Could not load: ' + esc(e.message) + '</p>'; });
 }
 
