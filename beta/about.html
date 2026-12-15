@@ -37,6 +37,43 @@
 .asec summary{cursor:pointer;font-size:.9375rem;font-weight:600;color:color-mix(in srgb,var(--gc) 50%,var(--text))}
 .asec ul{margin:10px 0 0;padding-left:20px;font-size:.875rem;line-height:1.45;color:var(--muted)}
 .asec li{margin-bottom:4px}
+.wrap{max-width:760px;margin:0 auto;padding:8px 0 24px}
+.box{--gc:var(--sc1);margin:0 0 16px;padding:16px 18px;border-radius:var(--r-card);background:color-mix(in srgb,var(--gc) var(--gamt),var(--paper))}
+.box:nth-of-type(6n+2){--gc:var(--sc2)}
+.box:nth-of-type(6n+3){--gc:var(--sc3)}
+.box:nth-of-type(6n+4){--gc:var(--sc4)}
+.box:nth-of-type(6n+5){--gc:var(--sc5)}
+.box:nth-of-type(6n+6){--gc:var(--sc6)}
+.box p{margin:0;font-size:.9375rem;line-height:1.5}
+.box a{color:color-mix(in srgb,var(--gc) 60%,var(--text));font-weight:500}
+.muted{color:var(--muted);font-size:.875rem}
+.nwhead{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.nwhead b{font-size:1rem;font-weight:600;color:color-mix(in srgb,var(--gc) 45%,var(--text))}
+.nwby{font-size:.8125rem;color:var(--muted)}
+.nwdate{margin-left:auto;font-size:.8125rem;color:var(--muted)}
+.newpill{font-size:.6875rem;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--gc);color:#fff}
+.box .go{display:inline-block;margin-top:8px}
+.nwfoot{text-align:center;margin-top:8px}
+.box h2{margin:0 0 4px;font-size:1rem;font-weight:600}
+.seg.kinds{margin:12px 0}
+.seg.kinds button{flex:1;white-space:nowrap;padding-inline:8px}
+#idea{min-height:160px;font-size:.9375rem;line-height:1.45}
+.sugrow{display:flex;align-items:center;gap:12px;margin-top:12px}
+.sugrow .count{font-size:.8125rem;color:var(--muted)}
+.sugrow .btn{margin-left:auto}
+#msg{margin-top:10px;font-size:.875rem;min-height:1.3em}
+#msg.err{color:var(--red)}
+/* the three parts, one at a time, chosen at the top (and by #news, #suggest in the address) */
+main[hidden]{display:none!important}
+/* What's new beside Send a suggestion: the list on the left, the box on the right (kept in view); one column on a phone */
+.nwgrid{max-width:1160px;margin:0 auto;padding:8px 0 24px;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:24px;align-items:start}
+.sugcol{position:sticky;top:16px}
+.sugcol .box{margin:0}
+.sug #idea{min-height:140px}
+@media (max-width:860px){ .nwgrid{grid-template-columns:1fr} .sugcol{position:static;order:-1} }
+.topbar .tabs{flex:none;margin:0 auto}
+.topbar .tabs button{padding:4px 14px;white-space:nowrap}
+@media (max-width:640px){ .topbar{flex-wrap:wrap} .topbar .tabs{order:3;flex-basis:100%;margin-top:8px} }
 /* ══ under About: the modules, as Studio's tiles ══ */
 .mods{max-width:var(--wide);margin:0 auto;padding:48px 24px 72px}
 .mg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:150px;gap:var(--sp-2);margin-inline:48px}
@@ -60,13 +97,14 @@
 <body>
 <div class="page">
   <header class="topbar">
-    <h1><b>About</b></h1>
+    <h1><b id="ptitle">About</b></h1>
+    <div class="seg tabs" id="tabs" role="tablist" aria-label="Part"><button type="button" role="tab" data-t="news">What’s new</button><button type="button" role="tab" data-t="about">About</button></div>
     <div class="headbtns">
       <button class="btn icon" type="button" data-settings title="Settings" aria-label="Settings" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
       <a class="btn icon" href="/beta/" title="Home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg></a>
     </div>
   </header>
-  <main class="about">
+  <main class="about" data-p="about">
   <section class="asec">
     <h3>Overview</h3>
       <p>MSC Unofficial is a free upgrade to the school timetable developed by two G27 students, inspired by the work of OggyP. The website is strictly for utility and entertainment: there will never be any ads, payments or tracking; nothing is sold or shared.</p>
@@ -77,7 +115,7 @@
   </section>
   <section class="asec">
     <h3>What this means for you</h3>
-      <p>AI generated code is prone to mistakes and blind spots. If you catch any such issues, please report them through <a href="/beta/suggest.html">Send a suggestion</a> (at the bottom of Settings, or on the homepage). The site stores strictly what is required for it to function, for example: your settings, game scores, forum posts and reactions, poll suggestions, who has voted in each poll, calendar events you share, your Networking card and profile picture, and the school's list of students and teachers. Any user can only access their own information or what's public, and what you vote for in polls is completely private to everyone including us. The site never asks for a password: you sign in with a code sent to your school email. If you save your Compass calendar link with your account, it's kept encrypted, used only to read your classes, and deleted when you press Remove in Settings on the timetable. Your timetable is private unless you choose to share it. If you do, other students who share theirs can see it, and your year's daily games can use it.</p>
+      <p>AI generated code is prone to mistakes and blind spots. If you catch any such issues, please report them through <a href="#suggest">Send a suggestion</a> (at the bottom of Settings, or on the homepage). The site stores strictly what is required for it to function, for example: your settings, game scores, forum posts and reactions, poll suggestions, who has voted in each poll, calendar events you share, your Networking card and profile picture, and the school's list of students and teachers. Any user can only access their own information or what's public, and what you vote for in polls is completely private to everyone including us. The site never asks for a password: you sign in with a code sent to your school email. If you save your Compass calendar link with your account, it's kept encrypted, used only to read your classes, and deleted when you press Remove in Settings on the timetable. Your timetable is private unless you choose to share it. If you do, other students who share theirs can see it, and your year's daily games can use it.</p>
   </section>
   <section class="asec">
     <h3>AI and your data</h3>
@@ -168,6 +206,21 @@
       </ul></details>
   </section>
   </main>
+  <main class="nwgrid" data-p="news" hidden>
+    <div class="nwcol"><div id="news"><p class="muted">Loading…</p></div></div>
+    <aside class="sugcol"><section class="box sug" id="sugbox">
+      <h2>Send a suggestion</h2>
+      <p class="muted">It goes to the moderators. They read every one, and their answer shows up for you on the site.</p>
+      <div class="seg kinds" id="kinds" role="group" aria-label="What it is">
+        <button type="button" data-k="feature">Feature</button><button type="button" data-k="poll">Poll idea</button><button type="button" data-k="name">Name change</button>
+      </div>
+      <form id="form">
+        <textarea class="fin" id="idea" autocomplete="off" data-lpignore="true" data-1p-ignore data-bwignore></textarea>
+        <div class="sugrow"><span class="count" id="count"></span><button class="btn primary" type="submit" id="send">Send</button></div>
+        <p id="msg" role="status"></p>
+      </form>
+    </section></aside>
+  </main>
 </div>
 
 <nav class="mods" id="mods" aria-label="Modules"><div class="mg">
@@ -177,5 +230,106 @@
   <a class="mod" href="/beta/free.html" style="--c:#34C759"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2.5"/></svg></span><h3>Free periods</h3></a>
   <a class="mod" href="/" style="--c:#8E8E93"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5M6.5 9.5V19h11V9.5"/></svg></span><h3>Main site</h3></a>
 </div></nav>
+<script>
+const loadNews = async () => {
+"use strict";
+/* The list is the main site's (NEWS in /theme.js): read from there, so it is written in one place only. A news item
+   that is new to you (newer than the last one you saw, from the last three weeks) says New; opening this page marks
+   them seen, as the main site's dialog does (tt.news_read). */
+const esc = site.esc, get = site.get, set = site.set, el = document.getElementById('news');
+const fmt = d => new Date(d + 'T00:00:00').toLocaleDateString('en-AU', { day:'numeric', month:'short', year:'numeric' });
+/* The list is plain data written as JavaScript (unquoted names, 'single quotes'). The site's security rules don't let a
+   page run text as code, so it is read here by a small reader of that data, which runs nothing. */
+function literal(t){
+  let i = 0;
+  const ws = () => { for (;;){ while (/\s/.test(t[i] || '')) i++; if (t.startsWith('//', i)) i = t.indexOf('\n', i) + 1 || t.length; else if (t.startsWith('/*', i)) i = t.indexOf('*/', i) + 2; else return; } };
+  const str = q => { let o = ''; i++; while (i < t.length && t[i] !== q){ if (t[i] === '\\'){ i++; const c = t[i]; o += c === 'n' ? '\n' : c === 't' ? '\t' : c === 'u' ? String.fromCharCode(parseInt(t.substr(i + 1, 4), 16)) + (i += 4, '') : c; } else o += t[i]; i++; } i++; return o; };
+  const val = () => {
+    ws(); const c = t[i];
+    if (c === '[') { i++; const a = []; for (;;){ ws(); if (t[i] === ']') { i++; return a; } a.push(val()); ws(); if (t[i] === ',') i++; } }
+    if (c === '{') { i++; const o = {}; for (;;){ ws(); if (t[i] === '}') { i++; return o; }
+      const k = t[i] === "'" || t[i] === '"' ? str(t[i]) : t.slice(i, i = i + /^[\w$]+/.exec(t.slice(i))[0].length);
+      ws(); if (t[i] !== ':') throw 0; i++; o[k] = val(); ws(); if (t[i] === ',') i++; } }
+    if (c === "'" || c === '"') { let o = str(c); for (;;){ ws(); if (t[i] !== '+') return o; i++; ws(); o += str(t[i]); } }      /* 'a ' + 'b' */
+    const m = /^(-?\d+(\.\d+)?|true|false|null)/.exec(t.slice(i)); if (!m) throw 0; i += m[0].length;
+    return m[0] === 'true' ? true : m[0] === 'false' ? false : m[0] === 'null' ? null : +m[0];
+  };
+  return val();
+}
+let NEWS = [];
+try {
+  const src = await (await fetch('/theme.js', { cache:'no-cache' })).text();
+  const a = src.indexOf('const NEWS = ['), b = src.indexOf('];', a);
+  if (a < 0 || b < 0) throw 0;
+  NEWS = literal(src.slice(a + 'const NEWS = '.length, b + 1));
+} catch { el.innerHTML = '<p class="muted">What’s new couldn’t be loaded. Try again in a moment.</p>'; return; }
+const read = get('tt.news_read', '') || '', soon = new Date(Date.now() - 21 * 864e5).toISOString().slice(0, 10);
+el.innerHTML = NEWS.map(n => '<article class="box"><div class="nwhead"><b>' + esc(n.title) + '</b>' + (n.by ? '<span class="nwby">' + esc(n.by) + '</span>' : '') +
+  (n.date > read && n.date >= soon ? '<span class="newpill">New</span>' : '') + '<span class="nwdate">' + fmt(n.date) + '</span></div>' +
+  '<p>' + esc(n.text) + '</p>' + (n.href && n.href !== 'home.html' ? '<a class="go" href="/' + esc(String(n.href).replace(/^\//, '')) + '">Have a look →</a>' : '') + '</article>').join('');
+const latest = NEWS.reduce((d, n) => n.date > d ? n.date : d, '');
+if (latest > read) set('tt.news_read', latest);
+};
+(() => {
+"use strict";
+/* the main site's Send a suggestion (home.html), with room to write: a feature idea, a poll idea or a name change,
+   to the moderators (/api/forum: featuresuggest, pollsuggest, requestname). Signed in only. */
+const $ = id => document.getElementById(id);
+const KINDS = {
+  feature:{ ph:'What should the site have?', label:'Your idea', max:300, min:5, short:'Write your idea first.', sent:'Sent. Every idea gets read.',
+            body:v => ({ action:'featuresuggest', idea:v }) },
+  poll:   { ph:'Most likely to…', label:'Your poll question', max:120, min:5, short:'Write a question first.', sent:'Sent. The moderators pick from these.',
+            body:v => ({ action:'pollsuggest', question:v }) },
+  name:   { ph:'The name you’d like to be shown as', label:'The name you’d like', max:40, min:2, short:'Write the name you’d like.', sent:'Sent. You’ll see a note on the site once it’s done.',
+            body:v => ({ action:'requestname', name:v }) }
+};
+let kind = KINDS[new URLSearchParams(location.search).get('k')] ? new URLSearchParams(location.search).get('k') : 'feature';
+const box = $('idea'), msg = $('msg'), say = (t, err) => { msg.textContent = t || ''; msg.classList.toggle('err', !!err); };
+const count = () => { $('count').textContent = box.value.length + ' / ' + KINDS[kind].max; };
+function fit(){
+  const k = KINDS[kind];
+  $('kinds').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === kind)));
+  box.placeholder = k.ph; box.setAttribute('aria-label', k.label); box.maxLength = k.max;
+  if (box.value.length > k.max) box.value = box.value.slice(0, k.max);
+  count(); say('');
+}
+$('kinds').onclick = e => { const b = e.target.closest('button'); if (!b) return; kind = b.dataset.k; fit(); box.focus(); };
+box.oninput = count;
+fit();
+if (!site.signedIn){
+  box.disabled = $('send').disabled = true;
+  msg.innerHTML = 'Sign in first: <a href="/?signin">sign in on the main site</a>, then come back.';
+  return;
+}
+$('form').onsubmit = async e => {
+  e.preventDefault();
+  const k = KINDS[kind], v = box.value.trim();
+  if (v.length < k.min) return say(k.short, true);
+  $('send').disabled = true;
+  try { await site.call('/api/forum', { body:k.body(v) }); box.value = ''; count(); say(k.sent); site.toast('Sent'); }
+  catch (err){ say(err.message, true); }
+  $('send').disabled = false;
+};
+})();
+/* which part shows: the address's #news or #suggest, else About */
+(() => {
+  const TITLES = { about:'About', news:'What’s new' };
+  let newsDone = false;
+  const show = t => {
+    const want = t; if (t === 'suggest') t = 'news';                  /* #suggest: What's new, at the box */
+    if (!TITLES[t]) t = 'about';
+    document.querySelectorAll('main[data-p]').forEach(m => m.hidden = m.dataset.p !== t);
+    document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === t)));
+    document.getElementById('ptitle').textContent = TITLES[t];
+    document.title = TITLES[t] + ' · MSC Unofficial';
+    if (t === 'news' && !newsDone){ newsDone = true; loadNews(); }
+    if (want === 'suggest') setTimeout(() => { const b = document.getElementById('idea'); if (!b.disabled) b.focus({ preventScroll:true }); }, 50);
+  };
+  document.getElementById('tabs').onclick = e => { const b = e.target.closest('button'); if (!b) return;
+    history.replaceState(null, '', b.dataset.t === 'about' ? location.pathname + location.search : '#news'); show(b.dataset.t); };
+  addEventListener('hashchange', () => show(location.hash.slice(1)));
+  show(location.hash.slice(1));
+})();
+</script>
 </body>
 </html>
