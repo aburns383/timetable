@@ -7,13 +7,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Caveat:wght@500;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;700&family=Patrick+Hand&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261215w">
+<link rel="stylesheet" href="theme.css?v=20261215x">
 <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/images/favicon-192.png">
 <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
-<script src="theme.js?v=20261215w"></script>
-<script src="icons.js?v=20261215w"></script>
-<script src="suggest.js?v=20261215w"></script>
+<script src="theme.js?v=20261215x"></script>
+<script src="icons.js?v=20261215x"></script>
+<script src="suggest.js?v=20261215x"></script>
 <script src="tour.js"></script>
 <style>
 *{box-sizing:border-box}
@@ -721,6 +721,14 @@ dialog::backdrop{background:rgba(0,0,0,.55);backdrop-filter:blur(3px)}
       <div class="hint">Each theme picks its own icons. Choose here to use the same everywhere.</div>
     </div>
     <div class="field">
+      <label>Weeks</label>
+      <div class="modes" id="weekmodes">
+        <button type="button" data-wm="dates" title="The real calendar week, with its date">Dates</button>
+        <button type="button" data-wm="ab" title="Week A and Week B, as on the school's own timetable">Week A and B</button>
+      </div>
+      <div class="hint">Dates goes through the real weeks, with the date each starts and its letter, and leaves out school holidays. Week A and B just flips between the two weeks, as the school's own timetable does.</div>
+    </div>
+    <div class="field">
       <label>Layout</label>
       <div class="modes" id="views">
         <button type="button" data-view="compact" title="Positioned by clock time">Compact</button>
@@ -794,7 +802,7 @@ const inkFor = TT.inkFor;
 const LS = { email:'tt.email', custom:'tt.custom', room:'tt.room', view:'tt.view', zen:'tt.zen',
              creds:'tt.creds', compass:'tt.compass',
              textScale:'tt.textscale', zoom:'tt.zoom', contrast:'tt.contrast', motion:'tt.motion',
-             cycleshift:'tt.cycleshift', weekletter:'tt.weekletter', outline:'tt.outline', progress:'tt.progress', nownext:'tt.nownext', anim:'tt.anim', header:'tt.header', skin:'tt.skin', mode:'tt.mode', colours:'tt.colours', cache:'tt.cache' };
+             cycleshift:'tt.cycleshift', weekletter:'tt.weekletter', weekmode:'tt.weekmode', outline:'tt.outline', progress:'tt.progress', nownext:'tt.nownext', anim:'tt.anim', header:'tt.header', skin:'tt.skin', mode:'tt.mode', colours:'tt.colours', cache:'tt.cache' };
 const get = (k,d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } };
 const set = (k,v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {}
   /* mirror settings to the signed-in user (theme.js debounces + skips creds/cache) */
@@ -818,6 +826,7 @@ let colours  = get(LS.colours, {});
 /* display settings -- declared before applyLook() runs */
 let roomMode   = get(LS.room, 'full');
 let showWeekLetter = get(LS.weekletter, false);
+let weekMode = get(LS.weekmode, 'dates') === 'ab' ? 'ab' : 'dates';     /* 'dates': real weeks (Compass-style); 'ab': Week A / Week B (the school's own timetable) */
 let showOutline    = get(LS.outline, true);
 let showProgress   = get(LS.progress, true);
 let showNowNext   = get(LS.nownext, true);
@@ -1042,6 +1051,8 @@ let classYear = 0;             /* the year the classes are from: in January, unt
 /* no lessons that day: the school holidays, or another year than the classes are for */
 const holidayOn = d => window.TT && TT.schoolBreak ? TT.schoolBreak(d) : null;
 const noLessons = d => !!holidayOn(d) || d.getFullYear() !== (classYear || new Date().getFullYear());
+/* what the week grid leaves blank: in Week A and B nothing (the cycle is shown as it is); Now and Next, Home and the export still use noLessons */
+const gridBlank = d => weekMode === 'ab' ? false : noLessons(d);
 let viewBase = null;           /* the Monday the shown week counts from (the coming one at the weekend): a new one resets the view */
 let entries = [], slots = [];
 let cycleStart = null, displayName = '';
@@ -1462,11 +1473,11 @@ function onDay(e, date){
 }
 /* the line above the week: what's on and what has moved on the days showing, from today on */
 function paintChanges(ctx){
-  const box = $('weeknotes'), today = ymd(ctx.now), out = [], off = ctx.days.map(holidayOn), h = off.find(Boolean);
+  const box = $('weeknotes'), today = ymd(ctx.now), out = [], off = ctx.days.map(d => weekMode === 'ab' ? null : holidayOn(d)), h = off.find(Boolean);       /* (Week A and B shows the cycle as it is: no holiday notes) */
   if (off.every(Boolean)) out.push('<b>' + esc(h.name) + '</b> Back ' + esc(h.back.toLocaleDateString('en-AU', { weekday:'long', day:'numeric', month:'long' })));
   else if (h) out.push('<b>' + ctx.days.filter((d, i) => off[i]).map(d => DAY[d.getDay()].slice(0, 3)).join(', ') + '</b> No school');
   const y = ctx.days[4].getFullYear(), ny = ctx.now.getFullYear();
-  if (!off.every(Boolean) && y > (classYear || ny)) out.push(y + '’s timetable will show here ' + (y > ny ? 'from January, ' : '') + 'once ' + (compass ? 'Compass' : 'the school') + ' has it');
+  if (weekMode !== 'ab' && !off.every(Boolean) && y > (classYear || ny)) out.push(y + '’s timetable will show here ' + (y > ny ? 'from January, ' : '') + 'once ' + (compass ? 'Compass' : 'the school') + ' has it');
   ctx.days.forEach((d, i) => {
     const date = ymd(d), lessons = entries.filter(e => e.dayKey === ctx.cycles[i] && e.kind === 'class' && e.start != null);
     if (date < today) return;
@@ -2088,7 +2099,7 @@ function render(){
      today, then show whichever the user has toggled to. */
   /* In the holidays it opens on the week school goes back, as at the weekend below (not over summer: the classes after it
      aren't known yet, so that's the holiday's own week). */
-  const brk = holidayOn(now), skip = brk && brk.back.getFullYear() === (classYear || now.getFullYear());
+  const brk = weekMode === 'ab' ? null : holidayOn(now), skip = brk && brk.back.getFullYear() === (classYear || now.getFullYear());
   const realCycle = brk ? null : cycleDayFor(now, cycleStart);
   /* At the weekend the timetable looks ahead (the owner, 30 November 2026: "the next box should show the first [period]
      of the next week on the weekends and the first day of the next week should be highlighted too"): the coming week is
@@ -2108,7 +2119,7 @@ function render(){
   const todayKey = realCycle ? realCycle.slice(0, 3) : null;
   const aheadKey = ahead && refCycle ? refCycle.slice(0, 3) : null;
 
-  const cycles = days.map((d, i) => noLessons(d) ? null : DAY_KEYS[i] + week);
+  const cycles = days.map((d, i) => gridBlank(d) ? null : DAY_KEYS[i] + week);
 
   $('title').textContent = displayName || 'Timetable';
   $('sub').textContent = !loading ? (loadError || staleNote || '')
@@ -2124,8 +2135,9 @@ function render(){
   $('whoback').hidden = !ownUser || String(email || '').split('@')[0].toLowerCase() === ownUser;
   /* the date the week starts, with its letter small beside it; a tap comes back to this week */
   const wl = $('weeklabel');
-  wl.innerHTML = esc(days[0].toLocaleDateString('en-AU', { day:'numeric', month:'long' }) + (days[0].getFullYear() !== now.getFullYear() ? ' ' + days[0].getFullYear() : '')) +
-    (cycleStart && !days.every(holidayOn) ? '<small>' + week.toUpperCase() + '</small>' : '');
+  wl.innerHTML = weekMode === 'ab' ? esc('Week ' + week.toUpperCase())
+    : esc(days[0].toLocaleDateString('en-AU', { day:'numeric', month:'long' }) + (days[0].getFullYear() !== now.getFullYear() ? ' ' + days[0].getFullYear() : '')) +
+      (cycleStart && !days.every(holidayOn) ? '<small>' + week.toUpperCase() + '</small>' : '');
   wl.classList.toggle('away', weekOff !== 0); wl.title = weekOff ? 'Back to this week' : 'Week ' + week.toUpperCase();
 
   const ds = $('dayswitch');
@@ -3094,6 +3106,13 @@ $('t_zen').addEventListener('change', ev => {
     });
   });
 
+function renderWeekModes(){
+  [...$('weekmodes').children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.wm === weekMode)));
+}
+[...$('weekmodes').children].forEach(b => {
+  b.onclick = () => { weekMode = b.dataset.wm === 'ab' ? 'ab' : 'dates'; set(LS.weekmode, weekMode); weekOff = 0; renderWeekModes(); render(); };
+});
+
 function renderRooms(){
   [...$('rooms').children].forEach(b =>
     b.setAttribute('aria-pressed', String(b.dataset.room === roomMode)));
@@ -3116,7 +3135,7 @@ $('settings').onclick = () => {
 
 /* sub-panels stack on top of the main dialog and pop back to it */
 $('openA11y').onclick    = () => { renderA11y(); $('dlgA11y').showModal(); };
-$('openDisplay').onclick = () => { TT.iconButtons($('d_iccol'), $('d_icsty')); renderViews(); renderRooms(); renderHeaders(); renderToggles(); $('dlgDisplay').showModal(); };
+$('openDisplay').onclick = () => { TT.iconButtons($('d_iccol'), $('d_icsty')); renderWeekModes(); renderViews(); renderRooms(); renderHeaders(); renderToggles(); $('dlgDisplay').showModal(); };
 /* moderators: the moderator page, from here (the server checks again) */
 if (window.TT && TT.signedIn && TT.signedIn() && TT.api) TT.siteCfg()
   .then(d => { if (d && TT.setMod) TT.setMod(!!d.isMod);           // (moderators' themes: theme.js)

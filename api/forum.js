@@ -76,7 +76,7 @@ import { limited, slowDown, ipOf, crossSite } from "./_limit.js";
 import { displayNames, withName, rosterList } from "./_names.js";
 import { pollGet, pollPost, pollPreview, pollClock, pickFor, hasAudience } from "./_poll.js";
 import { resolveYear } from "./_daily.js";
-import { fetchAsOwner } from "./timetable.js";
+import { fetchAsMe } from "./timetable.js";
 import { noticeGet, noticePost, noticeSent } from "./_notice.js";
 import { avatars, avatarOf } from "./_pics.js";
 import { extraFor, extraGet, extraPost } from "./_extra.js";
@@ -110,7 +110,7 @@ async function classesOf(me) {
   if (!me.classes && hit && Date.now() - hit.at < 6 * 3600e3) return hit.map;
   /* since Compass: the classes their sign-in carries (_session.js) */
   const raw = me.classes ? me.classes.map(([ClassCode, CourseName]) => ({ ClassCode, CourseName }))
-    : await fetchAsOwner("/api/timetable/" + encodeURIComponent(email));
+    : await fetchAsMe(me, "/api/timetable/" + encodeURIComponent(email));        // (their own timetable, with their own login)
   const rows = Array.isArray(raw) ? raw : (raw && (raw.timetable || raw.Timetable)) || [];
   const map = new CodeMap();
   for (const r of rows) {

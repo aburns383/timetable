@@ -69,8 +69,11 @@ export async function whoami(req) {
     /* the token is only reused for the same password, and wrong ones are counted (timetable.js) */
     const auth = await getToken(apiBase, emailAddress, String(password), clientIp(req));
     /* signed in with a code: the address is the one the code went to, the year the school's when it was earned */
-    if (auth.session) return { email: auth.email, year: auth.year ? String(auth.year) : null, groups: auth.year ? ["student", "yr" + auth.year] : [],
-                                classes: auth.classes || null };       // [[code, course], …] once they've linked Compass
+    /* (the request rides along, out of sight (not listed, not copied, never sent anywhere), so a route can read this person's own things with
+       their own login: fetchAsMe in timetable.js) */
+    const withReq = o => Object.defineProperty(o, "req", { value: req, enumerable: false });
+    if (auth.session) return withReq({ email: auth.email, year: auth.year ? String(auth.year) : null, groups: auth.year ? ["student", "yr" + auth.year] : [],
+                                classes: auth.classes || null });       // [[code, course], …] once they've linked Compass
     const claims = decodeJwtPayload(auth.token) || {};
     const verified = String(claims.emailAddress || emailAddress).toLowerCase();
     const groups = Array.isArray(claims.groups) ? claims.groups : [];
@@ -79,7 +82,7 @@ export async function whoami(req) {
       const m = String(g).match(/^yr\.?\s*(\d{1,2})$/i);
       if (m) { year = m[1]; break; }
     }
-    return { email: verified, year, groups };
+    return withReq({ email: verified, year, groups });
   } catch {
     return null;   // bad credentials / too many tries / unreachable → not authenticated
   }

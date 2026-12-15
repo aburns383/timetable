@@ -44,7 +44,7 @@
 import { db, whoami, isAdmin } from "./_supabase.js";
 import { limited, slowDown } from "./_limit.js";
 import { displayNames, withName } from "./_names.js";
-import { fetchAsOwner } from "./timetable.js";
+import { fetchAsMe } from "./timetable.js";
 
 let NAMES = new Map();
 const cap = s => s ? s[0].toUpperCase() + s.slice(1).toLowerCase() : s;
@@ -60,14 +60,14 @@ const course = v => clean(v, 80).toLowerCase().replace(/\s+/g, " ");
 const isDay = v => /^\d{4}-\d{2}-\d{2}$/.test(String(v || ""));
 const isTime = v => /^\d{2}:\d{2}$/.test(String(v || ""));
 const MAX_COURSES = 20;
-/* the courses someone takes, as course() names them, from their school timetable (read as the server account), kept 6 hours */
+/* the courses someone takes, as course() names them, from their school timetable (read with their own login), kept 6 hours */
 const courseCache = new Map();
 async function coursesOf(me) {
   if (me.classes) return new Set(me.classes.map(([, name]) => course(name)).filter(Boolean));     // what their sign-in carries, since Compass (_session.js)
   const email = String(me.email).toLowerCase();
   const hit = courseCache.get(email);
   if (hit && Date.now() - hit.at < 6 * 3600e3) return hit.set;
-  const raw = await fetchAsOwner("/api/timetable/" + encodeURIComponent(email));
+  const raw = await fetchAsMe(me, "/api/timetable/" + encodeURIComponent(email));
   const rows = Array.isArray(raw) ? raw : (raw && (raw.timetable || raw.Timetable)) || [];
   const set = new Set(rows.map(r => course(r.CourseName || r.courseName || "")).filter(Boolean));
   if (courseCache.size > 2000) courseCache.clear();

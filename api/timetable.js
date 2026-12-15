@@ -385,6 +385,17 @@ export async function fetchAsCaller(req, path) {
   return out;
 }
 
+/*
+ * Someone's OWN things (their timetable, for their classes), read with THEIR login when the request carries a school password, so these
+ * don't all go through the server's one account. `me` is what whoami gave. Someone signed in another way (a code sent to their email) has no
+ * school password to use, so it is the server's, as before.
+ */
+export async function fetchAsMe(me, path) {
+  const req = me && me.req, pw = req ? String(req.headers["x-school-password"] || "") : "";
+  if (req && pw && !isSession(pw) && schoolOpen()) return fetchAsCaller(req, path);
+  return fetchAsOwner(path);
+}
+
 export async function fetchAsOwner(path) {
   if (!schoolOpen()) {
     if (path === "/api/group/student") return (await storedDirectory()).map(p => ({ emailAddress: p.email, firstname: p.first, lastname: p.last, groups: ["student", "yr" + p.year] }));

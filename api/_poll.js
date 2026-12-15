@@ -127,7 +127,7 @@
 
 import { db, isAdmin } from "./_supabase.js";
 import { withName, rosterList } from "./_names.js";
-import { fetchAsOwner, studentDirectory, schoolOpen } from "./timetable.js";
+import { fetchAsOwner, fetchAsMe, studentDirectory, schoolOpen } from "./timetable.js";
 import { limited, slowDown } from "./_limit.js";
 import { isBanned, bannedFrom } from "./_settings.js";
 
@@ -276,11 +276,11 @@ async function teachers() {
 
 /* a student's own subjects, from their timetable, kept six hours */
 const classCache = new Map();
-async function classesOf(email, known) {
+async function classesOf(email, known, me) {
   const hit = classCache.get(email);
   if (!known && hit && Date.now() - hit.at < 6 * 3600e3) return hit.list;
   const raw = known ? known.map(([ClassCode, CourseName]) => ({ ClassCode, CourseName }))        // (what their sign-in carries, _session.js)
-    : await fetchAsOwner("/api/timetable/" + encodeURIComponent(email));
+    : await (me ? fetchAsMe(me, "/api/timetable/" + encodeURIComponent(email)) : fetchAsOwner("/api/timetable/" + encodeURIComponent(email)));      // (yours: with your own login; a year's, for a moderator's subject list, the server's)
   const rows = Array.isArray(raw) ? raw : (raw && (raw.timetable || raw.Timetable)) || [];
   const set = new Set();
   for (const r of rows) {
@@ -333,7 +333,7 @@ async function optionsFor(poll, me, NAMES) {
   if (kind === "class") {
     if (!me.year) return [];
     const all = new Set(yearSubjects(poll, me.year));
-    for (const o of await classesOf(me.email, me.classes).catch(() => [])) all.add(o.id);   // always your own, too
+    for (const o of await classesOf(me.email, me.classes, me).catch(() => [])) all.add(o.id);   // always your own, too
     return [...all].sort((a, b) => a.localeCompare(b)).map(s => ({ id: s, label: s }));
   }
   return [];

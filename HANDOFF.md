@@ -5318,7 +5318,7 @@ in Singapore is about 110 ms. Committed by the owner as `multiplayer overhaul`.
 - **Thumbs up or down** on a theme, in the Theme finder's preview (quiet, by the note; signed in). Kept in synced settings
   (`tt.themevotes`); the hourly theme order adds `liked`. The strip's heading is now a choice: Popular, Most liked, New (New by
   each theme's date, `ADDED` in themes.html). Counts only on the moderator page (Themes, `votes`).
-- Next free stamp: `20261215x` / v205 (fetch first and check origin's theme.js and sw.js; `20261215w` / v204 is used, by the shadow penumbra in 8.292).
+- Next free stamp: `g` / v132.
 
 ## 8.211 Merge with the time limit and bot boards (version `20261127a`, `CACHE_VERSION` v132)
 - origin/main brought the daily time limit for one person (`api/_usage.js`, kept as a hash) and the bot boards. They clashed
@@ -7832,4 +7832,22 @@ The school put its intranet back up (15 December 2026). Signing in is the school
 - **Wording**: About's data paragraph and "Technical" line (the school's system, Compass only if linked; passwords only on the device), the Home sign-in tile ("Sign in with your school account. Your login is saved only on this device."), `SETUP.md` (new section at the top of the email sign-in part; `SCHOOL_INTRANET=off` to go back). The What's new entry is the owner's to write; the 12 December Compass one is untouched.
 - Pushed as `20261215v` / v203, with 8.292.
 
-- Next free stamp: `20261215w` / v204 (fetch first and check origin's theme.js and sw.js; `20261215v` / v203 is used, by 8.292 and 8.293).
+## 8.294 Whose login the school sees (the owner: "I can't have all of the requests going through one account")
+
+An audit of the school's system being back (8.293), against a made-up school that logs the owner of the token on each request (the checking script was in the scratchpad, not the repo).
+
+- **With the student's own login** (headers `X-School-Email` / `X-School-Password`, kept only on their device, counted for wrong tries): their timetable, anyone's timetable they open, class lists, year and teacher lists, free periods' busy times (`busyFor`), the games the server runs for the player (`fetchAsCaller` in `_runs.js`), and every route's sign-in (`whoami` logs in as them). Signed out, nothing reaches the school.
+- **Changed here**: a person's *own* timetable read for the forum's class threads (`forum.js`), the subject calendar's "your courses" (`_subjectcal.js`) and the poll's own-subjects list (`_poll.js`) used to be read as the server account (`fetchAsOwner`), once per person per six hours per warm instance. They now use their own login: `fetchAsMe(me, path)` in `timetable.js`; `whoami` hands the route the request, out of sight (a non-enumerable `req`, so it can't be listed, copied or sent). Someone signed in by emailed code has no school password, so theirs is still read as the server account.
+- **Still the server account (`SCHOOL_EMAIL`)**, none of it per page open: the whole-school student list (one request, kept an hour per warm instance, and a saved copy in `student_cache`) and the teacher list (six hours); the daily puzzles (Triplets, Quartets, Whose Timetable, Guess Who: a handful of timetables and class lists per year per day, made by the first player or the cron); the nightly job on Cloudflare's cron (05 14 and 25 14 UTC): the roster refresh, and `checkSomeClasses`, up to 600 timetables a night, eight at a time, to mark who has classes; and a moderator building a class poll's subject list (a whole year's timetables, once). None of those has a student's login to use; `checkSomeClasses` is the biggest, and could be made smaller or off if one account's volume is the worry.
+- Pushed as `20261215x` / v205 (with 8.295).
+
+## 8.295 A setting for how weeks go: Dates, or Week A and B (the owner: "a toggle in settings to use the actual date based compass calendar or the week a week b intranet system")
+
+Settings → Display → **Weeks** (`index.html`, saved as `tt.weekmode`, `'dates'` or `'ab'`; it syncs with the other settings because every `tt.*` key does). The default is **Dates**, the way it has been since 8.258 (the owner confirmed).
+
+- **Dates**: as before. The date each week starts with its letter small beside it; the arrows go through real weeks; school holidays and other years are blank, with the holiday notes above the week.
+- **Week A and B**: the old intranet way. The label reads "Week A" / "Week B", the arrows flip between them (the letter still comes from the cycle, which counts every weekday, holidays included, so it alternates), and the week shows its lessons whatever the date: no holiday blanking, no holiday or "next year's timetable" notes, no opening on the week school goes back.
+- Only the week grid and its notes change (`gridBlank`, `weekMode` in `render` and `paintChanges`). Now and Next, Home, Free periods and the .ics export still leave holidays out. Changing the mode goes back to the current week.
+- Checked on the made-up school: both modes, switching, reload keeps it, a holiday week (Dates: 0 lessons and the "Back" note; Week A and B: 20 lessons, no note), Display dialog layout. Pushed as `20261215x` / v205; the default stays **Dates** (the owner, 15 Dec: "default to the dates behaviour").
+
+- Next free stamp: `20261215y` / v206 (`20261215x` / v205 was used for 8.294 and 8.295).
