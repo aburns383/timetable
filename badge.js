@@ -73,7 +73,7 @@ window.BADGE = (() => {
     dlg.innerHTML = '<div class="kitbody"><div class="kithead"><span class="kitkind">MSC Unofficial 2026</span><h2 id="kitnm"></h2><p class="kitfin"></p></div>' +
       '<div class="kitstage" tabindex="0" role="group" aria-label="The sticker. Drag, or use the arrow keys, to tilt it."><div class="kitsh amb"><span class="kitshs"></span></div><div class="kitsh hard"><span class="kitshs"></span></div><div class="kitsh soft"><span class="kitshs"></span></div><div class="kitobj"><span class="kitst"></span></div></div>' +
       '<p class="kitwho"></p>' +
-      (pick ? '<div class="kitpick" role="group" aria-label="Which one">' + STYLES.map(s => '<button type="button" class="kchip" data-s="' + s.id + '" aria-pressed="false">' + esc(s.name) + '</button>').join('') + '</div>' : '') +
+      (pick ? '<div class="kitpick" role="group" aria-label="The five designs">' + STYLES.map(s => '<button type="button" class="kthumb" data-s="' + s.id + '" aria-pressed="false" aria-label="' + esc(s.name) + '" title="' + esc(s.name) + '">' + sticker(s.id, 40) + '</button>').join('') + '</div>' : '') +
       '<div class="kitfoot">' + (pick ? '<button type="button" class="btn primary" data-use>Use this one</button>' : '') + '<button type="button" class="btn" data-turn>Reset</button><button type="button" class="btn' + (pick ? '' : ' primary') + '" data-close>Close</button></div></div>';
     const q = s => dlg.querySelector(s), obj = q('.kitobj'), stage = q('.kitstage');
     const pose = () => {
@@ -95,7 +95,7 @@ window.BADGE = (() => {
       const i = info(style); q('#kitnm').textContent = i.name; q('.kitfin').textContent = i.finish;
       q('.kitst').innerHTML = sticker(style, 210); dlg.querySelectorAll('.kitshs').forEach(e => e.innerHTML = sticker(style, 210));
       q('.kitwho').textContent = pick ? 'You can\u2019t change it after you accept.' : o.mine ? 'Yours' : o.name ? 'Issued to ' + o.name : '';
-      dlg.querySelectorAll('.kchip').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === style)));
+      dlg.querySelectorAll('.kthumb').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.s === style)); b.classList.toggle('on', b.dataset.s === style); });
       pose();
     };
     /* tilting it: dragging, or the arrow keys; it stays where it's put */
@@ -107,7 +107,7 @@ window.BADGE = (() => {
     stage.onkeydown = e => { const k = { ArrowLeft:[-6, 0], ArrowRight:[6, 0], ArrowUp:[0, 5], ArrowDown:[0, -5] }[e.key]; if (!k) return; e.preventDefault(); e.stopPropagation(); ay = clamp(ay + k[0], -38, 38); ax = clamp(ax + k[1], -28, 28); pose(); obj.classList.add('turning'); stage.classList.add('turn'); clearTimeout(kt); kt = setTimeout(() => { obj.classList.remove('turning'); stage.classList.remove('turn'); }, 450); };
     q('[data-turn]').onclick = () => { ay = -14; ax = 6; pose(); };
     q('[data-close]').onclick = () => dlg.close();
-    dlg.querySelectorAll('.kchip').forEach(b => b.onclick = () => { style = b.dataset.s; paint(); });
+    dlg.querySelectorAll('.kthumb').forEach(b => b.onclick = () => { style = b.dataset.s; paint(); });
     const use = q('[data-use]'); if (use) use.onclick = async () => { use.disabled = true; try { await o.onPick(style); dlg.close(); } catch (e){ use.disabled = false; q('.kitwho').textContent = 'That didn\u2019t save. Try again.'; } };
     paint();
     if (!dlg.open) dlg.showModal();

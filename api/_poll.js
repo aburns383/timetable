@@ -868,8 +868,24 @@ export async function pollWrap(from, to) {
     best.push({ question: String(p.question).slice(0, 160), voters: total, answer: String(name(top.choice)).slice(0, 80), pct: Math.round(top.votes / total * 100) });
   }
   best.sort((a, b) => b.voters - a.voters);
-  return { ran: new Set(opened.map(r => r.week)).size, votes: voted.error ? null : voted.count, best: best.slice(0, 3),
+  /* how many people voted in each poll that has closed, in order (the story draws it as a line) */
+  const shut = [...new Set((rows || []).filter(r => r.week < clock.week && !WRAP_SKIP.has(r.week)).map(r => r.week))].sort();
+  const series = shut.length ? await votersByWeek(shut).catch(e => { console.error("wrap series:", e.message); return []; }) : [];
+  return { ran: new Set(opened.map(r => r.week)).size, votes: voted.error ? null : voted.count, best: best.slice(0, 3), series,
            received: await receivedWrap((rows || []).filter(r => r.week < clock.week && r.kind === "student")).catch(e => { console.error("wrap received:", e.message); return []; }) };
+}
+/* people who voted in each week: [{ week, n }], the weeks with nobody left out. The "__n" row of every scope in a week adds up to the
+   people who voted that week (one vote a person a week). Read only. */
+async function votersByWeek(weeks) {
+  const sums = new Map();
+  for (let from = 0; from < 30000; from += 1000) {
+    const { data, error } = await db.from("poll_tally").select("week, scope, votes").eq("choice", VOTERS).in("week", weeks)
+      .order("week").order("scope").range(from, from + 999);
+    if (error) throw new Error(error.message);
+    for (const r of data || []) sums.set(r.week, (sums.get(r.week) || 0) + (r.votes || 0));
+    if (!data || data.length < 1000) break;
+  }
+  return weeks.map(w => ({ week: w, n: sums.get(w) || 0 })).filter(x => x.n > 0);
 }
 /* the votes each student got across the closed student polls: [{ year, id, votes }] (id is the part of their address before the @).
    A student poll's counts sit under a scope that is the voter's year ("11"), or the group and the year ("senior:12") when the

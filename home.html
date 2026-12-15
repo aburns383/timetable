@@ -7,22 +7,22 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Caveat:wght@500;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;700&family=Patrick+Hand&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261215z">
-<script src="theme.js?v=20261215z"></script>
-<script src="faces.js?v=20261215z"></script>
-<script src="avatar.js?v=20261215z"></script>
-<script src="cardview.js?v=20261215z"></script>
-<script src="badge.js?v=20261215z"></script>
-<script src="icons.js?v=20261215z"></script>
+<link rel="stylesheet" href="theme.css?v=20261216a">
+<script src="theme.js?v=20261216a"></script>
+<script src="faces.js?v=20261216a"></script>
+<script src="avatar.js?v=20261216a"></script>
+<script src="cardview.js?v=20261216a"></script>
+<script src="badge.js?v=20261216a"></script>
+<script src="icons.js?v=20261216a"></script>
 <script src="study.js"></script>
 <script src="tour.js"></script>
 <script src="suggest.js"></script>
 <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/images/favicon-192.png">
 <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
-<link rel="stylesheet" href="site.css?v=20261215z">
-<link rel="stylesheet" href="settings.css?v=20261215z">
-<link rel="stylesheet" href="poll.css?v=20261215z">
+<link rel="stylesheet" href="site.css?v=20261216a">
+<link rel="stylesheet" href="settings.css?v=20261216a">
+<link rel="stylesheet" href="poll.css?v=20261216a">
 </head>
 <body>
 <div class="wrap hub">
@@ -924,10 +924,10 @@ if (!signedIn){
 }
 loadForum();
 </script>
-<script src="settings.js?v=20261215z"></script>
-<script src="poll.js?v=20261215z"></script>
-<script src="wrap.js?v=20261215z"></script>
-<script src="extra.js?v=20261215z"></script>
+<script src="settings.js?v=20261216a"></script>
+<script src="poll.js?v=20261216a"></script>
+<script src="wrap.js?v=20261216a"></script>
+<script src="extra.js?v=20261216a"></script>
 <script>
 /* ── Today: the daily games, and where you are with them ─────────────
    From what the games remember (games.js markDay, synced with your account),
@@ -1191,6 +1191,146 @@ loadForum();
   }
   const cap1 = s => s.charAt(0).toUpperCase() + s.slice(1);
 
+  /* The two charts. The polls: how many people voted in each one, as a line (hover or drag across it for a poll's figure). The themes:
+     a pie of the ones three or more people use, and one slice, Misc, for those used by only one or two; hover a slice (or a name)
+     to light it and read what it is. Themes still being made, and secret ones, are left out. */
+  const SHORTM = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const dlab = w => { const p = String(w).split('-').map(Number); return p.length === 3 && p[1] >= 1 && p[1] <= 12 ? p[2] + ' ' + SHORTM[p[1] - 1] : ''; };
+  function pollsLine(ser, polls, m){
+    const pts = ser.map(x => [dlab(x.week), Math.max(0, Math.round(Number(x.n) || 0))]), N = pts.length;
+    const max = Math.max(1, ...pts.map(p => p[1])), step = Math.pow(10, Math.floor(Math.log10(max))) / 2, top = Math.max(1, Math.ceil(Math.ceil(max / step) * step));
+    const X = i => N > 1 ? i / (N - 1) * 100 : 50, Y = v => 100 - v / top * 100;
+    const line = pts.map((p, i) => (i ? 'L' : 'M') + X(i).toFixed(2) + ' ' + Y(p[1]).toFixed(2)).join('');
+    const pk = pts.reduce((b, p, i) => p[1] > pts[b][1] ? i : b, 0);
+    const label = 'People who voted in each poll: ' + N + ' polls, from ' + pts[0][0] + ' to ' + pts[N - 1][0] + '. The most was ' + n(pts[pk][1]) + ', on ' + pts[pk][0] + '.';
+    return slide('<p class="yrcap">People who voted in each poll</p>' +
+      '<div class="yrlc"><div class="yrlcy" aria-hidden="true"><span>' + n(top) + '</span><span>' + n(Math.round(top / 2)) + '</span><span>0</span></div>' +
+      '<div class="yrlcp" data-pts="' + esc(JSON.stringify(pts)) + '" data-top="' + top + '" role="img" aria-label="' + esc(label) + '">' +
+        '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="g" d="M0 0H100M0 50H100M0 100H100"/><path class="a" d="' + line + 'L100 100L0 100Z"/><path class="l" d="' + line + '"/></svg>' +
+        '<i class="yrlcx"></i><i class="yrlcd"></i><span class="yrlct"></span></div>' +
+      '<div class="yrlcb" aria-hidden="true"><span>' + esc(pts[0][0]) + '</span><span>' + esc(pts[N - 1][0]) + '</span></div></div>' +
+      '<p class="yrsm">' + n(N) + ' polls. The most people voted on ' + esc(pts[pk][0]) + ': ' + n(pts[pk][1]) + '.' +
+      (m.votes ? ' You voted in ' + n(m.votes) + (m.votesBeat >= 50 ? ', more than ' + m.votesBeat + '% of students' : '') + '.' : '') + '</p>');
+  }
+  const skinOf = id => (TT.SKINS || []).find(x => x.id === id);
+  /* The pie. Angles are degrees from the top, clockwise. A thin slice (under THIN degrees) is hard to land on, so when the pointer comes near a run
+     of them the run swells in place (each to about MINW, the rest of the pie giving way) and eases back when the pointer leaves. Which slice is under the
+     pointer is found from its angle against the pie as it is drawn at that moment, so the slices tile the whole circle: there is never a gap between two
+     for it to fall into, however it moves. */
+  const PIE = { R:68, C:80, THIN:7, MINW:9, CAP:110 };
+  const pieArc = (a0, a1, r) => {
+    const P = t => { const q = t * Math.PI / 180; return (PIE.C + r * Math.sin(q)).toFixed(2) + ' ' + (PIE.C - r * Math.cos(q)).toFixed(2); }, C = PIE.C;
+    if (a1 - a0 >= 359.99) return 'M' + (C - r) + ' ' + C + 'A' + r + ' ' + r + ' 0 1 1 ' + (C + r) + ' ' + C + 'A' + r + ' ' + r + ' 0 1 1 ' + (C - r) + ' ' + C + 'Z';
+    return 'M' + C + ' ' + C + 'L' + P(a0) + 'A' + r + ' ' + r + ' 0 ' + (a1 - a0 > 180 ? 1 : 0) + ' 1 ' + P(a1) + 'Z';
+  };
+  /* the pie with slices i0..j0 swollen about their own middle; the others squeezed evenly to fit, so the point opposite stays where it is */
+  const swell = (a, w, i0, j0) => {
+    const n = a.length, S = a[i0][0], E = a[j0][1], Wc = E - S, cnt = j0 - i0 + 1;
+    if (cnt >= n || Wc > 250) return null;
+    const Wn = Math.max(Wc, Math.min(Math.max(Wc * 2, cnt * PIE.MINW * 1.3), PIE.CAP)), q = (360 - Wn) / (360 - Wc);
+    let r = w.slice(i0, j0 + 1).map(x => Math.max(x * Wn / Wc, PIE.MINW)); const rs = r.reduce((x, y) => x + y, 0); r = r.map(x => x * Wn / rs);
+    const out = new Array(n); let pos = (S + E) / 2 - Wn / 2;
+    for (let i = i0; i <= j0; i++){ out[i] = [pos, pos + r[i - i0]]; pos += r[i - i0]; }
+    for (let t = 1; t <= n - cnt; t++){ const i = (j0 + t) % n; out[i] = [pos, pos + w[i] * q]; pos += w[i] * q; }
+    return out.map((x, i) => { const sh = 360 * Math.round((a[i][0] - x[0]) / 360); return [x[0] + sh, x[1] + sh]; });      // (each kept within half a turn of where it rests, so easing never spins)
+  };
+  const pieInit = root => {
+    if (root.__pie) return root.__pie;
+    const svg = root.querySelector('.yrpie'), ps = [...svg.querySelectorAll('path[data-k]')], a = ps.map(p => p.dataset.a.split(',').map(Number)), w = a.map(x => x[1] - x[0]), n = a.length, cl = []; let i = 0;
+    while (i < n){ if (w[i] < PIE.THIN){ let j = i; while (j + 1 < n && w[j + 1] < PIE.THIN) j++; cl.push([i, j]); i = j + 1; } else i++; }
+    return (root.__pie = { svg, ps, a, n, cl, lay:cl.map(([i0, j0]) => swell(a, w, i0, j0)), d:a, amt:0, tgt:0, c:-1, k:null, raf:0 });
+  };
+  const pieDraw = st => {
+    const e = st.c >= 0 ? st.lay[st.c] : null;
+    st.d = st.a.map((r, i) => e && st.amt ? [r[0] + st.amt * (e[i][0] - r[0]), r[1] + st.amt * (e[i][1] - r[1])] : r);
+    st.ps.forEach((p, i) => p.setAttribute('d', pieArc(st.d[i][0], st.d[i][1], PIE.R)));
+    /* the lit one is drawn again on top, a little larger, across the same angles as it has on show */
+    const lit = st.svg.querySelector('.lit'), p = st.k == null ? null : st.ps[st.k];
+    if (!p){ lit.setAttribute('d', ''); return; }
+    lit.setAttribute('class', 'lit' + (p.classList.contains('misc') ? ' misc' : '')); lit.style.setProperty('--c', p.style.getPropertyValue('--c'));
+    lit.setAttribute('d', pieArc(st.d[st.k][0], st.d[st.k][1], PIE.R + 6));
+  };
+  const pieStep = st => {
+    if (W.reduced()){ st.amt = st.tgt; if (!st.amt) st.c = -1; pieDraw(st); return; }
+    if (st.raf) return;
+    const go = () => { st.raf = 0; st.amt += (st.tgt - st.amt) * .3; if (Math.abs(st.tgt - st.amt) < .012) st.amt = st.tgt; if (!st.amt && !st.tgt) st.c = -1; pieDraw(st); if (st.amt !== st.tgt) st.raf = requestAnimationFrame(go); };
+    st.raf = requestAnimationFrame(go);
+  };
+  const pieOn = (root, k) => {
+    const st = pieInit(root), rd = root.querySelector('.yrrd'), key = root.querySelector('.yrkey'), on = k == null ? null : String(k);
+    st.svg.classList.toggle('hov', on !== null); key.classList.toggle('hov', on !== null && !!key.querySelector('li[data-k="' + on + '"]'));       // (the names dim only when the slice is one of them)
+    let txt = rd.dataset.def; st.ps.forEach(p => { const y = p.dataset.k === on; p.classList.toggle('on', y); if (y) txt = p.dataset.t; });
+    key.querySelectorAll('li').forEach(li => li.classList.toggle('on', li.dataset.k === on)); rd.textContent = txt;
+    st.k = on === null ? null : Number(on); pieDraw(st);
+  };
+  const pieFocus = (root, k) => {                              // (a name in the key, or the keyboard: no pointer, so no angle)
+    const st = pieInit(root), c = st.cl.findIndex(([i0, j0], c) => st.lay[c] && k >= i0 && k <= j0);
+    if (c >= 0){ st.c = c; st.tgt = 1; } else st.tgt = 0;
+    pieStep(st); pieOn(root, k);
+  };
+  const pieClear = root => { const st = pieInit(root); if (st.k === null && !st.tgt) return; if (st.tgt){ st.tgt = 0; pieStep(st); } pieOn(root, null); };
+  const pieMove = (root, svg, e) => {
+    const st = pieInit(root), r = svg.getBoundingClientRect(), u = r.width / 160, dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2), d = Math.hypot(dx, dy) / u;
+    if (d > PIE.R + 14){ pieClear(root); return; }
+    if (d < 3) return;                                           // (the very middle: leave it as it is)
+    const t = (Math.atan2(dx, -dy) * 180 / Math.PI + 360) % 360, inside = (lo, hi, pad) => ((t - lo + pad + 720) % 360) < (hi - lo + 2 * pad);
+    if (st.tgt && st.c >= 0){ const [i0, j0] = st.cl[st.c]; if (!inside(st.d[i0][0], st.d[j0][1], 8)){ st.tgt = 0; pieStep(st); } }       // (still near the swollen run: it stays)
+    if (!st.tgt) st.cl.forEach(([i0, j0], c) => { if (st.lay[c] && !st.tgt && inside(st.a[i0][0], st.a[j0][1], 3)){ st.c = c; st.tgt = 1; pieStep(st); } });
+    let k = null; for (let i = 0; i < st.n; i++){ const x = st.d[i]; if (((t - x[0] + 720) % 360) < x[1] - x[0]){ k = i; break; } }
+    pieOn(root, k);
+  };
+  function themePie(list, mine, myPct){
+    const sk = list.map(x => { const s = skinOf(x.id); return s && !s.mod && !s.secret ? { name:s.name, n:x.n, pct:x.pct } : null; }).filter(Boolean);
+    if (!sk.length) return null;
+    const val = x => x.n != null ? x.n : x.pct, tot = sk.reduce((a, x) => a + val(x), 0) || 1, legacy = sk.every(x => x.n == null);       // (legacy: older figures, the top five as shares)
+    const big = sk.filter(x => x.n == null || x.n >= 3), few = sk.filter(x => x.n != null && x.n < 3);
+    const sl = big.map(x => ({ name:x.name, v:val(x), ppl:x.n })), fv = few.reduce((a, x) => a + val(x), 0);
+    if (fv > 0) sl.push({ name:'Misc', v:fv, misc:few.map(x => x.name) });
+    const share = s => { const p = legacy ? s.v : s.v / tot * 100; return p < 1 ? '<1%' : Math.round(p) + '%'; };
+    const COL = [100, 76, 56, 42, 30, 24, 36];                  // (the accent, stepping down; after the fifth, two light ones in turn so neighbours differ)
+    const ws = sl.map(x => x.v / tot * 360); let at = 0;
+    const paths = sl.map((s, i) => {
+      const a0 = at, a1 = at + ws[i]; at = a1;
+      const txt = s.misc ? 'Misc \u00b7 ' + share(s) + ' \u00b7 ' + s.misc.join(', ') + ' (one or two people each)' : s.name + ' \u00b7 ' + share(s) + (s.ppl != null ? ' \u00b7 ' + n(s.ppl) + ' people' : '');
+      s.txt = txt; s.c = s.misc ? null : i < 5 ? COL[i] : COL[5 + i % 2];
+      return '<path data-k="' + i + '" data-a="' + a0.toFixed(3) + ',' + a1.toFixed(3) + '" data-t="' + esc(txt) + '" tabindex="0" aria-label="' + esc(txt) + '"' + (s.misc ? ' class="misc"' : '') + (s.c ? ' style="--c:' + s.c + '%"' : '') + ' d="' + pieArc(a0, a1, PIE.R) + '"/>';
+    }).join('') + '<path class="lit" aria-hidden="true" d=""/>';
+    const key = sl.map((s, i) => [s, i]).filter(([s, i]) => i < 5 || s.misc).map(([s, i]) => '<li data-k="' + i + '"' + (s.misc ? ' class="misc"' : ' style="--c:' + s.c + '%"') + '>' + esc(s.name) + ' <span class="yrsm">' + share(s) + '</span></li>').join('');
+    const def = mine ? 'You used ' + mine + (myPct != null ? ', as ' + myPct + '% of students do' : '') + '.' : 'Hover a slice to see which theme it is.';
+    return slide('<p class="yrcap">Themes</p><div class="yrthm" data-pie><svg class="yrpie" viewBox="0 0 160 160" role="group" aria-label="Themes, as a pie chart">' + paths + '</svg>' +
+      '<div class="yrthr"><ul class="yrkey">' + key + '</ul><p class="yrsm yrrd" aria-live="polite" data-def="' + esc(def) + '">' + esc(def) + '</p></div></div>');
+  }
+  const wired = new WeakSet();
+  function wire(h){
+    if (!h || wired.has(h)) return; wired.add(h);
+    const lcAt = (lc, x) => {
+      let pts = lc.__pts; if (!pts){ try { pts = lc.__pts = JSON.parse(lc.dataset.pts); } catch { return; } }
+      const r = lc.getBoundingClientRect(), N = pts.length, i = N > 1 ? Math.round(Math.min(1, Math.max(0, (x - r.left) / r.width)) * (N - 1)) : 0;
+      const px = N > 1 ? i / (N - 1) * 100 : 50, py = 100 - pts[i][1] / (Number(lc.dataset.top) || 1) * 100;
+      const cx = lc.querySelector('.yrlcx'), dot = lc.querySelector('.yrlcd'), tip = lc.querySelector('.yrlct');
+      cx.style.left = dot.style.left = tip.style.left = px + '%'; dot.style.top = tip.style.top = py + '%';
+      tip.className = 'yrlct' + (px < 16 ? ' l' : px > 84 ? ' r' : '') + (py < 42 ? ' b' : '');
+      tip.innerHTML = '<b>' + n(pts[i][1]) + '</b> people<span> \u00b7 ' + esc(pts[i][0]) + '</span>'; lc.classList.add('hv');
+    };
+    const kOf = e => { const t = e.target.closest && e.target.closest('[data-k]'); return t && h.contains(t) ? t : null; };
+    h.addEventListener('pointermove', e => {
+      const lc = e.target.closest && e.target.closest('.yrlcp'); if (lc && h.contains(lc)) lcAt(lc, e.clientX);
+      const sv = e.target.closest && e.target.closest('.yrpie'); if (sv && h.contains(sv)) pieMove(sv.closest('[data-pie]'), sv, e);
+    });
+    h.addEventListener('pointerdown', e => {
+      const lc = e.target.closest && e.target.closest('.yrlcp'); if (lc && h.contains(lc)) lcAt(lc, e.clientX);
+      const root = e.target.closest && e.target.closest('[data-pie]'); if (root && h.contains(root)){ const sv = e.target.closest('.yrpie'), t = kOf(e); if (sv) pieMove(root, sv, e); else if (t) pieFocus(root, Number(t.dataset.k)); else pieClear(root); }
+    });
+    h.addEventListener('pointerover', e => { const t = kOf(e), root = t && t.closest('[data-pie]'); if (root) pieFocus(root, Number(t.dataset.k)); });
+    h.addEventListener('pointerout', e => {
+      if (e.pointerType === 'touch') return;                    // (a finger lifting isn't leaving: a tap stays lit until the next tap)
+      const lc = e.target.closest && e.target.closest('.yrlcp'); if (lc && !(e.relatedTarget && lc.contains(e.relatedTarget))) lc.classList.remove('hv');
+      const t = kOf(e) || e.target.closest('.yrpie'), root = t && t.closest('[data-pie]'); if (root && !(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('[data-k],.yrpie'))) pieClear(root);
+    });
+    h.addEventListener('focusin', e => { const t = kOf(e), root = t && t.closest('[data-pie]'); if (root) pieFocus(root, Number(t.dataset.k)); });
+    h.addEventListener('focusout', e => { const t = kOf(e), root = t && t.closest('[data-pie]'); if (root) pieClear(root); });
+  }
+
   function build(){
     const d = data, m = d.me || {}, yg = young(), a = d.awards || {}, out = [];
     out.push(slide('<h2 class="pq yrtitle">' + LABEL + '</h2>', { intro:true }));
@@ -1213,7 +1353,9 @@ loadForum();
     const sc = (m.scores || []).filter(x => !(yg && ARCADE.includes(x.name))).slice(0, 3);
     if (sc.length)
       out.push(slide('<p class="yrcap">Your best scores</p><ul class="yrscores">' + sc.map(x => '<li><span class="yrw">' + esc(x.name) + '</span><b>' + esc(x.value) + '</b><span class="yrn">' + (x.rank / x.of <= .5 ? ord(x.rank) + ' of ' + n(x.of) + ' players' : '') + '</span></li>').join('') + '</ul>'));
-    if (d.polls && d.polls.ran)
+    const ser = ((d.polls || {}).series || []).filter(x => x && x.n >= 0);
+    if (ser.length >= 3) out.push(pollsLine(ser, d.polls, m));
+    else if (d.polls && d.polls.ran)
       out.push(slide('<div class="yrbig">' + cnt(d.polls.ran) + '</div><p class="yrcap">' + (d.polls.ran === 1 ? 'poll' : 'polls') + '</p><p class="yrsm">' + (d.polls.votes ? n(d.polls.votes) + ' votes' : '') +
         (m.votes ? (d.polls.votes ? '. ' : '') + 'You voted in ' + n(m.votes) + (m.votesBeat >= 50 ? ', more than ' + m.votesBeat + '% of students' : '') : '') + '</p>'));
     if ((m.voted || []).length)
@@ -1225,17 +1367,11 @@ loadForum();
     out.push(award(T.dedicated, a.dedicated, a.dedicated && n(a.dedicated.n) + ' games'));
     out.push(award(T.streak, a.streak, a.streak && n(a.streak.n) + ' days in a row'));
     out.push(award(T.forum, a.forum, a.forum && n(a.forum.n) + ' posts'));
-    if (a.polls && !(a.polls.names || []).length && a.polls.count > 3)
-      out.push(slide('<div class="yrbig">' + cnt(a.polls.count) + '</div><p class="yrcap">people voted in ' + n(a.polls.n) + (a.polls.of ? ' of ' + n(a.polls.of) : '') + ' polls</p>' + (holds(T.polls) ? '<p class="yrsm yrself">That\u2019s you</p>' : '')));
-    else out.push(award(T.polls, a.polls, a.polls && n(a.polls.n) + (a.polls.of ? ' of ' + n(a.polls.of) : '') + ' polls'));
+    out.push(award(T.polls, a.polls, a.polls && n(a.polls.n) + (a.polls.of ? ' of ' + n(a.polls.of) : '') + ' polls'));
     if (!yg && (a.champs || []).length)
       out.push(slide('<p class="yrcap">Champions</p><ul class="yrscores yrchamps">' + a.champs.slice(0, 4).map(c => '<li><span class="yrw">' + esc(c.game) + '</span><b>' + esc(c.name) + '</b><span class="yrn">' + esc(c.value) + (holds(c.game + ' champion') ? ' \u00b7 you' : '') + '</span></li>').join('') + '</ul>'));
     if (!yg && a.lead) out.push(award('Biggest lead: ' + a.lead.game, { names:[a.lead.name] }, a.lead.ahead + '% ahead of second, ' + a.lead.value));
-    const th = (d.themes || []).filter(x => skinName(x.id)).slice(0, 4), mine = m.skin && skinName(m.skin);
-    if (th.length)
-      out.push(slide('<p class="yrcap">Themes</p><div class="yrstack" aria-hidden="true">' + th.map((x, i) => '<i style="--w:' + x.pct + '%;--d:' + i * 140 + 'ms;--k:' + i + '"></i>').join('') + '</div>' +
-        '<ul class="yrkey">' + th.map((x, i) => '<li style="--k:' + i + '">' + esc(skinName(x.id)) + ' <span class="yrsm">' + x.pct + '%</span></li>').join('') + '</ul>' +
-        (mine ? '<p class="yrsm">You used ' + esc(mine) + (m.skinPct != null ? ', as ' + m.skinPct + '% of students do' : '') + '</p>' : '')));
+    out.push(themePie(d.themes || [], m.skin && skinName(m.skin), m.skinPct));
     if (!yg && d.jim) out.push(slide('<div class="yrbig">' + cnt(d.jim) + '</div><p class="yrcap">Jim Button presses</p>'));
     if (!yg) for (let i = 0; i < (d.notable || []).length; i += 4)
       out.push(slide('<p class="yrcap">' + (i ? 'More poll suggestions' : 'Poll suggestions') + '</p>' + lines(d.notable.slice(i, i + 4).map(x => '\u201c' + esc(cap1(x.q)) + '\u201d' + (x.by ? '<span class="yrsm">' + esc(x.by) + '</span>' : '')))));
@@ -1243,7 +1379,9 @@ loadForum();
       out.push(slide('<p class="yrcap">Your awards</p>' + lines(m.awards.map(x => '<b>' + esc(x.title) + '</b><span class="yrsm">' + esc(x.note) + '</span>'))));
     if (badge.known && window.BADGE){
       const st = badge.style || BADGE.styleFor(document.documentElement.getAttribute('data-skin'));
-      out.push(slide('<button type="button" class="yrbadge bdgbig" data-kitpick aria-label="Inspect the badge">' + BADGE.sticker(st, 150) + '</button>' + (badge.has ? '<p class="yrcap">On your card</p><div class="yrask"><button type="button" class="btn" data-kitpick>Inspect</button></div>'
+      /* yours (or the one you're about to keep) large, the other four small and grey beside it: you can still look at them, and can't keep them once you've accepted */
+      const others = BADGE.styles.filter(x => x.id !== st).map(x => '<button type="button" class="yrfv" data-kitview="' + x.id + '" aria-label="' + esc(x.name) + '" title="' + esc(x.name) + '">' + BADGE.sticker(x.id, 48) + '</button>').join('');
+      out.push(slide('<div class="yrfive"><button type="button" class="yrbadge bdgbig" data-kitpick aria-label="Inspect the badge">' + BADGE.sticker(st, 150) + '</button><div class="yrothers" role="group" aria-label="The other designs">' + others + '</div></div>' + (badge.has ? '<p class="yrcap">On your card</p><div class="yrask"><button type="button" class="btn" data-kitpick>Inspect</button></div>'
         : '<p class="yrcap">For your card</p><div class="yrask yrbtns"><button type="button" class="btn" data-kitpick>Inspect</button><button type="button" class="btn primary" data-badge>Accept</button></div><p class="yrsm">The one you pick stays. You can\u2019t change it later.</p>' + (badge.err ? '<p class="yrsm">' + esc(badge.err) + '</p>' : ''))));
     }
     return out.filter(Boolean);
@@ -1256,6 +1394,7 @@ loadForum();
   }
   const onClick = (b, c) => {
     if (b.dataset.badge !== undefined) accept(b, c);
+    else if (b.dataset.kitview !== undefined && window.BADGE){ const s = b.dataset.kitview; BADGE.inspect(badge.has ? { style:s, name:'', mine:false } : { style:s, name:'', mine:true, onPick: async x => { badge.style = x; c.rebuild(); } }); }
     else if (b.dataset.kitpick !== undefined && window.BADGE){ const st = badge.style || BADGE.styleFor(document.documentElement.getAttribute('data-skin')); BADGE.inspect(badge.has ? { style:st, name:'', mine:false } : { style:st, name:'', mine:true, onPick: async x => { badge.style = x; c.rebuild(); } }); }
   };
 
@@ -1270,11 +1409,11 @@ loadForum();
     if (own()){
       const dlg = W.dialog('yrdlg', LABEL); host = dlg.querySelector('.yrdlgbody');
       dlg.addEventListener('close', () => { if (host === dlg.querySelector('.yrdlgbody')){ ctl = null; host = null; } }, { once:true });
-      ctl = W.play({ host, label:LABEL, slides:build, onClick, onEnd:finish });
+      ctl = W.play({ host, label:LABEL, slides:build, onClick, onEnd:finish }); wire(host);
       R.classList.remove('yrpend'); if (!dlg.open) dlg.showModal();
     } else {
       host = st; st.hidden = false;
-      ctl = W.play({ host, label:LABEL, inPage:true, slides:build, onClick, onEnd:finish });
+      ctl = W.play({ host, label:LABEL, inPage:true, slides:build, onClick, onEnd:finish }); wire(host);
       R.classList.remove('yrpend'); R.classList.add('yrplay');
       if (isAuto) TT.set('tt.wrap26', 'seen');            // the poll is only ever held back once
     }

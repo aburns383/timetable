@@ -192,14 +192,14 @@ async function compute() {
     year: YEAR,
     people: { total: by.size, students: joined, of, pct: pct(joined, of) },
     years,
-    themes: skinned >= 20 ? [...skins].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([id, n]) => ({ id, pct: pct(n, skinned) })) : [],
+    themes: skinned >= 20 ? [...skins].sort((a, b) => b[1] - a[1]).map(([id, n]) => ({ id, n, pct: pct(n, skinned) })) : [],      // (every theme, with how many people: the pie shows the ones with 3 or more, and the rest as Misc)
     forum: forum ? { posts: forum.length, threads: forum.filter(r => !r.parent).length, replies: forum.filter(r => r.parent).length, people: distinct(forum) } : null,
     daily: daily ? { plays: daily.length, wins: won.length, winPct: pct(won.length, daily.length), players: distinct(daily),
                      guesses: won.length ? Math.round(won.reduce((a, r) => a + (+r.guesses || 0), 0) / won.length * 10) / 10 : null } : null,
     dailyAll: { plays: [daily, whose, conn, quart].reduce((a, l) => a + (l ? l.length : 0), 0), players: distinct(daily, whose, conn, quart) },
     arcade: [...perGame].map(([id, s]) => ({ id, players: s.size })).filter(g => g.players >= 5).sort((a, b) => b.players - a.players).slice(0, 8),
     jim: jim ? jim.reduce((a, r) => a + (+r.score || 0), 0) : null,
-    polls: polls ? { ran: polls.ran, votes: polls.votes, best: polls.best } : null,
+    polls: polls ? { ran: polls.ran, votes: polls.votes, best: polls.best, series: polls.series || [] } : null,
     awards, notable
   };
   const ctx = { by, boards, sprintRows: sprintRows.sort((a, b) => a.s - b.s), skins, skinned, ran: polls ? polls.ran : 0, holds, gotten,
