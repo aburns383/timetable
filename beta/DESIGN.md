@@ -1,0 +1,67 @@
+# Beta design rules
+
+These are the design rules for the website beta (`/beta/`). Read this file before you change a beta page, and follow it on every page.
+Add to it when the owner gives a new rule.
+
+## Scope
+
+- Change only the beta (`beta/`) unless the owner asks for the main site too. The server code (`api/`) is shared: a change there must not break the main site.
+- The beta is its own website. It has no page footer.
+
+## Look
+
+- Clean, calm and Apple-like. Use Apple's names and patterns where they exist (for example, Light, Auto and Dark for the appearance).
+- Each section has its own soft colour (`--sc1` to `--sc6`, mixed with `--paper` by `--gamt` or `--tint`). The colour tells the sections apart, so:
+  - Sections have no name labels.
+  - There are no lines between options.
+  - There are no dots or other marks for identification. A change of colour is enough.
+- Use colour with care. Not too much blue or green on one page.
+- "More opaque" does not mean "solid": make a tint stronger, not a full block of colour.
+- Controls in a section take that section's colour (switches, chosen buttons, links).
+- Use the names that the main site already uses for settings (for example, the room settings are Full, New and Legacy). Do not show only an example.
+
+## Size and space
+
+- One corner size for boxes: 18px. One gap between boxes: 16px. The space above and below a thing is equal.
+- In CSS columns, make the gap under a box with padding, not margin. The browser drops a margin at the foot of a column.
+- Settings, editors and panels fit on one screen with no scrolling (check at 1280×800). When a thing does not fit, add a column or make it more compact. Do not add a scroll bar.
+- Text is never cut off with "…". A box grows to fit its text.
+- When a card needs more room, make it wider first (two cells wide), and only then taller. Text runs on across better than down.
+- A page is at least one screen tall (`min-height:100dvh`). The modules (the tiles to the other pages) are under it, a short scroll away.
+
+## Text
+
+- Sentence case for all headings, labels and buttons ("Send a suggestion", not "Send a Suggestion"). Names of things in other products keep their own capitals (for example, Compass's "Sync My Schedule").
+- Labels are short. Do not add hint lines that only repeat the label.
+- Small things stay small. For example, What's new, Send a suggestion and About are links in the bar at the bottom of Settings, not large sections.
+
+## Empty and missing things
+
+- An empty slot gets a clear stand-in with a word, in the same shape as a real one: "Empty", "Free", "Holiday", "No classes".
+- Data that can be wrong or missing (for example, subjects read from the timetable) can always be changed or added by hand.
+
+## Motion
+
+- Motion is smooth and short (about 0.2 to 0.35 s, ease-out).
+- A thing that opens grows from where it was, and shrinks back to the same place when it closes (pictures and cards in Networking).
+- Close with a click outside, a close button or Esc.
+- Respect `prefers-reduced-motion`.
+- Moving between pages is one short crossfade.
+
+## Pages and navigation
+
+- Top bar: the page title on the left; Settings and Home on the right. Home goes to the timetable (`/beta/`).
+- Modules under each page: Calendar, Networking, Free periods and Main site. There is no Timetable tile.
+- Settings opens on every page (`site.js`). Its bottom bar holds small links (What's new, Send a suggestion, About), and more can be added there.
+- About, What's new and Send a suggestion are one page (`about.html`) with two tabs: What's new with the suggestion box beside it, and About.
+
+## Settings and data
+
+- A setting is saved to the account and synced to every device: add its key to `KEYS` in `sync.js`.
+- Private data is removed on the server before others get it, not only hidden on the page.
+- Pictures are kept as files on the site, not as links to other websites (links show viewers' internet addresses to those websites).
+
+## How to work
+
+- Test each change in the preview (at 1280×800 for no-scroll checks), with fake data when there is no real data.
+- Commit and push after each change, then check that the live site serves it.
