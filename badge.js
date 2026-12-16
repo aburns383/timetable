@@ -1,5 +1,6 @@
 /* The 2026 sticker (the owner, 15 December 2026): a small die-cut sticker, one for each of the five most used themes (Plain, Frutiger Evil,
-   Glass, Sydney, Coquette), each with its own finish (matte, gel, clear, lenticular, holographic). It's picked once, when the badge is accepted,
+   Glass, Sydney, Coquette) and one for Windows XP (the owner, 16 December), each with its own finish (matte, gel, clear, lenticular, holographic,
+   moulded plastic). It's picked once, when the badge is accepted,
    and can't be changed after. Pressing a small one opens it to inspect: it floats, and tilts when it's dragged (or with the arrow keys), and the
    finish answers to the tilt. Nothing moves by itself. Styles are in badge.css, loaded when the first one is drawn.
      BADGE.styles                      [{ id, name, finish }]  (api/prefs.js BADGE_STYLES has the same ids)
@@ -10,7 +11,7 @@
 window.BADGE = (() => {
   const STYLES = [
     { id:'plain', name:'Plain', finish:'Holographic' }, { id:'aero', name:'Frutiger Evil', finish:'Lenticular' }, { id:'glass', name:'Glass', finish:'Clear' },
-    { id:'sydney', name:'Sydney', finish:'Paper' }, { id:'coquette', name:'Coquette', finish:'Embroidered' }
+    { id:'sydney', name:'Sydney', finish:'Paper' }, { id:'coquette', name:'Coquette', finish:'Embroidered' }, { id:'xp', name:'Windows XP', finish:'Glossy plastic' }
   ];
   const known = id => STYLES.some(s => s.id === id) ? id : 'plain';
   const info = id => STYLES.find(s => s.id === known(id));
@@ -46,7 +47,12 @@ window.BADGE = (() => {
   /* Frutiger Evil's fire: the theme's own photograph of flames (cut out; images/badge/flames.webp), in three frames of it (low, tall and mirrored, tallest
      and brighter) that flip as the sticker is tilted, the way a lenticular does, each leaning against the tilt by a different amount */
   const FIRE = '<span class="stk-fire" aria-hidden="true"><i class="fr a"></i><i class="fr b"></i><i class="fr c"></i></span>';
+  /* Windows XP: a little window, Luna's blue title bar and red close button over a cream body, the year in Trebuchet Bold (its outlines, so it's the same
+     on a phone without the font): on one line, or stacked for the small ones beside a name. Each digit is drawn three times for the moulding: shade, light, face. */
+  const XPD = (cls, box, d) => '<svg class="' + cls + '" viewBox="' + box + '" aria-hidden="true"><path class="sh" d="' + d + '"/><path class="hi" d="' + d + '"/><path class="fc" d="' + d + '"/></svg>';
+  const XP = '<span class="stk-in"><span class="xp-bar"><i class="xp-x"></i></span><span class="xp-body">' + XPD('l', '4 62 192 76', 'M16.1 128.2V125.3L33.9 99.1Q39.3 91.2 39.3 85.9Q39.3 79.5 31.6 79.5Q25.8 79.5 22.2 85.7L15.5 80.4Q17.5 76.3 21.8 73.7Q26.1 71 31.3 71Q39.9 71 44.8 74.9Q49.6 78.9 49.6 85.9Q49.6 92.3 43.4 101.8L31.9 119.4H53V128.2ZM57.6 98.4Q57.6 86.9 63.2 78.9Q68.8 71 78.2 71Q97.9 71 97.9 99.6Q97.9 113 92.6 121Q87.3 129 77.7 129Q67.4 129 62.5 121.6Q57.6 114.3 57.6 98.4ZM67.9 99.1Q67.9 110.3 70.1 115.6Q72.3 120.9 77.4 120.9Q82.9 120.9 85.2 116.2Q87.5 111.4 87.5 99.1Q87.5 87.7 85.3 83.4Q83.1 79.1 78 79.1Q67.9 79.1 67.9 99.1ZM105.2 128.2V125.3L123 99.1Q128.3 91.2 128.3 85.9Q128.3 79.5 120.7 79.5Q114.9 79.5 111.3 85.7L104.6 80.4Q106.6 76.3 110.8 73.7Q115.1 71 120.3 71Q128.9 71 133.8 74.9Q138.7 78.9 138.7 85.9Q138.7 92.3 132.4 101.8L120.9 119.4H142V128.2ZM172.9 70.9 178.2 76.5Q172.5 79.5 167.8 84.4Q163.1 89.2 161.4 94Q165.4 92.2 168.3 92.2Q176.2 92.2 181.1 97.1Q185.9 102.1 185.9 110.5Q185.9 118.8 180.9 123.9Q176 129 168.5 129Q148.8 129 148.8 104.5Q148.8 94.2 156.4 83.6Q164 73.1 172.9 70.9ZM159.2 110.3Q159.2 120.5 167.9 120.5Q171.5 120.5 173.6 118Q175.7 115.4 175.7 110.8Q175.7 106.2 173.5 103.4Q171.3 100.7 167.8 100.7Q159.2 100.7 159.2 110.3Z') + XPD('s', '46 26 108 148', 'M59.1 91.2V88.2L77.5 61.1Q83 52.9 83 47.4Q83 40.8 75.1 40.8Q69.1 40.8 65.4 47.2L58.5 41.7Q60.5 37.5 65 34.8Q69.4 32 74.7 32Q83.7 32 88.7 36.1Q93.8 40.1 93.8 47.4Q93.8 54 87.3 63.9L75.4 82H97.2V91.2ZM102.4 60.4Q102.4 48.4 108.2 40.2Q114 32 123.7 32Q144 32 144 61.6Q144 75.5 138.6 83.7Q133.1 92 123.2 92Q112.5 92 107.5 84.4Q102.4 76.8 102.4 60.4ZM113.1 61.1Q113.1 72.7 115.4 78.2Q117.6 83.7 122.9 83.7Q128.6 83.7 130.9 78.7Q133.3 73.8 133.3 61.1Q133.3 49.3 131 44.8Q128.7 40.3 123.5 40.3Q113.1 40.3 113.1 61.1ZM59.1 167.2V164.2L77.5 137.1Q83 128.9 83 123.4Q83 116.8 75.1 116.8Q69.1 116.8 65.4 123.2L58.5 117.7Q60.5 113.5 65 110.8Q69.4 108 74.7 108Q83.7 108 88.7 112.1Q93.8 116.1 93.8 123.4Q93.8 130 87.3 139.9L75.4 158H97.2V167.2ZM129.6 107.9 135.1 113.7Q129.1 116.8 124.3 121.8Q119.5 126.9 117.6 131.8Q121.8 129.9 124.8 129.9Q133 129.9 138 135Q143 140.1 143 148.8Q143 157.4 137.9 162.7Q132.8 168 125 168Q104.6 168 104.6 142.6Q104.6 132 112.5 121.1Q120.3 110.2 129.6 107.9ZM115.4 148.6Q115.4 159.2 124.4 159.2Q128.1 159.2 130.3 156.6Q132.4 153.9 132.4 149.2Q132.4 144.4 130.2 141.5Q127.9 138.7 124.3 138.7Q115.4 138.7 115.4 148.6Z') + '</span></span>';
   const BODY = {
+    xp: XP,
     plain: '<span class="stk-in">' + PLAIN + '<i class="stk-holo"></i></span>',
     aero: '<span class="stk-in">' + FIRE + stack + '</span>',
     glass: '<span class="stk-in"><i class="stk-gl a"></i><i class="stk-gl b"></i>' + stack + '</span>',
@@ -57,7 +63,7 @@ window.BADGE = (() => {
     return '<span class="stkw"' + (px ? ' style="--s:' + px + 'px"' : '') + '><span class="stk stk-' + id + '">' + BODY[id] + '<i class="stk-fx"></i></span></span>'; };
   const label = style => { const i = info(style); return 'MSC Unofficial 2026 badge: ' + i.name + ', ' + i.finish.toLowerCase(); };
   const mini = (style, name, px) => '<button type="button" class="bdgm" data-kit="' + known(style) + '" data-name="' + esc(name || '') + '" style="--s:' + (px || 20) + 'px" title="' + esc(label(style)) + '" aria-label="' + esc(label(style) + ', inspect') + '">' + sticker(style) + '</button>';
-  const styleFor = skin => ({ plain:'plain', aero:'aero', glass:'glass', sydney:'sydney', coquette:'coquette' }[skin] || 'plain');
+  const styleFor = skin => ({ plain:'plain', aero:'aero', glass:'glass', sydney:'sydney', coquette:'coquette', xp:'xp' }[skin] || 'plain');
 
   /* ── the inspect view ── */
   let dlg = null;
@@ -73,7 +79,7 @@ window.BADGE = (() => {
     dlg.innerHTML = '<div class="kitbody"><div class="kithead"><span class="kitkind">MSC Unofficial 2026</span><h2 id="kitnm"></h2><p class="kitfin"></p></div>' +
       '<div class="kitstage" tabindex="0" role="group" aria-label="The sticker. Drag, or use the arrow keys, to tilt it."><div class="kitsh amb"><span class="kitshs"></span></div><div class="kitsh hard"><span class="kitshs"></span></div><div class="kitsh soft"><span class="kitshs"></span></div><div class="kitobj"><span class="kitst"></span></div></div>' +
       '<p class="kitwho"></p>' +
-      (pick ? '<div class="kitpick" role="group" aria-label="The five designs">' + STYLES.map(s => '<button type="button" class="kthumb" data-s="' + s.id + '" aria-pressed="false" aria-label="' + esc(s.name) + '" title="' + esc(s.name) + '">' + sticker(s.id, 40) + '</button>').join('') + '</div>' : '') +
+      (pick ? '<div class="kitpick" role="group" aria-label="The designs">' + STYLES.map(s => '<button type="button" class="kthumb" data-s="' + s.id + '" aria-pressed="false" aria-label="' + esc(s.name) + '" title="' + esc(s.name) + '">' + sticker(s.id, 40) + '</button>').join('') + '</div>' : '') +
       '<div class="kitfoot">' + (pick ? '<button type="button" class="btn primary" data-use>Use this one</button>' : '') + '<button type="button" class="btn" data-turn>Reset</button><button type="button" class="btn' + (pick ? '' : ' primary') + '" data-close>Close</button></div></div>';
     const q = s => dlg.querySelector(s), obj = q('.kitobj'), stage = q('.kitstage');
     const pose = () => {

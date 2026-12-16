@@ -1,6 +1,6 @@
 /* MSC Unofficial 2026: the story player (the owner, December 2026). One figure at a time on a card, with Back, Next and
    Skip (arrow keys too) and no timers. home.html plays the school's year in the poll's place (or in a box on Cyberpunk and
-   XP); the Mahjong club's page plays the club's own in a box. A slide is { h: html, intro?, ask? }. Motion is small (a fade
+   XP); the Mahjong club's page plays the club's own in a box. A slide is { h: html, intro?, ask? }. refresh() rebuilds the slide in place, without playing its entrance again (after a guess). Motion is small (a fade
    with a short rise, counters, bars, a ring and dots filling) and off with Reduced motion or the system setting. */
 window.MSCWrap = (() => {
   const R = document.documentElement;
@@ -46,7 +46,7 @@ window.MSCWrap = (() => {
       '<button type="button" class="plink yrskip">Skip</button></div><div class="yrstage" aria-live="polite" tabindex="-1"></div>' +
       '<div class="yrctl"><button type="button" class="btn yrback">Back</button><button type="button" class="btn primary yrnext">Start</button></div></div>';
     const q = s => host.querySelector(s);
-    function render(){
+    function render(still){
       const stage = q('.yrstage'), sl = S[at]; if (!sl) return;
       const last = at === S.length - 1;
       stage.className = 'yrstage'; stage.innerHTML = sl.h;
@@ -55,6 +55,7 @@ window.MSCWrap = (() => {
       q('.yrsegs').innerHTML = S.map((_, i) => '<i class="yrseg' + (i <= at ? ' on' : '') + '"></i>').join('');
       q('.yrback').hidden = at === 0; q('.yrskip').hidden = last;
       q('.yrnext').textContent = sl.intro ? 'Start' : last ? 'Done' : sl.ask ? 'Skip this' : 'Next';
+      if (still){ stage.classList.add('go', 'still'); return; }
       if (reduced()){ stage.classList.add('go'); return; }
       requestAnimationFrame(() => requestAnimationFrame(() => { stage.classList.add('go'); counts(stage); }));
     }
@@ -63,7 +64,7 @@ window.MSCWrap = (() => {
       if (reduced()){ at = k; render(); return; }
       q('.yrstage').classList.add('yrout'); setTimeout(() => { at = k; render(); }, 200);
     }
-    const ctl = { rebuild(){ S = o.slides(); at = Math.min(at, S.length - 1); render(); }, restart(){ S = o.slides(); at = 0; render(); }, end(){ host.onclick = host.onkeydown = null; if (o.onEnd) o.onEnd(); } };
+    const ctl = { rebuild(){ S = o.slides(); at = Math.min(at, S.length - 1); render(); }, refresh(){ S = o.slides(); at = Math.min(at, S.length - 1); render(true); }, restart(){ S = o.slides(); at = 0; render(); }, end(){ host.onclick = host.onkeydown = null; if (o.onEnd) o.onEnd(); } };
     host.onclick = e => {
       const b = e.target.closest && e.target.closest('button'); if (!b || !host.contains(b)) return;
       if (b.classList.contains('yrnext')){ if (at === S.length - 1) ctl.end(); else go(at + 1); }

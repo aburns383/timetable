@@ -95,7 +95,7 @@ export async function servePic(req, res, token) {
    left out everywhere, and only theirs: the made one is drawn from the name that's already shown), and the colour somebody chose for
    their made picture. Only the picture's id and the colour are read, never its bytes. If any part can't be read, nobody's
    picture is sent (the made ones still are: they come from the name). Reads only. */
-const CARDS = "networking_card", OLDCARD = "card:", BADGE_STYLES = ["plain", "aero", "glass", "sydney", "coquette"];
+const CARDS = "networking_card", OLDCARD = "card:", BADGE_STYLES = ["plain", "aero", "glass", "sydney", "coquette", "xp"];
 async function pages(query) {
   const data = [];
   for (let from = 0; from < 10000; from += 1000) {

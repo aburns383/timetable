@@ -136,7 +136,7 @@ const gradOf = y => /^(7|8|9|10|11|12)$/.test(String(y ?? "")) ? schoolYear() + 
    earned, and the card says which of them it shows in badges. */
 const BADGES = ["2026"];
 /* the designs a badge comes in (badge.js draws them): one theme's sticker each. It's chosen once, when the badge is accepted, and can't be changed after */
-const BADGE_STYLES = ["plain", "aero", "glass", "sydney", "coquette"];
+const BADGE_STYLES = ["plain", "aero", "glass", "sydney", "coquette", "xp"];
 const LOOKING = ["friends", "connections", "study", "tutor", "tutoring", "games", "team"];
 /* what's kept from what was sent: anything else is dropped, and an empty field is just left out. prev: the card as it was */
 function cleanCard(b, me, prev) {

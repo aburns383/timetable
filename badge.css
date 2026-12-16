@@ -70,6 +70,29 @@ html[data-motion="reduced"] .stk-glass .stk-gl{animation:none!important}
 .stk-emb .l{background-image:url(images/badge/emb-l.webp);opacity:clamp(0,calc(var(--tx)*-1.3),1)}
 .stk-emb .r{background-image:url(images/badge/emb-r.webp);opacity:clamp(0,calc(var(--tx)*1.3),1)}
 
+/* Windows XP: a moulded plastic window. The die-cut edge is a window's own (rounder at the top), the frame and title bar are Luna blue, the close button
+   a glossy red dome, the body cream. The gloss is one broad highlight and a bevel, both of which move with the tilt. */
+.stk-xp{border-radius:19% 19% 12% 12%}
+.stk-xp .stk-in{border-radius:14% 14% 7% 7%;background:linear-gradient(90deg,#0a3fc4,#1267ee 8%,#0b55dd 92%,#08389f)}
+.xp-bar{position:absolute;left:0;right:0;top:0;height:28%;background:linear-gradient(180deg,#0a6cf2 0,#3f9cff 9%,#0d66f0 24%,#0050e2 46%,#0560f6 74%,#0a72ff 88%,#003bb8 100%)}
+.xp-x{position:absolute;right:7%;top:14%;height:70%;aspect-ratio:1;border-radius:24%;background:radial-gradient(120% 110% at 30% 18%,#ffd0bd 0,#f07652 24%,#dd4a22 52%,#b32c0c 80%,#8c1f06 100%);box-shadow:0 0 0 calc(var(--s,24px)*.009) rgba(255,255,255,.92),0 calc(var(--s,24px)*.012) calc(var(--s,24px)*.02) calc(var(--s,24px)*.004) rgba(0,20,80,.5),inset 0 calc(var(--s,24px)*-.012) calc(var(--s,24px)*.016) rgba(90,10,0,.55)}
+.xp-x::before,.xp-x::after{content:"";position:absolute;left:19%;right:19%;top:44%;height:12%;border-radius:99px;background:#fff;box-shadow:0 calc(var(--s,24px)*.005) calc(var(--s,24px)*.006) rgba(90,10,0,.6);transform:rotate(45deg)}
+.xp-x::after{transform:rotate(-45deg)}
+.xp-body{position:absolute;left:5%;right:5%;top:28%;bottom:5%;display:grid;place-items:center;border-radius:1% 1% 6% 6%;background:linear-gradient(180deg,#fdfcf7,#efecdd 55%,#e3dfcb);box-shadow:inset 0 calc(var(--s,24px)*.014) calc(var(--s,24px)*.024) rgba(20,30,80,.26),inset 0 calc(var(--s,24px)*-.012) calc(var(--s,24px)*.012) #fff}
+.xp-body svg{display:block;width:92%;height:auto;overflow:visible}
+.xp-body path{stroke-width:4;stroke-linejoin:round}
+.xp-body .sh{fill:rgba(16,30,90,.3);stroke:rgba(16,30,90,.3);transform:translate(calc(1.4px - var(--tx)*2.4px),calc(4px + var(--ty)*1.6px))}
+.xp-body .hi{fill:#8ec0ff;stroke:#8ec0ff;transform:translate(calc(-.8px - var(--tx)*.8px),calc(-1.8px + var(--ty)*.8px))}
+.xp-body .fc{fill:#1250c4;stroke:#1250c4}
+.xp-body .s{display:none}
+.stk-xp .stk-fx{inset:5.5%;border-radius:14% 14% 7% 7%;background:radial-gradient(62% 34% at calc(32% + var(--tx)*26%) calc(8% + var(--ty)*12%),rgba(255,255,255,.62),rgba(255,255,255,0) 72%),linear-gradient(118deg,transparent calc(38% + var(--tx)*36%),rgba(255,255,255,.3) calc(47% + var(--tx)*36%),rgba(255,255,255,.04) calc(53% + var(--tx)*36%),transparent calc(60% + var(--tx)*36%));box-shadow:inset calc(var(--tx)*var(--s,24px)*-.018) calc(var(--s,24px)*.02) calc(var(--s,24px)*.022) rgba(255,255,255,.55),inset calc(var(--tx)*var(--s,24px)*.018) calc(var(--s,24px)*-.026) calc(var(--s,24px)*.032) rgba(0,18,80,.38)}
+/* beside a name the year stacks, so the digits are tall enough to read, and the body takes more of the square */
+.bdgm .xp-bar{height:24%}
+.bdgm .xp-body{top:24%}
+.bdgm .xp-body .l{display:none}
+.bdgm .xp-body .s{display:block;width:auto;height:96%}
+.bdgm .xp-body path{stroke-width:8}
+
 /* a small one, as a button that opens the inspect view */
 .bdgm{appearance:none;display:inline-grid;flex:none;width:var(--s,20px);height:var(--s,20px);padding:0;margin:0;border:0;border-radius:30%;background:none;line-height:0;cursor:pointer;vertical-align:middle}
 .bdgm:is(:hover,:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
@@ -106,8 +129,8 @@ html[data-motion="reduced"] .stk-glass .stk-gl{animation:none!important}
 .kitsh.soft{--b:14px;--o:.38}
 .kitsh.hard,.kitsh.soft{-webkit-mask-image:linear-gradient(var(--ang,135deg),rgba(0,0,0,var(--na,.5)),rgba(0,0,0,var(--fa,.5)));mask-image:linear-gradient(var(--ang,135deg),rgba(0,0,0,var(--na,.5)),rgba(0,0,0,var(--fa,.5)))}
 .kitwho{min-height:1.3em;margin:4px 0 0;font-size:.875rem;color:var(--muted)}
-/* the five designs under the sticker: the one being chosen, or the one that's yours, in colour and a little larger; the others greyed and smaller, still there to look at */
-.kitpick{display:flex;justify-content:center;align-items:center;gap:12px;margin:14px 0 0}
+/* the designs under the sticker: the one being chosen, or the one that's yours, in colour and a little larger; the others greyed and smaller, still there to look at */
+.kitpick{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:9px;margin:14px 0 0}
 .kthumb{appearance:none;padding:0;margin:0;border:0;background:none;cursor:pointer;line-height:0;border-radius:24%;filter:grayscale(1) opacity(.5);transform:scale(.78);transition:filter .2s,transform .2s}
 .kthumb:is(:hover,:focus-visible){filter:grayscale(.35) opacity(.85)}
 .kthumb[aria-pressed="true"]{outline:2px solid var(--accent);outline-offset:4px}

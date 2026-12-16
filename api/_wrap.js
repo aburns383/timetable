@@ -18,7 +18,7 @@
  * Year 12s have finished), so the years are shifted back, and a year with nobody left in the directory isn't shown.
  *
  * "Notable poll suggestions" are the owner's own list, kept in site_setting under wrap26_notable as JSON
- * ([{ "q": "the question as suggested", "by": "who suggested it" }]), so no student's name is in the code or the repo.
+ * ([{ "q": "the question as suggested", "by": "who suggested it" }], and wrap26_guess for the guessing ones), so no student's name is in the code or the repo.
  * Mahjong club's recap isn't here: it is worked out on the club's page from the shared score sheet.
  */
 import { db } from "./_supabase.js";
@@ -69,13 +69,28 @@ const share = (a, v) => a.length ? Math.floor(below(a, v) / a.length * 100) : 0;
 const num = v => Number(v).toLocaleString("en-AU");
 const dayNo = s => Math.round(Date.parse(String(s).slice(0, 10) + "T00:00:00Z") / 864e5);
 
-/* the owner's list of notable poll suggestions (site_setting, wrap26_notable): [] if there isn't one */
-async function notableList() {
+/* the owner's list of notable poll suggestions (site_setting, wrap26_notable): [] if there isn't one. A second row, wrap26_guess, turns some of them into
+   "who suggested this?": [{ "q": "part of the question", "opts": ["name", "name", "name"] }]. Those get an opts list (the real suggester among them, as
+   written in the first row); an entry whose options don't include the suggester is left as an ordinary one. Both rows hold names, so neither is in the repo. */
+async function setting(key) {
   try {
-    const { data } = await db.from("site_setting").select("value").eq("key", "wrap26_notable").maybeSingle();
+    const { data } = await db.from("site_setting").select("value").eq("key", key).maybeSingle();
     const a = JSON.parse((data && data.value) || "[]");
-    return (Array.isArray(a) ? a : []).slice(0, 12).map(x => ({ q: String((x && x.q) || "").trim().slice(0, 200), by: String((x && x.by) || "").trim().slice(0, 60) })).filter(x => x.q);
-  } catch { return []; }
+    return Array.isArray(a) ? a : [];
+  } catch { console.error("wrap: couldn't read " + key); return []; }
+}
+const plain = s => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+async function notableList() {
+  const [list, games] = await Promise.all([setting("wrap26_notable"), setting("wrap26_guess")]);
+  const out = list.slice(0, 12).map(x => ({ q: String((x && x.q) || "").trim().slice(0, 200), by: String((x && x.by) || "").trim().slice(0, 60) })).filter(x => x.q);
+  for (const g of games.slice(0, 12)) {
+    const part = plain(g && g.q), x = part && out.find(o => !o.opts && o.by && plain(o.q).includes(part));
+    if (!x) continue;
+    const opts = [...new Set((Array.isArray(g.opts) ? g.opts : []).map(o => String(o || "").trim().slice(0, 60)).filter(Boolean).map(o => plain(o) === plain(x.by) ? x.by : o))].slice(0, 5);
+    if (opts.length >= 2 && opts.includes(x.by)) x.opts = opts;
+    else console.error("wrap guess: the suggester isn't among the options for entry " + (out.indexOf(x) + 1));
+  }
+  return out;
 }
 
 async function compute() {

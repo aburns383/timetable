@@ -167,13 +167,13 @@ a.nowcard:hover{border-color:var(--accent)}
 .yrbadge{display:flex;margin:4px 0 12px}
 .yrfive{display:flex;align-items:flex-end;gap:18px;margin:4px 0 12px}
 .yrfive .yrbadge{margin:0}
-.yrothers{display:grid;grid-template-columns:repeat(4,auto);gap:10px;align-items:end}
+.yrothers{display:grid;grid-template-columns:repeat(5,auto);gap:8px;align-items:end}
 .yrfv{appearance:none;padding:0;margin:0;border:0;background:none;cursor:pointer;line-height:0;border-radius:24%;filter:grayscale(1) opacity(.5);transition:filter .2s}
 .yrfv:is(:hover,:focus-visible){filter:grayscale(.3) opacity(.95)}
 .yrfv:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .yrfv .stk-glass .stk-gl{animation:none !important}
 .yrfv .stk-emb :is(.l,.r){display:none}
-@media (max-width:560px){ .yrfive{gap:14px} .yrothers{grid-template-columns:repeat(2,auto);gap:8px} }
+@media (max-width:560px){ .yrfive{gap:14px} .yrothers{grid-template-columns:repeat(2,auto);gap:8px} .yrfv .stkw{width:44px !important;height:44px !important} }
 .yrbadge.bdgbig{appearance:none;padding:0;border:0;background:none;cursor:pointer;line-height:0;border-radius:24%;width:fit-content;max-width:100%}   /* (as wide as the sticker: it was the slide's whole width, so its hover outline was a huge oval) */
 .yrbadge.bdgbig:is(:hover,:focus-visible){outline:2px solid var(--accent);outline-offset:6px}
 .yrbtns{display:flex;flex-wrap:wrap;gap:8px}
@@ -495,11 +495,22 @@ html.yrplay #poll,html.yrpend #poll{display:none !important}
 .yrseg{flex:1 1 0;height:3px;border-radius:2px;background:color-mix(in srgb,var(--text) 14%,transparent);transition:background .3s}
 .yrseg.on{background:var(--accent)}
 .yrcard .yrskip[hidden],.yrcard .yrback[hidden]{display:none}
+/* on a phone there are too many slides for separate dashes (they shrank to nothing): one bar that fills */
+@media (max-width:560px){ .yrsegs{gap:0;border-radius:2px;overflow:hidden} .yrseg{border-radius:0} }
 /* the height is locked (every slide the same, so the card never jumps); a slide taller than it scrolls rather than pushing the card out */
 .yrstage{height:var(--yrh,306px);display:flex;flex-direction:column;justify-content:center;justify-content:safe center;margin:0 -10px;padding:8px 10px;overflow:hidden auto;outline:0}
 .yrstage>*{flex:none}
 .yrstage>*{margin-top:0;margin-bottom:0;opacity:0;transform:translateY(12px);transition:opacity .55s ease,transform .55s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--i,0) * 120ms)}
 .yrstage.go>*{opacity:1;transform:none}
+.yrstage.still>*,.yrstage.still li{transition:none !important}
+/* who suggested it: the question, the names to choose from, and what came of it */
+.yrq{margin:8px 0 0 !important;font-size:1.0625rem;font-weight:600;line-height:1.4;max-width:44ch}
+.yrgo{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px !important}
+.yrgo .btn.right{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent);font-weight:700}
+.yrgo .btn.wrong{opacity:.55;text-decoration:line-through}
+.yrgo.done .btn{cursor:default}
+.yrgo.done .btn:not(.right):not(.wrong){opacity:.55}
+.yrres{min-height:2.9em}
 .yrstage.yrout{opacity:0;transition:opacity .2s ease}
 .yrsr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .yrbig{font-family:var(--font-display);font-weight:var(--display-w);letter-spacing:var(--display-ls);font-size:clamp(3.4rem,13vw,6rem);line-height:1;color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap}

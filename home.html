@@ -7,22 +7,22 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Caveat:wght@500;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;700&family=Patrick+Hand&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261216c">
-<script src="theme.js?v=20261216c"></script>
-<script src="faces.js?v=20261216c"></script>
-<script src="avatar.js?v=20261216c"></script>
-<script src="cardview.js?v=20261216c"></script>
-<script src="badge.js?v=20261216c"></script>
-<script src="icons.js?v=20261216c"></script>
+<link rel="stylesheet" href="theme.css?v=20261216d">
+<script src="theme.js?v=20261216d"></script>
+<script src="faces.js?v=20261216d"></script>
+<script src="avatar.js?v=20261216d"></script>
+<script src="cardview.js?v=20261216d"></script>
+<script src="badge.js?v=20261216d"></script>
+<script src="icons.js?v=20261216d"></script>
 <script src="study.js"></script>
 <script src="tour.js"></script>
 <script src="suggest.js"></script>
 <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/images/favicon-192.png">
 <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
-<link rel="stylesheet" href="site.css?v=20261216c">
-<link rel="stylesheet" href="settings.css?v=20261216c">
-<link rel="stylesheet" href="poll.css?v=20261216c">
+<link rel="stylesheet" href="site.css?v=20261216d">
+<link rel="stylesheet" href="settings.css?v=20261216d">
+<link rel="stylesheet" href="poll.css?v=20261216d">
 </head>
 <body>
 <div class="wrap hub">
@@ -924,10 +924,10 @@ if (!signedIn){
 }
 loadForum();
 </script>
-<script src="settings.js?v=20261216c"></script>
-<script src="poll.js?v=20261216c"></script>
-<script src="wrap.js?v=20261216c"></script>
-<script src="extra.js?v=20261216c"></script>
+<script src="settings.js?v=20261216d"></script>
+<script src="poll.js?v=20261216d"></script>
+<script src="wrap.js?v=20261216d"></script>
+<script src="extra.js?v=20261216d"></script>
 <script>
 /* ── Today: the daily games, and where you are with them ─────────────
    From what the games remember (games.js markDay, synced with your account),
@@ -1152,7 +1152,7 @@ loadForum();
   const RELEASE = Date.parse('2026-12-17T07:00:00+11:00'), END = Date.parse('2027-02-01T00:00:00+11:00'), t0 = Date.now();
   const released = t0 >= RELEASE;
   if (t0 >= END || (!released && !(TT.isMod && TT.isMod()))) return;
-  const $ = id => document.getElementById(id), KEY = 'msc.wrap26', SHAPE = 2, TTL = 12 * 3600e3, OWN = ['grunge', 'xp'];
+  const $ = id => document.getElementById(id), KEY = 'msc.wrap26', SHAPE = 3, TTL = 12 * 3600e3, OWN = ['grunge', 'xp'];
   const { esc, n, ord, cnt, lines, ring, dots, slide } = W.H;
   const fbtn = $('yrbtn'), LABEL = 'MSC Unofficial 2026';
   const who = () => (window.TT && TT.who && TT.who()) || {};
@@ -1331,6 +1331,7 @@ loadForum();
     h.addEventListener('focusout', e => { const t = kOf(e), root = t && t.closest('[data-pie]'); if (root) pieClear(root); });
   }
 
+  const guesses = new Map();      // (who you guessed for each, while the page is open; a replay starts again)
   function build(){
     const d = data, m = d.me || {}, yg = young(), a = d.awards || {}, out = [];
     out.push(slide('<h2 class="pq yrtitle">' + LABEL + '</h2>', { intro:true }));
@@ -1373,8 +1374,23 @@ loadForum();
     if (!yg && a.lead) out.push(award('Biggest lead: ' + a.lead.game, { names:[a.lead.name] }, a.lead.ahead + '% ahead of second, ' + a.lead.value));
     out.push(themePie(d.themes || [], m.skin && skinName(m.skin), m.skinPct));
     if (!yg && d.jim) out.push(slide('<div class="yrbig">' + cnt(d.jim) + '</div><p class="yrcap">Jim Button presses</p>'));
-    if (!yg) for (let i = 0; i < (d.notable || []).length; i += 4)
-      out.push(slide('<p class="yrcap">' + (i ? 'More poll suggestions' : 'Poll suggestions') + '</p>' + lines(d.notable.slice(i, i + 4).map(x => '\u201c' + esc(cap1(x.q)) + '\u201d' + (x.by ? '<span class="yrsm">' + esc(x.by) + '</span>' : '')))));
+    if (!yg){
+      /* some of the owner's suggestions are a guess at who made them (the ones with opts), one a slide; the rest follow as bonuses */
+      const all = d.notable || [], games = all.filter(x => (x.opts || []).includes(x.by)), rest = all.filter(x => !games.includes(x));
+      const hash = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
+      games.forEach((x, i) => {
+        const pick = guesses.get(x.q), names = x.opts.map(o => [hash(myEmail() + x.q + o), o]).sort((a, b) => a[0] - b[0]).map(a => a[1]);      // (a steady order of one's own, so the answer isn't always in one place)
+        let res = '';
+        if (pick){ res = (pick === x.by ? 'Yes, it was ' : 'No, it was ') + x.by + '.';
+          if (i === games.length - 1 && games.every(g => guesses.has(g.q))) res += ' You got ' + games.filter(g => guesses.get(g.q) === g.by).length + ' of ' + games.length + '.'; }
+        out.push(slide('<p class="yrcap">Who suggested this?</p><p class="yrq">\u201c' + esc(cap1(x.q)) + '\u201d</p><div class="yrgo' + (pick ? ' done' : '') + '" role="group" aria-label="Who suggested it">' +
+          names.map(o => '<button type="button" class="btn' + (pick && o === x.by ? ' right' : pick === o ? ' wrong' : '') + '" data-guess="' + i + '" data-name="' + esc(o) + '" aria-pressed="' + (pick === o) + '">' + esc(o) + '</button>').join('') +
+          '</div><p class="yrsm yrres">' + esc(res) + '</p>', { ask:!pick, q:x.q }));
+      });
+      const cap = games.length ? 'Bonus suggestions' : 'Poll suggestions';
+      for (let i = 0; i < rest.length; i += 4)
+        out.push(slide('<p class="yrcap">' + (i ? 'More ' + cap.toLowerCase() : cap) + '</p>' + lines(rest.slice(i, i + 4).map(x => '\u201c' + esc(cap1(x.q)) + '\u201d' + (x.by ? '<span class="yrsm">' + esc(x.by) + '</span>' : '')))));
+    }
     if ((m.awards || []).length)
       out.push(slide('<p class="yrcap">Your awards</p>' + lines(m.awards.map(x => '<b>' + esc(x.title) + '</b><span class="yrsm">' + esc(x.note) + '</span>'))));
     if (badge.known && window.BADGE){
@@ -1393,7 +1409,11 @@ loadForum();
     badge.busy = false; c.rebuild();
   }
   const onClick = (b, c) => {
-    if (b.dataset.badge !== undefined) accept(b, c);
+    if (b.dataset.guess !== undefined){
+      const x = ((data && data.notable) || []).filter(n => (n.opts || []).includes(n.by))[Number(b.dataset.guess)];
+      if (x && !guesses.has(x.q)){ guesses.set(x.q, b.dataset.name); const card = b.closest('.yrcard'); c.refresh(); const nx = card && card.querySelector('.yrnext'); if (nx) nx.focus({ preventScroll:true }); }
+    }
+    else if (b.dataset.badge !== undefined) accept(b, c);
     else if (b.dataset.kitview !== undefined && window.BADGE){ const s = b.dataset.kitview; BADGE.inspect(badge.has ? { style:s, name:'', mine:false } : { style:s, name:'', mine:true, onPick: async x => { badge.style = x; c.rebuild(); } }); }
     else if (b.dataset.kitpick !== undefined && window.BADGE){ const st = badge.style || BADGE.styleFor(document.documentElement.getAttribute('data-skin')); BADGE.inspect(badge.has ? { style:st, name:'', mine:false } : { style:st, name:'', mine:true, onPick: async x => { badge.style = x; c.rebuild(); } }); }
   };
@@ -1406,6 +1426,7 @@ loadForum();
   async function start(isAuto){
     try { await load(); } catch (e){ R.classList.remove('yrpend'); return; }
     if (window.AV && !badge.known){ try { const c = await AV.card(); if (c && c.k){ badge.known = true; badge.has = (c.earned || []).includes('2026'); if (c.badgeStyle) badge.style = c.badgeStyle; } } catch {} }      // (if it can't be read, no badge slide)
+    guesses.clear();
     if (own()){
       const dlg = W.dialog('yrdlg', LABEL); host = dlg.querySelector('.yrdlgbody');
       dlg.addEventListener('close', () => { if (host === dlg.querySelector('.yrdlgbody')){ ctl = null; host = null; } }, { once:true });
