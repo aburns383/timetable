@@ -41,6 +41,7 @@ Add to it when the owner gives a new rule.
 - Data that can be missing (for example, a subject not on the timetable) can be added by hand.
 - What comes from the timetable just shows: a switch shows or hides it, with no extra buttons. Only things added by hand get options (such as ✕ to remove).
 - Long names get short ones where space is tight (subjects: Physics → Phy, Mathematics Extension 2 → Maths Ext 2), with the full name on hover. Moderators can change the subject short names on the moderator page.
+- Don't say what is already clear: a card's subjects in the person's own year group have no "Year 12" label; only a different year is labelled.
 - Year groups move up when Term 3 ends: in Term 4 the Year 11s are already Year 12 (Year 11 is three terms long).
 
 ## Motion

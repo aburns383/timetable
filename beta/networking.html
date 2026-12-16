@@ -305,9 +305,11 @@ function ttSubjects(me){
   }
   return [...out.values()];
 }
-/* the subjects as the card shows them: by year group, the highest first; accelerated ones marked */
+/* the subjects as the card shows them: their own year group first, then any other (labelled); accelerated ones marked */
 const subsHtml = c => { const by = new Map(); for (const x of subsOf(c)) { const k = x.y || 0; if (!by.has(k)) by.set(k, []); by.get(k).push(x); }
-  return [...by].sort((a, b) => b[0] - a[0]).map(([y, xs]) => `<span class="sy">${y ? `<i>Year ${y}</i>` : ''}${xs.map(x => `<abbr title="${esc(x.s)}">${esc(short(x.s))}</abbr>` + (x.a ? ' <em>accelerated</em>' : '')).join(', ')}</span>`).join(''); };
+  /* their own year group needs no label (it's most of them): only a different year says which */
+  const own = yearOf(c.grad);
+  return [...by].sort((a, b) => (b[0] === own) - (a[0] === own) || b[0] - a[0]).map(([y, xs]) => `<span class="sy">${y && y !== own ? `<i>Year ${y}</i>` : ''}${xs.map(x => `<abbr title="${esc(x.s)}">${esc(short(x.s))}</abbr>` + (x.a ? ' <em>accelerated</em>' : '')).join(', ')}</span>`).join(''); };
 const andList = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
 /* what you and someone else both put */
 const common = c => { const m = mine() || {}, mi = new Set(intsOf(m).map(x => x.toLowerCase()));
