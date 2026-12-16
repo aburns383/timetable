@@ -7895,4 +7895,8 @@ The owner's notes on the MSC Unofficial 2026 story (home.html's IIFE, wrap.js, s
 
 - The `xp` badge's finish reads "Gloss". On the story's last slide the five grey designs take the rest of the card's width, up to 105px (70% of the big one): one row on a wide screen (about 80px in XP's and Cyberpunk's box), two columns of 68px on a phone. Sized with container units (`.yrfv .stkw --s`). Checked in the rig at desktop, 375px and in XP's box.
 
-- Next free stamp: `20261216f` / v213 (fetch first and check origin's theme.js and sw.js; `20261216e` / v212 was used for 8.301).
+## 8.302 Sharing wording left over from Compass (`20261216f` / v213)
+
+- The owner: "correct the wording here since its using the old intranet, sharing is no longer relevant". With the school's own sign-in: a class list reads "18 people in 11ENA B2 · tap a name for their timetable"; Free periods says "couldn't be loaded" rather than "don't share"; and the card that opens from a name shows **Open timetable** for everyone (it was only for sharers, so it had gone missing). The Compass fallback keeps the sharing wording.
+
+- Next free stamp: `20261216g` / v214 (fetch first and check origin's theme.js and sw.js; `20261216f` / v213 was used for 8.302).

@@ -7,11 +7,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Caveat:wght@500;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;700&family=Patrick+Hand&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261216e">
-<script src="theme.js?v=20261216e"></script>
-<script src="icons.js?v=20261216e"></script>
-<link rel="stylesheet" href="site.css?v=20261216e">
-<link rel="stylesheet" href="settings.css?v=20261216e">
+<link rel="stylesheet" href="theme.css?v=20261216f">
+<script src="theme.js?v=20261216f"></script>
+<script src="icons.js?v=20261216f"></script>
+<link rel="stylesheet" href="site.css?v=20261216f">
+<link rel="stylesheet" href="settings.css?v=20261216f">
 <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/images/favicon-192.png">
 <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
@@ -778,10 +778,10 @@ async function loadBusy(ids){
 }
 function summary(){
   const ok = [...people.keys()].filter(id => known(busy, id)).length;
-  const missing = people.size - ok;
+  const missing = people.size - ok, open = !!(TT.schoolSigned && TT.schoolSigned());     // (the school's own sign-in: everyone's is open, so a gap is one that didn't load)
   status(people.size ? 'Compared with ' + ok + ' ' + (ok === 1 ? 'person' : 'people') +
-      (missing ? ' · ' + missing + ' who ' + (missing === 1 ? 'doesn’t' : 'don’t') + ' share' : '') + '.'
-    : 'Nobody in your classes shares their timetable yet. These are your own free periods.');
+      (missing ? ' · ' + missing + (open ? ' couldn’t be loaded' : ' who ' + (missing === 1 ? 'doesn’t' : 'don’t') + ' share') : '') + '.'
+    : open ? 'No classmates found. These are your own free periods.' : 'Nobody in your classes shares their timetable yet. These are your own free periods.');
   if (needShare) $('stat').innerHTML = 'These are your own free periods. To compare with other people, <a href="./?share">share your timetable</a>.';
 }
 
@@ -877,6 +877,6 @@ $('refresh').onclick = () => {
 };
 boot();
 </script>
-<script src="settings.js?v=20261216e"></script>
+<script src="settings.js?v=20261216f"></script>
 </body>
 </html>

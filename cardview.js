@@ -39,15 +39,16 @@ window.CARDV = (() => {
       return s.href ? '<a class="acc" href="' + esc(s.href) + '"' + (k === 'phone' ? '' : ' target="_blank" rel="noopener noreferrer nofollow"') + more + '</a>' : '<button type="button" class="acc" ' + (s.text ? 'data-take="' + esc(s.text) + '"' : 'data-phone') + more + '</button>'; }).join('') : '';
     const wears = (c.badges || []).includes('2026') && window.BADGE;
     const sharing = window.TT && TT.get ? TT.get('msc.sharing', null) === true : false;
+    const everyone = !!(window.TT && TT.schoolSigned && TT.schoolSigned());      // the school's own sign-in: everyone's timetable is open
     const nm = c.name || handle;
     dlg.querySelector('.ptop').innerHTML = face(c) + '<div><h2 id="cvnm">' + esc(nm) + '</h2>' + (y ? '<span>Year ' + esc(y) + (c.grad ? ', class of ' + esc(c.grad) : '') + '</span>' : '') +
       (wears ? '<p class="pbdg">' + BADGE.mini(c.badgeStyle, nm, 26) + '</p>' : '') + '</div>';
     dlg.querySelector('.pbody').innerHTML = (c.about ? '<p>' + esc(c.about) + '</p>' : c.bare ? '<p class="cnote">' + (mine ? 'You haven’t made a card yet.' : 'No card yet.') + '</p>' : '') +
       (accs ? '<div class="paccs">' + accs + '<span class="accnow" role="status"></span></div>' : '') + (facts.length ? '<dl class="pfacts">' + facts.join('') + '</dl>' : '') +
       '<div class="pbtns">' + (mine ? '<a class="btn primary" href="finder.html?edit">' + (c.bare ? 'Set up your card' : 'Edit your card') + '</a>'
-        : (c.shares ? (sharing ? '<a class="btn primary" href="./?user=' + esc(encodeURIComponent(handle)) + '">Open timetable</a>' : '') : '') +
+        : (everyone || (c.shares && sharing) ? '<a class="btn primary" href="./?user=' + esc(encodeURIComponent(handle)) + '">Open timetable</a>' : '') +
           '<a class="btn" href="mailto:' + esc(c.email) + '">Email</a><button type="button" class="btn" data-copy="' + esc(c.email) + '">Copy email</button>' +
-          (c.shares && !sharing ? '<small>To open it you have to share yours first.</small>' : '')) + '</div><p class="cerr" id="cverr" role="alert"></p>';
+          (c.shares && !sharing && !everyone ? '<small>To open it you have to share yours first.</small>' : '')) + '</div><p class="cerr" id="cverr" role="alert"></p>';
     dlg.querySelectorAll('.fav img').forEach(i => i.addEventListener('error', () => { const f = i.closest('.fav'), m = f.dataset.made; if (m && i.getAttribute('src') !== m) i.src = m; else i.remove(); }));
     dlg.dataset.email = c.email;
   }

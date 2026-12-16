@@ -7,13 +7,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Caveat:wght@500;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;700&family=Patrick+Hand&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261216e">
+<link rel="stylesheet" href="theme.css?v=20261216f">
 <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/images/favicon-192.png">
 <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
-<script src="theme.js?v=20261216e"></script>
-<script src="icons.js?v=20261216e"></script>
-<script src="suggest.js?v=20261216e"></script>
+<script src="theme.js?v=20261216f"></script>
+<script src="icons.js?v=20261216f"></script>
+<script src="suggest.js?v=20261216f"></script>
 <script src="tour.js"></script>
 <style>
 *{box-sizing:border-box}
@@ -2500,8 +2500,9 @@ $('dclass').onclick = async () => {
   try {
     const data = await loadClass(detailEntry.code);
     const people = rosterPeople(data).sort((a,b) => a.name.localeCompare(b.name));
+    const open = schoolSigned();      // the school's own sign-in lists the whole class; since Compass it was only those who share
     cl.innerHTML = people.length
-      ? '<div class="cltitle">' + people.length + (people.length === 1 ? ' person who shares' : ' people who share') + ' in ' + esc(detailEntry.code) +
+      ? '<div class="cltitle">' + people.length + (people.length === 1 ? ' person' : ' people') + (open ? '' : people.length === 1 ? ' who shares' : ' who share') + ' in ' + esc(detailEntry.code) +
           ' &middot; tap a name for their timetable</div>' +
         '<ul class="clul">' + people.map(pn => {
           const uname = pn.mail && !pn.isTeacher ? pn.mail.split('@')[0] : '';
@@ -2510,7 +2511,7 @@ $('dclass').onclick = async () => {
             (uname ? '<button type="button" class="clperson" data-user="' + esc(uname) + '">' + inner + '</button>'
                    : inner) + '</li>';
         }).join('') + '</ul>'
-      : '<div class="cltitle">Nobody who shares is in this class yet.</div>';
+      : '<div class="cltitle">' + (open ? 'No one is listed in this class.' : 'Nobody who shares is in this class yet.') + '</div>';
     cl.querySelectorAll('.clperson').forEach(b => b.onclick = () => {
       $('detail').close();
       $('whoami').value = b.dataset.user;
