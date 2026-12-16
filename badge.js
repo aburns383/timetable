@@ -80,7 +80,7 @@ window.BADGE = (() => {
       '<div class="kitstage" tabindex="0" role="group" aria-label="The sticker. Drag, or use the arrow keys, to tilt it."><div class="kitsh amb"><span class="kitshs"></span></div><div class="kitsh hard"><span class="kitshs"></span></div><div class="kitsh soft"><span class="kitshs"></span></div><div class="kitobj"><span class="kitst"></span></div></div>' +
       '<p class="kitwho"></p>' +
       (pick ? '<div class="kitpick" role="group" aria-label="The designs">' + STYLES.map(s => '<button type="button" class="kthumb" data-s="' + s.id + '" aria-pressed="false" aria-label="' + esc(s.name) + '" title="' + esc(s.name) + '">' + sticker(s.id, 40) + '</button>').join('') + '</div>' : '') +
-      '<div class="kitfoot">' + (pick ? '<button type="button" class="btn primary" data-use>Use this one</button>' : '') + '<button type="button" class="btn" data-turn>Reset</button><button type="button" class="btn' + (pick ? '' : ' primary') + '" data-close>Close</button></div></div>';
+      '<div class="kitfoot">' + (pick ? '<button type="button" class="btn primary" data-use>Accept</button>' : '') + '<button type="button" class="btn" data-turn>Reset</button><button type="button" class="btn' + (pick ? '' : ' primary') + '" data-close>Close</button></div></div>';
     const q = s => dlg.querySelector(s), obj = q('.kitobj'), stage = q('.kitstage');
     const pose = () => {
       const rot = 'perspective(900px) rotateX(' + ax + 'deg) rotateY(' + ay + 'deg)'; obj.style.transform = rot;
