@@ -183,11 +183,13 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 .subyr{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .subyr>i{font-style:normal;font-size:.75rem;font-weight:600;color:color-mix(in srgb,var(--gc) 72%,var(--text));min-width:52px}
 .schip{display:inline-flex;align-items:center;border-radius:999px;background:var(--paper);font-size:.8125rem}
-.schip button{border:0;background:none;font:inherit;color:var(--text);cursor:pointer;padding:5px 4px 5px 12px;display:inline-flex;align-items:center;gap:6px}
+.schip .sn{padding:5px 12px;display:inline-flex;align-items:center;gap:6px}
+.schip:has(button) .sn{padding-right:4px}
+.schip button{border:0;background:none;font:inherit;cursor:pointer;display:inline-flex;align-items:center}
 .schip button[data-x]{padding:5px 10px 5px 4px;color:var(--muted)}
 .schip button[data-x]:hover{color:var(--text)}
 .schip.acc{background:var(--gc)}
-.schip.acc button{color:#fff}
+.schip.acc,.schip.acc button{color:#fff}
 .schip em{font-style:normal;font-size:.6875rem;font-weight:600;opacity:.85}
 .subnote{padding:0 16px 12px;font-size:.8125rem;color:var(--muted);margin:0}
 .subnote:empty{display:none}
@@ -280,7 +282,7 @@ const cap = t => t ? t.charAt(0).toUpperCase() + t.slice(1) : t;
 const subsOf = c => c.subjectsOff ? [] : (Array.isArray(c.subjects) ? c.subjects : []).filter(x => x && x.s);
 const YEARS = [12, 11, 10, 9, 8, 7];
 /* your subjects from the timetable saved on this device, each with its year group (from the class code, 12PHY1, or "… Yr 11") */
-function ttSubjects(){
+function ttSubjects(me){
   let rows = [];
   try { const t = JSON.parse(localStorage.getItem('tt.cache') || 'null'), tt = t && t.payload && t.payload.timetable;
         rows = Array.isArray(tt) ? tt : (tt && typeof tt === 'object' ? Object.values(tt).find(Array.isArray) || [] : []); } catch {}
@@ -289,7 +291,9 @@ function ttSubjects(){
   for (const r of rows){
     const raw = v(r, ['coursename','subjectname','subject','description','classname']).trim(), name = names.get(site.courseKey(raw)); if (!name) continue;
     const m = /^(\d{1,2})/.exec(v(r, ['classcode','code']).trim()) || /\b(?:yr|year)\s*\.?\s*(\d{1,2})\b/i.exec(raw), y = m ? +m[1] : 0;
-    const key = name.toLowerCase(); if (!out.has(key)) out.set(key, { s:name, ...(y >= 7 && y <= 12 ? { y } : {}) });
+    /* a class code's year can be behind in Term 4 (11PHY1 for the new Year 12s): your year, unless the class is for a higher one */
+    const yy = me ? Math.max(y >= 7 && y <= 12 ? y : 0, me) : (y >= 7 && y <= 12 ? y : 0);
+    const key = name.toLowerCase(); if (!out.has(key)) out.set(key, { s:name, ...(yy ? { y:yy } : {}), ...(me && y > me && y <= 12 ? { a:true } : {}) });
   }
   return [...out.values()];
 }
@@ -306,7 +310,11 @@ let mod = false;
 const blank = c => !(c.about || c.pfp || c.birthday || Object.keys(c.accounts || {}).length || lookOf(c).length || intsOf(c).length || subsOf(c).length);
 const G = g => g ? 'G' + String(g).slice(2) : '';
 /* G27 is in Year 12 in 2027's school year, Year 11 the year before, … */
-const yearIn = g => { const y = 12 - (g - new Date().getFullYear()); return y >= 7 && y <= 12 ? 'Year ' + y : ''; };
+/* the school year moves up when Term 3 ends: from October the year groups are next year's (G27 is Year 12 in Term 4 2026,
+   so Year 11 is only three terms long) */
+const schoolYear = (d = new Date()) => d.getFullYear() + (d.getMonth() >= 9 ? 1 : 0);
+const yearOf = g => { const y = 12 - (g - schoolYear()); return g && y >= 7 && y <= 12 ? y : 0; };
+const yearIn = g => yearOf(g) ? 'Year ' + yearOf(g) : '';
 
 function age(bd){
   const [y, m, d] = bd.split('-').map(Number), now = new Date();
@@ -551,8 +559,8 @@ function openEditor(){
 
     </div><div>
     <section class="sgrp subsec"><h3 class="slabel">Subjects</h3><div class="group">
-      <div class="subtop"><div class="st"><b>Show my subjects</b><small>On your card, and people can search for them. Tap one to mark it accelerated</small></div>
-        <div class="subadd"><input class="fin" id="nsubname" maxlength="48" placeholder="Add a subject" autocomplete="off" aria-label="Subject to add">
+      <div class="subtop"><div class="st"><b>Show my subjects</b><small>From your timetable, on your card. People can search for them</small></div>
+        <div class="subadd"><input class="fin" id="nsubname" maxlength="48" placeholder="Add a missing subject" autocomplete="off" aria-label="Subject to add">
         <select class="fin" id="nsuby" aria-label="Its year group">${YEARS.map(y => `<option value="${y}">Year ${y}</option>`).join('')}</select><button class="btn" type="button" id="nsubadd">Add</button></div>
         <button class="tog" type="button" role="switch" id="nsubon" aria-checked="${!c.subjectsOff}" aria-label="Show my subjects"></button></div>
       <div class="subl" id="nsubs"></div>
@@ -568,25 +576,27 @@ function openEditor(){
   $('nabout').value = c.about || '';
   $('nints').value = intsOf(c).join(', ');
   $('nlook').onclick = e => { const b = e.target.closest('.chip'); if (b) b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); };
-  /* subjects: what the card has, else what your timetable says; change the year, mark it accelerated, remove it or add one */
-  let subs = (Array.isArray(c.subjects) && c.subjects.length ? c.subjects : ttSubjects()).map(x => ({ ...x }));
-  const myYear = (g => { const y = 12 - (g - new Date().getFullYear()); return y >= 7 && y <= 12 ? y : 0; })(+$('ngrad').value || c.grad || myGrad);
+  /* subjects: the ones from your timetable just show (the switch shows or hides them all); ones you add yourself (missing,
+     or accelerated and finished) can be removed. Added above your year group = accelerated. */
+  const myYear = yearOf(+$('ngrad').value || c.grad || myGrad);
+  const fromTT = ttSubjects(myYear), had = Array.isArray(c.subjects) ? c.subjects : [];
+  const fixed = fromTT.length ? fromTT : had.filter(x => !x.c).map(x => ({ ...x }));          /* (no timetable on this device: keep what the card had) */
+  let added = had.filter(x => x.c).map(x => ({ ...x }));
   $('nsuby').value = String(myYear || 11);
   const paintSubs = () => {
-    const by = new Map(); subs.forEach((x, i) => { const k = x.y || 0; if (!by.has(k)) by.set(k, []); by.get(k).push([x, i]); });
+    const by = new Map(), all = [...fixed.map(x => [x, -1]), ...added.map((x, i) => [x, i])];
+    for (const [x, i] of all){ const k = x.y || 0; if (!by.has(k)) by.set(k, []); by.get(k).push([x, i]); }
     $('nsubs').innerHTML = [...by].sort((p, q) => q[0] - p[0]).map(([y, xs]) => `<div class="subyr"><i>${y ? 'Year ' + y : 'No year'}</i>` +
-      xs.map(([x, i]) => `<span class="schip${x.a ? ' acc' : ''}" data-i="${i}"><button type="button" data-a aria-pressed="${!!x.a}" title="${x.a ? 'Accelerated: tap to undo' : 'Tap to mark it accelerated'}">${esc(x.s)}${x.a ? '<em>accelerated</em>' : ''}</button>` +
-        `<button type="button" data-x aria-label="Remove ${esc(x.s)}"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" width="10" height="10"><path d="M3 3l8 8M11 3l-8 8"/></svg></button></span>`).join('') + '</div>').join('');
-    $('nsubnote').textContent = subs.length ? '' : ttSubjects().length ? '' : 'Your timetable isn’t on this device yet, so add your subjects here.';
+      xs.map(([x, i]) => `<span class="schip${x.a ? ' acc' : ''}"${i >= 0 ? ` data-i="${i}"` : ''}><span class="sn">${esc(x.s)}${x.a ? '<em>accelerated</em>' : ''}</span>` +
+        (i >= 0 ? `<button type="button" data-x aria-label="Remove ${esc(x.s)}"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" width="10" height="10"><path d="M3 3l8 8M11 3l-8 8"/></svg></button>` : '') + '</span>').join('') + '</div>').join('');
+    $('nsubnote').textContent = fixed.length || added.length ? '' : 'Your timetable isn’t on this device yet. Open the timetable first, or add your subjects here.';
   };
   paintSubs();
-  $('nsubs').onclick = e => { const row = e.target.closest('.schip'); if (!row) return; const i = +row.dataset.i;
-    if (e.target.closest('[data-x]')){ subs.splice(i, 1); paintSubs(); }
-    else if (e.target.closest('[data-a]')){ subs[i].a = !subs[i].a; if (!subs[i].a) delete subs[i].a; paintSubs(); } };
+  $('nsubs').onclick = e => { const b = e.target.closest('[data-x]'); if (!b) return; added.splice(+b.closest('.schip').dataset.i, 1); paintSubs(); };
   const addSub = () => { const n = $('nsubname').value.trim(), y = +$('nsuby').value; if (!n) return $('nsubname').focus();
-    if (subs.some(x => x.s.toLowerCase() === n.toLowerCase() && (x.y || 0) === y)) { $('nsubname').value = ''; return; }
-    if (subs.length >= 16){ $('nsubnote').textContent = 'Up to 16 subjects.'; return; }
-    subs.push({ s:n, y, ...(myYear && y > myYear ? { a:true } : {}) }); $('nsubname').value = ''; paintSubs(); $('nsubname').focus(); };
+    if ([...fixed, ...added].some(x => x.s.toLowerCase() === n.toLowerCase() && (x.y || 0) === y)) { $('nsubname').value = ''; return; }
+    if (fixed.length + added.length >= 16){ $('nsubnote').textContent = 'Up to 16 subjects.'; return; }
+    added.push({ s:n, y, c:true, ...(myYear && y > myYear ? { a:true } : {}) }); $('nsubname').value = ''; paintSubs(); $('nsubname').focus(); };
   $('nsubadd').onclick = addSub;
   $('nsubname').onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); addSub(); } };
   $('nsubon').onclick = () => $('nsubon').setAttribute('aria-checked', String($('nsubon').getAttribute('aria-checked') !== 'true'));
@@ -630,7 +640,7 @@ function openEditor(){
     const interests = $('nints').value.split(/[,\n]/).map(x => x.trim()).filter(Boolean);
     if (interests.length > 8){ $('nerr').textContent = 'Up to eight interests.'; return; }
     const looking = [...$('nlook').querySelectorAll('.chip[aria-pressed="true"]')].map(b => b.dataset.k);
-    try { await save({ grad:+$('ngrad').value || null, birthday:bd, about:$('nabout').value.trim(), accounts, colour:given(), looking, interests, subjects:subs, subjectsOff:$('nsubon').getAttribute('aria-checked') !== 'true', unlisted:$('nunl').getAttribute('aria-checked') === 'true' }); showPanel(false); site.toast('Card saved'); }
+    try { await save({ grad:+$('ngrad').value || null, birthday:bd, about:$('nabout').value.trim(), accounts, colour:given(), looking, interests, subjects:[...fixed, ...added], subjectsOff:$('nsubon').getAttribute('aria-checked') !== 'true', unlisted:$('nunl').getAttribute('aria-checked') === 'true' }); showPanel(false); site.toast('Card saved'); }
     catch (err) { $('nerr').textContent = err.message; $('nsave').disabled = false; }
   };
   paintCol();

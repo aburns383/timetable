@@ -16,7 +16,7 @@
  *                                unlisted, shares, bare, updated_at }, …] }
  *   GET    /api/prefs?card=me → { me, pfp, colour }   only your own picture and colour (Settings)
  *   PUT    /api/prefs?card   body { grad, birthday, about, accounts, colour, looking, interests, subjects, subjectsOff, unlisted }  → { ok, card }
- *                                subjects: [{ s:name, y:7–12, a:true if accelerated }], up to 16; subjectsOff: kept, but not shown to others
+ *                                subjects: [{ s:name, y:7–12, a:true if accelerated, c:true if added by hand }], up to 16; subjectsOff: kept, but not shown to others
  *   GET    /api/prefs?card&who=<handle>  → { card }   one person's card, for the overlay that opens from any name (the part of their address before the @;
  *                                a card that's off the list is "No card" to everyone else)
  *   PUT    /api/prefs?card&badge=2026[&style=synth]  → { ok, card }   accept the badge at the end of MSC Unofficial 2026 (BADGES): earned is set here and nowhere
@@ -160,7 +160,7 @@ function cleanCard(b, me, prev) {
   /* the subjects they take (from their timetable, or added by hand): a name, its year group, and whether it's accelerated */
   const sseen = new Set(), subjects = list("subjects").slice(0, 40).map(x => {
     const name = text(x && x.s, 48), y = Number(x && x.y);
-    return name ? { s: name, ...(Number.isInteger(y) && y >= 7 && y <= 12 ? { y } : {}), ...(x.a === true ? { a: true } : {}) } : null;
+    return name ? { s: name, ...(Number.isInteger(y) && y >= 7 && y <= 12 ? { y } : {}), ...(x.a === true ? { a: true } : {}), ...(x.c === true ? { c: true } : {}) } : null;
   }).filter(x => x && !sseen.has(x.s.toLowerCase() + "|" + (x.y || "")) && sseen.add(x.s.toLowerCase() + "|" + (x.y || ""))).slice(0, 16);
   if (subjects.length) out.subjects = subjects;
   if (from("subjectsOff") === true) out.subjectsOff = true;

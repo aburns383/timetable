@@ -38,7 +38,9 @@ Add to it when the owner gives a new rule.
 ## Empty and missing things
 
 - An empty slot gets a clear stand-in with a word, in the same shape as a real one: "Empty", "Free", "Holiday", "No classes".
-- Data that can be wrong or missing (for example, subjects read from the timetable) can always be changed or added by hand.
+- Data that can be missing (for example, a subject not on the timetable) can be added by hand.
+- What comes from the timetable just shows: a switch shows or hides it, with no extra buttons. Only things added by hand get options (such as ✕ to remove).
+- Year groups move up when Term 3 ends: in Term 4 the Year 11s are already Year 12 (Year 11 is three terms long).
 
 ## Motion
 
