@@ -169,10 +169,11 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 /* at least one screen tall, so the modules are always under it, a scroll away, as on the other pages */
 .page{min-height:100vh;min-height:100dvh}
 /* subjects on a card: a line for each year group */
-.fact .val .sy{display:block}
-.fact .val .sy abbr{text-decoration:none}
-.fact .val .sy i{font-style:normal;font-weight:600;color:var(--ink);margin-right:6px}
-.fact .val .sy em{font-style:normal;font-size:.6875rem;font-weight:600;padding:1px 6px;border-radius:999px;background:color-mix(in srgb,var(--c) 30%,var(--paper));color:var(--ink)}
+.fact .val .subbox{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:4px;padding:6px;border-radius:12px;background:var(--paper)}
+.subbox .subc{text-decoration:none;padding:3px 10px;border-radius:999px;font-size:.75rem;font-weight:500;color:var(--text);background:color-mix(in srgb,var(--s) 45%,var(--paper));white-space:nowrap}
+.subbox .subc em{font-style:normal;font-size:.625rem;font-weight:600;margin-left:4px;opacity:.7}
+.subbox .yl{flex-basis:100%;font-style:normal;font-size:.6875rem;font-weight:600;color:var(--muted);margin:3px 4px 0}
+.pc.open .subbox .subc{font-size:.875rem;padding:4px 12px}
 /* the editor's subjects, across the bottom: show them, add one; then a line of chips for each year group (tap one: accelerated) */
 .subtop{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:10px 16px}
 .subtop .st{flex:1;min-width:0}
@@ -307,9 +308,11 @@ function ttSubjects(me){
 }
 /* the subjects as the card shows them: their own year group first, then any other (labelled); accelerated ones marked */
 const subsHtml = c => { const by = new Map(); for (const x of subsOf(c)) { const k = x.y || 0; if (!by.has(k)) by.set(k, []); by.get(k).push(x); }
-  /* their own year group needs no label (it's most of them): only a different year says which */
-  const own = yearOf(c.grad);
-  return [...by].sort((a, b) => (b[0] === own) - (a[0] === own) || b[0] - a[0]).map(([y, xs]) => `<span class="sy">${y && y !== own ? `<i>Year ${y}</i>` : ''}${xs.map(x => `<abbr title="${esc(x.s)}">${esc(short(x.s))}</abbr>` + (x.a ? ' <em>accelerated</em>' : '')).join(', ')}</span>`).join(''); };
+  /* their own year group needs no label (it's most of them): only a different year says which. Each subject is a bubble
+     in its subject colour, all in one white box, so they read the same on any card colour. */
+  const own = yearOf(c.grad), col = n => { try { return site.colourFor(n); } catch { return '#C7C7CC'; } };
+  return '<span class="subbox">' + [...by].sort((a, b) => (b[0] === own) - (a[0] === own) || b[0] - a[0]).map(([y, xs]) => (y && y !== own ? `<i class="yl">Year ${y}</i>` : '') +
+    xs.map(x => `<abbr class="subc" style="--s:${esc(col(x.s))}" title="${esc(x.s)}${x.a ? ' (accelerated)' : ''}">${esc(short(x.s))}${x.a ? '<em>accel.</em>' : ''}</abbr>`).join('')).join('') + '</span>'; };
 const andList = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
 /* what you and someone else both put */
 const common = c => { const m = mine() || {}, mi = new Set(intsOf(m).map(x => x.toLowerCase()));

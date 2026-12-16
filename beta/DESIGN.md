@@ -42,6 +42,7 @@ Add to it when the owner gives a new rule.
 - What comes from the timetable just shows: a switch shows or hides it, with no extra buttons. Only things added by hand get options (such as ✕ to remove).
 - Long names get short ones where space is tight (subjects: Physics → Phy, Mathematics Extension 2 → Maths Ext 2), with the full name on hover. Moderators can change the subject short names on the moderator page.
 - Don't say what is already clear: a card's subjects in the person's own year group have no "Year 12" label; only a different year is labelled.
+- A list of things on a coloured card (such as subjects) goes in a white box, each item a small bubble in its own colour (no square in front), so it reads the same on any card colour.
 - Year groups move up when Term 3 ends: in Term 4 the Year 11s are already Year 12 (Year 11 is three terms long).
 
 ## Motion
