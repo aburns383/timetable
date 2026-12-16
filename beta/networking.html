@@ -168,6 +168,23 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 .mg{margin-inline:0}   /* in line with the cards */
 /* at least one screen tall, so the modules are always under it, a scroll away, as on the other pages */
 .page{min-height:100vh;min-height:100dvh}
+/* a card, clicked: it opens big in the middle with everything on it (nothing cut off); moderators' buttons show only there */
+.cards .pc:not(.mine):not(.todo):not(.skel){cursor:pointer}
+.pc .pmod{display:none}
+.pc.open .pmod{display:block}
+.cardbg{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.4);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.pc.open{position:fixed;z-index:51;left:50%;top:50%;width:min(560px,calc(100vw - 32px));max-height:calc(100dvh - 48px);overflow:auto;cursor:auto;
+  transform:translate(-50%,-50%);padding:28px;box-shadow:0 24px 60px rgba(0,0,0,.3);grid-row:auto!important;grid-column:auto!important}
+.pc.open .pcin{display:flex!important;flex-direction:column;gap:14px}
+.pc.open .av{width:88px;height:88px;font-size:2rem}
+.pc.open .pcname b{font-size:1.5rem}
+.pc.open .pcname span{font-size:.9375rem}
+.pc.open .about{font-size:1rem;line-height:1.5}
+.pc.open .facts{gap:12px 24px}
+.pc.open .fact .lbl{font-size:.8125rem}
+.pc.open .fact .val{font-size:.9375rem;white-space:normal;overflow:visible;overflow-wrap:anywhere}
+.pc.open .links :is(a,button){white-space:normal}
+.pc.open .shut{position:absolute;top:14px;right:14px}
 /* a picture, clicked: it grows from its place on the card to the middle of the screen, and back */
 .pc .av:is(:has(img),:has(svg)){cursor:zoom-in}
 .zoom{position:fixed;inset:0;z-index:60;cursor:zoom-out;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
@@ -317,7 +334,7 @@ function layout(){
   if (!(cw > 0)) return;
   box.style.setProperty('--cell', cw.toFixed(1) + 'px');
   const rowsFor = el => { const pad = 32, h = el.querySelector('.pcin').scrollHeight + pad; return Math.max(1, Math.ceil((h + gap) / (cw + gap))); };
-  box.querySelectorAll('.pc:not(.skel)').forEach(el => {
+  box.querySelectorAll('.pc:not(.skel):not(.open)').forEach(el => {
     const mineCard = el.classList.contains('mine');
     /* yours is two wide, and only as tall as it needs */
     el.classList.toggle('c2', mineCard && cols > 1); el.classList.remove('r2'); el.style.gridRow = '';
@@ -355,6 +372,34 @@ $('fshow').value = site.get('site.nshow', '');
 for (const [id, key] of [['fyear', 'site.nyear'], ['fshow', 'site.nshow'], ['fsort', 'site.nsort']])
   $(id).addEventListener('change', () => { site.set(key, $(id).value); render(); });
 $('q').addEventListener('input', render);
+/* a card, clicked (not a link, a button or the picture): a copy opens big in the middle, grown from where the card is.
+   A click outside, the close button or Esc puts it back. It sits in #cards, so its buttons work as the card's do. */
+$('cards').addEventListener('click', e => {
+  const card = e.target.closest('.pc'); if (!card || card.matches('.open,.mine,.todo,.skel') || e.target.closest('a,button,.av,input')) return;
+  if (String(getSelection()).trim()) return;                                       /* selecting text, not opening */
+  const from = card.getBoundingClientRect(), bg = document.createElement('div'), big = card.cloneNode(true);
+  bg.className = 'cardbg'; big.classList.add('open'); big.classList.remove('c2', 'r2'); big.style.gridRow = '';
+  big.setAttribute('role', 'dialog'); big.setAttribute('aria-modal', 'true'); big.setAttribute('aria-label', card.querySelector('.pcname b').textContent);
+  big.insertAdjacentHTML('afterbegin', '<button class="btn icon shut" type="button" aria-label="Close"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" width="14" height="14"><path d="M3 3l8 8M11 3l-8 8"/></svg></button>');
+  const box = $('cards'); box.append(bg, big);
+  const to = big.getBoundingClientRect();
+  const k = r => ({ transform:'translate(-50%,-50%) translate(' + ((r.left + r.width / 2) - (to.left + to.width / 2)) + 'px,' + ((r.top + r.height / 2) - (to.top + to.height / 2)) + 'px) scale(' + (r.width / to.width) + ')', opacity:.6 });
+  const flat = { transform:'translate(-50%,-50%)', opacity:1 };
+  const ms = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 300, ease = 'cubic-bezier(.2,.8,.2,1)';
+  big.animate([k(from), flat], { duration:ms, easing:ease });
+  bg.animate([{ opacity:0 }, { opacity:1 }], { duration:ms, easing:'ease' });
+  card.style.visibility = 'hidden';
+  big.querySelector('.shut').focus({ preventScroll:true });
+  let shut = false;
+  const close = () => {
+    if (shut) return; shut = true; removeEventListener('keydown', key);
+    const back = card.getBoundingClientRect();
+    bg.animate([{ opacity:1 }, { opacity:0 }], { duration:ms * .8, easing:'ease', fill:'forwards' });
+    big.animate([flat, k(back)], { duration:ms * .8, easing:ease, fill:'forwards' }).onfinish = () => { card.style.visibility = ''; bg.remove(); big.remove(); };
+  };
+  const key = ev => { if (ev.key === 'Escape' && !document.querySelector('.zoom')) close(); };
+  bg.onclick = close; big.querySelector('.shut').onclick = close; addEventListener('keydown', key);
+});
 /* a picture on a card, clicked: shown big in the middle, grown smoothly from where it was; a click or Esc puts it back */
 $('cards').addEventListener('click', e => {
   const av = e.target.closest('.pc .av'); if (!av || e.target.closest('a,button') || !av.querySelector('img,svg')) return;
