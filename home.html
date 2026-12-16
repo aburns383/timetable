@@ -1398,7 +1398,7 @@ loadForum();
       /* yours (or the one you're about to keep) large, the other four small and grey beside it: you can still look at them, and can't keep them once you've accepted */
       const others = BADGE.styles.filter(x => x.id !== st).map(x => '<button type="button" class="yrfv" data-kitview="' + x.id + '" aria-label="' + esc(x.name) + '" title="' + esc(x.name) + '">' + BADGE.sticker(x.id, 48) + '</button>').join('');
       out.push(slide('<div class="yrfive"><button type="button" class="yrbadge bdgbig" data-kitpick aria-label="Inspect the badge">' + BADGE.sticker(st, 150) + '</button><div class="yrothers" role="group" aria-label="The other designs">' + others + '</div></div>' + (badge.has ? '<p class="yrcap">On your card</p><div class="yrask"><button type="button" class="btn" data-kitpick>Inspect</button></div>'
-        : '<p class="yrcap">For your card</p><div class="yrask yrbtns"><button type="button" class="btn" data-kitpick>Inspect</button><button type="button" class="btn primary" data-badge>Accept</button></div><p class="yrsm">The one you pick stays. You can\u2019t change it later.</p>' + (badge.err ? '<p class="yrsm">' + esc(badge.err) + '</p>' : ''))));
+        : '<p class="yrcap">For your card</p><div class="yrask yrbtns"><button type="button" class="btn" data-kitpick>Inspect</button><button type="button" class="btn primary" data-badge>Accept</button></div><p class="yrsm">You can only accept one design.</p>' + (badge.err ? '<p class="yrsm">' + esc(badge.err) + '</p>' : ''))));
     }
     return out.filter(Boolean);
   }
