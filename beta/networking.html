@@ -170,6 +170,7 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 .page{min-height:100vh;min-height:100dvh}
 /* subjects on a card: a line for each year group */
 .fact .val .sy{display:block}
+.fact .val .sy abbr{text-decoration:none}
 .fact .val .sy i{font-style:normal;font-weight:600;color:var(--ink);margin-right:6px}
 .fact .val .sy em{font-style:normal;font-size:.6875rem;font-weight:600;padding:1px 6px;border-radius:999px;background:color-mix(in srgb,var(--c) 30%,var(--paper));color:var(--ink)}
 /* the editor's subjects, across the bottom: show them, add one; then a line of chips for each year group (tap one: accelerated) */
@@ -281,6 +282,13 @@ const cap = t => t ? t.charAt(0).toUpperCase() + t.slice(1) : t;
 /* subjects on a card: [{ s:name, y:year group, a:accelerated }]; a hidden list isn't sent to others (api/prefs.js) */
 const subsOf = c => c.subjectsOff ? [] : (Array.isArray(c.subjects) ? c.subjects : []).filter(x => x && x.s);
 const YEARS = [12, 11, 10, 9, 8, 7];
+/* short subject names (Physics → Phy): the server's list, which moderators can change (api/_settings.js); a name not on it
+   is shortened word by word. The full name shows on hover. */
+let SHORTS = {};
+const WORDS = { mathematics:'Maths', extension:'Ext', advanced:'Adv', standard:'Std', continuers:'Cont', beginners:'Beg', technology:'Tech',
+  english:'Eng', science:'Sci', history:'Hist', geography:'Geo', studies:'Studies', and:'&' };
+const short = n => { const k = String(n || '').trim(), hit = Object.keys(SHORTS).find(x => x.toLowerCase() === k.toLowerCase());
+  return hit ? SHORTS[hit] : k.split(/\s+/).map(w => WORDS[w.toLowerCase()] || w).join(' '); };
 /* your subjects from the timetable saved on this device, each with its year group (from the class code, 12PHY1, or "… Yr 11") */
 function ttSubjects(me){
   let rows = [];
@@ -299,7 +307,7 @@ function ttSubjects(me){
 }
 /* the subjects as the card shows them: by year group, the highest first; accelerated ones marked */
 const subsHtml = c => { const by = new Map(); for (const x of subsOf(c)) { const k = x.y || 0; if (!by.has(k)) by.set(k, []); by.get(k).push(x); }
-  return [...by].sort((a, b) => b[0] - a[0]).map(([y, xs]) => `<span class="sy">${y ? `<i>Year ${y}</i>` : ''}${xs.map(x => esc(x.s) + (x.a ? ' <em>accelerated</em>' : '')).join(', ')}</span>`).join(''); };
+  return [...by].sort((a, b) => b[0] - a[0]).map(([y, xs]) => `<span class="sy">${y ? `<i>Year ${y}</i>` : ''}${xs.map(x => `<abbr title="${esc(x.s)}">${esc(short(x.s))}</abbr>` + (x.a ? ' <em>accelerated</em>' : '')).join(', ')}</span>`).join(''); };
 const andList = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
 /* what you and someone else both put */
 const common = c => { const m = mine() || {}, mi = new Set(intsOf(m).map(x => x.toLowerCase()));
@@ -371,7 +379,7 @@ function render(){
   const onlyShares = site.get('site.nshares', false) === true;
   $('fshares').setAttribute('aria-pressed', String(onlyShares));
   /* your own card is always there, whatever the search and filters */
-  const list = cards.filter(c => c.email === meEmail || (!q || [c.name, c.email, G(c.grad), c.about, ...intsOf(c), ...subsOf(c).map(x => x.s), ...lookOf(c).map(k => LOOKING[k]), ...Object.values(c.accounts || {}).filter(v => v !== true)].join(' ').toLowerCase().includes(q))
+  const list = cards.filter(c => c.email === meEmail || (!q || [c.name, c.email, G(c.grad), c.about, ...intsOf(c), ...subsOf(c).flatMap(x => [x.s, short(x.s)]), ...lookOf(c).map(k => LOOKING[k]), ...Object.values(c.accounts || {}).filter(v => v !== true)].join(' ').toLowerCase().includes(q))
     && (!fy || (fy === 'none' ? !c.grad : String(c.grad) === fy))
     && (!hide || made(c))
     && (!onlyShares || !!c.shares)
@@ -508,7 +516,7 @@ async function load(){
   if (!signedIn){ render(); return; }
   try {
     const d = await call('/api/prefs', { query:{ card:'' } });
-    cards = (d.cards || []).filter(c => c && c.email); meEmail = (d.me || meEmail).toLowerCase(); myGrad = d.grad || null; mod = !!d.mod; loaded = true;
+    cards = (d.cards || []).filter(c => c && c.email); meEmail = (d.me || meEmail).toLowerCase(); myGrad = d.grad || null; mod = !!d.mod; SHORTS = d.shorts && typeof d.shorts === 'object' ? d.shorts : {}; loaded = true;
     /* Settings shows the picture that's on your card */
     const m = mine(), pic = (m && m.pfp) || '';
     if (pic) site.set('site.pfp', pic); else if (pfp().startsWith('/api/')) localStorage.removeItem('site.pfp');
@@ -587,7 +595,7 @@ function openEditor(){
     const by = new Map(), all = [...fixed.map(x => [x, -1]), ...added.map((x, i) => [x, i])];
     for (const [x, i] of all){ const k = x.y || 0; if (!by.has(k)) by.set(k, []); by.get(k).push([x, i]); }
     $('nsubs').innerHTML = [...by].sort((p, q) => q[0] - p[0]).map(([y, xs]) => `<div class="subyr"><i>${y ? 'Year ' + y : 'No year'}</i>` +
-      xs.map(([x, i]) => `<span class="schip${x.a ? ' acc' : ''}"${i >= 0 ? ` data-i="${i}"` : ''}><span class="sn">${esc(x.s)}${x.a ? '<em>accelerated</em>' : ''}</span>` +
+      xs.map(([x, i]) => `<span class="schip${x.a ? ' acc' : ''}"${i >= 0 ? ` data-i="${i}"` : ''}><span class="sn" title="${esc(x.s)}">${esc(short(x.s))}${x.a ? '<em>accelerated</em>' : ''}</span>` +
         (i >= 0 ? `<button type="button" data-x aria-label="Remove ${esc(x.s)}"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" width="10" height="10"><path d="M3 3l8 8M11 3l-8 8"/></svg></button>` : '') + '</span>').join('') + '</div>').join('');
     $('nsubnote').textContent = fixed.length || added.length ? '' : 'Your timetable isn’t on this device yet. Open the timetable first, or add your subjects here.';
   };

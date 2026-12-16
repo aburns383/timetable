@@ -2091,3 +2091,13 @@ html[data-motion="reduced"] .jtlive i,html[data-motion="reduced"] .jtled.flash .
 }
 /* XP: Mahjong's window as wide as the timetable's */
 :root[data-skin="xp"][data-pg="mahjong"]{--xp-ww:1400px}
+
+/* moderator: Subject short names (games.js renderShorts) */
+.shortrow{align-items:center}
+.adminrow.shortrow .nm{flex:1;min-width:0}
+.shortrow input{width:150px;flex:none;padding:7px 10px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);color:var(--text);font:inherit}
+.shortrow input:focus{outline:none;border-color:var(--accent)}
+.shortadd .shortrow{display:flex;gap:8px;flex-wrap:wrap}
+.shortadd #shnew{flex:1;min-width:200px;max-width:none}
+.shortadd #shnewv{width:150px}
+.shortrow [data-reset],.shortrow .noreset{flex:none;width:84px;justify-content:center}

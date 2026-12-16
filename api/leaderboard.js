@@ -63,7 +63,7 @@ export function boardScope(raw, me, years) {
   const mine = me.year || years.get(me.email);
   return mine ? String(mine) : null;
 }
-import { siteSettings, setSiteSetting, isBanned, bannedIn, bannedFrom, banList, setBans, BAN_GAMES, BAN_EXTRA } from "./_settings.js";
+import { siteSettings, setSiteSetting, isBanned, bannedIn, bannedFrom, banList, setBans, BAN_GAMES, BAN_EXTRA, SUBJECT_SHORT, subjectShortsOwn, setSubjectShorts } from "./_settings.js";
 const BANNED = { error: "A moderator has stopped your scores counting in this game.", banned: true };
 
 const cap = s => s ? s[0].toUpperCase() + s.slice(1).toLowerCase() : s;
@@ -357,6 +357,19 @@ export default async function handler(req, res) {
   if (req.method === "GET" && src.bans) {
     if (!isAdmin(me.email)) return res.status(403).json({ error: "Only moderators can see this." });
     return res.status(200).json(await bansOut());
+  }
+  /* moderator-only: short subject names (Subject short names on the moderator page): the defaults and their changes */
+  if (req.method === "GET" && src.shorts) {
+    if (!isAdmin(me.email)) return res.status(403).json({ error: "Only moderators can see this." });
+    return res.status(200).json({ defaults: SUBJECT_SHORT, own: await subjectShortsOwn() });
+  }
+  if (req.method === "POST" && src.action === "shorts") {
+    if (!isAdmin(me.email)) return res.status(403).json({ error: "Only moderators can change these." });
+    if (!src.shorts || typeof src.shorts !== "object" || Array.isArray(src.shorts) || Object.keys(src.shorts).length > 300)
+      return res.status(400).json({ error: "Send the names as { full name: short name }." });
+    const failed = await setSubjectShorts(src.shorts);
+    if (failed) { console.error("subject shorts:", failed); return res.status(502).json({ error: "Couldn't save that. Has the site_setting table been created?" }); }
+    return res.status(200).json({ defaults: SUBJECT_SHORT, own: await subjectShortsOwn() });
   }
   if (req.method === "POST" && src.action === "ban") {
     if (!isAdmin(me.email)) return res.status(403).json({ error: "Only moderators can ban people." });

@@ -35,6 +35,56 @@
 
 import { db } from "./_supabase.js";
 
+/* Short subject names (16 December 2026, the owner: "they have long names"): Physics → Phy, Mathematics Extension 2 →
+   Maths Ext 2. These are the defaults; a moderator can change any of them, or add one, on the moderator page (Subject
+   short names), and those changes are the row "subject_short" as JSON { "<full name>": "<short>" }. A name with no entry
+   is shortened word by word (shortWords, the same rules on the pages). */
+export const SUBJECT_SHORT = {
+  "Physics": "Phy", "Chemistry": "Chem", "Biology": "Bio", "Earth and Environmental Science": "EES", "Investigating Science": "Inv Sci",
+  "Science Extension": "Sci Ext", "Science": "Sci",
+  "Mathematics": "Maths", "Mathematics Advanced": "Maths Adv", "Mathematics Standard": "Maths Std", "Mathematics Standard 1": "Maths Std 1",
+  "Mathematics Standard 2": "Maths Std 2", "Mathematics Extension 1": "Maths Ext 1", "Mathematics Extension 2": "Maths Ext 2",
+  "English": "Eng", "English Advanced": "Eng Adv", "English Standard": "Eng Std", "English Studies": "Eng Studies",
+  "English Extension 1": "Eng Ext 1", "English Extension 2": "Eng Ext 2", "English as an Additional Language or Dialect": "EAL/D",
+  "Engineering Studies": "Engi", "Software Engineering": "Software", "Enterprise Computing": "Ent Comp",
+  "Software Design and Development": "SDD", "Information Processes and Technology": "IPT", "Design and Technology": "D&T",
+  "Industrial Technology": "Ind Tech", "Textiles and Design": "Textiles", "Food Technology": "Food Tech", "Agriculture": "Ag",
+  "Business Studies": "Business", "Economics": "Eco", "Legal Studies": "Legal", "Modern History": "Modern", "Ancient History": "Ancient",
+  "History Extension": "Hist Ext", "History": "Hist", "Geography": "Geo", "Society and Culture": "SAC",
+  "Studies of Religion": "SOR", "Studies of Religion I": "SOR 1", "Studies of Religion II": "SOR 2",
+  "Visual Arts": "Art", "Visual Design": "Vis Design", "Photography, Video and Digital Imaging": "PVDI", "Music": "Music",
+  "Music 1": "Music 1", "Music 2": "Music 2", "Music Extension": "Music Ext", "Drama": "Drama", "Dance": "Dance",
+  "Personal Development, Health and Physical Education": "PDHPE", "PDHPE": "PDHPE", "Health and Movement Science": "HMS",
+  "Sport, Lifestyle and Recreation": "SLR", "Community and Family Studies": "CAFS", "Physical Activity and Sports Studies": "PASS",
+  "French Continuers": "French", "French Beginners": "French Beg", "Japanese Continuers": "Japanese", "Japanese Beginners": "Japanese Beg",
+  "Chinese Continuers": "Chinese", "Chinese Beginners": "Chinese Beg", "Spanish Beginners": "Spanish Beg", "Italian Continuers": "Italian",
+  "German Continuers": "German", "Latin Continuers": "Latin", "Commerce": "Commerce", "iSTEM": "iSTEM"
+};
+let shortOwn = {};            // a moderator's changes, read with the settings below
+const cleanShorts = raw => {
+  let o = {}; try { o = JSON.parse(String(raw || "{}")); } catch { return {}; }
+  const out = {};
+  if (o && typeof o === "object") for (const [k, v] of Object.entries(o).slice(0, 300)) {
+    const name = String(k).replace(/\s+/g, " ").trim().slice(0, 80), short = String(v ?? "").replace(/\s+/g, " ").trim().slice(0, 24);
+    if (name) out[name] = short;          // (an empty short: put back the default)
+  }
+  return out;
+};
+/* the names as they are now: the defaults with a moderator's changes over them */
+export async function subjectShorts() {
+  await siteSettings();
+  const out = { ...SUBJECT_SHORT };
+  for (const [k, v] of Object.entries(shortOwn)) if (v) out[k] = v; else delete out[k];
+  return out;
+}
+export async function subjectShortsOwn() { forgetSiteSettings(); await siteSettings(); return { ...shortOwn }; }
+/* save a moderator's changes: { "<full name>": "<short>" }; an empty short (or the default) drops the change */
+export async function setSubjectShorts(map) {
+  const clean = cleanShorts(JSON.stringify(map || {})), out = {};
+  for (const [k, v] of Object.entries(clean)) if (v && v !== SUBJECT_SHORT[k]) out[k] = v;
+  return setSiteSetting("subject_short", JSON.stringify(out));
+}
+
 const TTL = 60_000;          // a warm function instance re-reads at most once a minute
 /* hiddenGames: game ids taken off the games page (and out of ?play= links) for everyone */
 const DEFAULTS = { weeklyBoards: true, hiddenGames: ["jim"] };   // Jim stays off until a moderator turns it on
@@ -75,6 +125,7 @@ export async function siteSettings() {
       if (r.key === "weekly_boards") out.weeklyBoards = String(r.value) !== "off";
       if (r.key === "hidden_games") out.hiddenGames = String(r.value).split(",").map(s => s.trim()).filter(s => /^[a-z0-9]{1,24}$/.test(s));
       if (r.key === "game_bans") nextBans = parseBans(r.value);
+      if (r.key === "subject_short") shortOwn = cleanShorts(r.value);
     });
     cache = out; bans = nextBans;
   } catch (e) {

@@ -5144,8 +5144,11 @@ BUILD.admin = host => {
   /* who a moderator has taken off which games (api/_settings.js: their results are refused and they're left off
      those boards; nothing of theirs is deleted) */
   const BANS = { id:'bans', name:'Bans', kind:'b' };
+  /* short subject names (Physics → Phy) on the beta's Networking cards: the defaults (api/_settings.js SUBJECT_SHORT) and
+     a moderator's changes over them; each change saves at once */
+  const SHORTS = { id:'shorts', name:'Subject short names', kind:'n' };
   const banForm = { who:'', games:new Set() };          // kept while the tab redraws
-  const CATS = [OVERVIEW, ...(siteCfg.canReview ? [HELD] : []), POLLS, IDEAS, SCANS, THEMES, USERS, BANS, FORUM, DECKS, MJ, SETTINGS, ...GEN, ...TET];
+  const CATS = [OVERVIEW, ...(siteCfg.canReview ? [HELD] : []), POLLS, IDEAS, SCANS, THEMES, USERS, BANS, SHORTS, FORUM, DECKS, MJ, SETTINGS, ...GEN, ...TET];
   let cur = CATS[0], period = 'all', data = null, onboard = null;
   box.innerHTML =
     '<div class="diffbar" id="admpick" style="margin-bottom:14px"></div>' +
@@ -5173,7 +5176,7 @@ BUILD.admin = host => {
 
   function syncTabsUI(){
     /* with weekly boards turned off there is only the all-time board to edit */
-    const gen = cur.kind === 'g' && weeklyOn(), plain = 'usofdmpiqxhb'.includes(cur.kind);
+    const gen = cur.kind === 'g' && weeklyOn(), plain = 'usofdmpiqxhbn'.includes(cur.kind);
     if (!weeklyOn()) period = 'all';
     [...box.querySelectorAll('.glbtab[data-p]')].forEach(t => t.style.display = gen ? '' : 'none');
     $('admsync').hidden = !cur.sync;
@@ -5211,6 +5214,7 @@ BUILD.admin = host => {
         if (pp) admPeople = pp;
         data = d; render(); return;
       }
+      if (cur.kind === 'n'){ data = await TT.api('/api/leaderboard', { params:{ shorts:1 } }); render(); return; }
       if (cur.kind === 'u'){                       // roster, not a board, so no canWipe on it
         data = await TT.api('/api/leaderboard', { params:{ users:1 } });
         /* onboarding lives in its own table; fold it in by email. Optional —
@@ -5253,6 +5257,7 @@ BUILD.admin = host => {
     if (cur.kind === 'x') return renderThemes();
     if (cur.kind === 'h') return renderHeld();
     if (cur.kind === 'b') return renderBans();
+    if (cur.kind === 'n') return renderShorts();
     if (cur.kind === 's'){
       const on = weeklyOn();
       $('admnote').textContent = 'These apply to the whole site, for everyone who opens it, not just to you.';
@@ -5371,6 +5376,35 @@ BUILD.admin = host => {
     });
   }
   /* ── Bans: take someone off some games (or every game), or put them back ── */
+  /* Subject short names: one row a subject (its full name, then the short one to change); Default puts one back. A new
+     subject (one the list doesn't have) is added at the top. Saved as a whole: the changes from the defaults. */
+  function renderShorts(){
+    const d = data || {}, defs = d.defaults || {}, own = { ...(d.own || {}) };
+    $('admnote').textContent = 'Short names show on Networking cards in the beta (the full name shows on hover). Change one and it saves straight away; everyone sees it within a minute.';
+    const names = [...new Set([...Object.keys(defs), ...Object.keys(own)])].sort((a, b) => a.localeCompare(b));
+    $('admbody').innerHTML =
+      '<div class="banform shortadd"><b>Add a subject</b><div class="shortrow"><input id="shnew" maxlength="80" placeholder="Full name, as on the timetable" aria-label="Full name">' +
+        '<input id="shnewv" maxlength="24" placeholder="Short name" aria-label="Short name"><button type="button" class="btn primary" id="shadd">Add</button></div>' +
+        '<span class="banmsg" id="shmsg" role="status"></span></div>' +
+      '<h4 class="admsub">' + names.length + ' subjects</h4>' +
+      names.map(n => { const changed = own[n] && own[n] !== defs[n];
+        return '<div class="adminrow setrow shortrow" data-n="' + esc(n) + '"><span class="nm"><b>' + esc(n) + '</b>' + (changed ? '<em>Changed' + (defs[n] ? ' (default ' + esc(defs[n]) + ')' : ', added by a moderator') + '</em>' : '') + '</span>' +
+          '<input maxlength="24" value="' + esc(own[n] || defs[n] || '') + '" aria-label="Short name for ' + esc(n) + '">' +
+          (changed ? '<button type="button" class="btn" data-reset>' + (defs[n] ? 'Default' : 'Remove') + '</button>' : '<span class="noreset"></span>') + '</div>'; }).join('');
+    const save = async (next, msg) => {
+      try { data = await TT.api('/api/leaderboard', { method:'POST', body:{ action:'shorts', shorts:next } }); render(); if (msg && $('shmsg')) $('shmsg').textContent = msg; }
+      catch (e){ alert('Could not save that: ' + e.message); render(); }
+    };
+    $('admbody').querySelectorAll('.shortrow[data-n]').forEach(row => {
+      const n = row.dataset.n, inp = row.querySelector('input');
+      inp.onchange = () => { const v = inp.value.trim(), next = { ...own }; if (!v || v === defs[n]) delete next[n]; else next[n] = v; save(next); };
+      inp.onkeydown = e => { if (e.key === 'Enter') inp.blur(); };
+      const r = row.querySelector('[data-reset]'); if (r) r.onclick = () => { const next = { ...own }; delete next[n]; save(next); };
+    });
+    $('shadd').onclick = () => { const n = $('shnew').value.replace(/\s+/g, ' ').trim(), v = $('shnewv').value.trim();
+      if (!n || !v){ $('shmsg').textContent = 'Write the full name and the short one.'; return; }
+      save({ ...own, [n]: v }, 'Added ' + n + ' → ' + v + '.'); };
+  }
   function renderBans(){
     const d = data || {}, ids = d.games || [], bans = d.bans || [], extras = d.extras || [];
     const gname = id => id === '*' ? 'Every game' : ((extras.find(x => x.id === id) || GAMES.find(g => g.id === id) || {}).name || id);
