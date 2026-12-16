@@ -505,11 +505,11 @@ function mount(host){
   addEventListener('resize', fitPage);
   fitPage();
   /* ── Mahjong club 2026 (the owner, December 2026): the club's year, one figure at a time, in a box. It is only here, on the
-     club's page (not on Home). Out from Thursday 17 December 2026, 07:00, to the end of January (moderators can open it
-     before). The sheet has names, not accounts, so you say which player you are (tt.mjme, with the account) for your own
+     club's page (not on Home). NOT OUT YET (the owner, 16 December 2026: "there are still games left to be played, it will come
+     out during the holidays"): moderators can open it; for everyone else set WRAP_FROM to the day he names. It then stays to the end of January. The sheet has names, not accounts, so you say which player you are (tt.mjme, with the account) for your own
      part. The player is wrap.js. ── */
-  const WRAP_FROM = Date.parse('2026-12-17T07:00:00+11:00'), WRAP_TO = Date.parse('2027-02-01T00:00:00+11:00');
-  const wrapOn = () => { const t = Date.now(); return window.MSCWrap && !document.documentElement.classList.contains('embedded') && t < WRAP_TO && (t >= WRAP_FROM || !!(TT.isMod && TT.isMod())); };
+  const WRAP_FROM = null /* e.g. Date.parse('2026-12-28T07:00:00+11:00') */, WRAP_TO = Date.parse('2027-02-01T00:00:00+11:00');
+  const wrapOn = () => { const t = Date.now(); return window.MSCWrap && !document.documentElement.classList.contains('embedded') && t < WRAP_TO && ((WRAP_FROM && t >= WRAP_FROM) || !!(TT.isMod && TT.isMod())); };
   function clubYear(){
     const day = ms => new Date(ms).toLocaleDateString('en-CA', { timeZone:'Australia/Sydney' });
     const month = ms => new Date(ms).toLocaleDateString('en-AU', { timeZone:'Australia/Sydney', month:'long' });

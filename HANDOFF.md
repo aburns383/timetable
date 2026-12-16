@@ -7877,5 +7877,11 @@ The owner's notes on the MSC Unofficial 2026 story (home.html's IIFE, wrap.js, s
 - **The last slide shows all five designs**: yours (or the one you're about to keep) large, the other four small and grey beside it (2 x 2 on a phone). Before you accept, tapping one opens the picker with it chosen; after, it opens a read-only look with no line under it, nothing to keep. Inspecting your own card shows only yours. The picker's chips are now a row of five thumbnails (chosen one in colour and larger, the others grey and small; `.kthumb`, badge.js/badge.css).
 - The big sticker's hover outline was the slide's whole width (an oval); it is now as wide as the sticker (`width:fit-content`).
 - Tested on made-up data in the preview rig and `wraptest.mjs` (series and themes in the payload). Not on Safari or a real account. Pushed as `20261216a` / v208.
+- **The story's kept figures have a shape** (home.html `SHAPE`, stored as `v` in `msc.wrap26`, also sent as `&v=` so the browser's 15-minute copy of the old shape is bypassed). Figures kept in an older shape are fetched again, so a moderator who tried the story before a payload change (12 hours' keep) doesn't see the old slides. Raise `SHAPE` whenever the payload gains something the slides need. Found 16 December: a moderator still saw the old "6 polls" slide after 8.298 was live. Pushed with 8.299 as `20261216b` / v209.
 
-- Next free stamp: `20261216b` / v209 (fetch first and check origin's theme.js and sw.js; `20261216a` / v208 was used for 8.298).
+## 8.299 Mahjong club 2026 held back; the story's kept figures have a shape (`20261216b` / v209)
+
+- **The club's recap is NOT out on Thursday** (the owner, 16 December 2026: "there are still games left to be played, it will come out during the holidays"). mahjong.js `WRAP_FROM` is `null` now, so only moderators get the club's "2026" button; nobody else does until it is set to the day he names (a commented example sits beside it; `WRAP_TO` is still 1 February 2027, move it if the day is late). The story on Home (`WRAP_RELEASE`, api/_release.js, home.html, avatar.js) is unchanged and still comes out Thursday 17 December 07:00. Nothing on the server reads the club's sheet for the recap, so nothing else needs holding back.
+- The story's kept-figures `SHAPE` change from 8.298 (above) ships with this.
+
+- Next free stamp: `20261216c` / v210 (fetch first and check origin's theme.js and sw.js; `20261216b` / v209 was used for 8.299).
