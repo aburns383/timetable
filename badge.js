@@ -11,7 +11,7 @@
 window.BADGE = (() => {
   const STYLES = [
     { id:'plain', name:'Plain', finish:'Holographic' }, { id:'aero', name:'Frutiger Evil', finish:'Lenticular' }, { id:'glass', name:'Glass', finish:'Clear' },
-    { id:'sydney', name:'Sydney', finish:'Paper' }, { id:'coquette', name:'Coquette', finish:'Embroidered' }, { id:'xp', name:'Windows XP', finish:'Glossy plastic' }
+    { id:'sydney', name:'Sydney', finish:'Paper' }, { id:'coquette', name:'Coquette', finish:'Embroidered' }, { id:'xp', name:'Windows XP', finish:'Gloss' }
   ];
   const known = id => STYLES.some(s => s.id === id) ? id : 'plain';
   const info = id => STYLES.find(s => s.id === known(id));
