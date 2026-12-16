@@ -190,7 +190,7 @@
       </div>
     </section>
   </div>
-  <footer class="sft"><a class="lnk" href="/beta/about.html#news">What’s new</a><a class="lnk" href="/beta/about.html#suggest">Send a suggestion</a><a class="lnk" href="/beta/about.html">About</a></footer>
+  <footer class="sft"><a class="lnk" href="/beta/about.html#news">What’s new</a><a class="lnk" href="/beta/about.html#suggest">Send a suggestion</a><a class="lnk" href="/beta/about.html">About</a><a class="lnk" href="/beta/mod.html" data-modlink hidden>Moderator</a></footer>
 </dialog>`;
   function settings(){
     document.body.insertAdjacentHTML('beforeend', SHEET);
@@ -234,7 +234,12 @@
     dlg.addEventListener('click', e => { if (e.target === dlg) shutDlg(); });
     /* a page can add its own group (calendar.html: Week starts on) */
     const extra = typeof site.extraSettings === 'function' ? site.extraSettings(dlg.querySelector('.sbody')) : null;
-    const open = () => { paint(); if (extra) extra(); dlg.showModal(); };
+    /* the Moderator link shows for moderators only (asked once a visit; the server checks every action anyway) */
+    const modLink = async () => { const a = dlg.querySelector('[data-modlink]'); if (!a || !signedIn) return;
+      let m = sessionStorage.getItem('beta.ismod');
+      if (m == null){ try { m = (await call('/api/leaderboard', { query:{ settings:1 } })).isMod ? '1' : '0'; sessionStorage.setItem('beta.ismod', m); } catch { return; } }
+      a.hidden = m !== '1'; };
+    const open = () => { paint(); if (extra) extra(); modLink(); dlg.showModal(); };
     document.querySelectorAll('[data-settings]').forEach(b => b.onclick = open);
     site.openSettings = open;
   }

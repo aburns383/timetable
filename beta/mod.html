@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Moderator · MSC Unofficial</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png">
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<meta name="theme-color" content="#ffffff">
+<script src="/beta/sync.js"></script>
+<script>
+(() => { const m = document.querySelector('meta[name="theme-color"]');
+  const paint = () => { m.content = document.documentElement.dataset.mode === 'dark' ? '#000000' : '#ffffff'; };
+  paint(); new MutationObserver(paint).observe(document.documentElement, { attributes:true, attributeFilter:['data-mode'] }); })();
+</script>
+<!--
+  Moderator: the main site's moderator page (games.js BUILD.admin) on the beta's look, for the parts used most: Overview
+  (the counts), Requests (name changes, feature ideas, a reply to either, a message to anyone), Subject names (short names
+  and groups for Networking) and Bans. Everything else (polls, forum, boards, decks…) is on the main moderator page, linked
+  from here. Every action is checked on the server (isAdmin); this page only hides what a non-moderator can't use.
+  Settings' bottom bar links here, for moderators only (site.js).
+-->
+<script src="/beta/site.js"></script>
+<link rel="stylesheet" href="/beta/site.css">
+<style>
+.page{min-height:100vh;min-height:100dvh}
+.topbar .tabs{flex:none;margin:0 auto}
+.topbar .tabs button{padding:4px 14px;white-space:nowrap}
+@media (max-width:760px){ .topbar{flex-wrap:wrap} .topbar .tabs{order:3;flex-basis:100%;margin-top:8px;overflow-x:auto} }
+main[hidden]{display:none!important}
+.wrap{max-width:1160px;margin:0 auto;padding:16px 0 32px}
+.note{margin:0 0 16px;color:var(--muted);font-size:.875rem;line-height:1.45}
+.box{--gc:var(--sc1);margin:0 0 16px;padding:18px 20px;border-radius:18px;background:color-mix(in srgb,var(--gc) var(--gamt),var(--paper))}
+.box h2{margin:0 0 10px;font-size:1rem;font-weight:600;color:color-mix(in srgb,var(--gc) 45%,var(--text))}
+.box.c2{--gc:var(--sc2)} .box.c3{--gc:var(--sc3)} .box.c4{--gc:var(--sc4)} .box.c5{--gc:var(--sc5)} .box.c6{--gc:var(--sc6)}
+.box .btn:not(.primary){background:color-mix(in srgb,var(--gc) 18%,var(--paper));color:color-mix(in srgb,var(--gc) 72%,var(--text))}
+.box .btn.primary{background:var(--gc);color:#fff}
+.box .btn.danger{background:color-mix(in srgb,var(--red) 14%,var(--paper));color:var(--red)}
+.empty{color:var(--muted);font-size:.875rem;margin:0}
+/* Overview: a tile a number */
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.stat{--gc:var(--sc1);padding:18px 20px;border-radius:18px;background:color-mix(in srgb,var(--gc) var(--gamt),var(--paper))}
+.stat:nth-child(6n+2){--gc:var(--sc2)} .stat:nth-child(6n+3){--gc:var(--sc3)} .stat:nth-child(6n+4){--gc:var(--sc4)} .stat:nth-child(6n+5){--gc:var(--sc5)} .stat:nth-child(6n){--gc:var(--sc6)}
+.stat h3{margin:0;font-size:.8125rem;font-weight:600;color:color-mix(in srgb,var(--gc) 45%,var(--text))}
+.stat b{display:block;margin:6px 0 4px;font-size:1.75rem;font-weight:700;letter-spacing:-.02em}
+.stat span{display:block;font-size:.8125rem;color:var(--muted);line-height:1.5}
+/* rows: a request, a ban, a subject */
+.row{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--paper) 60%,transparent)}
+.row+.row{margin-top:8px}
+.row .nm{flex:1;min-width:0}
+.row .nm b{display:block;font-weight:500;overflow-wrap:anywhere}
+.row .nm small{display:block;margin-top:2px;font-size:.8125rem;color:var(--muted);overflow-wrap:anywhere}
+.row .acts{flex:none;display:flex;gap:6px}
+.reply{margin:8px 0 0;display:flex;flex-direction:column;gap:8px}
+.reply textarea,.box textarea{min-height:76px}
+.formrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.formrow .fin{flex:1;min-width:180px}
+.msgto{position:relative}
+.sug{display:flex;flex-direction:column;gap:2px;margin-top:4px}
+.sug button{text-align:left;border:0;background:color-mix(in srgb,var(--paper) 70%,transparent);border-radius:10px;padding:6px 10px;font:inherit;font-size:.875rem;cursor:pointer;color:var(--text)}
+.sug button em{font-style:normal;color:var(--muted);margin-left:6px}
+.msg{font-size:.8125rem;color:var(--muted);min-height:1.2em}
+.cols2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:900px){ .cols2{grid-template-columns:minmax(0,1fr)} }
+/* Subject names: a box a group, a row a subject */
+.subgrid{columns:2 460px;column-gap:16px}
+.subgrid .box{break-inside:avoid}
+.srow2{display:flex;align-items:center;gap:8px;padding:6px 0}
+.srow2 .nm{flex:1;min-width:0;font-size:.875rem;overflow-wrap:anywhere}
+.srow2 .nm small{display:block;font-size:.75rem;color:var(--muted)}
+.srow2 select.fin{flex:none;width:130px}
+.srow2 input.fin{flex:none;width:120px}
+.srow2 .btn{flex:none}
+/* Bans: game chips */
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:0;border-radius:999px;padding:6px 12px;font:inherit;font-size:.8125rem;cursor:pointer;background:color-mix(in srgb,var(--paper) 70%,transparent);color:var(--text)}
+.chip[aria-pressed="true"]{background:var(--gc);color:#fff}
+.tag{display:inline-block;margin:2px 4px 0 0;padding:1px 8px;border-radius:999px;font-size:.75rem;background:color-mix(in srgb,var(--gc) 22%,var(--paper))}
+.gate{max-width:520px;margin:48px auto;text-align:center;color:var(--muted)}
+.topbar .tabs .tablink{display:inline-flex;align-items:center;padding:4px 14px;font-size:.875rem;color:var(--muted);text-decoration:none;white-space:nowrap}
+.topbar .tabs .tablink:hover{color:var(--text)}
+/* ══ under Moderator: the modules, as Studio's tiles ══ */
+.mods{max-width:var(--wide);margin:0 auto;padding:48px 24px 72px}
+.mg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:150px;gap:var(--sp-2);margin-inline:48px}
+.mod{--ink:color-mix(in srgb,var(--c) 40%,var(--text));display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left;
+  padding:var(--sp-3) var(--sp-3);border:0;border-radius:var(--r-card);text-decoration:none;color:var(--ink);background:color-mix(in srgb,var(--c) var(--tint),var(--paper));cursor:pointer;
+  transition:filter var(--fast) var(--ease),transform var(--fast) var(--ease)}
+[data-mode="dark"] .mod{--ink:color-mix(in srgb,var(--c) 35%,var(--text))}
+.mod:hover{filter:brightness(.97)}
+[data-mode="dark"] .mod:hover{filter:brightness(1.1)}
+.mod:active{transform:scale(.985)}
+.mod .ic svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mod h3{margin:0;font-family:var(--ui);font-size:.9375rem;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
+@media (max-width:860px){ .mods{padding:32px 16px 48px} .mg{grid-auto-rows:110px;margin-inline:0} }
+/* one row of equal tiles, the old beta's height (two to a row on a phone) */
+.mg{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:150px}
+@media (max-width:860px){ .mg{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:110px} }
+.mods{padding-top:32px}
+.mg{margin-inline:0}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="topbar">
+    <h1><b id="ptitle">Moderator</b></h1>
+    <div class="seg tabs" id="tabs" role="tablist" aria-label="Part" hidden><button type="button" role="tab" data-t="overview">Overview</button><button type="button" role="tab" data-t="requests">Requests</button><button type="button" role="tab" data-t="subjects">Subject names</button><button type="button" role="tab" data-t="bans">Bans</button><a class="tablink" href="/games.html?play=admin" title="Polls, forum, boards and the rest">More on the main site ↗</a></div>
+    <div class="headbtns">
+      <button class="btn icon" type="button" data-settings title="Settings" aria-label="Settings" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+      <a class="btn icon" href="/beta/" title="Home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg></a>
+    </div>
+  </header>
+  <div class="gate" id="gate">Loading…</div>
+  <main class="wrap" data-p="overview" hidden><p class="note">Counts from the database, as of now.</p><div class="stats" id="stats"></div></main>
+  <main class="wrap" data-p="requests" hidden>
+    <p class="note">Answer what students sent from Send a suggestion, or message anyone. It shows on their screen from MSC Unofficial, not from you. Dismiss a request once it’s done or decided against.</p>
+    <div class="cols2"><div>
+      <section class="box c2"><h2>Name changes</h2><div id="names"></div></section>
+      <section class="box c3"><h2>Feature ideas</h2><div id="ideas"></div></section>
+    </div><div>
+      <section class="box c5"><h2>Message someone</h2>
+        <div class="msgto"><input class="fin" id="mto" type="search" autocomplete="off" maxlength="80" placeholder="Their name or school email" aria-label="Who to message"><div class="sug" id="msug"></div></div>
+        <p class="msg" id="mpick"></p>
+        <textarea class="fin" id="mbody" maxlength="600" placeholder="Your message. They’ll see it from MSC Unofficial, not from you." aria-label="Message"></textarea>
+        <div class="formrow" style="margin-top:8px"><button class="btn primary" type="button" id="msend">Send</button><span class="msg" id="mmsg" role="status"></span></div>
+      </section>
+      <section class="box c6"><h2>Sent recently</h2><div id="sent"></div></section>
+    </div></div>
+  </main>
+  <main class="wrap" data-p="subjects" hidden>
+    <p class="note">Short names and groups for subjects on Networking cards: a card lists subjects by group, in this order. A change saves straight away; everyone sees it within a minute.</p>
+    <section class="box c4"><h2>Add a subject</h2><div class="formrow"><input class="fin" id="snew" maxlength="80" placeholder="Full name, as on the timetable" aria-label="Full name"><input class="fin" id="snewv" maxlength="24" placeholder="Short name" aria-label="Short name" style="flex:0 1 160px;min-width:120px"><select class="fin" id="snewg" aria-label="Group" style="flex:0 1 150px;min-width:120px;width:auto"></select><button class="btn primary" type="button" id="sadd">Add</button></div><p class="msg" id="smsg" role="status"></p></section>
+    <div class="subgrid" id="sgroups"></div>
+  </main>
+  <main class="wrap" data-p="bans" hidden>
+    <p class="note">A banned person can’t save new results in those games. They stay on the boards, marked, until their scores are removed. Polls, Poll suggestions, Doodle and Bracket are never part of Every game.</p>
+    <div class="cols2"><section class="box c3"><h2>Ban someone</h2>
+      <input class="fin" id="bwho" type="email" list="bpeople" autocomplete="off" spellcheck="false" placeholder="Their school email" aria-label="Who to ban"><datalist id="bpeople"></datalist>
+      <div class="chips" id="bgames" style="margin:12px 0"></div>
+      <div class="formrow"><button class="btn primary" type="button" id="bgo">Ban</button><span class="msg" id="bmsg" role="status"></span></div></section>
+      <section class="box c2"><h2>Banned now</h2><div id="blist"></div></section></div>
+  </main>
+</div>
+
+<nav class="mods" id="mods" aria-label="Modules"><div class="mg">
+  <a class="mod" href="/beta/calendar.html" style="--c:#AF52DE"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span><h3>Calendar</h3></a>
+  <a class="mod" href="/beta/networking.html" style="--c:#30B0C7"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.2"/><circle cx="5" cy="18" r="2.2"/><circle cx="19" cy="18" r="2.2"/><path d="M11 7 6 16M13 7l5 9M7.2 18h9.6"/></svg></span><h3>Networking</h3></a>
+  <a class="mod" href="/beta/free.html" style="--c:#34C759"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2.5"/></svg></span><h3>Free periods</h3></a>
+  <a class="mod" href="/" style="--c:#8E8E93"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5M6.5 9.5V19h11V9.5"/></svg></span><h3>Main site</h3></a>
+</div></nav>
+<script>
+(async () => {
+"use strict";
+const $ = id => document.getElementById(id), esc = site.esc, call = site.call;
+const ago = iso => { const t = new Date(iso).getTime(); if (!isFinite(t)) return '';
+  const s = Math.max(0, (Date.now() - t) / 1000); return s < 3600 ? Math.max(1, Math.floor(s / 60)) + 'm ago' : s < 86400 ? Math.floor(s / 3600) + 'h ago' : s < 2592000 ? Math.floor(s / 86400) + 'd ago' : new Date(t).toLocaleDateString('en-AU', { day:'numeric', month:'short' }); };
+/* a button that does something that can't be taken back asks once more: "Tap again" */
+const twice = (b, go) => b.onclick = async () => {
+  if (!b.dataset.armed){ const was = b.textContent; b.dataset.armed = '1'; b.textContent = 'Tap again'; setTimeout(() => { delete b.dataset.armed; b.textContent = was; }, 3000); return; }
+  b.disabled = true; try { await go(); } catch (e){ site.toast(e.message); b.disabled = false; } };
+const TITLES = { overview:'Moderator', requests:'Requests', subjects:'Subject names', bans:'Bans' };
+const gate = t => { $('gate').hidden = false; $('gate').innerHTML = t; document.querySelectorAll('main[data-p]').forEach(m => m.hidden = true); $('tabs').hidden = true; };
+if (!site.signedIn) return gate('Sign in on the main site first.');
+let isMod = false;
+try { isMod = !!(await call('/api/leaderboard', { query:{ settings:1 } })).isMod; } catch (e){ return gate(esc(e.message)); }
+if (!isMod) return gate('This page is for moderators.');
+$('gate').hidden = true; $('tabs').hidden = false;
+let people = null;
+const loadPeople = async () => people || (people = await call('/api/leaderboard', { query:{ users:1 } }).then(d => (d.users || []).map(u => ({ name:String(u.name || ''), email:String(u.email || '') }))).catch(() => []));
+
+/* ── Overview ── */
+async function overview(){
+  const d = await call('/api/leaderboard', { query:{ stats:1 } }), n = v => v == null ? '—' : Number(v).toLocaleString();
+  const u = d.users || {}, f = d.forum || {}, dl = d.daily || {}, t = d.tetris || {}, c = d.calendar || {}, mj = d.mahjongClub || {};
+  const tile = (h, big, lines) => `<div class="stat"><h3>${esc(h)}</h3><b>${big}</b>${lines.filter(Boolean).map(l => `<span>${l}</span>`).join('')}</div>`;
+  $('stats').innerHTML = tile('People', n(u.total), [n(u.day) + ' today', n(u.week) + ' this week', n(u.settingsSaved) + ' saved settings', n(u.named) + ' renamed']) +
+    tile('Forum', n(f.posts) + ' posts', [n(f.week) + ' in the last 7 days']) +
+    tile('Daily Guess Who', n(dl.plays) + ' plays', [n(dl.today) + ' today', n(dl.wins) + ' solved']) +
+    tile('Tetris', n(t.scores) + ' games', [n(t.sprintPlayers) + ' Sprint players', n(t.zenPlayers) + ' Zen players']) +
+    tile('Mahjong club', n(mj.games) + ' games', [n(mj.players) + ' players']) +
+    tile('Calendar', n(c.events) + ' events', [n(c.subjectEvents) + ' subject events']) +
+    tile('Shared decks', n((d.decks || {}).shared), [d.revision ? n(d.revision.students) + ' students tracking revision' : '']);
+}
+
+/* ── Requests ── */
+let pick = null;
+async function requests(){
+  const [d, sent] = await Promise.all([call('/api/forum', { query:{ poll:'admin' } }), call('/api/forum', { query:{ notices:'sent' } }).catch(() => null), loadPeople()]);
+  const names = d.names || [], ideas = d.features || [];
+  const row = (id, main, sub, btns) => `<div class="row" data-id="${esc(id)}"><span class="nm"><b>${main}</b><small>${sub}</small></span><span class="acts">${btns}</span></div>`;
+  $('names').innerHTML = names.length ? names.map(x => row(x.id, '“' + esc(x.want) + '”', 'now ' + esc(x.by) + ' · ' + ago(x.at),
+    `<button class="btn primary" type="button" data-apply>Apply</button><button class="btn" type="button" data-reply>Reply</button><button class="btn danger" type="button" data-del>Dismiss</button>`)).join('') : '<p class="empty">None waiting.</p>';
+  $('ideas').innerHTML = ideas.length ? ideas.map(x => row(x.id, esc(x.idea), esc(x.by) + ' · ' + ago(x.at),
+    `<button class="btn" type="button" data-reply>Reply</button><button class="btn danger" type="button" data-del>Dismiss</button>`)).join('') : '<p class="empty">No ideas yet.</p>';
+  const list = (sent && sent.sent) || [];
+  $('sent').innerHTML = sent && sent.missing ? '<p class="empty">The notice table isn’t there yet (SETUP.md), so nothing can be sent.</p>' :
+    list.length ? list.map(x => `<div class="row"><span class="nm"><b>${esc(x.to)}</b><small>${esc(x.body)}${x.about ? ' · re ' + esc(x.about) : ''}</small></span><span class="acts"><small class="msg">${x.seen ? 'Seen ' + ago(x.seen) : 'Not seen yet'} · sent ${ago(x.at)}</small></span></div>`).join('') : '<p class="empty">Nothing sent lately.</p>';
+  document.querySelectorAll('#names .row,#ideas .row').forEach(r => {
+    const id = r.dataset.id;
+    const del = r.querySelector('[data-del]'); twice(del, async () => { await call('/api/forum', { body:{ action:'suggestdel', id } }); site.toast('Dismissed'); requests(); });
+    const ap = r.querySelector('[data-apply]'); if (ap) twice(ap, async () => { const x = await call('/api/forum', { body:{ action:'nameapply', request:id } }); site.toast(x.told ? 'Name changed; they’ve been told' : 'Name changed'); requests(); });
+    r.querySelector('[data-reply]').onclick = () => {
+      let f = r.nextElementSibling; if (f && f.classList.contains('reply')){ f.remove(); return; }
+      f = document.createElement('div'); f.className = 'reply';
+      f.innerHTML = '<textarea class="fin" maxlength="600" placeholder="Your reply. They’ll see it from MSC Unofficial, not from you."></textarea><div class="formrow"><button class="btn primary" type="button">Send</button><span class="msg" role="status"></span></div>';
+      r.after(f); const ta = f.querySelector('textarea'), b = f.querySelector('.btn'), m = f.querySelector('.msg'); ta.focus();
+      b.onclick = async () => { const t = ta.value.trim(); if (t.length < 2){ m.textContent = 'Write a reply first.'; return; }
+        b.disabled = true; m.textContent = 'Sending…';
+        try { await call('/api/forum', { body:{ action:'noticesend', request:id, body:t } }); m.textContent = 'Sent. It shows on their screen next time they open the site.'; ta.disabled = true; }
+        catch (e){ m.textContent = e.message; b.disabled = false; } };
+    };
+  });
+}
+const isEmail = v => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v);
+$('mto').oninput = () => { pick = null; $('mpick').textContent = ''; $('mmsg').textContent = '';
+  const q = $('mto').value.trim().toLowerCase(), words = q.split(/\s+/);
+  const hits = q.length < 2 || !people ? [] : people.filter(p => words.every(w => (p.name + ' ' + p.email).toLowerCase().includes(w))).slice(0, 6);
+  $('msug').innerHTML = hits.map((p, i) => `<button type="button" data-i="${i}">${esc(p.name)}<em>${esc(p.email)}</em></button>`).join('');
+  $('msug').querySelectorAll('button').forEach(b => b.onclick = () => { pick = hits[+b.dataset.i]; $('mto').value = pick.name; $('msug').innerHTML = ''; $('mpick').textContent = 'To ' + pick.name + ' (' + pick.email + ')'; $('mbody').focus(); }); };
+$('msend').onclick = async () => {
+  const typed = $('mto').value.trim().toLowerCase(), email = pick ? pick.email : isEmail(typed) ? typed : '', text = $('mbody').value.trim();
+  if (!email){ $('mmsg').textContent = 'Pick someone from the list, or type their school email.'; return; }
+  if (text.length < 2){ $('mmsg').textContent = 'Write a message first.'; return; }
+  const b = $('msend'); if (!b.dataset.armed){ b.dataset.armed = '1'; b.textContent = 'Tap again to send'; setTimeout(() => { delete b.dataset.armed; b.textContent = 'Send'; }, 3000); return; }
+  delete b.dataset.armed; b.textContent = 'Send'; b.disabled = true; $('mmsg').textContent = 'Sending…';
+  try { await call('/api/forum', { body:{ action:'noticeto', to:email, body:text } }); $('mmsg').textContent = 'Sent to ' + (pick ? pick.name : email) + '.'; $('mto').value = ''; $('mbody').value = ''; $('mpick').textContent = ''; pick = null; requests(); }
+  catch (e){ $('mmsg').textContent = e.message; }
+  b.disabled = false;
+};
+
+/* ── Subject names ── */
+let S = null;
+async function subjects(d){
+  S = d || await call('/api/leaderboard', { query:{ shorts:1 } });
+  const defs = S.defaults || {}, own = S.own || {}, groups = S.groups || {}, gOwn = S.groupsOwn || {}, glist = S.groupList || [];
+  const opts = cur => glist.map(g => `<option${g === cur ? ' selected' : ''}>${esc(g)}</option>`).join('');
+  $('snewg').innerHTML = opts('Other');
+  const names = [...new Set([...Object.keys(defs), ...Object.keys(own), ...Object.keys(groups)])];
+  $('sgroups').innerHTML = glist.map((g, i) => { const xs = names.filter(n => (groups[n] || 'Other') === g).sort((a, b) => a.localeCompare(b)); if (!xs.length) return '';
+    return `<section class="box c${i % 6 + 1}"><h2>${esc(g)}</h2>` + xs.map(n => { const changed = (own[n] && own[n] !== defs[n]) || gOwn[n];
+      return `<div class="srow2" data-n="${esc(n)}"><span class="nm">${esc(n)}${changed ? `<small>${[own[n] && own[n] !== defs[n] ? (defs[n] ? 'Short name changed (default ' + esc(defs[n]) + ')' : 'Added by a moderator') : '', gOwn[n] ? 'Group changed' : ''].filter(Boolean).join(' · ')}</small>` : ''}</span>` +
+        `<select class="fin" aria-label="Group for ${esc(n)}">${opts(groups[n] || 'Other')}</select><input class="fin" maxlength="24" value="${esc(own[n] || defs[n] || '')}" aria-label="Short name for ${esc(n)}">` +
+        (changed ? `<button class="btn" type="button" data-reset>${defs[n] ? 'Default' : 'Remove'}</button>` : '') + '</div>'; }).join('') + '</section>'; }).join('');
+  const save = async body => { try { await subjects(await call('/api/leaderboard', { body:{ action:'shorts', ...body } })); site.toast('Saved'); } catch (e){ site.toast(e.message); subjects(S); } };
+  $('sgroups').querySelectorAll('.srow2').forEach(r => {
+    const n = r.dataset.n, inp = r.querySelector('input'), sel = r.querySelector('select');
+    inp.onchange = () => { const v = inp.value.trim(), next = { ...own }; if (!v || v === defs[n]) delete next[n]; else next[n] = v; save({ shorts:next }); };
+    inp.onkeydown = e => { if (e.key === 'Enter') inp.blur(); };
+    sel.onchange = () => save({ groups:{ ...gOwn, [n]: sel.value } });
+    const rb = r.querySelector('[data-reset]'); if (rb) rb.onclick = () => { const a = { ...own }, g = { ...gOwn }; delete a[n]; delete g[n]; save({ shorts:a, groups:g }); };
+  });
+  $('sadd').onclick = () => { const n = $('snew').value.replace(/\s+/g, ' ').trim(), v = $('snewv').value.trim(), g = $('snewg').value;
+    if (!n || !v){ $('smsg').textContent = 'Write the full name and the short one.'; return; }
+    $('snew').value = $('snewv').value = ''; $('smsg').textContent = 'Added ' + n + ' → ' + v + ' (' + g + ').'; save({ shorts:{ ...own, [n]: v }, groups:{ ...gOwn, [n]: g } }); };
+}
+
+/* ── Bans ── */
+const GAME_NAMES = { '*':'Every game', snake:'Snake', g2048:'2048', typing:'Typing race', react:'Reaction', tetris:'Tetris', hkmj:'Hong Kong Mahjong', chain:'Six Degrees',
+  oddone:'Odd One Out', classroom:'Classroom', dailyguess:'Daily Guess Who', whose:'Whose Timetable?', quartets:'Triplets', fours:'Quartets', jimall:'Button Pushers' };
+const chosen = new Set();
+async function bans(){
+  const [d] = await Promise.all([call('/api/leaderboard', { query:{ bans:1 } }), loadPeople()]);
+  const extras = d.extras || [], gname = id => GAME_NAMES[id] || (extras.find(x => x.id === id) || {}).name || id;
+  $('bpeople').innerHTML = (people || []).filter(p => p.email).map(p => `<option value="${esc(p.email)}">${esc(p.name)}</option>`).join('');
+  const chip = id => `<button class="chip" type="button" data-g="${esc(id)}" aria-pressed="${chosen.has(id)}">${esc(gname(id))}</button>`;
+  $('bgames').innerHTML = chip('*') + (d.games || []).map(chip).join('') + extras.map(x => chip(x.id)).join('');
+  $('bgames').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; const g = b.dataset.g; chosen.has(g) ? chosen.delete(g) : chosen.add(g); b.setAttribute('aria-pressed', String(chosen.has(g))); };
+  const list = d.bans || [];
+  $('blist').innerHTML = list.length ? list.map(b => `<div class="row" data-email="${esc(b.email)}"><span class="nm"><b>${esc(b.name || b.email)}</b><small>${esc(b.email)}${b.at ? ' · ' + ago(b.at) : ''}</small><span>${b.games.map(g => `<span class="tag">${esc(gname(g))}</span>`).join('')}</span></span><span class="acts"><button class="btn" type="button" data-edit>Change</button><button class="btn danger" type="button" data-lift>Lift</button></span></div>`).join('') : '<p class="empty">Nobody is banned.</p>';
+  $('blist').querySelectorAll('.row').forEach(r => {
+    const email = r.dataset.email, b = list.find(x => x.email === email);
+    twice(r.querySelector('[data-lift]'), async () => { await call('/api/leaderboard', { body:{ action:'ban', email, games:[] } }); site.toast('Ban lifted'); bans(); });
+    r.querySelector('[data-edit]').onclick = () => { $('bwho').value = email; chosen.clear(); b.games.forEach(g => chosen.add(g)); bans(); $('bwho').focus(); };
+  });
+}
+$('bgo').onclick = async () => {
+  const email = $('bwho').value.trim().toLowerCase();
+  if (!isEmail(email)){ $('bmsg').textContent = 'Type their school email.'; return; }
+  if (!chosen.size){ $('bmsg').textContent = 'Pick at least one game.'; return; }
+  $('bgo').disabled = true;
+  try { await call('/api/leaderboard', { body:{ action:'ban', email, games:[...chosen] } }); $('bmsg').textContent = 'Saved.'; $('bwho').value = ''; chosen.clear(); await bans(); }
+  catch (e){ $('bmsg').textContent = e.message; }
+  $('bgo').disabled = false;
+};
+
+/* ── the tabs: the address's #requests, #subjects or #bans, else Overview ── */
+const LOAD = { overview, requests, subjects:() => subjects(), bans };
+const done = new Set();
+const show = async t => {
+  if (!LOAD[t]) t = 'overview';
+  document.querySelectorAll('main[data-p]').forEach(m => m.hidden = m.dataset.p !== t);
+  document.querySelectorAll('#tabs [data-t]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === t)));
+  $('ptitle').textContent = TITLES[t]; document.title = TITLES[t] + ' · MSC Unofficial';
+  if (!done.has(t)){ done.add(t); try { await LOAD[t](); } catch (e){ done.delete(t); site.toast(e.message); } }
+};
+$('tabs').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; history.replaceState(null, '', b.dataset.t === 'overview' ? location.pathname : '#' + b.dataset.t); show(b.dataset.t); };
+addEventListener('hashchange', () => show(location.hash.slice(1)));
+show(location.hash.slice(1));
+})();
+</script>
+</body>
+</html>

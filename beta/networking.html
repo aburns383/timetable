@@ -223,7 +223,7 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 /* a picture, clicked: it grows from its place on the card to the middle of the screen, and back */
 .pc .av:is(:has(img),:has(svg)){cursor:zoom-in}
 .zoom{position:fixed;inset:0;z-index:60;cursor:zoom-out;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.zoompic{position:fixed;z-index:61;overflow:hidden;pointer-events:none;background:var(--paper);box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.zoompic{position:fixed;z-index:61;overflow:hidden;cursor:zoom-out;background:var(--paper);box-shadow:0 24px 60px rgba(0,0,0,.35)}
 .zoompic>*{width:100%;height:100%;display:block;object-fit:cover}
 </style>
 </head>
@@ -519,7 +519,7 @@ $('cards').addEventListener('click', e => {
     pic.animate([flat, k(back)], { duration:ms * .8, easing:ease, fill:'forwards' }).onfinish = () => { av.style.visibility = ''; bg.remove(); pic.remove(); };
   };
   const esc_ = ev => { if (ev.key === 'Escape') close(); };
-  bg.onclick = close; addEventListener('keydown', esc_);
+  bg.onclick = pic.onclick = close; addEventListener('keydown', esc_);   /* (a right-click on it gives the usual image menu: copy, save…) */
 });
 $('cards').addEventListener('click', async e => {
   const b = e.target.closest('.links button'); if (!b) return;

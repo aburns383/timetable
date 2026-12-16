@@ -48,6 +48,9 @@ Add to it when the owner gives a new rule.
 - Related things sit together: subjects are listed by group (English, Maths, Science, Technology, HSIE, Languages, Arts, PDHPE, Other). Moderators can move a subject to another group.
 - A box behind small items on a coloured card uses the same light, see-through colour as the account buttons, and fills the column's width.
 - Your own things open by clicking them (your own Networking card opens its editor): no separate Edit button.
+- A zoomed picture is a real image: right-click gives the usual copy and save menu.
+- Things only some people can use (the Moderator link in Settings) show only for them. The server still checks every action.
+- A button that can't be undone (Dismiss, Lift a ban, Send) asks once more: "Tap again". No browser pop-ups.
 - Year groups move up when Term 3 ends: in Term 4 the Year 11s are already Year 12 (Year 11 is three terms long).
 
 ## Motion
