@@ -168,6 +168,32 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 .mg{margin-inline:0}   /* in line with the cards */
 /* at least one screen tall, so the modules are always under it, a scroll away, as on the other pages */
 .page{min-height:100vh;min-height:100dvh}
+/* subjects on a card: a line for each year group */
+.fact .val .sy{display:block}
+.fact .val .sy i{font-style:normal;font-weight:600;color:var(--ink);margin-right:6px}
+.fact .val .sy em{font-style:normal;font-size:.6875rem;font-weight:600;padding:1px 6px;border-radius:999px;background:color-mix(in srgb,var(--c) 30%,var(--paper));color:var(--ink)}
+/* the editor's subjects, across the bottom: show them, add one; then a line of chips for each year group (tap one: accelerated) */
+.subtop{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:10px 16px}
+.subtop .st{flex:1;min-width:0}
+.subadd{display:flex;gap:8px;align-items:center;order:3;flex-basis:100%}
+.subadd #nsubname{flex:1;min-width:0}
+.subadd select.fin{width:auto;padding-right:28px}
+.subl:empty{display:none}
+.subl{padding:0 16px 12px;display:flex;flex-direction:column;gap:8px}
+.subyr{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.subyr>i{font-style:normal;font-size:.75rem;font-weight:600;color:color-mix(in srgb,var(--gc) 72%,var(--text));min-width:52px}
+.schip{display:inline-flex;align-items:center;border-radius:999px;background:var(--paper);font-size:.8125rem}
+.schip button{border:0;background:none;font:inherit;color:var(--text);cursor:pointer;padding:5px 4px 5px 12px;display:inline-flex;align-items:center;gap:6px}
+.schip button[data-x]{padding:5px 10px 5px 4px;color:var(--muted)}
+.schip button[data-x]:hover{color:var(--text)}
+.schip.acc{background:var(--gc)}
+.schip.acc button{color:#fff}
+.schip em{font-style:normal;font-size:.6875rem;font-weight:600;opacity:.85}
+.subnote{padding:0 16px 12px;font-size:.8125rem;color:var(--muted);margin:0}
+.subnote:empty{display:none}
+/* three columns when there's room (Subjects the third), else Subjects across the bottom */
+.edcols>div:nth-child(3){grid-column:1/-1}
+@media (min-width:1120px){ #panel{width:min(1260px,calc(100vw - 40px))} .edcols{grid-template-columns:repeat(3,minmax(0,1fr))} .edcols>div:nth-child(3){grid-column:auto} }
 /* a card, clicked: it opens big in the middle with everything on it (nothing cut off); moderators' buttons show only there */
 .cards .pc:not(.mine):not(.todo):not(.skel){cursor:pointer}
 .pc .pmod{display:none}
@@ -250,13 +276,34 @@ const LOOKING = { __proto__:null, friends:'friends', connections:'connections', 
 const lookOf = c => (Array.isArray(c.looking) ? c.looking : []).filter(k => LOOKING[k]);
 const intsOf = c => (Array.isArray(c.interests) ? c.interests : []).map(String);
 const cap = t => t ? t.charAt(0).toUpperCase() + t.slice(1) : t;
+/* subjects on a card: [{ s:name, y:year group, a:accelerated }]; a hidden list isn't sent to others (api/prefs.js) */
+const subsOf = c => c.subjectsOff ? [] : (Array.isArray(c.subjects) ? c.subjects : []).filter(x => x && x.s);
+const YEARS = [12, 11, 10, 9, 8, 7];
+/* your subjects from the timetable saved on this device, each with its year group (from the class code, 12PHY1, or "… Yr 11") */
+function ttSubjects(){
+  let rows = [];
+  try { const t = JSON.parse(localStorage.getItem('tt.cache') || 'null'), tt = t && t.payload && t.payload.timetable;
+        rows = Array.isArray(tt) ? tt : (tt && typeof tt === 'object' ? Object.values(tt).find(Array.isArray) || [] : []); } catch {}
+  const v = (r, keys) => { for (const k of Object.keys(r || {})) if (keys.includes(k.toLowerCase()) && r[k]) return String(r[k]); return ''; };
+  const names = new Map((site.courses || []).map(x => [x.key, x.subject])), out = new Map();
+  for (const r of rows){
+    const raw = v(r, ['coursename','subjectname','subject','description','classname']).trim(), name = names.get(site.courseKey(raw)); if (!name) continue;
+    const m = /^(\d{1,2})/.exec(v(r, ['classcode','code']).trim()) || /\b(?:yr|year)\s*\.?\s*(\d{1,2})\b/i.exec(raw), y = m ? +m[1] : 0;
+    const key = name.toLowerCase(); if (!out.has(key)) out.set(key, { s:name, ...(y >= 7 && y <= 12 ? { y } : {}) });
+  }
+  return [...out.values()];
+}
+/* the subjects as the card shows them: by year group, the highest first; accelerated ones marked */
+const subsHtml = c => { const by = new Map(); for (const x of subsOf(c)) { const k = x.y || 0; if (!by.has(k)) by.set(k, []); by.get(k).push(x); }
+  return [...by].sort((a, b) => b[0] - a[0]).map(([y, xs]) => `<span class="sy">${y ? `<i>Year ${y}</i>` : ''}${xs.map(x => esc(x.s) + (x.a ? ' <em>accelerated</em>' : '')).join(', ')}</span>`).join(''); };
 const andList = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
 /* what you and someone else both put */
 const common = c => { const m = mine() || {}, mi = new Set(intsOf(m).map(x => x.toLowerCase()));
-  return c.email === meEmail ? [] : [...lookOf(c).filter(k => lookOf(m).includes(k)).map(k => LOOKING[k]), ...intsOf(c).filter(i => mi.has(i.toLowerCase()))]; };
+  const ms = new Set(subsOf(m).map(x => x.s.toLowerCase()));
+  return c.email === meEmail ? [] : [...lookOf(c).filter(k => lookOf(m).includes(k)).map(k => LOOKING[k]), ...intsOf(c).filter(i => mi.has(i.toLowerCase())), ...subsOf(c).filter(x => ms.has(x.s.toLowerCase())).map(x => x.s)]; };
 let mod = false;
 /* nothing on it yet to say who they are */
-const blank = c => !(c.about || c.pfp || c.birthday || Object.keys(c.accounts || {}).length || lookOf(c).length || intsOf(c).length);
+const blank = c => !(c.about || c.pfp || c.birthday || Object.keys(c.accounts || {}).length || lookOf(c).length || intsOf(c).length || subsOf(c).length);
 const G = g => g ? 'G' + String(g).slice(2) : '';
 /* G27 is in Year 12 in 2027's school year, Year 11 the year before, … */
 const yearIn = g => { const y = 12 - (g - new Date().getFullYear()); return y >= 7 && y <= 12 ? 'Year ' + y : ''; };
@@ -279,6 +326,7 @@ function cardHtml(c){
   const facts = [
     lookOf(c).length ? ['Looking for', esc(cap(andList(lookOf(c).map(k => LOOKING[k])))), 1] : null,
     intsOf(c).length ? ['Interests', esc(intsOf(c).join(', ')), 1] : null,
+    subsOf(c).length ? ['Subjects', subsHtml(c), 1] : null,
     common(c).length ? ['In common', esc(cap(common(c).join(', '))), 1] : null,
     c.birthday ? ['Age', esc(age(c.birthday))] : null,
     c.birthday ? ['Birthday', esc(bdText(c.birthday))] : null,
@@ -315,7 +363,7 @@ function render(){
   const onlyShares = site.get('site.nshares', false) === true;
   $('fshares').setAttribute('aria-pressed', String(onlyShares));
   /* your own card is always there, whatever the search and filters */
-  const list = cards.filter(c => c.email === meEmail || (!q || [c.name, c.email, G(c.grad), c.about, ...intsOf(c), ...lookOf(c).map(k => LOOKING[k]), ...Object.values(c.accounts || {}).filter(v => v !== true)].join(' ').toLowerCase().includes(q))
+  const list = cards.filter(c => c.email === meEmail || (!q || [c.name, c.email, G(c.grad), c.about, ...intsOf(c), ...subsOf(c).map(x => x.s), ...lookOf(c).map(k => LOOKING[k]), ...Object.values(c.accounts || {}).filter(v => v !== true)].join(' ').toLowerCase().includes(q))
     && (!fy || (fy === 'none' ? !c.grad : String(c.grad) === fy))
     && (!hide || made(c))
     && (!onlyShares || !!c.shares)
@@ -462,7 +510,7 @@ async function load(){
 }
 async function save(card){
   const d = await call('/api/prefs', { query:{ card:'' }, method:'PUT',
-    body:{ grad:card.grad, birthday:card.birthday, about:card.about, accounts:card.accounts, colour:card.colour, looking:card.looking, interests:card.interests, unlisted:card.unlisted } });
+    body:{ grad:card.grad, birthday:card.birthday, about:card.about, accounts:card.accounts, colour:card.colour, looking:card.looking, interests:card.interests, subjects:card.subjects, subjectsOff:card.subjectsOff, unlisted:card.unlisted } });
   cards = cards.filter(c => c.email !== meEmail).concat({ ...d.card, email:meEmail, name:(mine() || {}).name || d.card.name });
   try { site.set('site.bdays', null); } catch {}
   render();
@@ -501,6 +549,15 @@ function openEditor(){
       `<label class="swatch pick" title="Any colour"><input type="color" id="npick" aria-label="Pick any colour"></label></div>
       <div class="hexrow"><input class="fin" id="nhex" maxlength="7" spellcheck="false" autocomplete="off" placeholder="#6B4FD0" aria-label="Hex colour"><span class="prev" id="nprev"></span></div></div></section>
 
+    </div><div>
+    <section class="sgrp subsec"><h3 class="slabel">Subjects</h3><div class="group">
+      <div class="subtop"><div class="st"><b>Show my subjects</b><small>On your card, and people can search for them. Tap one to mark it accelerated</small></div>
+        <div class="subadd"><input class="fin" id="nsubname" maxlength="48" placeholder="Add a subject" autocomplete="off" aria-label="Subject to add">
+        <select class="fin" id="nsuby" aria-label="Its year group">${YEARS.map(y => `<option value="${y}">Year ${y}</option>`).join('')}</select><button class="btn" type="button" id="nsubadd">Add</button></div>
+        <button class="tog" type="button" role="switch" id="nsubon" aria-checked="${!c.subjectsOff}" aria-label="Show my subjects"></button></div>
+      <div class="subl" id="nsubs"></div>
+      <p class="subnote" id="nsubnote"></p>
+    </div></section>
     </div></div>
     <p class="err" id="nerr" role="alert"></p>
     <div class="btnrow">${old ? '<button class="btn danger" type="button" id="ndel">Clear card</button>' : ''}<span class="grow"></span>
@@ -511,6 +568,28 @@ function openEditor(){
   $('nabout').value = c.about || '';
   $('nints').value = intsOf(c).join(', ');
   $('nlook').onclick = e => { const b = e.target.closest('.chip'); if (b) b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); };
+  /* subjects: what the card has, else what your timetable says; change the year, mark it accelerated, remove it or add one */
+  let subs = (Array.isArray(c.subjects) && c.subjects.length ? c.subjects : ttSubjects()).map(x => ({ ...x }));
+  const myYear = (g => { const y = 12 - (g - new Date().getFullYear()); return y >= 7 && y <= 12 ? y : 0; })(+$('ngrad').value || c.grad || myGrad);
+  $('nsuby').value = String(myYear || 11);
+  const paintSubs = () => {
+    const by = new Map(); subs.forEach((x, i) => { const k = x.y || 0; if (!by.has(k)) by.set(k, []); by.get(k).push([x, i]); });
+    $('nsubs').innerHTML = [...by].sort((p, q) => q[0] - p[0]).map(([y, xs]) => `<div class="subyr"><i>${y ? 'Year ' + y : 'No year'}</i>` +
+      xs.map(([x, i]) => `<span class="schip${x.a ? ' acc' : ''}" data-i="${i}"><button type="button" data-a aria-pressed="${!!x.a}" title="${x.a ? 'Accelerated: tap to undo' : 'Tap to mark it accelerated'}">${esc(x.s)}${x.a ? '<em>accelerated</em>' : ''}</button>` +
+        `<button type="button" data-x aria-label="Remove ${esc(x.s)}"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" width="10" height="10"><path d="M3 3l8 8M11 3l-8 8"/></svg></button></span>`).join('') + '</div>').join('');
+    $('nsubnote').textContent = subs.length ? '' : ttSubjects().length ? '' : 'Your timetable isn’t on this device yet, so add your subjects here.';
+  };
+  paintSubs();
+  $('nsubs').onclick = e => { const row = e.target.closest('.schip'); if (!row) return; const i = +row.dataset.i;
+    if (e.target.closest('[data-x]')){ subs.splice(i, 1); paintSubs(); }
+    else if (e.target.closest('[data-a]')){ subs[i].a = !subs[i].a; if (!subs[i].a) delete subs[i].a; paintSubs(); } };
+  const addSub = () => { const n = $('nsubname').value.trim(), y = +$('nsuby').value; if (!n) return $('nsubname').focus();
+    if (subs.some(x => x.s.toLowerCase() === n.toLowerCase() && (x.y || 0) === y)) { $('nsubname').value = ''; return; }
+    if (subs.length >= 16){ $('nsubnote').textContent = 'Up to 16 subjects.'; return; }
+    subs.push({ s:n, y, ...(myYear && y > myYear ? { a:true } : {}) }); $('nsubname').value = ''; paintSubs(); $('nsubname').focus(); };
+  $('nsubadd').onclick = addSub;
+  $('nsubname').onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); addSub(); } };
+  $('nsubon').onclick = () => $('nsubon').setAttribute('aria-checked', String($('nsubon').getAttribute('aria-checked') !== 'true'));
   $('nunl').onclick = () => $('nunl').setAttribute('aria-checked', String($('nunl').getAttribute('aria-checked') !== 'true'));
   /* the picture: chosen here, made smaller and saved at once (pfp.js) */
   const picDone = () => { const m = mine(); if (m){ m.pfp = pfp(); if (m.pfp) delete m.bare; } render(); openEditor(); };
@@ -551,7 +630,7 @@ function openEditor(){
     const interests = $('nints').value.split(/[,\n]/).map(x => x.trim()).filter(Boolean);
     if (interests.length > 8){ $('nerr').textContent = 'Up to eight interests.'; return; }
     const looking = [...$('nlook').querySelectorAll('.chip[aria-pressed="true"]')].map(b => b.dataset.k);
-    try { await save({ grad:+$('ngrad').value || null, birthday:bd, about:$('nabout').value.trim(), accounts, colour:given(), looking, interests, unlisted:$('nunl').getAttribute('aria-checked') === 'true' }); showPanel(false); site.toast('Card saved'); }
+    try { await save({ grad:+$('ngrad').value || null, birthday:bd, about:$('nabout').value.trim(), accounts, colour:given(), looking, interests, subjects:subs, subjectsOff:$('nsubon').getAttribute('aria-checked') !== 'true', unlisted:$('nunl').getAttribute('aria-checked') === 'true' }); showPanel(false); site.toast('Card saved'); }
     catch (err) { $('nerr').textContent = err.message; $('nsave').disabled = false; }
   };
   paintCol();
