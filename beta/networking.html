@@ -44,11 +44,14 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 .pc.c2{grid-column:span 2}
 .pcin{display:flex;flex-direction:column;gap:8px;min-width:0}
 /* a two-wide card uses its width: name and about on the left, the facts and links on the right */
-.pc.c2 .pcin{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"hd fa" "ab fa" "li fa";grid-template-rows:auto auto 1fr;gap:8px 24px;align-items:start}
+.pc.c2 .pcin{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"hd fa" "ab fa" "bs fa" "li fa";grid-template-rows:auto auto auto 1fr;gap:8px 24px;align-items:start}
 .pc.c2 .pchd{grid-area:hd}
 .pc.c2 .about{grid-area:ab}
 .pc.c2 .facts{grid-area:fa;padding-top:4px}
-.pc.mine.c2 .facts{padding-right:48px}   /* clear of the Edit button */
+/* the basic facts (age, birthday, email) sit on the left, under About and above the accounts; the longer ones on the right */
+.pc.c2 .facts.basic{grid-area:bs;padding-top:0}
+.facts:empty{display:none}
+.pc.mine.c2 .facts:not(.basic){padding-right:48px}   /* clear of the Edit button */
 .pc.c2 .links{grid-area:li}
 .pc.todo.mine{box-shadow:none;outline:2px dashed color-mix(in srgb,var(--c) 70%,var(--text));outline-offset:-2px}
 .pc.todo .about p{margin:0 0 10px} .pc.todo .about .btn{padding:10px 16px;font-size:.9375rem}
@@ -342,6 +345,7 @@ const accs = c => KINDS().map(([k, a]) => [k, a, c.accounts && (ACCOUNTS.show(k,
 const accHtml = ([k, a, s], c) => { const says = esc(a.name + (s.text ? ': ' + s.text : '')), more = ` class="ic" title="${says}" aria-label="${says}">${ACCOUNTS.icon(k)}`;
   return s.href ? `<a href="${esc(s.href)}"${k === 'phone' ? '' : ' target="_blank" rel="noopener noreferrer nofollow"'}${more}</a>` : `<button type="button" ${s.text ? `data-copy="${esc(s.text)}"` : `data-phone="${esc(c.email)}"`}${more}</button>`; };
 
+const fact = ([l, v, w]) => `<div class="fact ${w ? 'wide' : ''}"><div class="lbl">${l}</div><div class="val">${v}</div></div>`;
 function cardHtml(c){
   const isMe = c.email === meEmail, pic = c.pfp || (isMe ? pfp() : ''), todo = isMe && !pic && blank(c);
   const facts = [
@@ -358,7 +362,7 @@ function cardHtml(c){
     (isMe && !todo ? `<button class="btn edit" type="button" data-edit>Edit</button>` : '') +
     `<div class="pcin"><div class="pchd">${avatar(pic, c.name, 'av', c.email, HEX.test(c.colour || '') ? c.colour : '')}<div class="pcname"><b>${esc(c.name)}</b><span>${c.grad ? esc(G(c.grad)) : 'Student'}</span></div></div>` +
     (c.about ? `<p class="about">${esc(c.about)}</p>` : todo ? `<div class="about"><p>This is only a placeholder. Add a few words, a photo or your accounts, so people know who you are.</p><button class="btn primary" type="button" data-edit>Set up your card</button></div>` : '') +
-    `<div class="facts">${facts.map(([l, v, w]) => `<div class="fact ${w ? 'wide' : ''}"><div class="lbl">${l}</div><div class="val">${v}</div></div>`).join('')}</div>` +
+    `<div class="facts basic">${facts.filter(f => !f[2]).map(fact).join('')}</div><div class="facts">${facts.filter(f => f[2]).map(fact).join('')}</div>` +
     (accs(c).length || (c.shares && !isMe) ? `<div class="links">${accs(c).map(x => accHtml(x, c)).join('')}` +
       (c.shares && !isMe ? `<a class="tt" href="/beta/?user=${esc(encodeURIComponent(c.email.split('@')[0]))}" title="They share their timetable">Open timetable</a>` : '') + `</div>` : '') +
     (isMe && c.unlisted ? `<span class="hiddenme">Hidden from the list: only you can see this</span>` : '') +
