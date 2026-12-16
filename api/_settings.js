@@ -61,6 +61,32 @@ export const SUBJECT_SHORT = {
   "German Continuers": "German", "Latin Continuers": "Latin", "Commerce": "Commerce", "iSTEM": "iSTEM"
 };
 let shortOwn = {};            // a moderator's changes, read with the settings below
+/* Subject groups (16 December 2026, the owner: "maths should be together, sciences together"): cards list subjects by
+   group, in this order. A subject's group comes from its name (groupRule, the same on the pages); a moderator can move one
+   ("subject_group" as JSON { "<full name>": "<group>" }). */
+export const SUBJECT_GROUPS = ["English", "Maths", "Science", "Technology", "HSIE", "Languages", "Arts", "PDHPE", "Other"];
+export const groupRule = name => {
+  const n = String(name || "").toLowerCase();
+  if (/\bmath|\bmaths\b/.test(n)) return "Maths";
+  if (/english|\beal\b/.test(n)) return "English";
+  if (/pdhpe|health|sport|physical activity|physical education|community and family|\bcafs\b|\bpass\b/.test(n)) return "PDHPE";
+  if (/\bphysics\b|chemistry|biology|science|investigating|earth and/.test(n)) return "Science";
+  if (/visual|\bart\b|arts\b|music|drama|dance|photograph/.test(n)) return "Arts";
+  if (/engineer|software|technolog|comput|design|industrial|textile|food|agricult|istem|\bipt\b|\bsdd\b/.test(n)) return "Technology";
+  if (/history|geograph|business|legal|econom|commerce|society|religion|aboriginal|\bsor\b/.test(n)) return "HSIE";
+  if (/french|japanese|chinese|spanish|italian|german|latin|indonesian|korean|continuers|beginners/.test(n)) return "Languages";
+  return "Other";
+};
+let groupOwn = {};
+const cleanGroups = raw => {
+  let o = {}; try { o = JSON.parse(String(raw || "{}")); } catch { return {}; }
+  const out = {};
+  if (o && typeof o === "object") for (const [k, v] of Object.entries(o).slice(0, 300)) {
+    const name = String(k).replace(/\s+/g, " ").trim().slice(0, 80);
+    if (name && SUBJECT_GROUPS.includes(v)) out[name] = v;
+  }
+  return out;
+};
 const cleanShorts = raw => {
   let o = {}; try { o = JSON.parse(String(raw || "{}")); } catch { return {}; }
   const out = {};
@@ -78,6 +104,20 @@ export async function subjectShorts() {
   return out;
 }
 export async function subjectShortsOwn() { forgetSiteSettings(); await siteSettings(); return { ...shortOwn }; }
+/* every subject the site knows (the defaults and any a moderator added) with its group, a moderator's move over the rule */
+export async function subjectGroups() {
+  await siteSettings();
+  const out = {};
+  for (const k of new Set([...Object.keys(SUBJECT_SHORT), ...Object.keys(shortOwn), ...Object.keys(groupOwn)])) out[k] = groupOwn[k] || groupRule(k);
+  return out;
+}
+export async function subjectGroupsOwn() { await siteSettings(); return { ...groupOwn }; }
+/* save a moderator's groups: { "<full name>": "<group>" }; the group its name gives drops the change */
+export async function setSubjectGroups(map) {
+  const clean = cleanGroups(JSON.stringify(map || {})), out = {};
+  for (const [k, v] of Object.entries(clean)) if (v !== groupRule(k)) out[k] = v;
+  return setSiteSetting("subject_group", JSON.stringify(out));
+}
 /* save a moderator's changes: { "<full name>": "<short>" }; an empty short (or the default) drops the change */
 export async function setSubjectShorts(map) {
   const clean = cleanShorts(JSON.stringify(map || {})), out = {};
@@ -126,6 +166,7 @@ export async function siteSettings() {
       if (r.key === "hidden_games") out.hiddenGames = String(r.value).split(",").map(s => s.trim()).filter(s => /^[a-z0-9]{1,24}$/.test(s));
       if (r.key === "game_bans") nextBans = parseBans(r.value);
       if (r.key === "subject_short") shortOwn = cleanShorts(r.value);
+      if (r.key === "subject_group") groupOwn = cleanGroups(r.value);
     });
     cache = out; bans = nextBans;
   } catch (e) {

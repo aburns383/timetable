@@ -2306,7 +2306,7 @@ let roomsLoad = null;
 function loadRooms(){
   if (window.Rooms) return Promise.resolve(window.Rooms);
   return roomsLoad || (roomsLoad = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'rooms.js?v=20261216b';
+    const s = document.createElement('script'); s.src = 'rooms.js?v=20261216c';
     s.onload = () => window.Rooms ? res(window.Rooms) : rej(new Error('Couldn’t load the online rooms.'));
     s.onerror = () => { roomsLoad = null; rej(new Error('Couldn’t load the online rooms.')); };
     document.head.appendChild(s);
@@ -5146,7 +5146,7 @@ BUILD.admin = host => {
   const BANS = { id:'bans', name:'Bans', kind:'b' };
   /* short subject names (Physics → Phy) on the beta's Networking cards: the defaults (api/_settings.js SUBJECT_SHORT) and
      a moderator's changes over them; each change saves at once */
-  const SHORTS = { id:'shorts', name:'Subject short names', kind:'n' };
+  const SHORTS = { id:'shorts', name:'Subject names', kind:'n' };
   const banForm = { who:'', games:new Set() };          // kept while the tab redraws
   const CATS = [OVERVIEW, ...(siteCfg.canReview ? [HELD] : []), POLLS, IDEAS, SCANS, THEMES, USERS, BANS, SHORTS, FORUM, DECKS, MJ, SETTINGS, ...GEN, ...TET];
   let cur = CATS[0], period = 'all', data = null, onboard = null;
@@ -5379,31 +5379,36 @@ BUILD.admin = host => {
   /* Subject short names: one row a subject (its full name, then the short one to change); Default puts one back. A new
      subject (one the list doesn't have) is added at the top. Saved as a whole: the changes from the defaults. */
   function renderShorts(){
-    const d = data || {}, defs = d.defaults || {}, own = { ...(d.own || {}) };
-    $('admnote').textContent = 'Short names show on Networking cards in the beta (the full name shows on hover). Change one and it saves straight away; everyone sees it within a minute.';
-    const names = [...new Set([...Object.keys(defs), ...Object.keys(own)])].sort((a, b) => a.localeCompare(b));
+    const d = data || {}, defs = d.defaults || {}, own = { ...(d.own || {}) }, groups = d.groups || {}, gOwn = { ...(d.groupsOwn || {}) }, glist = d.groupList || [];
+    $('admnote').textContent = 'Short names and groups for subjects on Networking cards in the beta: a card lists subjects by group, in the order below (the full name shows on hover). A change saves straight away; everyone sees it within a minute.';
+    const names = [...new Set([...Object.keys(defs), ...Object.keys(own), ...Object.keys(groups)])];
+    const gi = n => { const i = glist.indexOf(groups[n]); return i < 0 ? 99 : i; };
+    names.sort((a, b) => gi(a) - gi(b) || a.localeCompare(b));
+    const gsel = (n, cls) => '<select class="' + cls + '" aria-label="Group' + (n ? ' for ' + esc(n) : '') + '">' + glist.map(g => '<option' + (g === (groups[n] || 'Other') ? ' selected' : '') + '>' + esc(g) + '</option>').join('') + '</select>';
+    let last = '';
     $('admbody').innerHTML =
       '<div class="banform shortadd"><b>Add a subject</b><div class="shortrow"><input id="shnew" maxlength="80" placeholder="Full name, as on the timetable" aria-label="Full name">' +
-        '<input id="shnewv" maxlength="24" placeholder="Short name" aria-label="Short name"><button type="button" class="btn primary" id="shadd">Add</button></div>' +
+        '<input id="shnewv" maxlength="24" placeholder="Short name" aria-label="Short name">' + gsel('', 'shg" id="shnewg') + '<button type="button" class="btn primary" id="shadd">Add</button></div>' +
         '<span class="banmsg" id="shmsg" role="status"></span></div>' +
-      '<h4 class="admsub">' + names.length + ' subjects</h4>' +
-      names.map(n => { const changed = own[n] && own[n] !== defs[n];
-        return '<div class="adminrow setrow shortrow" data-n="' + esc(n) + '"><span class="nm"><b>' + esc(n) + '</b>' + (changed ? '<em>Changed' + (defs[n] ? ' (default ' + esc(defs[n]) + ')' : ', added by a moderator') + '</em>' : '') + '</span>' +
-          '<input maxlength="24" value="' + esc(own[n] || defs[n] || '') + '" aria-label="Short name for ' + esc(n) + '">' +
+      names.map(n => { const changed = (own[n] && own[n] !== defs[n]) || gOwn[n], head = groups[n] !== last ? '<h4 class="admsub">' + esc(last = groups[n] || 'Other') + '</h4>' : '';
+        return head + '<div class="adminrow setrow shortrow" data-n="' + esc(n) + '"><span class="nm"><b>' + esc(n) + '</b>' +
+          (changed ? '<em>' + [own[n] && own[n] !== defs[n] ? (defs[n] ? 'Short name changed (default ' + esc(defs[n]) + ')' : 'Added by a moderator') : '', gOwn[n] ? 'Group changed' : ''].filter(Boolean).join(' · ') + '</em>' : '') + '</span>' +
+          gsel(n, 'shg') + '<input maxlength="24" value="' + esc(own[n] || defs[n] || '') + '" aria-label="Short name for ' + esc(n) + '">' +
           (changed ? '<button type="button" class="btn" data-reset>' + (defs[n] ? 'Default' : 'Remove') + '</button>' : '<span class="noreset"></span>') + '</div>'; }).join('');
-    const save = async (next, msg) => {
-      try { data = await TT.api('/api/leaderboard', { method:'POST', body:{ action:'shorts', shorts:next } }); render(); if (msg && $('shmsg')) $('shmsg').textContent = msg; }
+    const save = async (body, msg) => {
+      try { data = await TT.api('/api/leaderboard', { method:'POST', body:{ action:'shorts', ...body } }); render(); if (msg && $('shmsg')) $('shmsg').textContent = msg; }
       catch (e){ alert('Could not save that: ' + e.message); render(); }
     };
     $('admbody').querySelectorAll('.shortrow[data-n]').forEach(row => {
-      const n = row.dataset.n, inp = row.querySelector('input');
-      inp.onchange = () => { const v = inp.value.trim(), next = { ...own }; if (!v || v === defs[n]) delete next[n]; else next[n] = v; save(next); };
+      const n = row.dataset.n, inp = row.querySelector('input'), sel = row.querySelector('select');
+      inp.onchange = () => { const v = inp.value.trim(), next = { ...own }; if (!v || v === defs[n]) delete next[n]; else next[n] = v; save({ shorts:next }); };
       inp.onkeydown = e => { if (e.key === 'Enter') inp.blur(); };
-      const r = row.querySelector('[data-reset]'); if (r) r.onclick = () => { const next = { ...own }; delete next[n]; save(next); };
+      sel.onchange = () => save({ groups:{ ...gOwn, [n]: sel.value } });
+      const r = row.querySelector('[data-reset]'); if (r) r.onclick = () => { const a = { ...own }, g = { ...gOwn }; delete a[n]; delete g[n]; save({ shorts:a, groups:g }); };
     });
-    $('shadd').onclick = () => { const n = $('shnew').value.replace(/\s+/g, ' ').trim(), v = $('shnewv').value.trim();
+    $('shadd').onclick = () => { const n = $('shnew').value.replace(/\s+/g, ' ').trim(), v = $('shnewv').value.trim(), g = $('shnewg').value;
       if (!n || !v){ $('shmsg').textContent = 'Write the full name and the short one.'; return; }
-      save({ ...own, [n]: v }, 'Added ' + n + ' → ' + v + '.'); };
+      save({ shorts:{ ...own, [n]: v }, groups:{ ...gOwn, [n]: g } }, 'Added ' + n + ' → ' + v + ' (' + g + ').'); };
   }
   function renderBans(){
     const d = data || {}, ids = d.games || [], bans = d.bans || [], extras = d.extras || [];

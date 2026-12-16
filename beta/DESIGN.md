@@ -45,6 +45,9 @@ Add to it when the owner gives a new rule.
 - A list of things on a coloured card (such as subjects) goes in a white box, each item a small bubble in its own colour (no square in front), so it reads the same on any card colour.
 - Basic information comes first and on the left (on a Networking card: name, About, then age, birthday and email, then accounts). Secondary information (subjects, interests, what they are looking for) goes on the right.
 - Fewer buttons: the thing itself is the link (a person's name opens their timetable, a birthday opens that day on the calendar). Do not link what nobody wants to open by accident (no email links).
+- Related things sit together: subjects are listed by group (English, Maths, Science, Technology, HSIE, Languages, Arts, PDHPE, Other). Moderators can move a subject to another group.
+- A box behind small items on a coloured card uses the same light, see-through colour as the account buttons, and fills the column's width.
+- Your own things open by clicking them (your own Networking card opens its editor): no separate Edit button.
 - Year groups move up when Term 3 ends: in Term 4 the Year 11s are already Year 12 (Year 11 is three terms long).
 
 ## Motion

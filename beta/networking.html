@@ -25,9 +25,9 @@
   and the Calendar shows the birthdays on them.
 -->
 <script src="/beta/site.js"></script>
-<script src="/accounts.js?v=20261216b"></script>
-<script src="/faces.js?v=20261216b"></script>
-<script src="/pfp.js?v=20261216b"></script>
+<script src="/accounts.js?v=20261216c"></script>
+<script src="/faces.js?v=20261216c"></script>
+<script src="/pfp.js?v=20261216c"></script>
 <link rel="stylesheet" href="/beta/site.css">
 <style>
 .tools{display:flex;gap:8px;align-items:center;margin:4px 0 16px}
@@ -51,7 +51,6 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 /* the basic facts (age, birthday, email) sit on the left, under About and above the accounts; the longer ones on the right */
 .pc.c2 .facts.basic{grid-area:bs;padding-top:0}
 .facts:empty{display:none}
-.pc.mine.c2 .facts:not(.basic){padding-right:48px}   /* clear of the Edit button */
 .pc.c2 .links{grid-area:li}
 .pc.todo.mine{box-shadow:none;outline:2px dashed color-mix(in srgb,var(--c) 70%,var(--text));outline-offset:-2px}
 .pc.todo .about p{margin:0 0 10px} .pc.todo .about .btn{padding:10px 16px;font-size:.9375rem}
@@ -82,6 +81,7 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 /* the facts sit side by side, as many to a line as fit */
 .facts{display:flex;flex-wrap:wrap;gap:8px 16px}
 .fact{min-width:0;max-width:100%}
+.fact.wide{flex:1 1 100%}            /* (a long one takes the whole width: the subjects' white box fills it) */
 .fact.wide{grid-column:1/-1}
 .fact .lbl{font-size:.75rem;font-weight:500;color:color-mix(in srgb,var(--text) 62%,var(--c))}
 .fact .val{font-size:.8125rem;margin-top:1px;overflow-wrap:anywhere}   /* all of it shows: the card grows to fit */
@@ -174,7 +174,7 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 /* at least one screen tall, so the modules are always under it, a scroll away, as on the other pages */
 .page{min-height:100vh;min-height:100dvh}
 /* subjects on a card: a line for each year group */
-.fact .val .subbox{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:4px;padding:6px;border-radius:12px;background:var(--paper)}
+.fact .val .subbox{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:4px;padding:6px;border-radius:12px;background:color-mix(in srgb,var(--paper) 60%,transparent)}   /* (as the account buttons) */
 .subbox .subc{text-decoration:none;padding:3px 10px;border-radius:999px;font-size:.75rem;font-weight:500;color:var(--text);background:color-mix(in srgb,var(--s) 45%,var(--paper));white-space:nowrap}
 .subbox .subc em{font-style:normal;font-size:.625rem;font-weight:600;margin-left:4px;opacity:.7}
 .subbox .yl{flex-basis:100%;font-style:normal;font-size:.6875rem;font-weight:600;color:var(--muted);margin:3px 4px 0}
@@ -204,7 +204,7 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 .edcols>div:nth-child(3){grid-column:1/-1}
 @media (min-width:1120px){ #panel{width:min(1260px,calc(100vw - 40px))} .edcols{grid-template-columns:repeat(3,minmax(0,1fr))} .edcols>div:nth-child(3){grid-column:auto} }
 /* a card, clicked: it opens big in the middle with everything on it (nothing cut off); moderators' buttons show only there */
-.cards .pc:not(.mine):not(.todo):not(.skel){cursor:pointer}
+.cards .pc:not(.skel){cursor:pointer}
 .pc .pmod{display:none}
 .pc.open .pmod{display:block}
 .cardbg{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.4);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
@@ -290,7 +290,21 @@ const subsOf = c => c.subjectsOff ? [] : (Array.isArray(c.subjects) ? c.subjects
 const YEARS = [12, 11, 10, 9, 8, 7];
 /* short subject names (Physics → Phy): the server's list, which moderators can change (api/_settings.js); a name not on it
    is shortened word by word. The full name shows on hover. */
-let SHORTS = {};
+let SHORTS = {}, GROUPS = {}, GROUP_LIST = ['English', 'Maths', 'Science', 'Technology', 'HSIE', 'Languages', 'Arts', 'PDHPE', 'Other'];
+/* a subject's group (Maths, Science…): a moderator's choice from the server, else from its name (as api/_settings.js groupRule) */
+const groupRule = name => { const n = String(name || '').toLowerCase();
+  if (/\bmath|\bmaths\b/.test(n)) return 'Maths';
+  if (/english|\beal\b/.test(n)) return 'English';
+  if (/pdhpe|health|sport|physical activity|physical education|community and family|\bcafs\b|\bpass\b/.test(n)) return 'PDHPE';
+  if (/\bphysics\b|chemistry|biology|science|investigating|earth and/.test(n)) return 'Science';
+  if (/visual|\bart\b|arts\b|music|drama|dance|photograph/.test(n)) return 'Arts';
+  if (/engineer|software|technolog|comput|design|industrial|textile|food|agricult|istem|\bipt\b|\bsdd\b/.test(n)) return 'Technology';
+  if (/history|geograph|business|legal|econom|commerce|society|religion|aboriginal|\bsor\b/.test(n)) return 'HSIE';
+  if (/french|japanese|chinese|spanish|italian|german|latin|indonesian|korean|continuers|beginners/.test(n)) return 'Languages';
+  return 'Other'; };
+const groupOf = n => { const hit = Object.keys(GROUPS).find(x => x.toLowerCase() === String(n || '').trim().toLowerCase()); return hit ? GROUPS[hit] : groupRule(n); };
+/* subjects in group order (maths together, sciences together…), then by name */
+const bySubject = (a, b) => (GROUP_LIST.indexOf(groupOf(a.s)) - GROUP_LIST.indexOf(groupOf(b.s))) || a.s.localeCompare(b.s);
 const WORDS = { mathematics:'Maths', extension:'Ext', advanced:'Adv', standard:'Std', continuers:'Cont', beginners:'Beg', technology:'Tech',
   english:'Eng', science:'Sci', history:'Hist', geography:'Geo', studies:'Studies', and:'&' };
 const short = n => { const k = String(n || '').trim(), hit = Object.keys(SHORTS).find(x => x.toLowerCase() === k.toLowerCase());
@@ -317,7 +331,7 @@ const subsHtml = c => { const by = new Map(); for (const x of subsOf(c)) { const
      in its subject colour, all in one white box, so they read the same on any card colour. */
   const own = yearOf(c.grad), col = n => { try { return site.colourFor(n); } catch { return '#C7C7CC'; } };
   return '<span class="subbox">' + [...by].sort((a, b) => (b[0] === own) - (a[0] === own) || b[0] - a[0]).map(([y, xs]) => (y && y !== own ? `<i class="yl">Year ${y}</i>` : '') +
-    xs.map(x => `<abbr class="subc" style="--s:${esc(col(x.s))}" title="${esc(x.s)}${x.a ? ' (accelerated)' : ''}">${esc(short(x.s))}${x.a ? '<em>accel.</em>' : ''}</abbr>`).join('')).join('') + '</span>'; };
+    [...xs].sort(bySubject).map(x => `<abbr class="subc" style="--s:${esc(col(x.s))}" title="${esc(x.s)}${x.a ? ' (accelerated)' : ''}">${esc(short(x.s))}${x.a ? '<em>accel.</em>' : ''}</abbr>`).join('')).join('') + '</span>'; };
 const andList = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
 /* what you and someone else both put */
 const common = c => { const m = mine() || {}, mi = new Set(intsOf(m).map(x => x.toLowerCase()));
@@ -365,7 +379,6 @@ function cardHtml(c){
     ['Email', `<span title="${esc(c.email)}">${esc(c.email.replace(/@education\.nsw\.gov\.au$/i, ''))}</span>`]
   ].filter(Boolean);
  return `<article class="pc ${isMe ? 'mine' : ''} ${todo ? 'todo' : ''} ${c.bare ? 'bare' : ''}" style="--c:${colourOf(c)}">` +
-    (isMe && !todo ? `<button class="btn edit" type="button" data-edit>Edit</button>` : '') +
     `<div class="pcin"><div class="pchd">${avatar(pic, c.name, 'av', c.email, HEX.test(c.colour || '') ? c.colour : '')}<div class="pcname">${isMe || c.shares ? `<a class="pname" href="${isMe ? '/beta/' : '/beta/?user=' + esc(encodeURIComponent(c.email.split('@')[0]))}" title="${isMe ? 'Your timetable' : 'Their timetable'}"><b>${esc(c.name)}</b></a>` : `<b>${esc(c.name)}</b>`}<span>${c.grad ? esc(G(c.grad)) : 'Student'}</span></div></div>` +
     (c.about ? `<p class="about">${esc(c.about)}</p>` : todo ? `<div class="about"><p>This is only a placeholder. Add a few words, a photo or your accounts, so people know who you are.</p><button class="btn primary" type="button" data-edit>Set up your card</button></div>` : '') +
     `<div class="facts basic">${facts.filter(f => !f[2]).map(fact).join('')}</div><div class="facts">${facts.filter(f => f[2]).map(fact).join('')}</div>` +
@@ -454,7 +467,8 @@ $('q').addEventListener('input', render);
 /* a card, clicked (not a link, a button or the picture): a copy opens big in the middle, grown from where the card is.
    A click outside, the close button or Esc puts it back. It sits in #cards, so its buttons work as the card's do. */
 $('cards').addEventListener('click', e => {
-  const card = e.target.closest('.pc'); if (!card || card.matches('.open,.mine,.todo,.skel') || e.target.closest('a,button,.av,input')) return;
+  const card = e.target.closest('.pc'); if (!card || card.matches('.open,.skel') || e.target.closest('a,button,.av,input')) return;
+  if (card.matches('.mine')){ if (!String(getSelection()).trim()) openEditor(); return; }        /* your own card: a click edits it */
   if (String(getSelection()).trim()) return;                                       /* selecting text, not opening */
   const from = card.getBoundingClientRect(), bg = document.createElement('div'), big = card.cloneNode(true);
   bg.className = 'cardbg'; big.classList.add('open'); big.classList.remove('c2', 'r2'); big.style.gridRow = '';
@@ -530,7 +544,8 @@ async function load(){
   if (!signedIn){ render(); return; }
   try {
     const d = await call('/api/prefs', { query:{ card:'' } });
-    cards = (d.cards || []).filter(c => c && c.email); meEmail = (d.me || meEmail).toLowerCase(); myGrad = d.grad || null; mod = !!d.mod; SHORTS = d.shorts && typeof d.shorts === 'object' ? d.shorts : {}; loaded = true;
+    cards = (d.cards || []).filter(c => c && c.email); meEmail = (d.me || meEmail).toLowerCase(); myGrad = d.grad || null; mod = !!d.mod; SHORTS = d.shorts && typeof d.shorts === 'object' ? d.shorts : {}; GROUPS = d.groups && typeof d.groups === 'object' ? d.groups : {};
+    if (Array.isArray(d.groupList) && d.groupList.length) GROUP_LIST = d.groupList; loaded = true;
     /* Settings shows the picture that's on your card */
     const m = mine(), pic = (m && m.pfp) || '';
     if (pic) site.set('site.pfp', pic); else if (pfp().startsWith('/api/')) localStorage.removeItem('site.pfp');
@@ -607,6 +622,7 @@ function openEditor(){
   $('nsuby').value = String(myYear || 11);
   const paintSubs = () => {
     const by = new Map(), all = [...fixed.map(x => [x, -1]), ...added.map((x, i) => [x, i])];
+    all.sort((p, q) => bySubject(p[0], q[0]));
     for (const [x, i] of all){ const k = x.y || 0; if (!by.has(k)) by.set(k, []); by.get(k).push([x, i]); }
     $('nsubs').innerHTML = [...by].sort((p, q) => q[0] - p[0]).map(([y, xs]) => `<div class="subyr"><i>${y ? 'Year ' + y : 'No year'}</i>` +
       xs.map(([x, i]) => `<span class="schip${x.a ? ' acc' : ''}"${i >= 0 ? ` data-i="${i}"` : ''}><span class="sn" title="${esc(x.s)}">${esc(short(x.s))}${x.a ? '<em>accelerated</em>' : ''}</span>` +

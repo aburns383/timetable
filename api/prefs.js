@@ -63,7 +63,7 @@ import { limited, slowDown } from "./_limit.js";
 import { readAccounts, fromLinks } from "./_accounts.js";
 import { picUrl, savePic, dropPic, servePic } from "./_pics.js";
 import { WRAP_RELEASE, badgeLive } from "./_release.js";
-import { subjectShorts } from "./_settings.js";
+import { subjectShorts, subjectGroups, SUBJECT_GROUPS } from "./_settings.js";
 
 const ORIGINS = String(process.env.ALLOWED_ORIGIN || "")
   .split(",").map(s => s.trim().toLowerCase()).filter(Boolean);
@@ -254,8 +254,9 @@ async function cards(req, res, me) {
       list.unshift({ email: mine, bare: true, name: withName(await displayNames().catch(() => new Map()), mine, nameOf(mine)), ...(grad ? { grad } : {}) });
     }
     res.setHeader("Cache-Control", "private, no-store");
-    const shorts = await subjectShorts().catch(() => ({}));            /* short subject names, as a moderator has them (_settings.js) */
-    return res.status(200).json({ me: me.email, grad: gradOf(me.year), ...(isAdmin(me.email) ? { mod: true } : {}), cards: list, shorts });
+    /* short subject names and their groups, as a moderator has them (_settings.js) */
+    const [shorts, groups] = await Promise.all([subjectShorts().catch(() => ({})), subjectGroups().catch(() => ({}))]);
+    return res.status(200).json({ me: me.email, grad: gradOf(me.year), ...(isAdmin(me.email) ? { mod: true } : {}), cards: list, shorts, groups, groupList: SUBJECT_GROUPS });
   }
   if (req.method === "PUT" && req.query.badge !== undefined) {
     const id = String(req.query.badge);

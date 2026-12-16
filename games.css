@@ -2101,3 +2101,4 @@ html[data-motion="reduced"] .jtlive i,html[data-motion="reduced"] .jtled.flash .
 .shortadd #shnew{flex:1;min-width:200px;max-width:none}
 .shortadd #shnewv{width:150px}
 .shortrow [data-reset],.shortrow .noreset{flex:none;width:84px;justify-content:center}
+.shortrow select{flex:none;width:130px;padding:7px 8px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);color:var(--text);font:inherit}
