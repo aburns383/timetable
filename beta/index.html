@@ -1522,7 +1522,8 @@ tsin.addEventListener('keydown', e => {
     if (/^[a-z0-9][a-z0-9._-]*$/.test(u)) openPerson({ email: u + DOMAIN });
   }
 });
-tsres.addEventListener('pointerdown', e => e.preventDefault());      /* keep the box focused while choosing */
+tsres.addEventListener('pointerdown', e => e.preventDefault());
+document.addEventListener('pointerdown', e => { if (!tsres.hidden && !tbar.contains(e.target)) showRes(''); });   /* a click anywhere else closes it */      /* keep the box focused while choosing */
 tsres.addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (b) openPerson(found[+b.dataset.i]); });
 async function openPerson(p){
   if (!p) return;
@@ -1540,7 +1541,7 @@ async function openPerson(p){
         : (d && d.error) || 'That timetable couldn’t be read just now.') + '</p>');
     }
     viewing = { email:p.email, name };
-    entries = []; apply(d); weekOff = homeOff; found = []; tsin.blur(); paintBar();
+    entries = []; apply(d); weekOff = homeOff; found = []; tsin.blur(); showRes(''); paintBar();   /* (opened from a link, the field never had focus: close the box here too) */
     $('viewname').innerHTML = 'Viewing <b>' + esc(name) + '</b>’s timetable';
     $('viewing').hidden = false; render();
   } catch { showRes('<p>Couldn’t reach the server. Check your connection.</p>'); }
