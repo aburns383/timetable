@@ -44,7 +44,7 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 .pc.c2{grid-column:span 2}
 .pcin{display:flex;flex-direction:column;gap:8px;min-width:0}
 /* a two-wide card uses its width: name and about on the left, the facts and links on the right */
-.pc.c2 .pcin{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"hd fa" "ab li";gap:8px 24px;align-items:start}
+.pc.c2 .pcin{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"hd fa" "ab fa" "li fa";grid-template-rows:auto auto 1fr;gap:8px 24px;align-items:start}
 .pc.c2 .pchd{grid-area:hd}
 .pc.c2 .about{grid-area:ab}
 .pc.c2 .facts{grid-area:fa;padding-top:4px}
@@ -79,7 +79,7 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 .fact{min-width:0;max-width:100%}
 .fact.wide{grid-column:1/-1}
 .fact .lbl{font-size:.75rem;font-weight:500;color:color-mix(in srgb,var(--text) 62%,var(--c))}
-.fact .val{font-size:.8125rem;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fact .val{font-size:.8125rem;margin-top:1px;overflow-wrap:anywhere}   /* all of it shows: the card grows to fit */
 .fact a,.links a{color:var(--ink);text-decoration:none;font-weight:500}
 .fact a:hover,.links a:hover{text-decoration:underline}
 .links{display:flex;flex-wrap:wrap;gap:8px}
@@ -326,7 +326,7 @@ function render(){
   box.querySelectorAll('[data-edit]').forEach(b => b.onclick = openEditor); if (window.FACE) FACE.watch(box);
   layout();
 }
-/* square cells: each card takes 1×1, or 1×2 when its details need it, or 2×2 when even that is not enough */
+/* square cells: each card takes 1×1, or 2×1 (two wide) when its details need it, or taller still when even that is not enough */
 function layout(){
   const box = $('cards'), cs = getComputedStyle(box);
   const cols = cs.gridTemplateColumns.split(' ').filter(Boolean).length || 1, gap = parseFloat(cs.columnGap) || 8;
@@ -339,7 +339,8 @@ function layout(){
     /* yours is two wide, and only as tall as it needs */
     el.classList.toggle('c2', mineCard && cols > 1); el.classList.remove('r2'); el.style.gridRow = '';
     let r = rowsFor(el);
-    if (!mineCard && r > 2 && cols > 1){ el.classList.add('c2'); r = rowsFor(el); }
+    /* too much for one cell: two wide first (the text runs on across), only then taller */
+    if (!mineCard && r > 1 && cols > 1){ el.classList.add('c2'); r = rowsFor(el); }
     if (r > 2) el.style.gridRow = 'span ' + r;
     else el.classList.toggle('r2', r === 2);
   });
