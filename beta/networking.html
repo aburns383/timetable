@@ -74,6 +74,8 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 .pc .av{width:52px;height:52px;font-size:1.25rem;background:color-mix(in srgb,var(--c) 70%,#000);color:#fff}
 .pcname{min-width:0;display:flex;flex-direction:column;gap:1px}
 /* the whole name shows: a long one wraps onto a second line, never cut off */
+.pcname a.pname{color:inherit;text-decoration:none}
+.pcname a.pname:hover b{text-decoration:underline;text-underline-offset:3px}
 .pcname b{font:600 1.0625rem/1.2 var(--ui);letter-spacing:-.01em;color:var(--ink);overflow-wrap:anywhere}
 .pcname span{font-size:.8125rem;color:color-mix(in srgb,var(--text) 72%,var(--c))}
 .pc .about{margin:0;font-size:.8125rem;line-height:1.4;overflow-wrap:anywhere;white-space:pre-line}
@@ -345,6 +347,10 @@ const accs = c => KINDS().map(([k, a]) => [k, a, c.accounts && (ACCOUNTS.show(k,
 const accHtml = ([k, a, s], c) => { const says = esc(a.name + (s.text ? ': ' + s.text : '')), more = ` class="ic" title="${says}" aria-label="${says}">${ACCOUNTS.icon(k)}`;
   return s.href ? `<a href="${esc(s.href)}"${k === 'phone' ? '' : ' target="_blank" rel="noopener noreferrer nofollow"'}${more}</a>` : `<button type="button" ${s.text ? `data-copy="${esc(s.text)}"` : `data-phone="${esc(c.email)}"`}${more}</button>`; };
 
+/* the date of their next birthday (today counts), for the calendar link */
+const bdNext = bd => { const [, m, d] = bd.split('-').map(Number), now = new Date(), t = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  let n = new Date(now.getFullYear(), m - 1, d); if (n < t) n = new Date(now.getFullYear() + 1, m - 1, d);
+  return n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0'); };
 const fact = ([l, v, w]) => `<div class="fact ${w ? 'wide' : ''}"><div class="lbl">${l}</div><div class="val">${v}</div></div>`;
 function cardHtml(c){
   const isMe = c.email === meEmail, pic = c.pfp || (isMe ? pfp() : ''), todo = isMe && !pic && blank(c);
@@ -354,17 +360,16 @@ function cardHtml(c){
     subsOf(c).length ? ['Subjects', subsHtml(c), 1] : null,
     common(c).length ? ['In common', esc(cap(common(c).join(', '))), 1] : null,
     c.birthday ? ['Age', esc(age(c.birthday))] : null,
-    c.birthday ? ['Birthday', esc(bdText(c.birthday))] : null,
+    c.birthday ? ['Birthday', `<a href="/beta/calendar.html?day=${bdNext(c.birthday)}" title="On the calendar">${esc(bdText(c.birthday))}</a>`] : null,
     /* everyone's address ends @education.nsw.gov.au: only the first part shows (the link has it all) */
-    ['Email', `<a href="mailto:${esc(c.email)}" title="${esc(c.email)}">${esc(c.email.replace(/@education\.nsw\.gov\.au$/i, ''))}</a>`]
+    ['Email', `<span title="${esc(c.email)}">${esc(c.email.replace(/@education\.nsw\.gov\.au$/i, ''))}</span>`]
   ].filter(Boolean);
  return `<article class="pc ${isMe ? 'mine' : ''} ${todo ? 'todo' : ''} ${c.bare ? 'bare' : ''}" style="--c:${colourOf(c)}">` +
     (isMe && !todo ? `<button class="btn edit" type="button" data-edit>Edit</button>` : '') +
-    `<div class="pcin"><div class="pchd">${avatar(pic, c.name, 'av', c.email, HEX.test(c.colour || '') ? c.colour : '')}<div class="pcname"><b>${esc(c.name)}</b><span>${c.grad ? esc(G(c.grad)) : 'Student'}</span></div></div>` +
+    `<div class="pcin"><div class="pchd">${avatar(pic, c.name, 'av', c.email, HEX.test(c.colour || '') ? c.colour : '')}<div class="pcname">${isMe || c.shares ? `<a class="pname" href="${isMe ? '/beta/' : '/beta/?user=' + esc(encodeURIComponent(c.email.split('@')[0]))}" title="${isMe ? 'Your timetable' : 'Their timetable'}"><b>${esc(c.name)}</b></a>` : `<b>${esc(c.name)}</b>`}<span>${c.grad ? esc(G(c.grad)) : 'Student'}</span></div></div>` +
     (c.about ? `<p class="about">${esc(c.about)}</p>` : todo ? `<div class="about"><p>This is only a placeholder. Add a few words, a photo or your accounts, so people know who you are.</p><button class="btn primary" type="button" data-edit>Set up your card</button></div>` : '') +
     `<div class="facts basic">${facts.filter(f => !f[2]).map(fact).join('')}</div><div class="facts">${facts.filter(f => f[2]).map(fact).join('')}</div>` +
-    (accs(c).length || (c.shares && !isMe) ? `<div class="links">${accs(c).map(x => accHtml(x, c)).join('')}` +
-      (c.shares && !isMe ? `<a class="tt" href="/beta/?user=${esc(encodeURIComponent(c.email.split('@')[0]))}" title="They share their timetable">Open timetable</a>` : '') + `</div>` : '') +
+    (accs(c).length ? `<div class="links">${accs(c).map(x => accHtml(x, c)).join('')}</div>` : '') +
     (isMe && c.unlisted ? `<span class="hiddenme">Hidden from the list: only you can see this</span>` : '') +
     (mod && !isMe && c.pfp ? `<div class="pmod">${c.pfp ? `<button type="button" data-drop="pic" data-who="${esc(c.email)}">Remove picture</button>` : ''}</div>` : '') +
     `</div></article>`;
