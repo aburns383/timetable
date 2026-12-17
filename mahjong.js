@@ -43,9 +43,11 @@ function mount(host){
   const signIn = msg => { box.innerHTML = '<p class="how">' + esc(msg) + '</p><p class="how"><a class="btn primary" href="./?signin">Sign in</a></p>'; };
   if (!TT.signedIn()){ signIn('Sign in to see the scores and record games.'); return; }
   let state = null, busy = false;
-  const base = id => id <= MJ_COLORS.length ? MJ_COLORS[id - 1] : 'hsl(' + Math.round(id * 137.508 % 360) + ' 62% 52%)';
+  /* the beta (/beta/mahjong.html) can give its own colours (window.mjColors); the main site keeps these */
+  const pal = () => Array.isArray(window.mjColors) && window.mjColors.length ? window.mjColors : MJ_COLORS;
+  const base = id => id <= pal().length ? pal()[id - 1] : 'hsl(' + Math.round(id * 137.508 % 360) + ' 62% 52%)';
   /* Andre Kwok is always red (the owner's wish): he takes the red, and whoever had red takes his colour */
-  const MJ_RED = MJ_COLORS[1], isAndre = p => /^andre( kwok)?$/i.test(String(p.name).trim());
+  const MJ_RED = pal()[1], isAndre = p => /^andre( kwok)?$/i.test(String(p.name).trim());
   const color = id => { const a = state && (state.players || []).find(isAndre);
     if (!a) return base(id);
     return id === a.id ? MJ_RED : base(id) === MJ_RED ? base(a.id) : base(id); };

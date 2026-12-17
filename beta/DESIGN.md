@@ -56,6 +56,9 @@ Add to it when the owner gives a new rule.
 - Do not show the same information twice: the Mahjong History list was removed, because hovering the graph and the timeline already show each game.
 - Pages that share a main-site feature use the same main-site file (mahjong.js), not a copy, so both sites show the same thing.
 - Looking back in time is a slider (the Mahjong timeline under the graph). Pulled back, the page shows that moment and hides what can't be changed then; Now brings it back.
+- Sliders look like Apple's: a thin track, the part behind the knob filled, a white round knob with a soft shadow. They move smoothly (no steps) and settle on the nearest value when let go.
+- Nothing changes size while you use it: text that changes sits in a fixed space (two lines if needed), and a button that is sometimes not needed is made invisible, not removed.
+- Colours that stand for people must be easy to tell apart. No two near the same hue and brightness.
 - Year groups move up when Term 3 ends: in Term 4 the Year 11s are already Year 12 (Year 11 is three terms long).
 
 ## Motion

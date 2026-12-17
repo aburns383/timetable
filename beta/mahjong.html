@@ -98,12 +98,25 @@ html,body{overflow-x:hidden}
 .mjtr small{font-size:.6875rem;color:var(--muted);font-variant-numeric:tabular-nums;min-width:3.2em;text-align:right}
 .mjtn{margin-top:4px;color:var(--muted);font-size:.75rem}
 
-/* ── the timeline under the graph: pull it back, the standings show that game ── */
-.mjtl{flex:none;display:flex;align-items:center;gap:12px;margin-top:12px;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,var(--paper) 60%,transparent)}
-.mjtl input{flex:1;min-width:0;margin:0;accent-color:var(--violet);cursor:pointer}
-.mjtl .mjtlv{flex:none;min-width:11em;text-align:right;font-size:.8125rem;color:var(--muted);font-variant-numeric:tabular-nums}
-.mjtl .mjtlv b{color:var(--text);font-weight:600}
-.mjtl .btn{flex:none}
+/* ── the timeline under the graph: Apple's slider (a thin track, the part behind filled, a white knob with a soft shadow),
+   two lines of text above it that never change size, so nothing around it moves ── */
+.mjtl{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto 28px;column-gap:14px;row-gap:4px;align-items:center;
+  margin-top:12px;padding:10px 14px 8px;border-radius:12px;background:color-mix(in srgb,var(--paper) 60%,transparent)}
+.mjtlv{grid-column:1;display:flex;justify-content:space-between;align-items:baseline;gap:12px;min-width:0;height:20px;white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums}
+.mjtlv b{font-size:.9375rem;font-weight:600}
+.mjtlv span{font-size:.8125rem;color:var(--muted)}
+.mjtl .btn{grid-column:2;grid-row:1/3;align-self:center;min-width:64px}
+.mjtl .btn[aria-disabled="true"]{visibility:hidden}
+.mjtl input{grid-column:1;grid-row:2;--p:100%;width:100%;height:28px;margin:0;background:none;cursor:pointer;-webkit-appearance:none;appearance:none;touch-action:none}
+.mjtl input:focus{outline:none}
+.mjtl input::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(to right,var(--violet) var(--p),color-mix(in srgb,var(--text) 14%,transparent) var(--p))}
+.mjtl input::-moz-range-track{height:4px;border-radius:2px;background:color-mix(in srgb,var(--text) 14%,transparent)}
+.mjtl input::-moz-range-progress{height:4px;border-radius:2px;background:var(--violet)}
+.mjtl input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-9px;border:0;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.22),0 0 0 .5px rgba(0,0,0,.06);transition:transform .15s}
+.mjtl input::-moz-range-thumb{width:22px;height:22px;border:0;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.22),0 0 0 .5px rgba(0,0,0,.06)}
+.mjtl input:active::-webkit-slider-thumb{transform:scale(1.12)}
+.mjtl input:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px color-mix(in srgb,var(--violet) 30%,transparent),0 1px 4px rgba(0,0,0,.22)}
+.mjsrow .mjfill{transition:width .28s cubic-bezier(.2,.8,.2,1)}
 .mjpast .mjssave,.mjpast .mjbox{visibility:hidden}        /* (the past can't be changed: no boxes, no Save) */
 .mjsrow.notyet{opacity:.4}                                 /* (not played yet at that game) */
 /* ── under the window: awards, then adding a player and the calculator's button, then History ── */
@@ -220,10 +233,14 @@ window.TT = {
   }
 };
 /* the graph's scale: doublings from the start (as the main site) or linear (Settings) */
-window.mjBeta = true;                             /* (mahjong.js: pick several players; hovering a game picks out its players) */
+window.mjBeta = true;
+/* the players' colours: the main site's, but the 7th (a gold, too like the 4th's orange: the owner, 17 December 2026)
+   is a deep brown here, nothing like any other */
+window.mjColors = ['#0A84FF','#FF3B30','#30C05A','#FF9F0A','#AF52DE','#32ADE6','#7A4A1F','#8E8E93','#AC8E68','#5E5CE6',
+                   '#00A39A','#E0389E','#8CC63F','#C8553D','#2B4FA8','#9A8F1E','#FF7F66','#7B3FE4','#3DD6A8','#A0284A'];                             /* (mahjong.js: pick several players; hovering a game picks out its players) */
 window.mjLinear = () => site.get('site.mjscale', 'log') === 'linear';
 </script>
-<script src="/mahjong.js?v=20261217b"></script>
+<script src="/mahjong.js?v=20261217c"></script>
 <script>
 (() => {
 "use strict";
@@ -258,36 +275,53 @@ new MutationObserver(() => {
   if (p && opening){ opening = false; const b = $('mjcalcbtn'); if (b && !still()) p.animate([flip(p, b), { transform:'none', opacity:1 }], { duration:340, easing:ease }); }
 }).observe(document.body, { childList:true, subtree:true });
 
-/* ── the timeline: a slider under the graph from Start to now; pulled back, the standings (points, places, bars, order)
-   show that game. Not now: the boxes and Save hide, as a past game can't be changed; Now (or the end) comes back. ── */
+/* ── the timeline: a slider under the graph from Start to now. It moves smoothly (no steps); the game shown is the nearest
+   one, and the standings (points, places, bars, order) change only when that game changes, sliding to their new places from
+   wherever they are. Not now: the boxes and Save hide, as a past game can't be changed. Now (or the end) comes back. ── */
 let at = null;                                    /* the game shown: null is now */
 const sc = v => window.mjLinear() ? v : Math.asinh((v - 4096) / 16);
+const fill = tl => tl.style.setProperty('--p', (tl.max > 0 ? tl.value / tl.max * 100 : 100) + '%');
 function paintAt(anim){
   const S = window.mjState, list = document.querySelector('.mjslist'), sheet = document.querySelector('.mjs'), tl = $('mjtl'); if (!S || !list || !sheet || !tl) return;
   const N = S.rounds.length; if (at != null && at >= N) at = null;
   const k = at == null ? N : at, t = {}, first = {};
   S.players.forEach(p => { t[p.id] = 4096; const i = S.rounds.findIndex(r => p.id in r.d); first[p.id] = i < 0 ? Infinity : i + 1; });
   S.rounds.slice(0, k).forEach(r => { for (const id in r.d) if (id in t) t[id] += r.d[id]; });
-  tl.max = N; tl.value = k;
+  if (+tl.max !== N) tl.max = N;
+  if (!tl.matches(':active')){ tl.value = k; fill(tl); }
   const r = k && S.rounds[k - 1], when = r && r.t ? new Date(r.t).toLocaleDateString('en-AU', { weekday:'short', day:'numeric', month:'short' }) : '';
-  $('mjtlv').innerHTML = at == null ? '<b>Now</b> · after game ' + N : k ? '<b>After game ' + k + '</b> · ' + esc(when) : '<b>Start</b> · everyone on 4,096';
-  $('mjtlnow').hidden = at == null; sheet.classList.toggle('mjpast', at != null);
+  $('mjtlv').innerHTML = (at == null ? '<b>Now</b>' : k ? '<b>After game ' + k + '</b>' : '<b>Start</b>') +
+    '<span>' + (k ? esc(when) + (at == null ? ' · game ' + N : ' · of ' + N) : 'Everyone on 4,096') + '</span>';
+  $('mjtlnow').setAttribute('aria-disabled', String(at == null)); sheet.classList.toggle('mjpast', at != null);
   const order = S.players.slice().sort((a, b) => t[b.id] - t[a.id]), vals = order.map(p => sc(t[p.id])), hi = Math.max(...vals), lo = Math.min(...vals);
+  /* where each row is now on screen (part way through a slide too), so a new slide starts from there */
   const was = new Map([...list.children].map(e => [e, e.getBoundingClientRect().top]));
   order.forEach(p => { const row = list.querySelector(`.mjsrow[data-id="${p.id}"]`); if (!row) return;
     row.querySelector('.mjrk').textContent = 1 + order.filter(q => t[q.id] > t[p.id]).length;
     row.querySelector('.mjpts').textContent = t[p.id].toLocaleString();
     row.querySelector('.mjfill').style.width = (hi === lo ? 100 : 12 + 88 * (sc(t[p.id]) - lo) / (hi - lo)).toFixed(1) + '%';
-    row.classList.toggle('notyet', first[p.id] > k);
-    list.append(row); });
-  if (anim && !still()) was.forEach((top, e) => { const dy = top - e.getBoundingClientRect().top; if (Math.abs(dy) > 1) e.animate([{ transform:`translateY(${dy}px)` }, { transform:'none' }], { duration:320, easing:ease }); });
+    row.classList.toggle('notyet', first[p.id] > k); });
+  const same = order.every((p, i) => list.children[i] && +list.children[i].dataset.id === p.id);
+  if (same) return;
+  order.forEach(p => { const row = list.querySelector(`.mjsrow[data-id="${p.id}"]`); if (row) list.append(row); });
+  if (!anim || still()) return;
+  was.forEach((top, e) => { e.getAnimations().forEach(a => a.cancel()); const dy = top - e.getBoundingClientRect().top;
+    if (Math.abs(dy) > .5) e.animate([{ transform:`translateY(${dy}px)` }, { transform:'none' }], { duration:300, easing:ease }); });
 }
 /* the sheet is drawn again after each change (mahjong.js paint): put the timeline back under the graph, at the same game */
 new MutationObserver(() => {
   const col = document.querySelector('.mjsgcol'); if (!col || $('mjtl') || !window.mjState || !window.mjState.rounds.length) return;
-  col.insertAdjacentHTML('beforeend', '<div class="mjtl"><input type="range" id="mjtl" min="0" step="1" aria-label="Show the standings after a game"><span class="mjtlv" id="mjtlv"></span><button class="btn" type="button" id="mjtlnow" hidden>Now</button></div>');
-  $('mjtl').oninput = e => { const v = +e.target.value; at = v >= window.mjState.rounds.length ? null : v; paintAt(true); };
-  $('mjtlnow').onclick = () => { at = null; paintAt(true); };
+  col.insertAdjacentHTML('beforeend', '<div class="mjtl"><div class="mjtlv" id="mjtlv"></div><input type="range" id="mjtl" min="0" step="any" aria-label="Show the standings after a game"><button class="btn" type="button" id="mjtlnow" aria-disabled="true">Now</button></div>');
+  const tl = $('mjtl');
+  const pick = () => { const N = window.mjState.rounds.length, v = Math.round(+tl.value), next = v >= N ? null : v; fill(tl); if (next !== at){ at = next; paintAt(true); } };
+  tl.oninput = pick;
+  /* let go: the knob settles on the game shown */
+  tl.onchange = () => { const from = +tl.value, to = at == null ? window.mjState.rounds.length : at; if (from === to) return;
+    const t0 = performance.now(), go = now => { const f = Math.min(1, (now - t0) / 180), e = 1 - (1 - f) ** 3; tl.value = from + (to - from) * e; fill(tl); if (f < 1) requestAnimationFrame(go); };
+    still() ? (tl.value = to, fill(tl)) : requestAnimationFrame(go); };
+  tl.onkeydown = e => { const N = window.mjState.rounds.length, k = at == null ? N : at, d = { ArrowLeft:-1, ArrowDown:-1, ArrowRight:1, ArrowUp:1 }[e.key];
+    if (d == null) return; e.preventDefault(); const v = Math.max(0, Math.min(N, k + d)); at = v >= N ? null : v; tl.value = v; fill(tl); paintAt(true); };
+  $('mjtlnow').onclick = () => { if (at == null) return; at = null; paintAt(true); };
   paintAt(false);
 }).observe($('mj'), { childList:true });
 addEventListener('mj:scale', () => setTimeout(() => paintAt(false)));
