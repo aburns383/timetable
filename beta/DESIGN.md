@@ -86,3 +86,11 @@ Add to it when the owner gives a new rule.
 
 - Test each change in the preview (at 1280×800 for no-scroll checks), with fake data when there is no real data.
 - Commit and push after each change, then check that the live site serves it.
+
+## Wrapped is a story, not a page (17 December 2026)
+- MSCU Mahjong club Wrapped (`/mjwrapped.js`) is the same on the main site and the beta: one shared file, its own dark look in every theme.
+- One figure a slide, big. Slides move on by themselves; tap right for next, left for back, hold to pause.
+- Personal first: match the signed-in name to a player; only ask "Which player are you?" if that fails.
+- Show movement where the data has it: the year plays as a race, people go up and down.
+- The top three get medals (gold, silver, bronze) wherever their place shows.
+- End on a card made to be screenshotted.

@@ -30,6 +30,8 @@
 html,body{overflow-x:hidden}
 .wrap{box-sizing:border-box;max-width:1400px;margin:0 auto;padding:0 24px 16px;display:flex;flex-direction:column}
 .wrap>.topbar{flex:none}
+.mjwrapbtn{margin-right:8px;background:linear-gradient(135deg,#0f7a52,#b3203a 60%,#c48a12);color:#fff;font-weight:700}
+.mjwrapbtn:hover{filter:brightness(1.08);background:linear-gradient(135deg,#0f7a52,#b3203a 60%,#c48a12)}
 .topbar .mjcount{margin:0 auto;color:var(--muted);font-size:.875rem;font-variant-numeric:tabular-nums}
 .stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
 .stage>.row{display:none}                 /* (mahjong.js's own heading: this page has the top bar) */
@@ -200,6 +202,7 @@ html,body{overflow-x:hidden}
   <header class="topbar">
     <h1><b>Mahjong club</b></h1>
     <span class="mjcount" id="mjcount"></span>
+    <button class="btn mjwrapbtn" type="button" id="mjwrapbtn" hidden>Wrapped</button>
     <div class="headbtns">
       <button class="btn icon" type="button" data-settings title="Settings" aria-label="Settings" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
       <a class="btn icon" href="/beta/" title="Home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg></a>
@@ -218,7 +221,8 @@ html,body{overflow-x:hidden}
 <script>
 /* the few main-site helpers mahjong.js uses (TT), from this page's sign-in (site.js) */
 window.TT = {
-  signedIn: () => site.signedIn, isMod: () => false,
+  signedIn: () => site.signedIn,
+  isMod: () => sessionStorage.getItem('beta.ismod') === '1' || localStorage.getItem('msc.ismod') === '1',
   get: (k, d) => site.get(k, d), set: (k, v) => site.set(k, v),
   loader: t => '<p class="how">' + site.esc(t) + '</p>',
   async api(path, { params, method, body } = {}){
@@ -240,7 +244,8 @@ window.mjColors = ['#0A84FF','#FF3B30','#30C05A','#FF9F0A','#AF52DE','#32ADE6','
                    '#00A39A','#E0389E','#8CC63F','#C8553D','#2B4FA8','#9A8F1E','#FF7F66','#7B3FE4','#3DD6A8','#A0284A'];                             /* (mahjong.js: pick several players; hovering a game picks out its players) */
 window.mjLinear = () => site.get('site.mjscale', 'log') === 'linear';
 </script>
-<script src="/mahjong.js?v=20261217c"></script>
+<script src="/mjwrapped.js?v=20261217d"></script>
+<script src="/mahjong.js?v=20261217d"></script>
 <script>
 (() => {
 "use strict";
@@ -248,6 +253,11 @@ const $ = id => document.getElementById(id), esc = site.esc;
 if (!site.signedIn){ $('stage').innerHTML = '<p class="gate">Sign in on the main site first.</p>'; return; }
 Mahjong.mount($('stage'));
 $('mjcount').append($('sc'));                      /* "12 games" in the top bar */
+/* MSCU Mahjong club Wrapped (mjwrapped.js): the button shows when mahjong.js says it's out (moderators: always) */
+const wb = $('mjwrapbtn'); wb.onclick = () => Mahjong.wrapped(wb);
+const showWrap = () => { wb.hidden = !(Mahjong.wrapOn && Mahjong.wrapOn()); };
+new MutationObserver(showWrap).observe($('mj'), { childList:true });
+if (sessionStorage.getItem('beta.ismod') == null) site.call('/api/leaderboard', { query:{ settings:1 } }).then(d => { sessionStorage.setItem('beta.ismod', d.isMod ? '1' : '0'); showWrap(); }, () => {});
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches, ease = 'cubic-bezier(.2,.8,.2,1)';
 
 /* ── the score calculator, a panel: grows out of its button, shrinks back into it ── */
