@@ -20,7 +20,7 @@
   - TT, the few main-site helpers mahjong.js uses, from the beta's own sign-in (site.js);
   - each part in a box of the timetable's free-period grey (the players' colours are the colour); the sheet one window high on a computer;
   - the score calculator grows out of its button as a panel and shrinks back (Esc or a click outside closes it);
-  - a game in History opens in place (who won, who paid, the places before and after);
+  - no History list (hovering the graph shows each game; the timeline under it goes back to any game);
   - Settings: the graph's scale, doublings (as the main site) or linear (site.mjscale; mahjong.js window.mjLinear).
   No Mahjong club 2026 here yet (the owner, 17 December 2026: there are still games to play). Moderators: mod.html#mahjong.
 -->
@@ -90,7 +90,7 @@ html,body{overflow-x:hidden}
 .mjgtip.mjgtipl{transform:translateX(calc(-100% - 12px))}
 .mjgtip>b{font-size:.875rem;font-weight:600;margin-bottom:3px}
 .mjgtip>b small{font-weight:400;color:var(--muted);margin-left:4px}
-.mjtr,.mjdet .mjtr{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center;gap:8px}
+.mjtr{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center;gap:8px}
 .mjtr .mjtnm{justify-self:start;max-width:100%;min-width:5em;box-sizing:border-box;padding:3px 9px;border-radius:7px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
   background:color-mix(in srgb,var(--c) 22%,var(--paper));color:color-mix(in srgb,var(--c) 40%,var(--text))}
 .mjtr em{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums}
@@ -119,24 +119,8 @@ html,body{overflow-x:hidden}
 .mjstools{flex:0 1 340px;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:14px 16px;border-radius:18px;background:var(--fill)}
 .mjstools .mjsblk{margin:0}
 .mjcalcbtn{width:100%}
-.mjshlist{display:flex;flex-direction:column;gap:6px;padding:16px;border-radius:18px;background:var(--fill)}
-.mjshlist:empty{display:none}
-.mjshrow{display:grid;grid-template-columns:5.5em 7.5em minmax(0,1fr);align-items:center;gap:12px;width:100%;padding:10px 14px;border:0;border-radius:12px;font:inherit;color:inherit;text-align:left;cursor:pointer;
-  background:color-mix(in srgb,var(--paper) 60%,transparent);transition:background .15s}
-.mjshrow:hover{background:color-mix(in srgb,var(--paper) 85%,transparent)}
-.mjshrow.on,.mjshrow[aria-expanded="true"]{background:var(--paper)}
-.mjshrow.flash{animation:mjflash 1.2s ease-out}
-@keyframes mjflash{0%{box-shadow:0 0 0 3px var(--violet)}100%{box-shadow:0 0 0 3px transparent}}
-.mjshn{font-weight:600;font-variant-numeric:tabular-nums}
-.mjshd{font-size:.8125rem;color:var(--muted)}
-.mjshp{display:flex;flex-wrap:wrap;gap:6px}
-.mjshc{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:8px;font-size:.875rem;background:color-mix(in srgb,var(--c) 22%,var(--paper));color:color-mix(in srgb,var(--c) 40%,var(--text))}
-.mjshc b{font-weight:700;font-variant-numeric:tabular-nums}
-.mjshc.mjup b{color:#248a3d} .mjshc.mjdown b{color:var(--red)}
-:root[data-mode="dark"] .mjshc.mjup b{color:#30d158}
-/* a game opened in place, under its row */
-.mjdet{display:flex;flex-direction:column;gap:4px;margin:-2px 0 4px;padding:12px 14px;border-radius:12px;background:var(--paper);font-size:.875rem;overflow:hidden}
-@media (max-width:860px){ .mjshist{padding:0 16px 16px} .wrap{padding:0 16px 16px} .mjshrow{grid-template-columns:auto 1fr;gap:6px 12px} .mjshp{grid-column:1/-1} }
+.mjshlist{display:none}       /* History: gone (the owner, 17 December 2026): hovering the graph and the timeline show each game */
+@media (max-width:860px){ .mjshist{padding:0 16px 16px} .wrap{padding:0 16px 16px} }
 
 /* ── the score calculator: a panel grown from its button ── */
 .mjback{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
@@ -231,7 +215,7 @@ window.TT = {
     catch { throw new Error('Couldn’t reach the server. Check your connection.'); }
     const d = await res.json().catch(() => null);
     if (!res.ok || !d) throw Object.assign(new Error((d && d.error) || 'The server couldn’t be reached (' + res.status + ').'), { status:res.status });
-    if (d.state) window.mjState = d.state;          /* (for a game opened in History) */
+    if (d.state) window.mjState = d.state;          /* (for the timeline) */
     return d;
   }
 };
@@ -273,28 +257,6 @@ new MutationObserver(() => {
   if (!p && back){ back.remove(); back = null; }
   if (p && opening){ opening = false; const b = $('mjcalcbtn'); if (b && !still()) p.animate([flip(p, b), { transform:'none', opacity:1 }], { duration:340, easing:ease }); }
 }).observe(document.body, { childList:true, subtree:true });
-
-/* ── a game in History opens in place: each player's change, their points after, and their place before → after ── */
-document.addEventListener('click', e => {
-  const row = e.target.closest('.mjshrow'); if (!row || !window.mjState) return;
-  e.stopImmediatePropagation();
-  const open = row.nextElementSibling && row.nextElementSibling.classList.contains('mjdet') ? row.nextElementSibling : null;
-  document.querySelectorAll('.mjdet').forEach(d => d.remove()); document.querySelectorAll('.mjshrow[aria-expanded]').forEach(r => r.removeAttribute('aria-expanded'));
-  if (open) return;
-  const S = window.mjState, g = +row.dataset.g, r = S.rounds[g - 1]; if (!r) return;
-  const total = k => { const t = {}; S.players.forEach(p => t[p.id] = 4096); S.rounds.slice(0, k).forEach(x => { for (const id in x.d) if (id in t) t[id] += x.d[id]; }); return t; };
-  const was = total(g - 1), now = total(g), place = (o, id) => 1 + S.players.filter(q => o[q.id] > o[id]).length;
-  const col = {}; row.querySelectorAll('.mjshc').forEach(c => col[c.firstChild.textContent.trim()] = c.style.getPropertyValue('--c'));
-  const sg = v => (v > 0 ? '+' : '−') + Math.abs(v).toLocaleString();
-  const lines = Object.keys(r.d).filter(id => S.players.some(p => p.id === +id)).sort((a, b) => r.d[b] - r.d[a]).map(id => {
-    const p = S.players.find(q => q.id === +id), a = place(was, +id), b = place(now, +id);
-    return `<span class="mjtr" style="--c:${esc(col[p.name] || 'var(--muted)')}"><span class="mjtnm">${esc(p.name)}</span><em class="${r.d[id] > 0 ? 'mjup' : 'mjdown'}">${sg(r.d[id])}</em><span class="mjttot">${now[id].toLocaleString()}</span><small>${a === b ? '#' + b : '#' + a + ' → #' + b}</small></span>`; }).join('');
-  const top = S.players.slice().sort((p, q) => now[q.id] - now[p.id])[0];
-  const d = document.createElement('div'); d.className = 'mjdet';
-  d.innerHTML = lines + (top ? `<span class="mjtn">Leading after this game: ${esc(top.name)}, ${now[top.id].toLocaleString()}</span>` : '');
-  row.after(d); row.setAttribute('aria-expanded', 'true');
-  if (!still()){ const h = d.offsetHeight; d.animate([{ height:'0px', opacity:0, paddingTop:'0px', paddingBottom:'0px' }, { height:h + 'px', opacity:1 }], { duration:260, easing:ease }); }
-}, true);
 
 /* ── the timeline: a slider under the graph from Start to now; pulled back, the standings (points, places, bars, order)
    show that game. Not now: the boxes and Save hide, as a past game can't be changed; Now (or the end) comes back. ── */

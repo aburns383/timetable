@@ -52,7 +52,8 @@ Add to it when the owner gives a new rule.
 - Things only some people can use (the Moderator link in Settings) show only for them. The server still checks every action.
 - A button that can't be undone (Dismiss, Lift a ban, Send) asks once more: "Tap again". No browser pop-ups.
 - A pop-up panel (the Mahjong score calculator) grows out of the button that opened it and shrinks back into it. Esc or a click outside closes it.
-- A list item with more detail (a Mahjong game in History) opens in place, under itself. The page does not jump.
+- A list item with more detail opens in place, under itself. The page does not jump.
+- Do not show the same information twice: the Mahjong History list was removed, because hovering the graph and the timeline already show each game.
 - Pages that share a main-site feature use the same main-site file (mahjong.js), not a copy, so both sites show the same thing.
 - Looking back in time is a slider (the Mahjong timeline under the graph). Pulled back, the page shows that moment and hides what can't be changed then; Now brings it back.
 - Year groups move up when Term 3 ends: in Term 4 the Year 11s are already Year 12 (Year 11 is three terms long).
