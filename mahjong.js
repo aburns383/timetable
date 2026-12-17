@@ -80,7 +80,9 @@ function mount(host){
      whatever games are in view. view is { a, b } in games, or null for all. */
   let view = null, tipAt = null;
   let hiAt = null, hiSoft = false;   /* Studio: the game picked in History (soft: clicked on the graph, so dots only) */
-  let hiPlayer = null;               /* Studio: the player clicked in the standings, their line picked out */
+  const hiPlayers = new Set();       /* Studio: the players clicked in the standings, their lines picked out (one at a time; the beta: several) */
+  /* the beta (/beta/mahjong.html, window.mjBeta): several players can be picked, and hovering a game picks out its players */
+  const beta = () => !!window.mjBeta;
   let GW = 640, GH = 240; const GL = 52, GR = 12, GT = 10, GB = 24;   /* drawn at the page's own size, so the text stays small */
   function graph(){
     if (!state.rounds.length) return '<h3 class="mjh">Points over time</h3><p class="how">The graph starts after the first game.</p>';
@@ -119,10 +121,11 @@ function mount(host){
     const xs = Math.max(1, niceStep((b - a) / 6)), xt = []; for (let i = Math.ceil(a / xs) * xs; i <= b + 1e-9; i += xs) xt.push(Math.round(i));
     const from = Math.max(0, i0 - 1), to = Math.min(n, i1 + 1), dots = b - a <= 24;
     if (hiAt != null && hiAt > n) hiAt = null;
-    if (hiPlayer != null && !state.players.some(p => p.id === hiPlayer)) hiPlayer = null;
+    [...hiPlayers].forEach(id => { if (!state.players.some(p => p.id === id)) hiPlayers.delete(id); });
     const tAt = tipAt != null ? tipAt : hiAt, game = hiAt && state.rounds[hiAt - 1] ? state.rounds[hiAt - 1].d : null;
     /* who stands out: the player picked in the standings, else the players of a game picked in History */
-    const pick = hiPlayer != null ? { [hiPlayer]: 1 } : game && !hiSoft ? game : null;
+    const hov = beta() && tipAt > 0 && state.rounds[tipAt - 1] ? state.rounds[tipAt - 1].d : null;   /* (the beta: the game under the pointer) */
+    const pick = hov ? hov : hiPlayers.size ? Object.fromEntries([...hiPlayers].map(id => [id, 1])) : game && !hiSoft ? game : null;
     let s = '<defs><clipPath id="mjgclip"><rect x="'+GL+'" y="0" width="'+(GW - GL - GR)+'" height="'+(GH - GB + 4)+'"/></clipPath></defs>' +
       yt.map(v => '<line x1="'+GL+'" x2="'+(GW-GR)+'" y1="'+y(v).toFixed(1)+'" y2="'+y(v).toFixed(1)+'" class="mjgrid"/><text x="'+(GL-6)+'" y="'+(y(v)+4).toFixed(1)+'" text-anchor="end">'+fmt(v)+'</text>').join('') +
       (at(MJ_START) > lo && at(MJ_START) < hi ? '<line x1="'+GL+'" x2="'+(GW-GR)+'" y1="'+y(MJ_START).toFixed(1)+'" y2="'+y(MJ_START).toFixed(1)+'" class="mjstart"/>' : '') +
@@ -136,7 +139,8 @@ function mount(host){
         for (let i = Math.max(from, first[p.id]); i <= to; i++) seg.push(x(i).toFixed(1)+','+y(pts[i][p.id]).toFixed(1));
         let g = '<polyline fill="none" stroke="'+c+'" stroke-width="'+(pick && !dim ? 3.5 : 2.5)+'"'+(dim ? ' opacity=".22"' : '')+' stroke-linejoin="round" stroke-linecap="round" points="'+seg.join(' ')+'"/>';
         if (seg.length === 1){ const [cx, cy] = seg[0].split(','); g += '<circle cx="'+cx+'" cy="'+cy+'" r="3.5" fill="'+c+'"'+(dim ? ' opacity=".22"' : '')+'/>'; }   /* one game so far: a dot */
-        if (game && p.id in game && hiAt >= i0 && hiAt <= i1) g += '<circle cx="'+x(hiAt).toFixed(1)+'" cy="'+y(pts[hiAt][p.id]).toFixed(1)+'" r="5" fill="'+c+'" stroke="var(--st-paper,#fff)" stroke-width="2"/>';
+        if (hov && p.id in hov && tipAt >= i0 && tipAt <= i1) g += '<circle cx="'+x(tipAt).toFixed(1)+'" cy="'+y(pts[tipAt][p.id]).toFixed(1)+'" r="5" fill="'+c+'" stroke="var(--st-paper,var(--paper,#fff))" stroke-width="2"/>';
+        else if (game && p.id in game && hiAt >= i0 && hiAt <= i1) g += '<circle cx="'+x(hiAt).toFixed(1)+'" cy="'+y(pts[hiAt][p.id]).toFixed(1)+'" r="5" fill="'+c+'" stroke="var(--st-paper,#fff)" stroke-width="2"/>';
         if (dots && !dim) for (let i = Math.max(i0, first[p.id]); i <= i1; i++) g += '<circle class="mjgpt" cx="'+x(i).toFixed(1)+'" cy="'+y(pts[i][p.id]).toFixed(1)+'" r="3.5" fill="'+c+'"/>';
         return g; }).join('') + '</g>';
     svg.innerHTML = s;
@@ -218,7 +222,7 @@ function mount(host){
       if (e.key === '+' || e.key === '=') zoomAt(mid, 1 / 1.5); else if (e.key === '-') zoomAt(mid, 1.5);
       else if (e.key === 'ArrowLeft') panBy(-w / 5); else if (e.key === 'ArrowRight') panBy(w / 5);
       else if (e.key === '0'){ view = null; redraw(); }
-      else if (e.key === 'Escape'){ if (hiAt != null || hiPlayer != null){ hiPlayer = null; document.querySelectorAll('.mjsrow.on').forEach(q => q.classList.remove('on')); pickGame(null); } else { view = null; redraw(); } } else return;
+      else if (e.key === 'Escape'){ if (hiAt != null || hiPlayers.size){ hiPlayers.clear(); document.querySelectorAll('.mjsrow.on').forEach(q => q.classList.remove('on')); pickGame(null); } else { view = null; redraw(); } } else return;
       e.preventDefault(); });
     const mid = () => (view ? view.a : 0) + span() / 2;
     $('mjgin').onclick = () => zoomAt(mid(), 1 / 1.5);
@@ -407,7 +411,7 @@ function mount(host){
   let reveal = () => {};
   function pickGame(g, go, soft){
     hiAt = g; hiSoft = !!soft;
-    if (g != null && !soft){ hiPlayer = null; document.querySelectorAll('.mjsrow.on').forEach(q => q.classList.remove('on')); }   /* a game from History: its players, not one person */
+    if (g != null && !soft){ hiPlayers.clear(); document.querySelectorAll('.mjsrow.on').forEach(q => q.classList.remove('on')); }   /* a game from History: its players, not one person */
     document.querySelectorAll('.mjshrow').forEach(r => { const on = +r.dataset.g === g; r.classList.toggle('on', on); r.setAttribute('aria-pressed', on); });
     reveal(g);
     const smooth = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
@@ -465,9 +469,11 @@ function mount(host){
     inputs.forEach(i => i.oninput = sum);
     /* Studio: a player's bar picks out their line on the graph (again: everyone) */
     box.querySelectorAll('.mjsrow').forEach(r => r.onclick = e => { if (e.target.closest('.mjbox')) return;
-      hiPlayer = hiPlayer === +r.dataset.id ? null : +r.dataset.id;
-      box.querySelectorAll('.mjsrow').forEach(q => q.classList.toggle('on', +q.dataset.id === hiPlayer)); drawGraph(); });
-    if (hiPlayer != null) box.querySelectorAll('.mjsrow').forEach(q => q.classList.toggle('on', +q.dataset.id === hiPlayer));
+      const id = +r.dataset.id, had = hiPlayers.has(id);
+      if (!beta()) hiPlayers.clear();                /* (the beta: each click adds or takes away one player) */
+      if (had) hiPlayers.delete(id); else hiPlayers.add(id);
+      box.querySelectorAll('.mjsrow').forEach(q => q.classList.toggle('on', hiPlayers.has(+q.dataset.id))); drawGraph(); });
+    if (hiPlayers.size) box.querySelectorAll('.mjsrow').forEach(q => q.classList.toggle('on', hiPlayers.has(+q.dataset.id)));
     /* Studio: Enter in a box saves the game */
     box.querySelectorAll('.mjsrow input').forEach(i => i.onkeydown = e => { if (e.key === 'Enter' && $('mjsave')) $('mjsave').click(); });
     if ($('mjsave')) $('mjsave').onclick = () => { const d = {}; inputs.forEach(i => { const v = Math.round(+i.value); if (v) d[i.dataset.id] = v; });

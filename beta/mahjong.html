@@ -52,7 +52,9 @@ html,body{overflow-x:hidden}
 :root[data-mode="dark"] .mjsrow{--t:24%}
 .mjsrow .mjfill{position:absolute;left:0;top:0;bottom:0;background:color-mix(in srgb,var(--c) var(--t),var(--paper))}
 .mjsrow>:not(.mjfill){position:relative}
-.mjsrow.on{box-shadow:inset 0 0 0 2px var(--c)}
+.mjsrow.on{--t:68%}                                   /* picked: the row's own colour, darker */
+:root[data-mode="dark"] .mjsrow.on{--t:55%}
+.mjsrow.on :is(.mjrk,.mjnm){color:color-mix(in srgb,var(--c) 25%,var(--text))}
 .mjsrow :is(.mjrk,.mjnm){color:color-mix(in srgb,var(--c) 40%,var(--text));font-weight:600}
 .mjsrow .mjrk{font-size:1.0625rem;font-variant-numeric:tabular-nums;min-width:1.2em}
 .mjsrow .mjnm{font-size:.9375rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -234,9 +236,10 @@ window.TT = {
   }
 };
 /* the graph's scale: doublings from the start (as the main site) or linear (Settings) */
+window.mjBeta = true;                             /* (mahjong.js: pick several players; hovering a game picks out its players) */
 window.mjLinear = () => site.get('site.mjscale', 'log') === 'linear';
 </script>
-<script src="/mahjong.js?v=20261217a"></script>
+<script src="/mahjong.js?v=20261217b"></script>
 <script>
 (() => {
 "use strict";
