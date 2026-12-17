@@ -51,6 +51,9 @@ Add to it when the owner gives a new rule.
 - A zoomed picture is a real image: right-click gives the usual copy and save menu.
 - Things only some people can use (the Moderator link in Settings) show only for them. The server still checks every action.
 - A button that can't be undone (Dismiss, Lift a ban, Send) asks once more: "Tap again". No browser pop-ups.
+- A pop-up panel (the Mahjong score calculator) grows out of the button that opened it and shrinks back into it. Esc or a click outside closes it.
+- A list item with more detail (a Mahjong game in History) opens in place, under itself. The page does not jump.
+- Pages that share a main-site feature use the same main-site file (mahjong.js), not a copy, so both sites show the same thing.
 - Year groups move up when Term 3 ends: in Term 4 the Year 11s are already Year 12 (Year 11 is three terms long).
 
 ## Motion
@@ -64,7 +67,7 @@ Add to it when the owner gives a new rule.
 ## Pages and navigation
 
 - Top bar: the page title on the left; Settings and Home on the right. Home goes to the timetable (`/beta/`).
-- Modules under each page: Calendar, Networking, Free periods and Main site. There is no Timetable tile.
+- Modules under each page: Calendar, Networking, Free periods, Mahjong club and Main site (5 in a row; 2 in a row on a phone, Main site the full width). There is no Timetable tile.
 - Settings opens on every page (`site.js`). Its bottom bar holds small links (What's new, Send a suggestion, About), and more can be added there.
 - About, What's new and Send a suggestion are one page (`about.html`) with two tabs: What's new with the suggestion box beside it, and About.
 

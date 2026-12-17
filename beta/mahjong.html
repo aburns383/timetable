@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mahjong club · MSC Unofficial</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png">
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<meta name="theme-color" content="#ffffff">
+<script src="/beta/sync.js"></script>
+<script>
+(() => { const m = document.querySelector('meta[name="theme-color"]');
+  const paint = () => { m.content = document.documentElement.dataset.mode === 'dark' ? '#000000' : '#ffffff'; };
+  paint(); new MutationObserver(paint).observe(document.documentElement, { attributes:true, attributeFilter:['data-mode'] }); })();
+</script>
+<!--
+  Mahjong club: the club's score sheet, the main site's (mahjong.js, the same file and the same scores) on the beta's look.
+  mahjong.js draws Studio's sheet here (no data-skin): standings as bars, the graph, then awards, adding a player, the score
+  calculator and History below the window. This page adds, on top of it:
+  - TT, the few main-site helpers mahjong.js uses, from the beta's own sign-in (site.js);
+  - each part in its own section colour; the sheet one window high on a computer;
+  - the score calculator grows out of its button as a panel and shrinks back (Esc or a click outside closes it);
+  - a game in History opens in place (who won, who paid, the places before and after);
+  - Settings: the graph's scale, doublings (as the main site) or linear (site.mjscale; mahjong.js window.mjLinear).
+  No Mahjong club 2026 here yet (the owner, 17 December 2026: there are still games to play). Moderators: mod.html#mahjong.
+-->
+<script src="/beta/site.js"></script>
+<link rel="stylesheet" href="/beta/site.css">
+<style>
+html,body{overflow-x:hidden}
+.wrap{box-sizing:border-box;max-width:1400px;margin:0 auto;padding:0 24px 16px;display:flex;flex-direction:column}
+.wrap>.topbar{flex:none}
+.topbar .mjcount{margin:0 auto;color:var(--muted);font-size:.875rem;font-variant-numeric:tabular-nums}
+.stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+.stage>.row{display:none}                 /* (mahjong.js's own heading: this page has the top bar) */
+#mj{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+.how{margin:0;color:var(--muted);font-size:.8125rem;line-height:1.45}
+.mjerr{color:var(--red);margin-bottom:8px}
+.mjup{color:#248a3d} .mjdown{color:var(--red)}
+:root[data-mode="dark"] .mjup{color:#30d158}
+.mjdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:middle}
+.gate{max-width:520px;margin:48px auto;text-align:center;color:var(--muted)}
+
+/* ── the sheet: standings | graph, each a box in its own colour ── */
+.mjs{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.mjscol{--gc:var(--sc1);padding:16px;border-radius:18px;background:color-mix(in srgb,var(--gc) var(--gamt),var(--paper));display:flex;flex-direction:column;min-height:0}
+.mjscol.mjsgcol{--gc:var(--sc6)}
+.mjsh{display:none}
+.mjslist{display:flex;flex-direction:column;gap:6px}
+.mjsrow{--t:34%;position:relative;overflow:hidden;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:10px;height:56px;padding:0 10px 0 14px;border-radius:12px;cursor:pointer;
+  background:color-mix(in srgb,var(--c) calc(var(--t) * .35),var(--paper))}
+:root[data-mode="dark"] .mjsrow{--t:24%}
+.mjsrow .mjfill{position:absolute;left:0;top:0;bottom:0;background:color-mix(in srgb,var(--c) var(--t),var(--paper))}
+.mjsrow>:not(.mjfill){position:relative}
+.mjsrow.on{box-shadow:inset 0 0 0 2px var(--c)}
+.mjsrow :is(.mjrk,.mjnm){color:color-mix(in srgb,var(--c) 40%,var(--text));font-weight:600}
+.mjsrow .mjrk{font-size:1.0625rem;font-variant-numeric:tabular-nums;min-width:1.2em}
+.mjsrow .mjnm{font-size:.9375rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mjsrow .mjpts{font-size:.9375rem;font-weight:700;font-variant-numeric:tabular-nums}
+.mjbox input{width:84px;padding:7px 8px;border:0;border-radius:8px;text-align:right;font:inherit;font-size:.875rem;font-variant-numeric:tabular-nums;
+  background:color-mix(in srgb,var(--paper) 72%,transparent);color:var(--text);appearance:textfield;-moz-appearance:textfield}
+.mjbox input::-webkit-inner-spin-button,.mjbox input::-webkit-outer-spin-button{appearance:none;margin:0}
+.mjbox input:focus{outline:none;background:var(--paper);box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 60%,transparent)}
+.mjsblk{margin-top:8px;padding:8px;border-radius:12px;background:color-mix(in srgb,var(--paper) 60%,transparent)}   /* (as the account buttons) */
+.mjssave{display:flex;flex-direction:column;gap:8px}
+.mjsbtns{display:flex;gap:6px} .mjsbtns .btn{flex:1}
+.mjsadd{display:flex;align-items:center;gap:8px}
+.mjsadd input{flex:1;min-width:0;padding:8px 10px;border:0;border-radius:8px;background:color-mix(in srgb,var(--paper) 72%,transparent);font:inherit;font-size:.875rem;color:var(--text)}
+.mjsadd input:focus{outline:none;background:var(--paper)}
+/* the graph */
+.mjschart{margin:0;padding:0;background:none;display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
+.mjschart :is(.mjh,.mjkey){display:none}
+.mjghead{display:flex;justify-content:flex-end;margin-bottom:-32px;position:relative;z-index:2}
+.mjgtools{display:flex;gap:4px}
+.mjgtools .btn{min-width:28px;height:28px;padding:0 8px;background:color-mix(in srgb,var(--paper) 80%,transparent)}
+.mjgwrap{position:relative;flex:1 1 auto;min-height:0}
+.mjgraph{width:100%;height:clamp(320px,calc(100vh - 340px),640px);display:block;touch-action:pan-y;cursor:pointer;user-select:none;-webkit-user-select:none;border-radius:12px}
+.mjgraph:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
+.mjgraph text{font-size:11px;fill:var(--muted);font-variant-numeric:tabular-nums}
+.mjgraph .mjgrid{stroke:color-mix(in srgb,var(--text) 8%,transparent);stroke-width:1}
+.mjgraph .mjstart{stroke:color-mix(in srgb,var(--text) 22%,transparent);stroke-dasharray:4 4}
+.mjgraph .mjghov{stroke:color-mix(in srgb,var(--text) 30%,transparent)}
+.mjgraph .mjgpt{stroke:var(--paper);stroke-width:1.5}
+.mjgraph .mjgpin{fill:color-mix(in srgb,var(--violet) 12%,transparent)}
+.mjgtip{position:absolute;top:8px;transform:translateX(12px);pointer-events:none;display:flex;flex-direction:column;gap:3px;width:max-content;max-width:min(440px,96%);min-width:230px;padding:9px 12px;
+  border-radius:12px;background:var(--paper);box-shadow:0 8px 30px rgba(0,0,0,.14);color:var(--text);font-size:.8125rem;z-index:3}
+.mjgtip[hidden]{display:none}
+.mjgtip.mjgtipl{transform:translateX(calc(-100% - 12px))}
+.mjgtip>b{font-size:.875rem;font-weight:600;margin-bottom:3px}
+.mjgtip>b small{font-weight:400;color:var(--muted);margin-left:4px}
+.mjtr,.mjdet .mjtr{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center;gap:8px}
+.mjtr .mjtnm{justify-self:start;max-width:100%;min-width:5em;box-sizing:border-box;padding:3px 9px;border-radius:7px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  background:color-mix(in srgb,var(--c) 22%,var(--paper));color:color-mix(in srgb,var(--c) 40%,var(--text))}
+.mjtr em{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums}
+.mjtr .mjttot{font-variant-numeric:tabular-nums;color:var(--muted)}
+.mjtr small{font-size:.6875rem;color:var(--muted);font-variant-numeric:tabular-nums;min-width:3.2em;text-align:right}
+.mjtn{margin-top:4px;color:var(--muted);font-size:.75rem}
+
+/* ── under the window: awards, then adding a player and the calculator's button, then History ── */
+.mjshist{box-sizing:border-box;max-width:1400px;margin:0 auto;padding:0 24px 16px}
+.mjsbar{display:flex;flex-wrap:wrap;gap:16px;align-items:stretch;margin-bottom:16px}
+.mjawards{flex:1 1 560px;display:flex;flex-wrap:wrap;gap:16px}
+.mjaward{flex:1 1 170px;min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;align-items:center;padding:14px 16px;border-radius:18px;
+  background:color-mix(in srgb,var(--c) 18%,var(--paper))}
+:root[data-mode="dark"] .mjaward{background:color-mix(in srgb,var(--c) 24%,var(--paper))}
+.mjaward i{grid-row:1/4;font-style:normal;font-size:1.5rem}
+.mjaward small{font-size:.75rem;color:color-mix(in srgb,var(--c) 30%,var(--text))}
+.mjaward b{font-weight:700;overflow-wrap:anywhere}
+.mjstools{--gc:var(--sc3);flex:0 1 340px;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:14px 16px;border-radius:18px;background:color-mix(in srgb,var(--gc) var(--gamt),var(--paper))}
+.mjstools .mjsblk{margin:0}
+.mjcalcbtn{width:100%}
+.mjshlist{--gc:var(--sc2);display:flex;flex-direction:column;gap:6px;padding:16px;border-radius:18px;background:color-mix(in srgb,var(--gc) var(--gamt),var(--paper))}
+.mjshlist:empty{display:none}
+.mjshrow{display:grid;grid-template-columns:5.5em 7.5em minmax(0,1fr);align-items:center;gap:12px;width:100%;padding:10px 14px;border:0;border-radius:12px;font:inherit;color:inherit;text-align:left;cursor:pointer;
+  background:color-mix(in srgb,var(--paper) 60%,transparent);transition:background .15s}
+.mjshrow:hover{background:color-mix(in srgb,var(--paper) 85%,transparent)}
+.mjshrow.on,.mjshrow[aria-expanded="true"]{background:var(--paper)}
+.mjshrow.flash{animation:mjflash 1.2s ease-out}
+@keyframes mjflash{0%{box-shadow:0 0 0 3px var(--violet)}100%{box-shadow:0 0 0 3px transparent}}
+.mjshn{font-weight:600;font-variant-numeric:tabular-nums}
+.mjshd{font-size:.8125rem;color:var(--muted)}
+.mjshp{display:flex;flex-wrap:wrap;gap:6px}
+.mjshc{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:8px;font-size:.875rem;background:color-mix(in srgb,var(--c) 22%,var(--paper));color:color-mix(in srgb,var(--c) 40%,var(--text))}
+.mjshc b{font-weight:700;font-variant-numeric:tabular-nums}
+.mjshc.mjup b{color:#248a3d} .mjshc.mjdown b{color:var(--red)}
+:root[data-mode="dark"] .mjshc.mjup b{color:#30d158}
+/* a game opened in place, under its row */
+.mjdet{display:flex;flex-direction:column;gap:4px;margin:-2px 0 4px;padding:12px 14px;border-radius:12px;background:var(--paper);font-size:.875rem;overflow:hidden}
+@media (max-width:860px){ .mjshist{padding:0 16px 16px} .wrap{padding:0 16px 16px} .mjshrow{grid-template-columns:auto 1fr;gap:6px 12px} .mjshp{grid-column:1/-1} }
+
+/* ── the score calculator: a panel grown from its button ── */
+.mjback{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.mjscalc{--gc:var(--sc4);position:fixed;inset:0;margin:auto;z-index:61;box-sizing:border-box;width:min(760px,calc(100vw - 32px));height:fit-content;max-height:calc(100dvh - 48px);overflow:auto;
+  padding:20px 22px;border-radius:24px;background:color-mix(in srgb,var(--gc) var(--gamt),var(--paper));box-shadow:0 24px 60px rgba(0,0,0,.3);transform-origin:0 0}
+.mjcalc>summary{list-style:none;pointer-events:none;font-size:1.0625rem;font-weight:600;margin-bottom:14px}
+.mjcalc>summary::-webkit-details-marker{display:none}
+.mjcgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:12px}
+.mjcgrid label{display:flex;flex-direction:column;gap:4px;font-size:.8125rem;font-weight:600}
+.mjcgrid :is(select,input){height:34px;padding:0 10px;border:0;border-radius:10px;background:var(--paper);color:var(--text);font:inherit;font-weight:400;min-width:0}
+.mjcgrid input[readonly]{color:var(--muted)}
+.mjctable{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:12px}
+.mjctable .how{margin-right:4px}
+.mjcp{padding:6px 12px;border:0;border-radius:999px;background:color-mix(in srgb,var(--paper) 60%,transparent);color:var(--muted);cursor:pointer;font:inherit;font-size:.8125rem}
+.mjcp[aria-pressed="true"]{background:var(--paper);color:var(--text);box-shadow:inset 0 0 0 2px var(--gc)}
+.mjcfaan{margin-bottom:12px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--paper) 60%,transparent)}
+.mjcfaan>summary{cursor:pointer;font-size:.875rem;font-weight:600}
+.mjcgrp{margin:10px 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:2px 12px}
+.mjcgrp small{grid-column:1/-1;color:var(--muted);font-size:.75rem}
+.mjcit{display:flex;align-items:center;gap:8px;font-size:.84375rem;padding:3px 0;cursor:pointer}
+.mjcit span{flex:1}
+.mjcit em{font-style:normal;color:var(--muted);font-size:.8125rem;font-variant-numeric:tabular-nums}
+.mjcit input[type=number]{width:44px;padding:2px 4px;border:0;border-radius:6px;background:var(--paper);color:var(--text);font:inherit}
+.fcrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mjcfoot .how{flex:1}
+.mjcout .how{margin:0 0 6px}
+.mjcres{display:flex;flex-wrap:wrap;gap:4px 16px;margin-bottom:12px;font-size:.9375rem}
+.mjcres b{font-variant-numeric:tabular-nums}
+
+/* ── a computer: the sheet is one window high (mahjong.js fitPage sets .wrap's height), the graph takes the room left ── */
+@media (min-width:861px){
+  .wrap{overflow:hidden}
+  .mjs{flex:1 1 0;min-height:0;grid-template-columns:minmax(300px,28%) minmax(0,1fr);grid-template-rows:minmax(0,1fr);align-items:stretch}
+  .mjslist{flex:1 1 0;min-height:0;gap:4px}
+  .mjsrow{flex:1 1 0;min-height:0;height:auto;max-height:56px}
+  .mjsrow .mjbox input{padding:4px 8px}
+  .mjscol>.mjsblk{flex:none;margin-top:8px}
+  .mjscol>.mjsblk.mjschart{flex:1 1 0;margin:0}     /* (the graph's box is an .mjsblk too: it takes the room left) */
+  .mjschart .mjgwrap{display:flex;flex-direction:column}
+  .mjschart .mjgraph{flex:1 1 0;min-height:0;height:auto}
+}
+/* ══ under Mahjong club: the modules, as Studio's tiles ══ */
+.mods{max-width:var(--wide);margin:0 auto;padding:48px 24px 72px}
+.mg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:150px;gap:var(--sp-2);margin-inline:48px}
+.mod{--ink:color-mix(in srgb,var(--c) 40%,var(--text));display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left;
+  padding:var(--sp-3) var(--sp-3);border:0;border-radius:var(--r-card);text-decoration:none;color:var(--ink);background:color-mix(in srgb,var(--c) var(--tint),var(--paper));cursor:pointer;
+  transition:filter var(--fast) var(--ease),transform var(--fast) var(--ease)}
+[data-mode="dark"] .mod{--ink:color-mix(in srgb,var(--c) 35%,var(--text))}
+.mod:hover{filter:brightness(.97)}
+[data-mode="dark"] .mod:hover{filter:brightness(1.1)}
+.mod:active{transform:scale(.985)}
+.mod .ic svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mod h3{margin:0;font-family:var(--ui);font-size:.9375rem;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
+@media (max-width:860px){ .mods{padding:32px 16px 48px} .mg{grid-auto-rows:110px;margin-inline:0} }
+/* one row of equal tiles, the old beta's height (two to a row on a phone) */
+.mg{grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:150px}
+@media (max-width:860px){ .mg{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:110px} .mg>.mod:last-child:nth-child(odd){grid-column:span 2} }
+.mods{padding-top:32px}
+.mg{margin-inline:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <h1><b>Mahjong club</b></h1>
+    <span class="mjcount" id="mjcount"></span>
+    <div class="headbtns">
+      <button class="btn icon" type="button" data-settings title="Settings" aria-label="Settings" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+      <a class="btn icon" href="/beta/" title="Home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg></a>
+    </div>
+  </header>
+  <div class="stage" id="stage"></div>
+</div>
+
+<nav class="mods" id="mods" aria-label="Modules"><div class="mg">
+  <a class="mod" href="/beta/calendar.html" style="--c:#AF52DE"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span><h3>Calendar</h3></a>
+  <a class="mod" href="/beta/networking.html" style="--c:#30B0C7"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.2"/><circle cx="5" cy="18" r="2.2"/><circle cx="19" cy="18" r="2.2"/><path d="M11 7 6 16M13 7l5 9M7.2 18h9.6"/></svg></span><h3>Networking</h3></a>
+  <a class="mod" href="/beta/free.html" style="--c:#34C759"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2.5"/></svg></span><h3>Free periods</h3></a>
+  <a class="mod" href="/beta/mahjong.html" style="--c:#FF9500"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3.5" width="12" height="17" rx="2.5"/><circle cx="12" cy="12" r="3"/></svg></span><h3>Mahjong club</h3></a>
+  <a class="mod" href="/" style="--c:#8E8E93"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5M6.5 9.5V19h11V9.5"/></svg></span><h3>Main site</h3></a>
+</div></nav>
+<script>
+/* the few main-site helpers mahjong.js uses (TT), from this page's sign-in (site.js) */
+window.TT = {
+  signedIn: () => site.signedIn, isMod: () => false,
+  get: (k, d) => site.get(k, d), set: (k, v) => site.set(k, v),
+  loader: t => '<p class="how">' + site.esc(t) + '</p>',
+  async api(path, { params, method, body } = {}){
+    const c = site.get('tt.creds', null) || {}, headers = { Accept:'application/json', 'X-School-Email':c.email || '', 'X-School-Password':c.password || '' };
+    if (body) headers['Content-Type'] = 'application/json';
+    let res; try { res = await fetch(path + (params ? '?' + new URLSearchParams(params) : ''), { method: method || (body ? 'POST' : 'GET'), headers, body: body ? JSON.stringify(body) : undefined, cache:'no-store' }); }
+    catch { throw new Error('Couldn’t reach the server. Check your connection.'); }
+    const d = await res.json().catch(() => null);
+    if (!res.ok || !d) throw Object.assign(new Error((d && d.error) || 'The server couldn’t be reached (' + res.status + ').'), { status:res.status });
+    if (d.state) window.mjState = d.state;          /* (for a game opened in History) */
+    return d;
+  }
+};
+/* the graph's scale: doublings from the start (as the main site) or linear (Settings) */
+window.mjLinear = () => site.get('site.mjscale', 'log') === 'linear';
+</script>
+<script src="/mahjong.js?v=20261217a"></script>
+<script>
+(() => {
+"use strict";
+const $ = id => document.getElementById(id), esc = site.esc;
+if (!site.signedIn){ $('stage').innerHTML = '<p class="gate">Sign in on the main site first.</p>'; return; }
+Mahjong.mount($('stage'));
+$('mjcount').append($('sc'));                      /* "12 games" in the top bar */
+const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches, ease = 'cubic-bezier(.2,.8,.2,1)';
+
+/* ── the score calculator, a panel: grows out of its button, shrinks back into it ── */
+let opening = false, closing = false, back = null;
+const flip = (p, b) => { const pr = p.getBoundingClientRect(), br = b.getBoundingClientRect();
+  return { transform:`translate(${br.left - pr.left}px,${br.top - pr.top}px) scale(${br.width / pr.width},${br.height / pr.height})`, opacity:0 }; };
+function shut(){
+  const p = document.querySelector('.mjscalc'), b = $('mjcalcbtn'); if (!p || !b || closing) return;
+  const done = () => { closing = true; b.click(); closing = false; };
+  if (still()) return done();
+  if (back) back.animate([{ opacity:1 }, { opacity:0 }], { duration:220, fill:'forwards' });
+  p.animate([{ transform:'none', opacity:1 }, flip(p, b)], { duration:240, easing:ease, fill:'forwards' }).onfinish = done;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('#mjcalcbtn');
+  if (b){ if (b.getAttribute('aria-expanded') === 'true'){ if (!closing){ e.stopImmediatePropagation(); shut(); } } else opening = true; return; }
+  if (e.target.closest('#mjcfill')) setTimeout(shut, 0);           /* filled in: back to the sheet to check and save */
+}, true);
+addEventListener('keydown', e => { if (e.key === 'Escape' && document.querySelector('.mjscalc')){ e.preventDefault(); shut(); } });
+new MutationObserver(() => {
+  const p = document.querySelector('.mjscalc');
+  if (p && !back){ back = document.createElement('div'); back.className = 'mjback'; back.onclick = shut; document.body.append(back);
+    if (!still()) back.animate([{ opacity:0 }, { opacity:1 }], { duration:260 }); }
+  if (!p && back){ back.remove(); back = null; }
+  if (p && opening){ opening = false; const b = $('mjcalcbtn'); if (b && !still()) p.animate([flip(p, b), { transform:'none', opacity:1 }], { duration:340, easing:ease }); }
+}).observe(document.body, { childList:true, subtree:true });
+
+/* ── a game in History opens in place: each player's change, their points after, and their place before → after ── */
+document.addEventListener('click', e => {
+  const row = e.target.closest('.mjshrow'); if (!row || !window.mjState) return;
+  e.stopImmediatePropagation();
+  const open = row.nextElementSibling && row.nextElementSibling.classList.contains('mjdet') ? row.nextElementSibling : null;
+  document.querySelectorAll('.mjdet').forEach(d => d.remove()); document.querySelectorAll('.mjshrow[aria-expanded]').forEach(r => r.removeAttribute('aria-expanded'));
+  if (open) return;
+  const S = window.mjState, g = +row.dataset.g, r = S.rounds[g - 1]; if (!r) return;
+  const total = k => { const t = {}; S.players.forEach(p => t[p.id] = 4096); S.rounds.slice(0, k).forEach(x => { for (const id in x.d) if (id in t) t[id] += x.d[id]; }); return t; };
+  const was = total(g - 1), now = total(g), place = (o, id) => 1 + S.players.filter(q => o[q.id] > o[id]).length;
+  const col = {}; row.querySelectorAll('.mjshc').forEach(c => col[c.firstChild.textContent.trim()] = c.style.getPropertyValue('--c'));
+  const sg = v => (v > 0 ? '+' : '−') + Math.abs(v).toLocaleString();
+  const lines = Object.keys(r.d).filter(id => S.players.some(p => p.id === +id)).sort((a, b) => r.d[b] - r.d[a]).map(id => {
+    const p = S.players.find(q => q.id === +id), a = place(was, +id), b = place(now, +id);
+    return `<span class="mjtr" style="--c:${esc(col[p.name] || 'var(--muted)')}"><span class="mjtnm">${esc(p.name)}</span><em class="${r.d[id] > 0 ? 'mjup' : 'mjdown'}">${sg(r.d[id])}</em><span class="mjttot">${now[id].toLocaleString()}</span><small>${a === b ? '#' + b : '#' + a + ' → #' + b}</small></span>`; }).join('');
+  const top = S.players.slice().sort((p, q) => now[q.id] - now[p.id])[0];
+  const d = document.createElement('div'); d.className = 'mjdet';
+  d.innerHTML = lines + (top ? `<span class="mjtn">Leading after this game: ${esc(top.name)}, ${now[top.id].toLocaleString()}</span>` : '');
+  row.after(d); row.setAttribute('aria-expanded', 'true');
+  if (!still()){ const h = d.offsetHeight; d.animate([{ height:'0px', opacity:0, paddingTop:'0px', paddingBottom:'0px' }, { height:h + 'px', opacity:1 }], { duration:260, easing:ease }); }
+}, true);
+
+/* ── Settings: the graph's scale ── */
+site.extraSettings = body => {
+  body.insertAdjacentHTML('beforeend', `<section class="sgrp"><h3 class="slabel">Mahjong club</h3><div class="group">
+    <div class="srow"><span class="sic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16M5 16l4-5 3 3 6-8"/></svg></span>
+      <div class="st"><b>Graph scale</b><small id="mjsch"></small></div>
+      <div class="seg" id="mjscale" role="group" aria-label="Graph scale"><button type="button" data-v="log">Doublings</button><button type="button" data-v="linear">Linear</button></div>
+    </div></div></section>`);
+  const seg = body.querySelector('#mjscale'), hint = body.querySelector('#mjsch');
+  const paint = () => { const v = site.get('site.mjscale', 'log'); seg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
+    hint.textContent = v === 'linear' ? 'Every point the same height' : 'Close scores near 4,096 spread out'; };
+  seg.onclick = e => { const b = e.target.closest('button'); if (!b) return; site.set('site.mjscale', b.dataset.v); paint(); dispatchEvent(new Event('mj:scale')); };
+  return paint;
+};
+})();
+</script>
+</body>
+</html>

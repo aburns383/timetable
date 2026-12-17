@@ -93,8 +93,8 @@ main[hidden]{display:none!important}
 .mod h3{margin:0;font-family:var(--ui);font-size:.9375rem;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
 @media (max-width:860px){ .mods{padding:32px 16px 48px} .mg{grid-auto-rows:110px;margin-inline:0} }
 /* one row of equal tiles, the old beta's height (two to a row on a phone) */
-.mg{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:150px}
-@media (max-width:860px){ .mg{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:110px} }
+.mg{grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:150px}
+@media (max-width:860px){ .mg{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:110px} .mg>.mod:last-child:nth-child(odd){grid-column:span 2} }
 .mods{padding-top:32px}
 .mg{margin-inline:0}
 </style>
@@ -103,7 +103,7 @@ main[hidden]{display:none!important}
 <div class="page">
   <header class="topbar">
     <h1><b id="ptitle">Moderator</b></h1>
-    <div class="seg tabs" id="tabs" role="tablist" aria-label="Part" hidden><button type="button" role="tab" data-t="overview">Overview</button><button type="button" role="tab" data-t="requests">Requests</button><button type="button" role="tab" data-t="subjects">Subject names</button><button type="button" role="tab" data-t="bans">Bans</button><a class="tablink" href="/games.html?play=admin" title="Polls, forum, boards and the rest">More on the main site ↗</a></div>
+    <div class="seg tabs" id="tabs" role="tablist" aria-label="Part" hidden><button type="button" role="tab" data-t="overview">Overview</button><button type="button" role="tab" data-t="requests">Requests</button><button type="button" role="tab" data-t="subjects">Subject names</button><button type="button" role="tab" data-t="bans">Bans</button><button type="button" role="tab" data-t="mahjong">Mahjong</button><a class="tablink" href="/games.html?play=admin" title="Polls, forum, boards and the rest">More on the main site ↗</a></div>
     <div class="headbtns">
       <button class="btn icon" type="button" data-settings title="Settings" aria-label="Settings" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
       <a class="btn icon" href="/beta/" title="Home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg></a>
@@ -131,6 +131,11 @@ main[hidden]{display:none!important}
     <section class="box c4"><h2>Add a subject</h2><div class="formrow"><input class="fin" id="snew" maxlength="80" placeholder="Full name, as on the timetable" aria-label="Full name"><input class="fin" id="snewv" maxlength="24" placeholder="Short name" aria-label="Short name" style="flex:0 1 160px;min-width:120px"><select class="fin" id="snewg" aria-label="Group" style="flex:0 1 150px;min-width:120px;width:auto"></select><button class="btn primary" type="button" id="sadd">Add</button></div><p class="msg" id="smsg" role="status"></p></section>
     <div class="subgrid" id="sgroups"></div>
   </main>
+  <main class="wrap" data-p="mahjong" hidden>
+    <p class="note" id="mjnote">Rename or remove players, or delete a game. Every change is for everyone.</p>
+    <div class="cols2"><section class="box c3"><h2>Players</h2><div id="mjplayers"></div></section>
+      <section class="box c4"><h2>Games, newest first</h2><div id="mjgames"></div></section></div>
+  </main>
   <main class="wrap" data-p="bans" hidden>
     <p class="note">A banned person can’t save new results in those games. They stay on the boards, marked, until their scores are removed. Polls, Poll suggestions, Doodle and Bracket are never part of Every game.</p>
     <div class="cols2"><section class="box c3"><h2>Ban someone</h2>
@@ -145,6 +150,7 @@ main[hidden]{display:none!important}
   <a class="mod" href="/beta/calendar.html" style="--c:#AF52DE"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span><h3>Calendar</h3></a>
   <a class="mod" href="/beta/networking.html" style="--c:#30B0C7"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.2"/><circle cx="5" cy="18" r="2.2"/><circle cx="19" cy="18" r="2.2"/><path d="M11 7 6 16M13 7l5 9M7.2 18h9.6"/></svg></span><h3>Networking</h3></a>
   <a class="mod" href="/beta/free.html" style="--c:#34C759"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2.5"/></svg></span><h3>Free periods</h3></a>
+  <a class="mod" href="/beta/mahjong.html" style="--c:#FF9500"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3.5" width="12" height="17" rx="2.5"/><circle cx="12" cy="12" r="3"/></svg></span><h3>Mahjong club</h3></a>
   <a class="mod" href="/" style="--c:#8E8E93"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5M6.5 9.5V19h11V9.5"/></svg></span><h3>Main site</h3></a>
 </div></nav>
 <script>
@@ -157,7 +163,7 @@ const ago = iso => { const t = new Date(iso).getTime(); if (!isFinite(t)) return
 const twice = (b, go) => b.onclick = async () => {
   if (!b.dataset.armed){ const was = b.textContent; b.dataset.armed = '1'; b.textContent = 'Tap again'; setTimeout(() => { delete b.dataset.armed; b.textContent = was; }, 3000); return; }
   b.disabled = true; try { await go(); } catch (e){ site.toast(e.message); b.disabled = false; } };
-const TITLES = { overview:'Moderator', requests:'Requests', subjects:'Subject names', bans:'Bans' };
+const TITLES = { overview:'Moderator', requests:'Requests', subjects:'Subject names', bans:'Bans', mahjong:'Mahjong club' };
 const gate = t => { $('gate').hidden = false; $('gate').innerHTML = t; document.querySelectorAll('main[data-p]').forEach(m => m.hidden = true); $('tabs').hidden = true; };
 if (!site.signedIn) return gate('Sign in on the main site first.');
 let isMod = false;
@@ -282,8 +288,34 @@ $('bgo').onclick = async () => {
   $('bgo').disabled = false;
 };
 
+/* ── Mahjong club: rename or remove players, delete any game ── */
+async function mahjong(d){
+  const st = (d || await call('/api/gamestate', { query:{ mode:'mahjong' } })).state || { players:[], rounds:[] };
+  const players = st.players || [], rounds = (st.rounds || []).slice().reverse();
+  const nameOf = id => (players.find(p => p.id === +id) || {}).name || 'Removed';
+  const send = async body => mahjong(await call('/api/gamestate', { method:'PUT', body:{ mode:'mahjong', ...body } }));
+  $('mjnote').innerHTML = esc(players.length + ' player' + (players.length === 1 ? '' : 's') + ', ' + rounds.length + ' game' + (rounds.length === 1 ? '' : 's') + '. Every change is for everyone.') + ' <a href="/beta/mahjong.html">Open Mahjong club</a>';
+  $('mjplayers').innerHTML = players.length ? players.map(p => `<div class="row" data-id="${p.id}"><span class="nm"><b>${esc(p.name)}</b></span><span class="acts"><button class="btn" type="button" data-ren>Rename</button><button class="btn danger" type="button" data-rm>Remove</button></span></div>`).join('') : '<p class="empty">No players yet.</p>';
+  $('mjgames').innerHTML = rounds.length ? rounds.map(r => `<div class="row" data-t="${r.t}"><span class="nm"><b>${esc(new Date(r.t).toLocaleString('en-AU', { day:'numeric', month:'short', hour:'numeric', minute:'2-digit' }))}</b><small>${esc(Object.entries(r.d || {}).map(([id, v]) => nameOf(id) + ' ' + (v > 0 ? '+' : '') + v).join(' · '))}</small></span><span class="acts"><button class="btn danger" type="button" data-del>Delete</button></span></div>`).join('') : '<p class="empty">No games yet.</p>';
+  $('mjplayers').querySelectorAll('.row').forEach(r => {
+    const id = +r.dataset.id;
+    twice(r.querySelector('[data-rm]'), async () => { await send({ action:'removePlayer', id }); site.toast('Removed, with their points'); });
+    r.querySelector('[data-ren]').onclick = () => {          /* the name turns into a box, in place; Enter saves, Esc puts it back */
+      const nm = r.querySelector('.nm'), was = nameOf(id);
+      nm.innerHTML = `<input class="fin" maxlength="30" value="${esc(was)}" aria-label="New name for ${esc(was)}">`;
+      const i = nm.querySelector('input'); i.focus(); i.select();
+      const back = () => { nm.innerHTML = `<b>${esc(was)}</b>`; };
+      i.onkeydown = async e => { if (e.key === 'Escape'){ e.stopPropagation(); back(); }
+        if (e.key === 'Enter'){ const v = i.value.trim(); if (!v || v === was) return back(); i.disabled = true;
+          try { await send({ action:'renamePlayer', id, name:v }); site.toast('Renamed'); } catch (err){ site.toast(err.message); back(); } } };
+      i.onblur = () => { if (!i.disabled) back(); };
+    };
+  });
+  $('mjgames').querySelectorAll('.row').forEach(r => twice(r.querySelector('[data-del]'), async () => { await send({ action:'deleteRound', t:+r.dataset.t }); site.toast('Game deleted'); }));
+}
+
 /* ── the tabs: the address's #requests, #subjects or #bans, else Overview ── */
-const LOAD = { overview, requests, subjects:() => subjects(), bans };
+const LOAD = { overview, requests, subjects:() => subjects(), bans, mahjong:() => mahjong() };
 const done = new Set();
 const show = async t => {
   if (!LOAD[t]) t = 'overview';

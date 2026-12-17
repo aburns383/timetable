@@ -66,6 +66,8 @@ function mount(host){
      32,768 are each one equal step apart, so close scores near the start spread out, runaway ones
      still fit, and one step always means twice as far from 4,096. (asinh: straight through the start.) */
   const MJ_UNIT = 16, mjScale = v => Math.asinh((v - MJ_START) / MJ_UNIT);
+  /* the beta (/beta/mahjong.html) can ask for a plain, linear scale instead (its Settings: window.mjLinear); every theme here keeps doublings */
+  const logy = () => studio() && !(typeof window.mjLinear === 'function' && window.mjLinear());
   /* every player's points after each game, for the graph: [game][player] */
   function series(){
     const cur = {}; state.players.forEach(p => cur[p.id] = MJ_START);
@@ -104,12 +106,12 @@ function mount(host){
     const first = {}; state.players.forEach(p => { const k = state.rounds.findIndex(r => p.id in r.d); first[p.id] = k < 0 ? Infinity : k; });
     const vis = []; for (let i = i0; i <= i1; i++) state.players.forEach(p => { if (i >= first[p.id]) vis.push(pts[i][p.id]); });
     if (!vis.length) vis.push(MJ_START);
-    const at = studio() ? mjScale : v => v;
-    let lo = Math.min(...vis.map(at)), hi = Math.max(...vis.map(at)); if (lo === hi){ lo -= studio() ? 1 : 100; hi += studio() ? 1 : 100; }
+    const at = logy() ? mjScale : v => v;
+    let lo = Math.min(...vis.map(at)), hi = Math.max(...vis.map(at)); if (lo === hi){ lo -= logy() ? 1 : 100; hi += logy() ? 1 : 100; }
     const pad = (hi - lo) * 0.06; lo -= pad; hi += pad;
     const x = i => GL + (GW - GL - GR) * (i - a) / (b - a), y = v => GT + (GH - GT - GB) * (hi - at(v)) / (hi - lo);
     let yt = [];
-    if (studio()){      /* labels at the start ± 16, 32, 64 …: evenly spaced, every doubling or every few when tight */
+    if (logy()){      /* labels at the start ± 16, 32, 64 …: evenly spaced, every doubling or every few when tight */
       const per = (GH - GT - GB) / (hi - lo) * Math.LN2, step = Math.max(1, Math.ceil(22 / per));
       yt.push(MJ_START);
       for (let k = 4; k <= 20; k += step) for (const v of [MJ_START + 2 ** k, MJ_START - 2 ** k]) if (at(v) >= lo && at(v) <= hi) yt.push(v);
@@ -359,7 +361,7 @@ function mount(host){
   /* Studio's sheet: the beta's two columns */
   function studioHTML(err){
     const st = mjStandings(state), n = st.length, last = state.rounds[state.rounds.length - 1];
-    const at = mjScale, hi = n ? at(st[0].pts) : 0, lo = n ? at(st[n - 1].pts) : 0;
+    const at = logy() ? mjScale : v => v, hi = n ? at(st[0].pts) : 0, lo = n ? at(st[n - 1].pts) : 0;
     const fill = v => hi === lo ? 100 : 12 + 88 * (at(v) - lo) / (hi - lo);       /* the lowest still shows some colour */
     const rows = st.map(p => { const rank = 1 + st.filter(q => q.pts > p.pts).length;
       return '<div class="mjsrow" data-id="'+p.id+'" style="--c:'+color(p.id)+'"><i class="mjfill" style="width:'+fill(p.pts).toFixed(1)+'%"></i>' +
@@ -492,6 +494,7 @@ function mount(host){
     busy = false;
   }
   addEventListener('tt:look', () => { fitPage(); if (state && !busy) paint(); });
+  addEventListener('mj:scale', () => { if (state && !busy) paint(); });   /* (the beta's scale setting changed) */
   /* Studio on a computer: the sheet is exactly one window high, like the timetable, so
      nothing needs scrolling. Accessibility → Zoom scales <body>, and browsers disagree on
      whether a set height is zoomed too, so set it, measure, and correct once. */
