@@ -30,8 +30,7 @@
 html,body{overflow-x:hidden}
 .wrap{box-sizing:border-box;max-width:1400px;margin:0 auto;padding:0 24px 16px;display:flex;flex-direction:column}
 .wrap>.topbar{flex:none}
-.mjwrapbtn{margin-right:8px;background:linear-gradient(135deg,#0f7a52,#b3203a 60%,#c48a12);color:#fff;font-weight:700}
-.mjwrapbtn:hover{filter:brightness(1.08);background:linear-gradient(135deg,#0f7a52,#b3203a 60%,#c48a12)}
+.mjwrapbtn{margin-right:8px}
 .topbar .mjcount{margin:0 auto;color:var(--muted);font-size:.875rem;font-variant-numeric:tabular-nums}
 .stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
 .stage>.row{display:none}                 /* (mahjong.js's own heading: this page has the top bar) */
@@ -244,8 +243,8 @@ window.mjColors = ['#0A84FF','#FF3B30','#30C05A','#FF9F0A','#AF52DE','#32ADE6','
                    '#00A39A','#E0389E','#8CC63F','#C8553D','#2B4FA8','#9A8F1E','#FF7F66','#7B3FE4','#3DD6A8','#A0284A'];                             /* (mahjong.js: pick several players; hovering a game picks out its players) */
 window.mjLinear = () => site.get('site.mjscale', 'log') === 'linear';
 </script>
-<script src="/mjwrapped.js?v=20261217d"></script>
-<script src="/mahjong.js?v=20261217d"></script>
+<script src="/mjwrapped.js?v=20261217e"></script>
+<script src="/mahjong.js?v=20261217e"></script>
 <script>
 (() => {
 "use strict";

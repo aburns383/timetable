@@ -88,7 +88,8 @@ Add to it when the owner gives a new rule.
 - Commit and push after each change, then check that the live site serves it.
 
 ## Wrapped is a story, not a page (17 December 2026)
-- MSCU Mahjong club Wrapped (`/mjwrapped.js`) is the same on the main site and the beta: one shared file, its own dark look in every theme.
+- MSCU Mahjong club Wrapped (`/mjwrapped.js`) is the same on the main site and the beta: one shared file, its own look in every theme.
+- No "AI styling": no gradients, glows, shines, emoji decoration, pulsing text, coloured strips on box edges or jokey filler lines. Flat colours, 18px corners, 16px gaps, plain short text. A person's colour fills their box.
 - One figure a slide, big. Slides move on by themselves; tap right for next, left for back, hold to pause.
 - Personal first: match the signed-in name to a player; only ask "Which player are you?" if that fails.
 - Show movement where the data has it: the year plays as a race, people go up and down.
