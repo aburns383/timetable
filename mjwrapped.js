@@ -50,7 +50,10 @@ function year(S){
   /* the club's year */
   const days = {}; games.forEach(g => { const k = ymd(g.t); days[k] = days[k] || { n:0, t:g.t }; days[k].n++; });
   const busy = Object.values(days).sort((a, b) => b.n - a.n)[0];
-  let big = null; games.forEach(g => pos(g).forEach(id => { if (!big || g.d[id] > big.v) big = { id, v:g.d[id], t:g.t, from:neg(g) }; }));
+  /* the biggest hand: every hand of that size counts (two people can both hit the limit) */
+  const bigV = Math.max(0, ...games.flatMap(g => pos(g).map(id => g.d[id])));
+  const bigs = []; games.forEach(g => pos(g).forEach(id => { if (g.d[id] === bigV) bigs.push({ id, v:bigV, t:g.t, from:neg(g) }); }));
+  const big = bigs[0] || null;
   const count = {}; games.forEach(g => Object.keys(g.d).forEach(id => count[id] = (count[id] || 0) + 1));
   const regular = Object.keys(count).sort((a, b) => count[b] - count[a])[0];
   const leads = []; games.forEach(g => { const l = [...played].sort((a, b) => g.after[b] - g.after[a])[0]; if (!leads.length || leads[leads.length - 1].id !== l) leads.push({ id:l, t:g.t, n:1 }); else leads[leads.length - 1].n++; });
@@ -76,10 +79,14 @@ function year(S){
     mine.forEach(g => { if (g.d[id] > 0){ run++; bad = 0; } else { bad++; run = 0; } bestRun = Math.max(bestRun, run); worstRun = Math.max(worstRun, bad); });
     const months = {}; mine.forEach(g => { const m = month(g.t); months[m] = (months[m] || 0) + g.d[id]; });
     const bm = Object.entries(months).sort((a, b) => b[1] - a[1])[0];
+    const won = wins.reduce((s, g) => s + g.d[id], 0), lost = -losses.reduce((s, g) => s + g.d[id], 0);
+    const byDay = {}; mine.forEach(g => { const k = ymd(g.t); byDay[k] = byDay[k] || { v:0, t:g.t }; byDay[k].v += g.d[id]; });
+    const day = Object.values(byDay).sort((a, b) => b.v - a.v)[0];
     const vol = mine.reduce((s, g) => s + Math.abs(g.d[id]), 0) / mine.length;
     return { id, name:name.get(id), games:mine.length, first:mine[0].t, wins:wins.length, losses:losses.length, zimo, off:wins.length - zimo,
       dealt:dealt.length, bigWin:bigWin ? { v:bigWin.d[id], t:bigWin.t, from:neg(bigWin) } : null, bigLoss:bigLoss ? { v:bigLoss.d[id], t:bigLoss.t, by:top(bigLoss) } : null,
       nemesis:best(took), customer:best(gave), buddy:best(buddy), fedMost:best(fed), line, peak, low, bestRun, worstRun,
+      won, lost, day, days:Object.keys(byDay).length,
       month:bm && bm[1] > 0 ? { m:bm[0], v:bm[1] } : null, vol, rate:wins.length / mine.length,
       avgWin:wins.length ? wins.reduce((s, g) => s + g.d[id], 0) / wins.length : 0,
       end:end[id], net:end[id] - begin[id], rank:rankOf(id), of:played.size };
@@ -87,7 +94,29 @@ function year(S){
   /* what's usual here, for the Mahjong type: averages over everyone with a few games */
   const all = [...played].map(me).filter(x => x && x.games >= 3), avg = k => all.length ? all.reduce((s, x) => s + x[k], 0) / all.length : 0;
   const club = { rate:avg('rate'), avgWin:avg('avgWin'), vol:avg('vol'), dealt:all.length ? all.reduce((s, x) => s + x.dealt / x.games, 0) / all.length : 0 };
-  return { begin, games, N:games.length, players:played.size, ids:[...played], name, end, big, busy, regular, count, leads, moved, me, club, standing };
+  /* club awards: the best at each thing; a tie gives the award to everyone on it */
+  const everyone = [...played].map(me).filter(Boolean), minG = Math.max(5, Math.round(games.length * .05));
+  const award = (title, f, opt) => { opt = opt || {}; const L = everyone.filter(x => (opt.min ? x.games >= opt.min : true)).map(x => [x, f(x)]).filter(e => e[1] != null && (opt.low ? e[1] < 0 : e[1] > 0));
+    if (!L.length) return null; const v = opt.low ? Math.min(...L.map(e => e[1])) : Math.max(...L.map(e => e[1]));
+    return { title, ids:L.filter(e => e[1] === v).map(e => e[0].id), v, fmt:opt.fmt || (x => n(x)), note:opt.note || '' }; };
+  const pairs = {}; games.forEach(g => { const k = Object.keys(g.d).sort(); for (let i = 0; i < k.length; i++) for (let j = i + 1; j < k.length; j++){ const p = k[i] + '|' + k[j]; pairs[p] = (pairs[p] || 0) + 1; } });
+  const pair = Object.entries(pairs).sort((a, b) => b[1] - a[1])[0];
+  const awards = [
+    award('Biggest climb', x => x.net, { fmt:sg, note:'points up on the year' }),
+    award('Biggest drop', x => x.net, { low:true, fmt:sg, note:'points down on the year' }),
+    award('Greatest comeback', x => x.low && x.low.v < START ? x.end - x.low.v : null, { fmt:v => '+' + n(v), note:'from their lowest point' }),
+    award('Highest score all year', x => x.peak && x.peak.v, { note:'points at their peak' }),
+    award('Most games played', x => x.games, { note:'games' }),
+    award('Best win rate', x => Math.round(x.rate * 100), { min:minG, fmt:v => v + '%', note:'of games won (' + minG + '+ games)' }),
+    award('Most wins', x => x.wins, { note:'wins' }),
+    award('Most self-drawn wins', x => x.zimo, { note:'wins off their own draw' }),
+    award('Longest winning run', x => x.bestRun, { note:'wins in a row' }),
+    award('Best single day', x => x.day && x.day.v, { fmt:v => '+' + n(v), note:'points in one day' }),
+    award('Most points won', x => x.won, { note:'points won in total' }),
+    award('Most dealt in', x => x.dealt, { note:'discards that won someone else the game' }),
+    award('Most days at the table', x => x.days, { note:'different days played' })
+  ].filter(Boolean);
+  return { bigs, awards, pair:pair ? { ids:pair[0].split('|'), v:pair[1] } : null, begin, games, N:games.length, players:played.size, ids:[...played], name, end, big, busy, regular, count, leads, moved, me, club, standing };
 }
 
 /* the kind of player you were, from how you played next to everyone else */
@@ -124,7 +153,10 @@ function slides(Y, meId, color){
   /* the club */
   S(BG.jade, `<p class="mjwk">MSCU Mahjong club</p><h2 class="mjwh xl">Wrapped<br>${YEAR}</h2><p class="mjwp">${meId && Y.me(meId) ? 'Hi ' + esc(first(Y.me(meId).name)) + '. ' : ''}Your year at the table.</p>`, { intro:true });
   S(BG.ink, `<p class="mjwk">This year the club played</p><div class="mjwbig">${num(Y.N)}</div><p class="mjwh">games</p><p class="mjwp">${pl(Y.players, 'player')} sat down at the table, and ${num(Y.moved)} points changed hands.</p>`);
-  if (Y.big) S(BG.crimson, `<p class="mjwk">The biggest hand of the year</p><div class="mjwbig">${num(Y.big.v, '+')}</div><p class="mjwh">${nm(Y.big.id)}</p><p class="mjwp">${esc(nice(Y.big.t))}${Y.big.from.length ? '. Paid by ' + Y.big.from.map(nm).join(', ') : ''}.</p>`);
+  const and = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+  if (Y.big) S(BG.crimson, `<p class="mjwk">The biggest hand of the year</p><div class="mjwbig">${num(Y.big.v, '+')}</div>` + (Y.bigs.length === 1
+    ? `<p class="mjwh">${nm(Y.big.id)}</p><p class="mjwp">${esc(nice(Y.big.t))}${Y.big.from.length ? '. Paid by ' + and(Y.big.from.map(nm)) : ''}.</p>`
+    : `<p class="mjwh">${Y.bigs.length === 2 ? 'Twice' : Y.bigs.length + ' times'}</p><div class="mjwpair">` + Y.bigs.slice(0, 4).map(b => `<div style="background:color-mix(in srgb,${color(b.id)} 45%,rgba(255,255,255,.1))"><b>${nm(b.id)}</b><em>${esc(short(b.t))}</em></div>`).join('') + '</div>'));
   if (Y.busy && Y.busy.n > 1) S(BG.gold, `<p class="mjwk">The busiest day</p><p class="mjwh l">${esc(nice(Y.busy.t))}</p><div class="mjwbig">${num(Y.busy.n)}</div><p class="mjwp">games in one day.</p>`);
   if (Y.leads.length > 1) S(BG.ink, `<p class="mjwk">The lead changed hands ${pl(Y.leads.length - 1, 'time')}</p><ol class="mjwlead">` +
     Y.leads.slice(-5).map((l, i) => `<li style="--c:${color(l.id)};--j:${i}"><b>${nm(l.id)}</b><span>from ${esc(short(l.t))} · ${pl(l.n, 'game')}</span></li>`).join('') + '</ol>' +
@@ -134,6 +166,10 @@ function slides(Y, meId, color){
   /* the podium: the top three, with their medals */
   if (Y.standing.length >= 2) S(BG.gold, `<p class="mjwk">The podium</p><h2 class="mjwh">Top of the club, ${YEAR}</h2><div class="mjwpod">` +
     [1, 0, 2].map(i => { const id = Y.standing[i]; return id ? `<div class="p${i + 1}" style="--c:${color(id)}">${medal(i + 1)}<b>${nm(id)}</b><em>${n(Y.end[id])}</em><i></i></div>` : ''; }).join('') + '</div>');
+  /* the club awards, three to a slide */
+  const AW = Y.awards; for (let i = 0; i < AW.length; i += 3) S(i / 3 % 2 ? BG.jade : BG.ink, `<p class="mjwk">Club awards${AW.length > 3 ? ' · ' + (i / 3 + 1) + ' of ' + Math.ceil(AW.length / 3) : ''}</p><div class="mjwaw">` +
+    AW.slice(i, i + 3).map(a => `<div style="--c:${a.ids.length === 1 ? color(a.ids[0]) : 'rgba(255,255,255,.2)'}"><span>${esc(a.title)}</span><b>${and(a.ids.map(nm))}</b><em><strong>${esc(a.fmt(a.v))}</strong> ${esc(a.note)}</em></div>`).join('') + '</div>');
+  if (Y.pair && Y.pair.v > 2) S(BG.gold, `<p class="mjwk">The table’s favourite pair</p><h2 class="mjwh l">${nm(Y.pair.ids[0])} and ${nm(Y.pair.ids[1])}</h2><div class="mjwbig s">${num(Y.pair.v)}</div><p class="mjwp">games at the same table.</p>`);
   /* you */
   const m = meId && Y.me(meId);
   if (!meId){
@@ -148,7 +184,7 @@ function slides(Y, meId, color){
   S(B, `<p class="mjwk">Wins</p><div class="mjwringbox">${ring(m.rate * 100)}<div class="mjwringn">${num(m.wins)}</div></div><p class="mjwh">${Math.round(m.rate * 100)}% of your games</p><p class="mjwp">The club’s average was ${Math.round(Y.club.rate * 100)}%.${m.rate > Y.club.rate ? '' : ''}</p>`);
   if (m.wins) S(B, `<p class="mjwk">How you won</p><div class="mjwsplit"><div style="--w:${Math.max(4, m.zimo / m.wins * 100)}%"><b>${num(m.zimo)}</b><span>self-drawn</span></div><div style="--w:${Math.max(4, m.off / m.wins * 100)}%"><b>${num(m.off)}</b><span>off a discard</span></div></div>` +
     `<p class="mjwp">${m.zimo >= m.off ? 'Most of your wins were your own draw.' : 'Most of your wins came off a discard.'}</p>`);
-  if (m.bigWin) S(B, `<p class="mjwk">Your biggest hand</p><div class="mjwbig">${num(m.bigWin.v, '+')}</div><p class="mjwh l">${esc(nice(m.bigWin.t))}</p><p class="mjwp">${m.bigWin.from.length ? 'Paid by ' + m.bigWin.from.map(nm).join(', ') + '.' : ''}${Y.big && Y.big.id === m.id ? ' The biggest of the year.' : ''}</p>`);
+  if (m.bigWin) S(B, `<p class="mjwk">Your biggest hand</p><div class="mjwbig">${num(m.bigWin.v, '+')}</div><p class="mjwh l">${esc(nice(m.bigWin.t))}</p><p class="mjwp">${m.bigWin.from.length ? 'Paid by ' + m.bigWin.from.map(nm).join(', ') + '.' : ''}${Y.bigs.some(b => b.id === m.id) ? (Y.bigs.length > 1 ? ' Joint biggest of the year.' : ' The biggest of the year.') : ''}</p>`);
   if (m.dealt) S(B, `<p class="mjwk">Dealing in</p><p class="mjwp">Your discard was the winning tile</p><div class="mjwbig">${num(m.dealt)}</div><p class="mjwh">${m.dealt === 1 ? 'time' : 'times'}</p><p class="mjwp">${m.fedMost && m.fedMost.v > 1 ? nm(m.fedMost.id) + ' was waiting on you ' + pl(m.fedMost.v, 'time') + '.' : ''}</p>`);
   if (m.nemesis || m.customer) S(B, `<p class="mjwk">Across the table</p><div class="mjwduo">` +
     (m.nemesis ? `<div style="--c:${color(m.nemesis.id)}"><span>Your nemesis</span><b>${nm(m.nemesis.id)}</b><em>took ${n(m.nemesis.v)} from you</em></div>` : '') +
@@ -158,6 +194,9 @@ function slides(Y, meId, color){
   if (m.bestRun >= 2 || m.worstRun >= 3) S(B, `<p class="mjwk">Runs</p><div class="mjwpair big">` + (m.bestRun >= 2 ? `<div><span>Wins in a row</span><b>${num(m.bestRun)}</b></div>` : '') + (m.worstRun >= 3 ? `<div><span>Tough games in a row</span><b>${num(m.worstRun)}</b></div>` : '') + '</div>' +
     `<p class="mjwp">${m.bestRun >= 3 ? '' : ''}</p>`);
   if (m.month) S(B, `<p class="mjwk">Your month</p><h2 class="mjwh xl">${esc(m.month.m)}</h2><div class="mjwbig s">${num(m.month.v, '+')}</div><p class="mjwp">points. Your best month.</p>`);
+  const myAw = Y.awards.filter(a => a.ids.includes(m.id));
+  if (myAw.length) S(B, `<p class="mjwk">Your club awards</p><h2 class="mjwh">You won ${myAw.length === 1 ? 'an award' : myAw.length + ' awards'}</h2><div class="mjwaw">` +
+    myAw.slice(0, 4).map(a => `<div style="--c:rgba(255,255,255,.16)"><span>${esc(a.title)}${a.ids.length > 1 ? ' (joint)' : ''}</span><em><strong>${esc(a.fmt(a.v))}</strong> ${esc(a.note)}</em></div>`).join('') + '</div>');
   S(B, `<p class="mjwk">Your Mahjong type</p><h2 class="mjwh l">${esc(T[0])}</h2><p class="mjwp">${esc(T[1])}</p>`);
   S(B, `<p class="mjwk">Where you finished</p>${m.rank <= 3 ? `<div class="mjwmedalbig">${medal(m.rank)}</div>` : ''}<div class="mjwbig">${ord(m.rank)}</div><p class="mjwh">of ${m.of}</p><p class="mjwp">${n(m.end)} points, ${m.net >= 0 ? 'up' : 'down'} ${n(Math.abs(m.net))} on the year.${m.rank === 1 ? ' Club champion.' : m.rank <= 3 ? ' On the podium.' : ''}</p>`);
   out.push({ bg:B, card:true, h:'<div class="mjwin">' +
@@ -237,6 +276,12 @@ const CSS = `
 .mjwlead li{display:flex;flex-direction:column;padding:10px 16px;border-radius:18px;background:color-mix(in srgb,var(--c) 45%,rgba(255,255,255,.1))}
 .mjwlead b{font-size:18px;font-weight:700}
 .mjwlead span{font-size:13px;opacity:.8}
+.mjwaw{display:grid;gap:16px}
+.mjwaw div{padding:14px 16px;border-radius:18px;background:color-mix(in srgb,var(--c) 45%,rgba(255,255,255,.1))}
+.mjwaw span{display:block;font-size:13px;font-weight:600;opacity:.8}
+.mjwaw b{display:block;font-size:22px;font-weight:700;line-height:1.2}
+.mjwaw em{display:block;font-style:normal;font-size:14px;opacity:.9;margin-top:2px}
+.mjwaw strong{font-weight:700}
 .mjwpick{display:flex;flex-wrap:wrap;gap:8px;max-height:52vh;overflow:auto}
 .mjwpick button{border:0;border-radius:999px;padding:10px 16px;font:inherit;font-size:16px;font-weight:600;color:#fff;cursor:pointer;background:color-mix(in srgb,var(--c) 50%,rgba(255,255,255,.1))}
 .mjwpick button.none{background:rgba(255,255,255,.15)}
@@ -246,7 +291,7 @@ const CSS = `
 .mjwcxh span{display:block;font-size:12px;font-weight:600;color:#6e6e73}
 .mjwcxh b{display:block;font-size:28px;font-weight:700;line-height:1.15;margin-top:4px;padding-right:56px}
 .mjwcxh em{font-style:normal;font-size:15px;font-weight:600;color:color-mix(in srgb,var(--c) 75%,#1c1c1e)}
-.mjwcxh .mjwmedal{position:absolute;top:0;right:0}
+.mjwcxh .mjwmedal{position:absolute;top:0;right:0;display:grid;font-size:14px;color:#1c1c1e;margin:0}
 .mjwcardx dl{margin:0;display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px 12px}
 .mjwcardx dl div.w{grid-column:1/-1}
 .mjwcardx dt{font-size:12px;font-weight:600;color:#6e6e73}

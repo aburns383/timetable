@@ -95,3 +95,4 @@ Add to it when the owner gives a new rule.
 - Show movement where the data has it: the year plays as a race, people go up and down.
 - The top three get medals (gold, silver, bronze) wherever their place shows.
 - End on a card made to be screenshotted.
+- Ties are shared: when two people reach the same best (the biggest hand, an award), both are named. Never pick one at random.
