@@ -54,6 +54,7 @@ Add to it when the owner gives a new rule.
 - A pop-up panel (the Mahjong score calculator) grows out of the button that opened it and shrinks back into it. Esc or a click outside closes it.
 - A list item with more detail (a Mahjong game in History) opens in place, under itself. The page does not jump.
 - Pages that share a main-site feature use the same main-site file (mahjong.js), not a copy, so both sites show the same thing.
+- Looking back in time is a slider (the Mahjong timeline under the graph). Pulled back, the page shows that moment and hides what can't be changed then; Now brings it back.
 - Year groups move up when Term 3 ends: in Term 4 the Year 11s are already Year 12 (Year 11 is three terms long).
 
 ## Motion

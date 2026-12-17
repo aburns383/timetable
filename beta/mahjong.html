@@ -96,6 +96,14 @@ html,body{overflow-x:hidden}
 .mjtr small{font-size:.6875rem;color:var(--muted);font-variant-numeric:tabular-nums;min-width:3.2em;text-align:right}
 .mjtn{margin-top:4px;color:var(--muted);font-size:.75rem}
 
+/* ── the timeline under the graph: pull it back, the standings show that game ── */
+.mjtl{flex:none;display:flex;align-items:center;gap:12px;margin-top:12px;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,var(--paper) 60%,transparent)}
+.mjtl input{flex:1;min-width:0;margin:0;accent-color:var(--violet);cursor:pointer}
+.mjtl .mjtlv{flex:none;min-width:11em;text-align:right;font-size:.8125rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.mjtl .mjtlv b{color:var(--text);font-weight:600}
+.mjtl .btn{flex:none}
+.mjpast .mjssave,.mjpast .mjbox{visibility:hidden}        /* (the past can't be changed: no boxes, no Save) */
+.mjsrow.notyet{opacity:.4}                                 /* (not played yet at that game) */
 /* ── under the window: awards, then adding a player and the calculator's button, then History ── */
 .mjshist{box-sizing:border-box;max-width:1400px;margin:0 auto;padding:0 24px 16px}
 .mjsbar{display:flex;flex-wrap:wrap;gap:16px;align-items:stretch;margin-bottom:16px}
@@ -284,6 +292,40 @@ document.addEventListener('click', e => {
   row.after(d); row.setAttribute('aria-expanded', 'true');
   if (!still()){ const h = d.offsetHeight; d.animate([{ height:'0px', opacity:0, paddingTop:'0px', paddingBottom:'0px' }, { height:h + 'px', opacity:1 }], { duration:260, easing:ease }); }
 }, true);
+
+/* ── the timeline: a slider under the graph from Start to now; pulled back, the standings (points, places, bars, order)
+   show that game. Not now: the boxes and Save hide, as a past game can't be changed; Now (or the end) comes back. ── */
+let at = null;                                    /* the game shown: null is now */
+const sc = v => window.mjLinear() ? v : Math.asinh((v - 4096) / 16);
+function paintAt(anim){
+  const S = window.mjState, list = document.querySelector('.mjslist'), sheet = document.querySelector('.mjs'), tl = $('mjtl'); if (!S || !list || !sheet || !tl) return;
+  const N = S.rounds.length; if (at != null && at >= N) at = null;
+  const k = at == null ? N : at, t = {}, first = {};
+  S.players.forEach(p => { t[p.id] = 4096; const i = S.rounds.findIndex(r => p.id in r.d); first[p.id] = i < 0 ? Infinity : i + 1; });
+  S.rounds.slice(0, k).forEach(r => { for (const id in r.d) if (id in t) t[id] += r.d[id]; });
+  tl.max = N; tl.value = k;
+  const r = k && S.rounds[k - 1], when = r && r.t ? new Date(r.t).toLocaleDateString('en-AU', { weekday:'short', day:'numeric', month:'short' }) : '';
+  $('mjtlv').innerHTML = at == null ? '<b>Now</b> · after game ' + N : k ? '<b>After game ' + k + '</b> · ' + esc(when) : '<b>Start</b> · everyone on 4,096';
+  $('mjtlnow').hidden = at == null; sheet.classList.toggle('mjpast', at != null);
+  const order = S.players.slice().sort((a, b) => t[b.id] - t[a.id]), vals = order.map(p => sc(t[p.id])), hi = Math.max(...vals), lo = Math.min(...vals);
+  const was = new Map([...list.children].map(e => [e, e.getBoundingClientRect().top]));
+  order.forEach(p => { const row = list.querySelector(`.mjsrow[data-id="${p.id}"]`); if (!row) return;
+    row.querySelector('.mjrk').textContent = 1 + order.filter(q => t[q.id] > t[p.id]).length;
+    row.querySelector('.mjpts').textContent = t[p.id].toLocaleString();
+    row.querySelector('.mjfill').style.width = (hi === lo ? 100 : 12 + 88 * (sc(t[p.id]) - lo) / (hi - lo)).toFixed(1) + '%';
+    row.classList.toggle('notyet', first[p.id] > k);
+    list.append(row); });
+  if (anim && !still()) was.forEach((top, e) => { const dy = top - e.getBoundingClientRect().top; if (Math.abs(dy) > 1) e.animate([{ transform:`translateY(${dy}px)` }, { transform:'none' }], { duration:320, easing:ease }); });
+}
+/* the sheet is drawn again after each change (mahjong.js paint): put the timeline back under the graph, at the same game */
+new MutationObserver(() => {
+  const col = document.querySelector('.mjsgcol'); if (!col || $('mjtl') || !window.mjState || !window.mjState.rounds.length) return;
+  col.insertAdjacentHTML('beforeend', '<div class="mjtl"><input type="range" id="mjtl" min="0" step="1" aria-label="Show the standings after a game"><span class="mjtlv" id="mjtlv"></span><button class="btn" type="button" id="mjtlnow" hidden>Now</button></div>');
+  $('mjtl').oninput = e => { const v = +e.target.value; at = v >= window.mjState.rounds.length ? null : v; paintAt(true); };
+  $('mjtlnow').onclick = () => { at = null; paintAt(true); };
+  paintAt(false);
+}).observe($('mj'), { childList:true });
+addEventListener('mj:scale', () => setTimeout(() => paintAt(false)));
 
 /* ── Settings: the graph's scale ── */
 site.extraSettings = body => {
