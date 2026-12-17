@@ -18,7 +18,7 @@
   mahjong.js draws Studio's sheet here (no data-skin): standings as bars, the graph, then awards, adding a player, the score
   calculator and History below the window. This page adds, on top of it:
   - TT, the few main-site helpers mahjong.js uses, from the beta's own sign-in (site.js);
-  - each part in its own section colour; the sheet one window high on a computer;
+  - each part in a box of the timetable's free-period grey (the players' colours are the colour); the sheet one window high on a computer;
   - the score calculator grows out of its button as a panel and shrinks back (Esc or a click outside closes it);
   - a game in History opens in place (who won, who paid, the places before and after);
   - Settings: the graph's scale, doublings (as the main site) or linear (site.mjscale; mahjong.js window.mjLinear).
@@ -43,8 +43,8 @@ html,body{overflow-x:hidden}
 
 /* ── the sheet: standings | graph, each a box in its own colour ── */
 .mjs{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
-.mjscol{--gc:var(--sc1);padding:16px;border-radius:18px;background:color-mix(in srgb,var(--gc) var(--gamt),var(--paper));display:flex;flex-direction:column;min-height:0}
-.mjscol.mjsgcol{--gc:var(--sc6)}
+.mjscol{padding:16px;border-radius:18px;background:var(--fill);    /* (the see-through grey of a free period on the timetable: the players' own colours stand out) */
+  display:flex;flex-direction:column;min-height:0}
 .mjsh{display:none}
 .mjslist{display:flex;flex-direction:column;gap:6px}
 .mjsrow{--t:34%;position:relative;overflow:hidden;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:10px;height:56px;padding:0 10px 0 14px;border-radius:12px;cursor:pointer;
@@ -106,10 +106,10 @@ html,body{overflow-x:hidden}
 .mjaward i{grid-row:1/4;font-style:normal;font-size:1.5rem}
 .mjaward small{font-size:.75rem;color:color-mix(in srgb,var(--c) 30%,var(--text))}
 .mjaward b{font-weight:700;overflow-wrap:anywhere}
-.mjstools{--gc:var(--sc3);flex:0 1 340px;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:14px 16px;border-radius:18px;background:color-mix(in srgb,var(--gc) var(--gamt),var(--paper))}
+.mjstools{flex:0 1 340px;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:14px 16px;border-radius:18px;background:var(--fill)}
 .mjstools .mjsblk{margin:0}
 .mjcalcbtn{width:100%}
-.mjshlist{--gc:var(--sc2);display:flex;flex-direction:column;gap:6px;padding:16px;border-radius:18px;background:color-mix(in srgb,var(--gc) var(--gamt),var(--paper))}
+.mjshlist{display:flex;flex-direction:column;gap:6px;padding:16px;border-radius:18px;background:var(--fill)}
 .mjshlist:empty{display:none}
 .mjshrow{display:grid;grid-template-columns:5.5em 7.5em minmax(0,1fr);align-items:center;gap:12px;width:100%;padding:10px 14px;border:0;border-radius:12px;font:inherit;color:inherit;text-align:left;cursor:pointer;
   background:color-mix(in srgb,var(--paper) 60%,transparent);transition:background .15s}
