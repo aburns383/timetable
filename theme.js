@@ -30,7 +30,7 @@ const set = (k, v) => {
 
 /* the version on the shared files this script loads itself (each theme's
    stylesheet in /skins, fx.js and its scenes); the pages carry the same one */
-const ASSET_V = '20261217g';
+const ASSET_V = '20261218a';
 
 /* Every theme, in the picker's order; `custom` last so it lands bottom-right.
    css:  its stylesheet, /skins/<css>.css (Plain, Classic and Glass are in theme.css)
@@ -1674,7 +1674,6 @@ function watchTime(){
       if (document.visibilityState !== 'visible') return;
       api('/api/leaderboard', { method:'POST', body:{ action:'usage' } }).then(u => { if (u && u.locked) timeUp(u); }).catch(() => {});
     };
-    if (d.usage.locked) timeUp(d.usage);
     tick(); setInterval(tick, 30000);
     document.addEventListener('visibilitychange', tick);
   }).catch(() => {});

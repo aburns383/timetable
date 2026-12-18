@@ -3,12 +3,17 @@ import { createHash } from "node:crypto";
 import { db } from "./_supabase.js";
 
 const LIMITS = new Map([
-  ["975abf73778a2f88ab6db7e1acf2fb2ab35066ab3485ba1660fca60e4acc5e70", 10]       // minutes a day
+  ["975abf73778a2f88ab6db7e1acf2fb2ab35066ab3485ba1660fca60e4acc5e70", { term: 10, holidays: 30 }]       // minutes a day
 ]);
+const HOLIDAYS = [["2026-12-18", "2027-02-02"]];       // Sydney dates, both ends included
 const hash = email => createHash("sha256").update(String(email).trim().toLowerCase()).digest("hex");
 const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Australia/Sydney" }).format(new Date(Date.now()));
 
-export const limitFor = email => LIMITS.get(hash(email)) || 0;
+export function limitFor(email) {
+  const l = LIMITS.get(hash(email)), d = today();
+  if (!l) return 0;
+  return HOLIDAYS.some(([a, b]) => d >= a && d <= b) ? l.holidays : l.term;
+}
 
 // how much of today's time is used; a tick adds the time since the last one (pages tick every 30 s while on screen)
 export async function usage(email, tick) {

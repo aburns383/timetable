@@ -7900,3 +7900,11 @@ The owner's notes on the MSC Unofficial 2026 story (home.html's IIFE, wrap.js, s
 - The owner: "correct the wording here since its using the old intranet, sharing is no longer relevant". With the school's own sign-in: a class list reads "18 people in 11ENA B2 · tap a name for their timetable"; Free periods says "couldn't be loaded" rather than "don't share"; and the card that opens from a name shows **Open timetable** for everyone (it was only for sharers, so it had gone missing). The Compass fallback keeps the sharing wording.
 
 - Next free stamp: `20261216g` / v214 (fetch first and check origin's theme.js and sw.js; `20261216f` / v213 was used for 8.302).
+
+## 8.303 The daily limit is 30 minutes for the summer holidays (`20261218a` / v221)
+
+- `api/_usage.js`: the one limited account gets 30 minutes a day from 18 December 2026 to 2 February 2027 (Sydney dates,
+  both included; Term 1 starts 3 February), 10 otherwise. `HOLIDAYS` takes more ranges.
+- theme.js no longer locks from the cached settings (`msc.site`, 10 minutes): a cached `locked` from before a change (or
+  from yesterday) locked the page until the cache ran out. The first fresh tick on load decides.
+- Next free stamp: `20261218b` / v222.
