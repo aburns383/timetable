@@ -2306,7 +2306,7 @@ let roomsLoad = null;
 function loadRooms(){
   if (window.Rooms) return Promise.resolve(window.Rooms);
   return roomsLoad || (roomsLoad = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'rooms.js?v=20261218a';
+    const s = document.createElement('script'); s.src = 'rooms.js?v=20261218b';
     s.onload = () => window.Rooms ? res(window.Rooms) : rej(new Error('Couldn’t load the online rooms.'));
     s.onerror = () => { roomsLoad = null; rej(new Error('Couldn’t load the online rooms.')); };
     document.head.appendChild(s);
@@ -10602,7 +10602,7 @@ BUILD.engineering = host => revGame(host, { title:'Engineering', how:'Pick a mod
    /api/gamestate?mode=chess by polling every 2 s. */
 let chessLoad = null;
 const loadChess = () => window.Chess ? Promise.resolve(window.Chess) : chessLoad || (chessLoad = new Promise((res, rej) => {
-  const s = document.createElement('script'); s.src = 'chess.js?v=20261113';
+  const s = document.createElement('script'); s.src = 'chess.js?v=20261218b';
   s.onload = () => res(window.Chess); s.onerror = () => { chessLoad = null; rej(new Error('Couldn’t load chess.')); };
   document.head.appendChild(s);
 }));
@@ -10765,7 +10765,7 @@ BUILD.chess = (host, o) => {
 
   /* ── against the bot ── */
   let worker = null, ask = 0;
-  try { worker = new Worker('chess.js?v=20261113'); worker.onmessage = e => botReply(e.data.id, e.data.move); worker.onerror = () => { worker = null; }; } catch { worker = null; }
+  try { worker = new Worker('chess.js?v=20261218b'); worker.onmessage = e => botReply(e.data.id, e.data.move); worker.onerror = () => { worker = null; }; } catch { worker = null; }
   function botTurn(){
     if (g.result || g.online || turn() === g.me) return;
     const id = ++ask, at = Date.now(); thinking = id; status();

@@ -7908,3 +7908,16 @@ The owner's notes on the MSC Unofficial 2026 story (home.html's IIFE, wrap.js, s
 - theme.js no longer locks from the cached settings (`msc.site`, 10 minutes): a cached `locked` from before a change (or
   from yesterday) locked the page until the cache ran out. The first fresh tick on load decides.
 - Next free stamp: `20261218b` / v222.
+
+## 8.304 The game code goes up scrambled (`20261218b` / v222)
+
+- `cloudflare/build.mjs` runs `cloudflare/scramble.mjs` over the game files on their way into `.cf/site`: names shortened,
+  comments gone, text moved out of the code. The files in the repo stay readable, so edit those as usual. To add a file, put
+  it in `GAMES` there. `tasengine.js` is left readable on purpose (bot writers use it).
+- Top-level names that another page or script uses are kept. The build stops if a file comes out broken, and the old version
+  stays live.
+- Text is not encoded: that made Tetris and Snake 5 times slower.
+- Needs `npm install` before building by hand (`javascript-obfuscator` pinned to 4.1.1, and `acorn`). Local testing
+  (`tools/local.mjs`) serves the readable files.
+- This only slows people down. Anything that must stay secret belongs in `/api`.
+- Next free stamp: `20261218c` / v223.

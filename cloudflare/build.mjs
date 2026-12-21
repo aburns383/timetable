@@ -1,13 +1,15 @@
 /*
  * Copies the public site into .cf/site for Cloudflare and writes its _headers.
  * What's public: every file in git except the ones .vercelignore keeps back
- * and the server's own. Run by wrangler (wrangler.jsonc), or: node cloudflare/build.mjs
+ * and the server's own. The game code goes up scrambled (scramble.mjs).
+ * Run by wrangler (wrangler.jsonc), or: node cloudflare/build.mjs
  */
 import { execFileSync } from "node:child_process";
-import { cpSync, mkdirSync, rmSync, writeFileSync, statSync, existsSync } from "node:fs";
+import { cpSync, mkdirSync, rmSync, readFileSync, writeFileSync, statSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { headersFile } from "./rules.js";
+import { scrambleGames } from "./scramble.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), ".."), OUT = join(ROOT, ".cf", "site");
 const git = (...a) => execFileSync("git", ["ls-files", "-z", ...a], { cwd: ROOT, maxBuffer: 1 << 26 }).toString().split("\0").filter(Boolean);
@@ -30,5 +32,8 @@ for (const f of files) {
   cpSync(join(ROOT, f), join(OUT, f));
   bytes += size;
 }
+const code = files.filter(f => /\.(js|html)$/.test(f) && !f.startsWith("lib/"));
+const games = scrambleGames(Object.fromEntries(code.map(f => [f, readFileSync(join(ROOT, f), "utf8")])));
+for (const f in games) writeFileSync(join(OUT, f), games[f]);
 writeFileSync(join(OUT, "_headers"), headersFile());
-console.log("site: " + files.length + " files, " + (bytes / 1048576).toFixed(1) + " MB");
+console.log("site: " + files.length + " files, " + (bytes / 1048576).toFixed(1) + " MB, " + Object.keys(games).length + " scrambled");
