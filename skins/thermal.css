@@ -1,0 +1,300 @@
+/* Pictures: two photographs of a working thermal camera's screen by cottonbro (Pexels 7859784 and 7859781, free to use and modify),
+   re-read as temperature and repainted in --th-ramp. */
+/* ══════════════════════════════════════════════════════════════════
+   THERMAL SCAN — the site as a live infrared camera feed.
+
+   LAYOUT (v2, "scan console"): the page is not a stack of cards, it is
+   a sensor image inside an instrument. A palette rail runs down the
+   left edge with its temperature scale; a status strip runs along the
+   bottom; the page head carries the sensor's particulars along its own
+   bottom edge. Every panel is a TRACKED TARGET: no card chrome,
+   just machine corner brackets and a stencilled label with its own
+   temperature reading.
+
+   THE QUIRK: a heat hotspot follows the cursor (skins/thermal.js). What
+   you point at warms up and climbs the palette, its reading rises, and
+   the spot temperature in the HUD follows it. Move away and it cools.
+   ══════════════════════════════════════════════════════════════════ */
+[data-skin="thermal"]{
+  /* the palette: ironbow, the standard thermal ramp */
+  --th-ramp:linear-gradient(90deg,#05030f,#141d6e,#4a1a9e,#9c1690,#d62a2a,#ff7a10,#ffc422,#fff6d5);
+  --th-ramp-v:linear-gradient(0deg,#05030f,#141d6e,#4a1a9e,#9c1690,#d62a2a,#ff7a10,#ffc422,#fff6d5);
+  --th-heat:radial-gradient(120% 150% at 50% 130%,#fff6d5 0%,#ffc422 12%,#ff7a10 26%,#d62a2a 44%,#9c1690 64%,#2a1f7a 84%,transparent 100%);
+  --th-glow:0 0 0 1px rgba(255,150,50,.6),0 0 18px rgba(255,120,30,.45),0 0 44px rgba(214,42,42,.22);
+  --th-cold:#8fd0ff;          /* cool instrument cyan: labels, ticks */
+  --th-iso:rgba(120,190,255,.055); /* isotherm contour banding */
+  --th-rail:44px;             /* left palette rail: the bar against the very edge, its ticks and readings beside it */
+  --th-gap:28px;              /* and the clear space between it and the page */
+  --th-strip:26px;            /* bottom status strip */
+  --th-top:8px;               /* where the rail's scale starts (theme-lab.html pushes it past its own bar) */
+  --th-ch:"00";               /* this page's sensor channel, as Blueprint numbers its sheets */
+
+  --bg:#04050c;
+  --bg-img:
+    radial-gradient(40% 30% at 76% 14%,rgba(255,120,20,.16),transparent 72%),
+    radial-gradient(34% 28% at 16% 74%,rgba(170,20,140,.13),transparent 74%),
+    radial-gradient(38% 30% at 46% 46%,rgba(30,60,200,.17),transparent 78%),
+    linear-gradient(180deg,#04050c,#060a1c 60%,#04050c);
+  --panel:rgba(7,11,28,.78); --panel-2:rgba(11,17,40,.82);
+  --line:rgba(120,170,255,.22);
+  --text:#e9f0ff; --muted:#7f97c8; --accent:#ff7a10; --accent-ink:#160500;
+  --font-ui:"DM Sans",system-ui,sans-serif;
+  --font-display:"Archivo Black","DM Sans",sans-serif;
+  --font-num:ui-monospace,"DM Mono","Space Mono",monospace;
+  --card-radius:0px; --radius:2px; --tint:20%; --card-accent:0px;
+  --card-border:1px solid rgba(120,170,255,.16);
+  --shadow:0 0 0 1px rgba(8,16,40,.6);
+  --shadow-hi:var(--th-glow);
+  --display-tt:uppercase; --display-ls:.06em; --display-w:700;
+}
+
+[data-skin="thermal"][data-pg="home"]{--th-ch:"01"}
+[data-skin="thermal"][data-pg="timetable"]{--th-ch:"02"}
+[data-skin="thermal"][data-pg="calendar"]{--th-ch:"03"}
+[data-skin="thermal"][data-pg="free"]{--th-ch:"04"}
+[data-skin="thermal"][data-pg="revision"]{--th-ch:"05"}
+[data-skin="thermal"][data-pg="resources"]{--th-ch:"06"}
+[data-skin="thermal"][data-pg="games"]{--th-ch:"07"}
+[data-skin="thermal"][data-pg="finder"]{--th-ch:"08"}
+[data-skin="thermal"][data-pg="mahjong"]{--th-ch:"09"}
+[data-skin="thermal"][data-pg="notes"]{--th-ch:"10"}
+
+/* ── the sensor image: cold field + isotherm contours + scan grain ── */
+[data-skin="thermal"] body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+    repeating-linear-gradient(0deg,rgba(150,190,255,.035) 0 1px,transparent 1px 3px),
+    repeating-radial-gradient(ellipse 120% 90% at 74% 14%,var(--th-iso) 0 2px,transparent 2px 26px),
+    repeating-radial-gradient(ellipse 110% 90% at 18% 76%,var(--th-iso) 0 2px,transparent 2px 30px),
+    /* the scene the camera is looking at: a real thermal frame, knocked
+       almost all the way back by the veil above it. The veil is graded —
+       heaviest at the top, where the headings and the week sit, lightest
+       at the bottom, where the picture runs hot */
+    linear-gradient(180deg,rgba(4,5,12,.96) 0%,rgba(4,6,16,.915) 48%,rgba(5,8,22,.875) 100%),
+    url(../images/thermal/plate.webp) center/cover no-repeat,
+    var(--bg-img);
+  animation:thdrift 20s ease-in-out infinite alternate}
+@keyframes thdrift{from{filter:hue-rotate(0deg) saturate(1)}to{filter:hue-rotate(-10deg) saturate(1.12)}}
+@media (prefers-reduced-motion:reduce){[data-skin="thermal"] body::before{animation:none}}
+html.zen[data-skin="thermal"] body::before{display:none}
+
+/* No frame is laid over the page. Every other theme keeps its annotation
+   in the flow or inside a panel: Blueprint pins its sheet line to the
+   bottom edge of the page head, and Techwear's spine is fixed but has
+   body padding reserved for it, so neither covers a word. Thermal does
+   the same — the telemetry moved into the page head (below), and the
+   rail and the strip each reserve their own space. */
+
+/* ── left rail: the palette scale and its tick marks, fixed like
+      Techwear's spine and with body padding reserved for it below, so it
+      sits beside the page and never on it. The two numbers at its ends
+      are real: skins/thermal.js keeps them on the coldest and hottest
+      readings currently on screen, so the scale auto-ranges. ── */
+[data-skin="thermal"]::before{
+  content:"";position:fixed;left:0;top:0;bottom:0;width:var(--th-rail);z-index:59;pointer-events:none;
+  background:
+    repeating-linear-gradient(180deg,rgba(143,208,255,.45) 0 1px,transparent 1px 26px) 13px 0/8px 100% no-repeat,
+    var(--th-ramp-v) 0 0/10px 100% no-repeat}
+[data-skin="thermal"] .th-scale{position:fixed;left:11px;width:calc(var(--th-rail) - 12px);z-index:60;pointer-events:none;
+  padding:3px 0;background:rgba(5,7,18,.78);text-align:center;font:600 9px/1 var(--font-num);letter-spacing:.02em;color:var(--th-cold);
+  text-shadow:0 1px 3px #000}
+[data-skin="thermal"] .th-scale.hi{top:calc(var(--th-top) + 2px);color:#ffd79a}
+[data-skin="thermal"] .th-scale.lo{bottom:calc(var(--th-strip) + 8px)}
+
+/* ── bottom strip: the status line ── */
+[data-skin="thermal"]::after{
+  content:"THERMAL SCAN  ·  PALETTE IRONBOW  ·  SENSOR 640×480  ·  NUC OK";
+  position:fixed;left:0;right:0;bottom:0;height:var(--th-strip);z-index:59;pointer-events:none;
+  display:flex;align-items:center;padding-left:calc(var(--th-rail) + 12px);box-sizing:border-box;
+  color:rgba(143,208,255,.6);font:600 8.5px/1 var(--font-num);letter-spacing:.24em;
+  background:linear-gradient(0deg,rgba(5,7,15,.72),rgba(5,7,15,.34));
+  border-top:1px solid rgba(120,170,255,.14)}
+[data-skin="thermal"] body{position:relative}
+@media (min-width:860px){
+  [data-skin="thermal"] body{padding-left:calc(var(--th-rail) + var(--th-gap));padding-bottom:var(--th-strip)}
+}
+@media (max-width:859px){
+  [data-skin="thermal"]::before,[data-skin="thermal"]::after,[data-skin="thermal"] .th-scale{display:none}
+}
+
+/* ── the poll: its bars are the palette too ── */
+[data-skin="thermal"] .pbar{border-radius:0;background:rgba(8,14,36,.8);
+  border:1px solid rgba(120,170,255,.18);overflow:hidden}
+/* each bar runs the palette once across its own length: the longer it is, the hotter it gets */
+[data-skin="thermal"] .pfill{border-radius:0;background:var(--th-ramp);background-size:100% 100%;background-repeat:no-repeat}
+[data-skin="thermal"] .pchip{border-radius:0;background:var(--accent);color:#190500;
+  font-family:var(--font-num);text-transform:uppercase;letter-spacing:.14em;font-size:.65rem}
+
+/* ── TRACKED TARGET: the shared chrome. No cards — corner brackets ── */
+[data-skin="thermal"] :is(.qtile,.tday,.pcard,.forum,.gamecard,.tile,.game,.nowcard){
+  position:relative;background-color:var(--panel);background-image:
+    repeating-linear-gradient(0deg,var(--th-iso) 0 1px,transparent 1px 14px),
+    linear-gradient(180deg,rgba(44,76,170,.16),rgba(10,16,40,.04));
+  border:0;border-radius:0;box-shadow:none}
+[data-skin="thermal"] :is(.qtile,.tday,.pcard,.forum,.gamecard,.tile,.game,.nowcard)::before{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:2;
+  background:
+    linear-gradient(var(--th-b,rgba(143,208,255,.55)),var(--th-b,rgba(143,208,255,.55))) 0 0/10px 1px no-repeat,
+    linear-gradient(var(--th-b,rgba(143,208,255,.55)),var(--th-b,rgba(143,208,255,.55))) 0 0/1px 10px no-repeat,
+    linear-gradient(var(--th-b,rgba(143,208,255,.55)),var(--th-b,rgba(143,208,255,.55))) 100% 0/10px 1px no-repeat,
+    linear-gradient(var(--th-b,rgba(143,208,255,.55)),var(--th-b,rgba(143,208,255,.55))) 100% 0/1px 10px no-repeat,
+    linear-gradient(var(--th-b,rgba(143,208,255,.55)),var(--th-b,rgba(143,208,255,.55))) 0 100%/10px 1px no-repeat,
+    linear-gradient(var(--th-b,rgba(143,208,255,.55)),var(--th-b,rgba(143,208,255,.55))) 0 100%/1px 10px no-repeat,
+    linear-gradient(var(--th-b,rgba(143,208,255,.55)),var(--th-b,rgba(143,208,255,.55))) 100% 100%/10px 1px no-repeat,
+    linear-gradient(var(--th-b,rgba(143,208,255,.55)),var(--th-b,rgba(143,208,255,.55))) 100% 100%/1px 10px no-repeat;
+  transition:background .2s ease}
+/* its reading, stencilled top-right — thermal.js keeps the number live */
+[data-skin="thermal"] :is(.qtile,.pcard,.gamecard,.game,.nowcard)[data-th-t]::after{
+  content:attr(data-th-t);position:absolute;top:3px;right:5px;z-index:3;pointer-events:none;
+  font:600 8.5px/1 var(--font-num);letter-spacing:.12em;color:var(--th-cold);opacity:.75;
+  transition:color .2s ease,opacity .2s ease}
+
+/* ── the header is the one place the real thermal frame shows: the scene
+      behind the instrument, across the whole of it, held back enough
+      to read over.  ── */
+:root[data-skin="thermal"]:not([data-header="split"]) :is(.topbar,.hubbar,.pagehead){
+  position:relative;padding-bottom:30px;
+  border:0;border-radius:0;box-shadow:inset 0 0 0 1px rgba(120,170,255,.16);
+  background-color:#05070f;
+  background-image:
+    linear-gradient(180deg,rgba(120,170,255,.08),transparent 46%),
+    linear-gradient(90deg,rgba(5,7,15,.70),rgba(5,7,15,.62) 50%,rgba(5,7,15,.56)),
+    url(../images/thermal/head.webp);
+  background-size:auto,auto,cover;
+  background-position:center,center,center;
+  background-repeat:no-repeat}
+/* the sensor's particulars along the bottom edge of the panel — the place
+   and the shape Blueprint uses for its sheet line, so it is inside the
+   page head and can never sit over anything */
+:root[data-skin="thermal"]:not([data-header="split"]) :is(.topbar,.hubbar,.pagehead)::after{
+  content:"IR-" var(--th-ch) " \00a0\00a0·\00a0\00a0 \03b5 0.95 \00a0\00a0·\00a0\00a0 ATM 21\0000b0C \00a0\00a0·\00a0\00a0 IRONBOW \00a0\00a0·\00a0\00a0 REC";
+  position:absolute;left:0;right:0;bottom:0;height:19px;box-sizing:border-box;
+  background:rgba(5,7,15,.5);
+  border-top:1px solid rgba(120,170,255,.2);padding:0 12px;text-align:right;
+  white-space:nowrap;overflow:hidden;
+  font:400 .5625rem/18px var(--font-num);letter-spacing:.2em;
+  color:rgba(255,170,70,.75);pointer-events:none}
+
+/* ── type: cool machine labels, white-hot headings ── */
+[data-skin="thermal"] :is(.hubid h1,.pagehead h1,.brand h1){
+  font-family:var(--font-display);font-weight:700;letter-spacing:.03em;color:#fff;
+  text-shadow:0 0 8px rgba(255,150,60,.5),0 0 24px rgba(214,42,42,.35)}
+[data-skin="thermal"] :is(.eyebrow,.sitename,.nowcard .lbl,.sechd,.cathd,.forum h2,.dayhead .dow,.weeklabel,.field>label,.tbhead span,.breakbar span){
+  font-family:var(--font-num);text-transform:uppercase;letter-spacing:.2em;font-size:.6875rem;color:var(--th-cold)}
+/* a name, then a line — Blueprint ends its headings with a dimension
+   line, so Thermal ends its own with the palette */
+[data-skin="thermal"] :is(.sechd,.cathd,.forum h2){display:flex;align-items:center;gap:10px}
+[data-skin="thermal"] :is(.sechd,.cathd,.forum h2)::before{
+  content:"";flex:none;width:9px;height:9px;background:var(--accent);
+  clip-path:polygon(0 0,100% 50%,0 100%)}
+[data-skin="thermal"] :is(.sechd,.cathd,.forum h2)::after{
+  content:"";flex:1;height:7px;
+  border-left:1px solid rgba(120,170,255,.3);border-right:1px solid rgba(120,170,255,.3);
+  background:var(--th-ramp) center/100% 1px no-repeat}
+
+/* ── Now / Next: the primary target is locked and hot ── */
+[data-skin="thermal"] .nowcard{--th-b:rgba(255,160,60,.9);
+  background-image:
+    repeating-linear-gradient(0deg,rgba(255,170,80,.06) 0 1px,transparent 1px 14px),
+    linear-gradient(180deg,rgba(255,120,30,.2),rgba(156,22,144,.12) 55%,rgba(10,14,36,.4));
+  box-shadow:inset 0 0 30px rgba(255,110,30,.16)}
+[data-skin="thermal"] .nowcard .subj{color:#fff;text-shadow:0 0 10px rgba(255,160,70,.55)}
+[data-skin="thermal"] .nowcard .lbl{color:#ffb86a}
+[data-skin="thermal"] .nowcard + .nowcard{--th-b:rgba(143,208,255,.5);
+  background-image:
+    repeating-linear-gradient(0deg,var(--th-iso) 0 1px,transparent 1px 14px),
+    linear-gradient(180deg,rgba(30,60,200,.16),rgba(10,14,36,.4));
+  box-shadow:none}
+[data-skin="thermal"] .nowcard + .nowcard .lbl{color:var(--th-cold)}
+[data-skin="thermal"] .prog{border-radius:0;background:rgba(8,14,36,.8);
+  border:1px solid rgba(120,170,255,.18);height:5px;padding:0}
+[data-skin="thermal"] .prog i{border-radius:0;background:var(--th-ramp);background-size:100% 100%;background-repeat:no-repeat}
+
+/* ── nav tiles: numbered targets; the icon is the heat source ── */
+[data-skin="thermal"] .qtiles{counter-reset:thtgt}
+[data-skin="thermal"] .qtile{counter-increment:thtgt}
+[data-skin="thermal"] .qtile .ico{border-radius:0;color:#fff!important;
+  background:radial-gradient(130% 130% at 50% 125%,#fff6d5,#ffc422 18%,#ff7a10 40%,#9c1690 72%,#2a1f7a);
+  box-shadow:0 0 14px rgba(255,120,30,.45),inset 0 0 0 1px rgba(255,210,140,.35)}
+[data-skin="thermal"] .qtile .tname{color:var(--text);font-family:var(--font-num);
+  text-transform:uppercase;letter-spacing:.1em;font-size:.72rem}
+
+/* ── THE QUIRK (hover half; the cursor hotspot is in thermal.js) ── */
+[data-skin="thermal"] :is(.qtile,.tday,.gamecard,.tile,.game,.lesson,.btn,.arrowbtn,.dayswitch button,.modes button,.popt){
+  transition:background .3s ease,box-shadow .3s ease,color .25s ease}
+[data-skin="thermal"] :is(.qtile,.tday,.gamecard,.tile,.game):hover{
+  --th-b:#fff6d5;
+  background-image:var(--th-heat);background-size:cover;background-position:center;
+  box-shadow:var(--th-glow);color:#fff}
+[data-skin="thermal"] :is(.qtile,.tday,.game):hover :is(.tname,.ico){color:#fff!important}
+[data-skin="thermal"] :is(.qtile,.gamecard,.game):hover[data-th-t]::after{color:#fff6d5;opacity:1}
+
+/* the cursor hotspot layers (built by skins/thermal.js) */
+[data-skin="thermal"] .th-spot{
+  position:fixed;left:0;top:0;width:620px;height:620px;margin:-310px 0 0 -310px;
+  pointer-events:none;z-index:58;mix-blend-mode:screen;will-change:transform;contain:strict;
+  background:radial-gradient(closest-side,
+    rgba(255,248,222,.62) 0%,rgba(255,206,60,.46) 13%,rgba(255,122,16,.34) 27%,
+    rgba(214,42,42,.23) 43%,rgba(156,22,144,.14) 60%,rgba(24,34,120,.06) 80%,transparent 100%)}
+[data-skin="thermal"] .th-ret{
+  position:fixed;left:0;top:0;width:54px;height:54px;margin:-27px 0 0 -27px;
+  pointer-events:none;z-index:61;will-change:transform;
+  background:
+    linear-gradient(#fff6d5,#fff6d5) 0 0/8px 1px no-repeat,
+    linear-gradient(#fff6d5,#fff6d5) 0 0/1px 8px no-repeat,
+    linear-gradient(#fff6d5,#fff6d5) 100% 0/8px 1px no-repeat,
+    linear-gradient(#fff6d5,#fff6d5) 100% 0/1px 8px no-repeat,
+    linear-gradient(#fff6d5,#fff6d5) 0 100%/8px 1px no-repeat,
+    linear-gradient(#fff6d5,#fff6d5) 0 100%/1px 8px no-repeat,
+    linear-gradient(#fff6d5,#fff6d5) 100% 100%/8px 1px no-repeat,
+    linear-gradient(#fff6d5,#fff6d5) 100% 100%/1px 8px no-repeat}
+[data-skin="thermal"] .th-ret b{
+  position:absolute;left:62px;top:50%;translate:0 -50%;white-space:nowrap;
+  font:700 10px/1 var(--font-num);letter-spacing:.14em;color:#fff6d5;
+  text-shadow:0 0 8px rgba(255,140,40,.8),0 1px 2px #000}
+@media (prefers-reduced-motion:reduce){[data-skin="thermal"] .th-spot{opacity:.6}}
+
+/* ── buttons: bracketed instrument keys ── */
+:root[data-skin="thermal"] :is(.btn,.arrowbtn,.dayswitch button,.modes button,.popt):not(.gateskip){
+  border-radius:0;background:rgba(10,16,40,.7);border:1px solid rgba(120,170,255,.22);color:#cfe0ff;
+  font-family:var(--font-num);text-transform:uppercase;letter-spacing:.12em;font-size:.72rem;box-shadow:none}
+:root[data-skin="thermal"] :is(.btn,.arrowbtn,.dayswitch button,.modes button,.popt):not(.gateskip):hover{
+  background-image:var(--th-heat);background-size:cover;border-color:rgba(255,170,70,.7);
+  color:#fff;box-shadow:var(--th-glow)}
+:root[data-skin="thermal"] :is(.btn.primary,.dayswitch button[aria-pressed="true"],.modes button[aria-pressed="true"],.popt[aria-checked="true"]){
+  background:linear-gradient(180deg,#ffc422,#ff7a10 58%,#d62a2a);border-color:#ffb020;
+  color:#190500;text-shadow:none;box-shadow:var(--th-glow)}
+[data-skin="thermal"] :is(.newpill,.gamecard .newbanner){
+  background:var(--accent);color:#190500;border-radius:0;font-family:var(--font-num);letter-spacing:.1em}
+[data-skin="thermal"] .newsdot{background:var(--accent);border-radius:0}
+
+/* ── the timetable: false colour, quantised to the palette ── */
+[data-skin="thermal"] .lesson{border-radius:0;border:0;position:relative;
+  background:linear-gradient(180deg,
+    color-mix(in srgb,var(--c,#4a6cff) 30%,rgba(8,13,32,.9)),
+    color-mix(in srgb,var(--c,#4a6cff) 10%,rgba(6,10,26,.94)));
+  box-shadow:inset 0 0 0 1px rgba(120,170,255,.14)}
+[data-skin="thermal"] .lesson .s{color:#eaf2ff;text-transform:uppercase;letter-spacing:.04em}
+[data-skin="thermal"] .lesson .r{color:var(--th-cold);opacity:.8}
+[data-skin="thermal"] .lesson:hover{background-image:var(--th-heat);background-size:cover;
+  box-shadow:var(--th-glow);z-index:3}
+[data-skin="thermal"] .lesson.current{
+  background:linear-gradient(180deg,#fff6d5,#ffc422 42%,#ff7a10 78%,#d62a2a);
+  outline:1px solid #fff;outline-offset:0;color:#190500;box-shadow:var(--th-glow)}
+[data-skin="thermal"] .lesson.current :is(.s,.r,.t,.tm){color:#190500;text-shadow:none;opacity:1}
+[data-skin="thermal"] .dayhead .rule{background:rgba(120,170,255,.25);height:1px;border-radius:0}
+[data-skin="thermal"] :is(.dayhead.today,.dayhead.focus) .rule{background:var(--th-ramp);height:2px}
+[data-skin="thermal"] :is(.dayhead.today,.dayhead.focus) .dow{color:#fff;text-shadow:0 0 10px rgba(255,150,60,.6)}
+[data-skin="thermal"] .breakbar{border:1px dashed rgba(120,170,255,.22);background:rgba(6,10,26,.5);
+  border-radius:0;letter-spacing:.14em;color:var(--muted)}
+[data-skin="thermal"] .tmark{color:var(--th-cold);opacity:.6}
+
+/* ── inputs / dialogs: instrument panels ── */
+[data-skin="thermal"] :is(.fnew textarea,.freplybox textarea,.emailrow,.gatepass,.idrow,.pad,.pin){
+  border-radius:0;background:rgba(6,11,30,.82);border:1px solid rgba(120,170,255,.22);
+  color:var(--text);font-family:var(--font-num)}
+[data-skin="thermal"] :is(.fnew textarea,.gatepass,.pad):focus{
+  outline:0;border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 0 18px rgba(255,120,30,.3)}
+[data-skin="thermal"] :is(dialog,.newsdlg,.sheet,.gatecard){
+  background:linear-gradient(180deg,rgba(9,14,36,.98),rgba(5,8,22,.99));
+  border:1px solid rgba(255,140,50,.3);border-radius:0;
+  box-shadow:0 0 0 1px rgba(8,16,40,.8),0 0 60px rgba(255,100,20,.12),0 24px 70px rgba(0,0,0,.75)}

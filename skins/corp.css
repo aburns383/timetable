@@ -1,0 +1,160 @@
+/* ══════════════════════════════════════════════════════════════════
+   CORPORATE GRUNGE: a double-page advert from a 1996 magazine. Somebody
+   has sold the look of a gig flyer to a soft drink. Rust, burnt orange
+   photographs, a ruler down the side for no reason, words hacked out in
+   white on strips of black, and everything rolled round with a dry brush.
+
+   TYPE    Burnt Copy (skins/fonts, made by tools/corp/type.py) is three
+           battered faces in one font, and swaps between them letter by
+           letter. ss01 and ss02 start on a different face, so stepping
+           through them re-cuts a word: that is the jitter. Never
+           letter-space it: browsers then turn the swapping off.
+   CUTS    Every page on Home is its own little advert. Point at one and it
+           goes like a TV spot: jump cuts, a lurch, the name re-cut four
+           times. skins/corp.js picks where the cuts land, so no two match.
+   READING The noise stays in the pictures and the big words. Anything you
+           need to read (rooms, times, posts) is plain type on plain stock.
+
+   Light is the magazine page, dark is the same campaign on a bus shelter.
+   Pictures: tools/corp/gen.py. (skins/grunge.css is Cyberpunk, not this.)
+   ══════════════════════════════════════════════════════════════════ */
+@font-face{font-family:"Burnt Copy";src:url(fonts/burnt-copy.woff2) format("woff2");font-display:swap}
+[data-skin="corp"]{
+  --bg:#7a3410; --bg-img:none; --panel:#eee0c4; --panel-2:#e2d1ae; --line:#a38c66;
+  --text:#170d07; --muted:#5a452f; --accent:#a52f08; --accent-ink:#fff6e4;
+  --co-ink:#140a05; --co-bone:#fbf0d8; --co-hot:#ef7d12; --co-strip:var(--co-ink); --co-cut:var(--co-bone);
+  --co-ground:url(../images/corp/ground-light.webp); --co-stock:url(../images/corp/paper-light.webp); --co-frame:url(../images/corp/frame-light.webp);
+  --font-ui:"Archivo Narrow","Arial Narrow",Arial,sans-serif; --font-display:"Burnt Copy","Archivo Narrow",sans-serif; --font-num:"Special Elite","Courier New",monospace;
+  --card-radius:0px; --radius:0px; --tint:0%; --card-accent:0px; --card-border:0; --shadow:none; --shadow-hi:none;
+  --display-tt:none; --display-ls:0; --display-w:400;
+  --hack1:polygon(0 9%,7% 3%,24% 8%,41% 0,63% 6%,82% 1%,100% 7%,99.2% 52%,100% 94%,86% 98%,69% 92%,47% 100%,28% 94%,11% 99%,.8% 92%,0 50%);
+  --hack2:polygon(1% 0,18% 7%,37% 2%,55% 9%,78% 1%,97% 6%,100% 38%,98.6% 88%,81% 100%,60% 93%,39% 99%,17% 92%,0 97%,1.2% 46%);
+}
+[data-skin="corp"][data-mode="dark"]{
+  --bg:#1c0c04; --panel:#19110b; --panel-2:#261a10; --line:#59422a;
+  --text:#f6e9cc; --muted:#c4ab84; --accent:#f28a24; --accent-ink:#160a03; --co-strip:var(--co-bone); --co-cut:var(--co-ink);
+  --co-ground:url(../images/corp/ground-dark.webp); --co-stock:url(../images/corp/paper-dark.webp); --co-frame:url(../images/corp/frame-dark.webp);
+}
+[data-skin="corp"] body{font-size:1rem}
+[data-skin="corp"] body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--co-ground) center/cover no-repeat var(--bg)}
+html.zen[data-skin="corp"] body::before,[data-skin="corp"][data-pg="hkmahjong"] body::before{display:none}
+
+/* ── stock, with a dry-brushed edge ── */
+[data-skin="corp"] :is(.forum,.hubfoot,.crumbs,.pcard,.gamecard,.tile,.tday),:root[data-skin="corp"]:not([data-header="split"]) :is(.topbar,.hubbar,.pagehead){
+  border:14px solid transparent;border-image:var(--co-frame) 40 round;background:var(--co-stock) center/cover padding-box,var(--panel) padding-box;box-shadow:0 10px 26px -10px rgba(0,0,0,.75)}
+[data-skin="corp"] .forum{padding:12px 14px 14px;margin-top:16px}
+[data-skin="corp"] .hubfoot{padding:2px 8px}
+
+/* ── the spread across the top ── */
+:root[data-skin="corp"]:not([data-header="split"]) :is(.topbar,.hubbar,.pagehead){position:relative;padding:168px 14px 10px}
+:root[data-skin="corp"]:not([data-header="split"]) :is(.topbar,.hubbar,.pagehead)::before{content:"";position:absolute;inset:-3px -3px auto;height:168px;background:url(../images/corp/head.webp) 36% 50%/cover;border-bottom:5px solid var(--co-ink)}
+[data-skin="corp"] :is(.hubid,.brand,.phtitle){position:relative;z-index:1}
+:root[data-skin="corp"]:not([data-header="split"]) :is(.hubid,.topbar .brand,.phtitle){margin-top:-82px}
+/* the headline has the whole width, across the join; everything else is underneath */
+[data-skin="corp"] .hubin{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"id id" "now btn";gap:10px 14px}
+[data-skin="corp"] .topbar{align-items:center;gap:10px 14px}
+[data-skin="corp"] .brand{flex:1 0 100%;max-width:100%;overflow:visible}
+[data-skin="corp"] :is(.hubid h1,.pagehead h1,.brand h1){width:max-content;max-width:100%;padding:.16em .32em .14em;margin:0 0 0 -6px;font-weight:400;line-height:1;color:var(--co-cut);background:var(--co-strip);clip-path:var(--hack1);transform:rotate(-1.6deg);transform-origin:0 100%}
+[data-skin="corp"] .hubid h1{font-size:clamp(2rem,7cqi,3.75rem)} [data-skin="corp"] .brand h1{font-size:clamp(2.125rem,6vw,3.75rem)}
+[data-skin="corp"] :is(.eyebrow,.sitename){width:max-content;margin:0 0 -3px 4px!important;padding:3px 8px 1px;background:var(--co-hot);color:var(--co-ink);font:400 .8125rem/1.2 var(--font-num);letter-spacing:0;text-transform:none;position:relative;z-index:1;transform:rotate(.7deg)}
+[data-skin="corp"] .hubsub{margin-top:8px;color:var(--text);font-weight:600}
+[data-skin="corp"] .brand>span{color:var(--text);font-size:.875rem;font-weight:600;margin-top:8px}
+/* it re-cuts itself as it arrives */
+@keyframes co-cut{0%{font-feature-settings:"ss01"}25%{font-feature-settings:"ss02"}50%{font-feature-settings:"ss01"}75%{font-feature-settings:"ss02"}100%{font-feature-settings:normal}}
+html[data-fx="on"][data-skin="corp"]:not([data-motion="reduced"]) :is(.hubid h1,.pagehead h1,.brand h1){animation:co-cut .46s step-end 2}
+
+/* ── Now is the headline act; Next is small print ── */
+[data-skin="corp"] .nowcard{border:0;background:none;overflow:visible;border-left:3px solid var(--text);padding-left:12px!important}
+[data-skin="corp"] .nowcard .lbl{font:400 .875rem/1 var(--font-num);letter-spacing:0;text-transform:none;color:var(--muted)}
+[data-skin="corp"] .nowcard .subj{font:400 1.375rem/1.15 var(--font-display);margin-top:4px}
+[data-skin="corp"] .nowcard .meta{font-size:.9375rem;font-weight:600}
+[data-skin="corp"] .nowcard:first-child:not(.hubsign){border:0;padding-left:14px!important;color:#170a03;background:var(--co-hot);clip-path:var(--hack2)}
+[data-skin="corp"] .nowcard:first-child:not(.hubsign) :is(.lbl,.meta){color:inherit}
+[data-skin="corp"] .prog{border-radius:0;height:7px;background:rgba(20,10,5,.28)} [data-skin="corp"] .prog i{border-radius:0;background:var(--co-ink)}
+
+/* ── nine adverts ── */
+[data-skin="corp"] .qtiles{gap:12px}
+[data-skin="corp"] .qtile{position:relative;isolation:isolate;display:flex;flex-direction:row;align-items:flex-end;justify-content:flex-start;gap:0;height:9.25rem;padding:0 0 13px;border:0;background:var(--co-ink);box-shadow:0 8px 20px -8px rgba(0,0,0,.8);color:var(--co-bone);overflow:hidden;transform:none}
+[data-skin="corp"] .qtile:hover{background:var(--co-ink);box-shadow:0 8px 20px -8px rgba(0,0,0,.8);transform:none}
+[data-skin="corp"] .qtile::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--ad) center/cover no-repeat}
+[data-skin="corp"] .qtile::after{content:"";position:absolute;inset:0;border:10px solid transparent;border-image:url(../images/corp/frame-light.webp) 40 round;pointer-events:none}
+[data-skin="corp"] .qtile .tname{position:relative;max-width:none;padding:.3em .6em .2em .42em;margin-left:-3px;font:400 1.5rem/1 var(--font-display);letter-spacing:0;white-space:nowrap;overflow:visible;color:var(--co-bone);background:var(--co-ink);clip-path:var(--hack2)}
+:root[data-skin="corp"] .qtile>.ico{position:relative;z-index:1;margin-left:16px;padding:.42rem;line-height:0;color:var(--co-ink);background:var(--co-hot);clip-path:var(--hack1);transform:rotate(-3deg)}
+[data-skin="corp"] .qtile>.ico .ph{width:1.5rem;height:1.5rem}
+[data-skin="corp"] .qtile:nth-child(3n+2) .tname{transform:rotate(-1.4deg)} [data-skin="corp"] .qtile:nth-child(3n) .tname{transform:rotate(1.1deg)}
+[data-skin="corp"] .qtile:nth-child(9n+1){--ad:url(../images/corp/ad1.webp)} [data-skin="corp"] .qtile:nth-child(9n+2){--ad:url(../images/corp/ad2.webp)} [data-skin="corp"] .qtile:nth-child(9n+3){--ad:url(../images/corp/ad3.webp)}
+[data-skin="corp"] .qtile:nth-child(9n+4){--ad:url(../images/corp/ad4.webp)} [data-skin="corp"] .qtile:nth-child(9n+5){--ad:url(../images/corp/ad5.webp)} [data-skin="corp"] .qtile:nth-child(9n+6){--ad:url(../images/corp/ad6.webp)}
+[data-skin="corp"] .qtile:nth-child(9n+7){--ad:url(../images/corp/ad7.webp)} [data-skin="corp"] .qtile:nth-child(9n+8){--ad:url(../images/corp/ad8.webp)} [data-skin="corp"] .qtile:nth-child(9n+9){--ad:url(../images/corp/ad9.webp)}
+/* the TV spot: hard cuts. --a, --b and --c are where the camera lands (skins/corp.js); one warm frame in the middle, never a flicker */
+@keyframes co-spot{
+  0%{transform:var(--a,scale(1.5) translate(8%,-6%))}
+  18%{transform:var(--b,scale(2.1) translate(-14%,9%))}
+  34%{transform:var(--b,scale(2.1) translate(-14%,9%));filter:sepia(1) hue-rotate(-20deg) saturate(3) contrast(1.2)}
+  52%{transform:var(--c,scale(1.25) translate(5%,4%));filter:none}
+  78%,100%{transform:scale(1.12)}
+}
+@keyframes co-lurch{0%{translate:-7px 2px}22%{translate:9px -3px}46%{translate:-3px 1px}70%{translate:2px 0}100%{translate:0 0}}
+[data-skin="corp"] .qtile:is(:hover,:focus-visible)::before{transform:scale(1.12);animation:co-spot .62s step-end}
+[data-skin="corp"] .qtile:is(:hover,:focus-visible) .tname{animation:co-cut .3s step-end 2,co-lurch .5s step-end;color:var(--co-ink);background:var(--co-hot)}
+[data-skin="corp"] .qtile:is(:hover,:focus-visible)>.ico{color:var(--co-bone);background:var(--co-ink)}
+[data-skin="corp"] .qtile:focus-visible{outline:3px solid var(--co-bone);outline-offset:3px}
+@media (max-width:860px){[data-skin="corp"] .qtile{height:8rem} [data-skin="corp"] .qtile .tname{font-size:1.1875rem;margin-left:8px;padding-left:.5em} :root[data-skin="corp"] .qtile>.ico{display:none}}
+@media (max-width:560px){
+  [data-skin="corp"] .qtiles{gap:7px} [data-skin="corp"] .qtile{height:6.75rem;padding-bottom:9px;justify-content:flex-start;text-align:left}
+  [data-skin="corp"] .qtile .tname{margin-left:5px;font-size:1rem;white-space:normal;overflow-wrap:normal;line-height:1.05}
+  :root[data-skin="corp"]:not([data-header="split"]) :is(.topbar,.hubbar,.pagehead){padding:132px 6px 6px} :root[data-skin="corp"]:not([data-header="split"]) :is(.topbar,.hubbar,.pagehead)::before{height:132px;background-position:37% 50%}
+  :root[data-skin="corp"]:not([data-header="split"]) :is(.hubid,.topbar .brand,.phtitle){margin-top:-54px}
+  [data-skin="corp"] .hubin{grid-template-areas:"id id" "now now"}
+  :root[data-skin="corp"]:not([data-header="split"]) :is(.hubbar,.topbar) .headbtns{position:absolute;right:4px;top:4px;z-index:2;flex-direction:row}
+}
+@container hubbar (max-width:26em){
+  [data-skin="corp"] .hubnow.pair{border:0;background:none;padding:0;gap:6px}
+  [data-skin="corp"] .hubnow.pair .nowcard{padding:6px 14px 4px!important;border:0;align-items:center}
+  [data-skin="corp"] .hubnow.pair .subj{font-size:1.1875rem}
+}
+
+/* ── sections ── */
+[data-skin="corp"] :is(.sechd,.cathd,.forum h2){width:max-content;max-width:100%;margin-bottom:10px;padding:.24em .5em .16em;font:400 1.375rem/1 var(--font-display);letter-spacing:0;text-transform:none;color:var(--co-cut);background:var(--co-strip);clip-path:var(--hack2);transform:rotate(-.8deg)}
+[data-skin="corp"] .fpost{border:0;border-top:2px solid var(--line);background:none;box-shadow:none;padding-inline:4px}
+[data-skin="corp"] .fmeta b{font-size:1.0625rem}
+[data-skin="corp"] .weekswitch{width:max-content;margin-inline:auto}
+[data-skin="corp"] .weeklabel{padding:.28em .7em .18em;font:400 1.5rem/1 var(--font-display);letter-spacing:0;text-transform:none;color:var(--co-cut);background:var(--co-strip);clip-path:var(--hack1)}
+[data-skin="corp"] :is(.field>label,.tbhead span){letter-spacing:0;text-transform:none;font-size:.9375rem;color:var(--text)}
+
+/* ── the timetable: a stub for every class, the subject on a label in its own colour ── */
+[data-skin="corp"] .grid{padding:8px 12px 12px;border:14px solid transparent;border-image:var(--co-frame) 40 round;background:var(--co-stock) center/cover padding-box,var(--panel) padding-box;box-shadow:0 10px 26px -10px rgba(0,0,0,.75)}
+[data-skin="corp"] .lesson{border:0;padding:8px 9px 7px;background:color-mix(in srgb,var(--panel-2) 82%,transparent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--text) 34%,transparent)}
+[data-skin="corp"] .lesson:not(.current):hover{box-shadow:inset 0 0 0 2.5px var(--text)}
+[data-skin="corp"] .lesson .s{align-self:flex-start;max-width:calc(100% + 4px);margin:0 0 4px -4px;padding:.24em .45em .12em .38em;font:400 1.0625rem/1.04 var(--font-display);letter-spacing:0;color:#fff8ea;background:color-mix(in srgb,var(--c) 52%,#1a0c05);clip-path:var(--hack2)}
+[data-skin="corp"] .lesson .r{font:700 1rem/1.2 var(--font-ui);opacity:1}
+[data-skin="corp"] .lesson :is(.t,.tm){font:600 .875rem/1.25 var(--font-ui);opacity:1}
+[data-skin="corp"] .lesson.current{outline:0;color:#170a03;background:linear-gradient(rgba(243,139,34,.72),rgba(243,139,34,.72)),url(../images/corp/ad1.webp) center/cover;box-shadow:inset 0 0 0 4px var(--co-ink),0 6px 16px -4px rgba(0,0,0,.6)}
+[data-skin="corp"][data-mode="dark"] .lesson.current{box-shadow:inset 0 0 0 4px var(--co-bone),0 6px 16px -4px #000}
+[data-skin="corp"] .lesson.current .s{color:var(--co-bone);background:var(--co-ink)}
+[data-skin="corp"] .dayhead .dow{font:400 1.375rem/1.1 var(--font-display);letter-spacing:0;text-transform:none}
+[data-skin="corp"] .dayhead .rule{height:3px;border-radius:0;opacity:1;background:var(--text);clip-path:polygon(0 30%,30% 0,60% 40%,100% 10%,100% 70%,70% 100%,35% 60%,0 100%)}
+/* today, scratched round and round */
+[data-skin="corp"] .dayhead.today .dow{width:max-content;margin:-6px auto;padding:9px 24px 7px;color:var(--text);
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 50' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23d8400c' stroke-width='1.7' stroke-linecap='round'%3E%3Cpath d='M88 6C50 0 8 8 5 26c-2 15 32 19 60 17 32-2 53-10 51-22C114 6 66 2 30 8M96 9C60 2 12 6 7 22c-5 18 28 24 58 22 34-2 50-14 48-24C110 4 58 4 24 11M80 3C40 2 4 14 8 29c4 14 34 16 62 13 26-3 44-12 43-22'/%3E%3C/g%3E%3C/svg%3E") center/100% 100% no-repeat}
+[data-skin="corp"] .dayhead.today .rule{background:var(--accent);height:3px;margin-top:8px}
+[data-skin="corp"] .breakbar{border:0;border-radius:0;opacity:1;color:var(--text);background:repeating-linear-gradient(90deg,var(--text) 0 1.5px,transparent 1.5px 9px) 0 0/100% 7px no-repeat,color-mix(in srgb,var(--co-hot) 26%,transparent);font:400 .8125rem/1 var(--font-num);letter-spacing:0;padding-top:6px}
+[data-skin="corp"] .breakbar span{text-transform:none;font-weight:400}[data-skin="corp"] .breakbar em{opacity:1}
+[data-skin="corp"] .tmark{font-size:.8125rem;color:var(--text);opacity:1}
+
+/* ── buttons, inputs, dialogs ── */
+[data-skin="corp"] :is(.btn,.arrowbtn,.dayswitch button,.modes button,.popt){border:0;border-radius:0;box-shadow:none;color:var(--co-bone);background:var(--co-ink);font:700 1rem/1.2 var(--font-ui);clip-path:var(--hack2)}
+[data-skin="corp"][data-mode="dark"] :is(.btn,.arrowbtn,.dayswitch button,.modes button,.popt){color:var(--text);background:#4a321d}
+:root[data-skin="corp"][data-mode] :is(.btn,.arrowbtn,.dayswitch button,.modes button,.popt):is(:hover,.primary,[aria-pressed="true"],[aria-checked="true"]){color:#170a03;background:var(--co-hot);box-shadow:none;transform:none}
+:root[data-skin="corp"][data-mode] .btn.primary:hover{color:var(--co-cut);background:var(--co-strip)}
+[data-skin="corp"] :is(.btn,.arrowbtn,.dayswitch button,.modes button,.popt):focus-visible{clip-path:none;outline:3px solid var(--accent);outline-offset:2px}
+[data-skin="corp"] :is(.fnew textarea,.pad,.gatepass,.emailrow){border:2px solid var(--text);border-radius:0;box-shadow:none;background:color-mix(in srgb,var(--panel-2) 80%,transparent)}
+[data-skin="corp"] .pchip,[data-skin="corp"] .newpill{border-radius:0;background:var(--co-hot);color:#170a03}
+[data-skin="corp"] .pbar{border-radius:0}[data-skin="corp"] .pfill{border-radius:0;background:var(--co-hot);opacity:.7}
+[data-skin="corp"] :is(dialog,.gatecard,.newsdlg,.sheet){border:16px solid transparent;border-image:var(--co-frame) 40 round;border-radius:0;background:var(--co-stock) center/cover padding-box,var(--panel) padding-box}
+[data-skin="corp"] :is(dialog,.sheet) h2{font-weight:400;font-size:1.5rem;text-transform:none}
+html:is([data-motion="reduced"],[data-fx="off"])[data-skin="corp"] .qtile::before,html:is([data-motion="reduced"],[data-fx="off"])[data-skin="corp"] .qtile .tname{animation:none!important}
+@media (prefers-reduced-motion:reduce){[data-skin="corp"] .qtile::before,[data-skin="corp"] .qtile .tname,[data-skin="corp"] h1{animation:none!important}}
+
+/* ── other pages: the header's buttons sit in the header, and the calendar's month on a strip ── */
+:root[data-skin="corp"] .pagehead .crumbs{border:0;border-image:none;padding:0;background:none;box-shadow:none}
+[data-skin="corp"] .calbar #mlabel{padding:.26em .5em .16em;font:400 1.375rem/1 var(--font-display);letter-spacing:0;color:var(--co-cut);background:var(--co-strip);clip-path:var(--hack2)}

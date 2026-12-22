@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en" data-skin="liminal" data-mode="light" data-pg="home" data-view="full" data-header="unified" data-fx="on">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Theme test window</title>
+<meta name="claude:search" content="A test window for trying out themes on a school timetable website. Pick a theme, switch between light and dark, and move between a sample home page, a sample weekly timetable and a sample settings dialog, with every button working. The classes and posts are made up. Also a theme previewer or skin tester.">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="site.css">
+<!--page-css--><style id="pagecss"></style>
+<link rel="stylesheet" id="gamecss" href="games.css" disabled>
+<style id="othercss"></style>
+<link rel="stylesheet" id="skin">
+<style>
+/* the window's own bar: outside the theme, so it looks the same over all of them */
+.lab{position:sticky;top:0;z-index:200;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 14px;background:#fff;color:#1b1d21;border-bottom:1px solid #c9ccd2;font:500 14px/1.2 system-ui,sans-serif;color-scheme:light}
+.lab select,.lab button{font:inherit;height:34px;padding:0 12px;border:1px solid #b9bdc5;border-radius:7px;background:#fff;color:#1b1d21;cursor:pointer}
+.lab button:hover{background:#eef0f3}
+.lab button[aria-pressed="true"]{background:#1b1d21;border-color:#1b1d21;color:#fff}
+.lab button:disabled{opacity:.4;cursor:default}
+.lab :focus-visible{outline:2px solid #2b6be0;outline-offset:2px}
+.lab span{display:flex;gap:4px}
+.lab p{margin:0;flex:1 1 220px;color:#575d68;font-size:13px}
+html[data-skin]{--th-top:64px}
+@media (min-width:860px){[data-skin="thermal"] .lab{margin-left:calc(var(--th-gap) * -1)}}
+.wrap>[data-page]{display:none}html[data-pg="home"] .wrap>[data-page="home"],html[data-pg="timetable"] .wrap>[data-page="timetable"],html:not([data-pg="home"],[data-pg="timetable"]) #other{display:block}
+/* the club fills the window: nothing between it and the page, and the height mahjong.js would give it */
+html[data-pg="mahjong"] #other{display:contents!important}
+@media (min-width:861px){html[data-pg="mahjong"] .wrap{height:calc(100vh - 51px)}}
+html[data-pg="home"] .wrap{max-width:1000px}html[data-pg="timetable"] .wrap{max-width:1240px}
+.dayswitch{display:none}
+@media (max-width:700px){html .dayswitch{display:flex}.grid{--days:1!important}.grid [data-d]:not(.pick){display:none}}
+</style>
+</head>
+<body>
+<div class="lab">
+  <select id="pick" aria-label="Theme"></select>
+  <span role="group" aria-label="Light or dark"><button data-mode="light">Light</button><button data-mode="dark">Dark</button></span>
+  <button data-go="home">Home</button><select id="where" aria-label="Page"></select>
+  <p id="tip"></p>
+</div>
+<div class="wrap">
+
+<div data-page="home">
+  <header class="hubbar"><div class="hubin">
+    <div class="hubid"><div class="eyebrow sitemark">MSC Unofficial</div><h1>Good morning</h1><p class="hubsub">Tuesday, Week A</p></div>
+    <div class="hubnow pair">
+      <div class="nowcard"><div class="lbl">Now</div><div class="subj">Physics</div><div class="meta"><span class="mroom">S02</span><span class="msep"> · </span><span class="mwhen">until 10:05</span></div></div>
+      <div class="nowcard"><div class="lbl">Next</div><div class="subj">English</div><div class="meta"><span class="mroom">A11</span><span class="msep"> · </span><span class="mwhen">10:30</span></div></div>
+    </div>
+    <div class="headbtns"><button class="btn icon" data-act="settings" aria-label="Settings"><span data-icon="gear"></span></button><button class="btn icon" data-act="timetable" aria-label="Timetable"><span data-icon="table"></span></button></div>
+  </div></header>
+  <div class="hubnav">
+  <nav class="qtiles" aria-label="Pages">
+    <a class="qtile" href="#" style="--tc:#e5484d"><span class="ico" data-icon="d:table"></span><span class="tname">Timetable</span></a>
+    <a class="qtile" href="#" style="--tc:#f76b15"><span class="ico" data-icon="d:calendar-dots"></span><span class="tname">Calendar</span></a>
+    <a class="qtile" href="#" style="--tc:#ffb224"><span class="ico" data-icon="d:users-three"></span><span class="tname">Free periods</span></a>
+    <a class="qtile" href="#" style="--tc:#0090ff"><span class="ico" data-icon="d:graph"></span><span class="tname">Networking</span></a>
+    <a class="qtile" href="#" style="--tc:#30a46c"><span class="ico" data-icon="d:pencil-simple-line"></span><span class="tname">Revision</span></a>
+    <a class="qtile" href="#" style="--tc:#12a594"><span class="ico" data-icon="d:books"></span><span class="tname">Resources</span></a>
+    <a class="qtile" href="#" style="--tc:#8e4ec6"><span class="ico" data-icon="d:game-controller"></span><span class="tname">Games</span></a>
+    <a class="qtile" href="#" style="--tc:#af52de"><span class="ico" data-icon="d:palette"></span><span class="tname">Theme finder</span></a>
+    <a class="qtile" href="#" style="--tc:#d6409f"><span class="ico" data-icon="d:cards-three"></span><span class="tname">Mahjong club</span></a>
+  </nav>
+  </div>
+  <section class="forum"><h2>Forum</h2>
+    <div class="fnew"><textarea id="fbody" rows="1" maxlength="1000" placeholder="Say something…" aria-label="Write a post"></textarea><button class="btn primary" id="fpost" type="button">Post</button></div>
+    <div class="fposts" id="fposts" style="margin-top:14px"><div class="fpost"><div class="fmeta"><b>Sample student</b><span class="fyr">12</span><span>2 h</span></div><div class="ftext">Does anyone have the notes from Monday? (A made-up post, so there is one to look at.)</div><div class="factions"><button class="flink" type="button">Reply</button></div></div></div>
+  </section>
+  <footer class="hubfoot"><span class="footlinks"><button type="button" class="footbtn">What’s new</button><button type="button" class="footbtn">About</button></span></footer>
+</div>
+
+<div data-page="timetable">
+  <header class="topbar">
+    <div class="brand"><h1>Timetable</h1><span>Sample classes</span></div>
+    <div class="now"><div class="nowcard"><div class="lbl">Now</div><div class="subj">Physics</div><div class="meta">S02 · Dr Hale</div><div style="display:flex;margin-top:7px"><div class="prog"><i style="width:62%"></i></div></div></div>
+      <div class="nowcard"><div class="lbl">Next</div><div class="subj">English</div><div class="meta">A11 · 10:30</div></div></div>
+    <div class="headbtns"><button class="btn icon" data-act="settings" aria-label="Settings"><span data-icon="gear"></span></button><button class="btn icon" data-act="home" aria-label="Home"><span data-icon="house"></span></button></div>
+  </header>
+  <div class="weekswitch"><button class="arrowbtn" aria-label="Previous week">‹</button><div class="weeklabel" id="week">Week A</div><button class="arrowbtn" aria-label="Next week">›</button></div>
+  <div class="dayswitch" id="days"></div>
+  <div class="grid" id="grid" style="--days:5"></div>
+</div>
+<div data-page="other" id="other"></div>
+</div>
+
+<dialog id="dlg">
+  <form method="dialog" class="dlg-h"><h2>Settings</h2><button class="btn icon" value="close" aria-label="Close"><span data-icon="x"></span></button></form>
+  <div class="dlg-b"><div class="field"><label>Header</label>
+    <div class="modes"><button type="button" data-header="unified" aria-pressed="true">Panel</button><button type="button" data-header="split" aria-pressed="false">Separated</button></div>
+    <div class="hint">Panel keeps each page’s title and buttons in a card. Separated leaves them on the page.</div></div>
+    <div class="field" id="lirows"><label>Liminal</label><div class="custrow"><span>Found footage<small class="hint">Home as an old camcorder would have it: grain, scan lines, the date.</small></span><input type="checkbox" class="sw" data-opt="tt.footage" aria-label="Found footage"></div><div class="custrow"><span>Buzzing lights<small class="hint">The sound of the lights. Quiet, and only on Home.</small></span><input type="checkbox" class="sw" data-opt="tt.hum" aria-label="Buzzing lights"></div></div>
+    <div style="display:flex;gap:8px;margin-top:16px"><button class="btn primary" type="button" data-act="close">Done</button><button class="btn" type="button" data-act="close">Cancel</button></div></div>
+</dialog>
+
+<script src="theme-lab-pages.js"></script>
+<script>
+(() => {
+"use strict";
+const root = document.documentElement, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const keep = (k, v) => { try { if (v === undefined) return localStorage.getItem('lab.' + k); localStorage.setItem('lab.' + k, v); } catch { return null; } };
+const TIPS = {
+  liminal: { home:'Hold left click and drag to look. Click to walk, or use W A S D (Shift runs, Q and E turn, F is a torch, H takes you back). Every house on the street opens. The stairs in the first room go somewhere. Found footage and the buzzing are in Settings.', timetable:'The class on now is the one with the light on. Switch to another tab and come back: you’ll be in a different room.' },
+  corp: { home:'Point at any of the pictures: each one plays like a TV ad, and never the same way twice.', timetable:'Each subject’s label keeps its colour. Press any class to make it the one on now.' },
+  teletext: { home:'Type a page number, like 109, or use the coloured keys or the arrow keys. Green steps through the pages. There are a few pages the index doesn’t mention.', timetable:'Every page wears the number it has on Home. Press any class to make it the one on now.' },
+  cassette: { home:'Point at a cassette and the television shows what’s on it. Press it and it loads. The knob changes the picture, and one tape has no label.', timetable:'Each page keeps its picture in the corner. Press any class to make it the one on now.' },
+  doodle: { home:'Point at a drawing and it wobbles. Press Draw to pick up the marker and draw anywhere: what you draw wobbles too. Escape puts it down.', timetable:'Press any class to colour it in.' },
+  thermal: { home:'Move the pointer: whatever it rests on heats up.', timetable:'Press any class to make it the one on now.' }
+};
+/* every button on Home, and the page it's for */
+const WHERE = { Timetable:'timetable', Calendar:'calendar', 'Free periods':'free', Networking:'finder', Revision:'revision', Resources:'resources', Games:'games', 'Theme finder':'themes', 'Mahjong club':'mahjong' }, PAGES = window.LAB_PAGES || {};
+let SKINS = [], loaded = new Set();
+
+/* ── a made-up week ── */
+const S = { Physics:'#30a46c', English:'#8e4ec6', Mathematics:'#0090ff', Engineering:'#e5484d', Software:'#12a594', Music:'#d6409f', Free:'#ffb224' };
+const ROWS = [['9:00', '9:00–10:05', ['Engineering D14', 'Physics S02', 'Mathematics B07', 'Software C03', 'English A11']], ['10:05', 'Recess', '25 min'],
+  ['10:30', '10:30–11:35', ['Mathematics B07', 'English A11', 'Engineering D14', 'Music M01', 'Physics S02']], ['11:40', '11:40–12:45', ['Software C03', 'Free Library', 'Music M01', 'Mathematics B07', 'Engineering D14']], ['12:45', 'Lunch', '40 min'],
+  ['1:25', '1:25–2:30', ['English A11', 'Mathematics B07', 'Physics S02', 'Engineering D14', 'Software C03']]];
+const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+let html = '<div class="corner"></div>' + DAYS.map((d, i) => '<button class="dayhead' + (i === 1 ? ' today' : '') + '" data-d="' + i + '"><span class="dow">' + d + '</span><span class="rule"></span></button>').join('');
+ROWS.forEach(([at, a, b]) => {
+  const brk = typeof b === 'string';
+  html += '<div class="tcol"><span class="tmark" style="top:' + (brk ? 13 : 12) + 'px">' + at + '</span></div>';
+  DAYS.forEach((_, i) => {
+    if (brk) { html += '<div class="dbody" data-d="' + i + '"><div class="breakbar" style="height:26px"><span>' + a + '</span><em>' + b + '</em></div></div>'; return; }
+    const [s, r] = b[i].split(' ');
+    html += '<div class="dbody" data-d="' + i + '"><button class="lesson tall' + (at === '9:00' && i === 1 ? ' current' : '') + '" style="--c:' + S[s] + ';height:92px"><span class="s">' + (s === 'Free' ? 'Free period' : s) + '</span><span class="r">' + r + '</span><span class="tm">' + a + '</span></button></div>';
+  });
+});
+$('#grid').innerHTML = html;
+$('#days').innerHTML = DAYS.map((d, i) => '<button data-day="' + i + '">' + d + '</button>').join('');
+function day(i){ $$('#grid [data-d]').forEach(c => c.classList.toggle('pick', +c.dataset.d === i)); $$('#days button').forEach((b, k) => b.setAttribute('aria-pressed', k === i)); }
+day(1);
+
+/* ── the bar ── */
+function tip(say){ const s = SKINS.find(x => x.id === root.dataset.skin), t = TIPS[root.dataset.skin]; $('#tip').textContent = say || (t ? t[root.dataset.pg] || (root.dataset.pg === 'home' ? '' : 'Every button on Home opens its own page. The people and scores here are made up.') : s ? s.name : ''); }
+function go(p){
+  const o = PAGES[p]; if (!o && p !== 'timetable') p = 'home'; root.dataset.pg = p; delete root.dataset.room;
+  /* each page of the site has its own styles: the ones for this page, and nobody else's */
+  $('#pagecss').disabled = !!o; $('#gamecss').disabled = !/^(revision|games|mahjong)$/.test(p); $('#othercss').textContent = o ? o.css : ''; $('#other').innerHTML = o ? o.html : ''; if (/^(revision|games|mahjong)$/.test(p)) document.body.dataset.page = p; else delete document.body.dataset.page;
+  if (p === 'themes') $('#p-mine').innerHTML = SKINS.map(s => '<button type="button" class="tfcard" data-id="' + s.id + '"><span class="tfsw" style="background:url(images/th/card-' + s.id + '.webp) center/cover no-repeat"></span><span class="tfnm"><span>' + s.name + '</span></span></button>').join('');
+  $$('.lab [data-go]').forEach(b => b.setAttribute('aria-pressed', b.dataset.go === p)); $('#where').value = p; scrollTo(0, 0); keep('page', p); tip(); dispatchEvent(new CustomEvent('tt:look'));
+}
+function apply(id, mode){
+  const s = SKINS.find(x => x.id === id) || SKINS[0];
+  mode = s.only || (s.both ? mode : 'dark');
+  root.dataset.skin = s.id; root.dataset.mode = mode; root.dataset.tileicons = s.ic === 'accent' ? 'accent' : 'tile';
+  if (s.city) root.dataset.city = s.cityAs || s.id; else delete root.dataset.city;
+  if (s.css) $('#skin').href = 'skins/' + s.css + '.css'; else $('#skin').removeAttribute('href');
+  if (s.font && !loaded.has('f' + s.id)) { loaded.add('f' + s.id); const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?' + s.font + '&display=swap'; document.head.append(l); }
+  if (s.js && !loaded.has(s.js)) { loaded.add(s.js); const j = document.createElement('script'); j.src = 'skins/' + s.js + '.js'; document.head.append(j); }
+  $('#pick').value = s.id;
+  $$('[data-opt]').forEach(b => { const now = () => { try { b.checked = localStorage.getItem(b.dataset.opt) === 'on'; } catch {} }; now(); $('#dlg').addEventListener('toggle', now); b.onchange = () => { try { localStorage.setItem(b.dataset.opt, b.checked ? 'on' : ''); } catch {} dispatchEvent(new CustomEvent('tt:look')); }; });
+$$('.lab [data-mode]').forEach(b => { b.setAttribute('aria-pressed', b.dataset.mode === mode); b.disabled = !s.both || !!s.only; });
+  keep('skin', s.id); if (s.both) keep('mode', mode);
+  $('#lirows').hidden = s.id !== 'liminal'; tip(); dispatchEvent(new CustomEvent('tt:look'));
+}
+$('#pick').onchange = e => apply(e.target.value, keep('mode') || root.dataset.mode);
+$$('.lab [data-mode]').forEach(b => b.onclick = () => apply(root.dataset.skin, b.dataset.mode));
+$$('.lab [data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
+$('#where').innerHTML = '<option value="home">Home</option>' + Object.entries(WHERE).map(([n, p]) => '<option value="' + p + '">' + n + '</option>').join(''); $('#where').onchange = e => go(e.target.value);
+
+/* ── everything on the pages works ── */
+const one = (b, box, a) => { [...box.querySelectorAll('button')].forEach(x => x.setAttribute(a, x === b)); };
+document.addEventListener('click', e => {
+  const t = e.target, tile = t.closest('.qtile'), les = t.closest('.lesson'), head = t.closest('.dayhead'), b = t.closest('button');
+  if (tile) { e.preventDefault(); const n = (tile.querySelector('.tname') || tile).textContent.trim(); if (WHERE[n]) go(WHERE[n]); return; }
+  const oth = t.closest('#other');
+  if (oth) {
+    const a = t.closest('a'), x = t.closest('[data-act]'), card = t.closest('.tfcard'), g = t.closest('.gamecard,.subjcard'); if (a) e.preventDefault();
+    if (x) { if (x.dataset.act === 'settings') $('#dlg').showModal(); else go(x.dataset.act); return; }
+    if (t.closest('.sitename')) return go('home');
+    if (card) return apply(card.dataset.id, keep('mode') || root.dataset.mode);
+    if (g) return tip('That opens on the real site. This window has the pages, not what’s inside them.');
+    if (b && b.hasAttribute('aria-pressed')) { const box = b.parentElement, one1 = b.closest('.fyears,.fweeks,.yeartabs,.seg'); if (one1) [...box.querySelectorAll('[aria-pressed]')].forEach(y => y.setAttribute('aria-pressed', y === b)); else b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); }
+    return;
+  }
+  if (les) { $$('.lesson.current').forEach(l => l.classList.remove('current')); les.classList.add('current'); return; }
+  if (head) { $$('.dayhead').forEach(h => h.classList.toggle('today', h === head)); return; }
+  if (!b || b.closest('.lab')) return;
+  const act = b.dataset.act;
+  if (act === 'settings') $('#dlg').showModal(); else if (act === 'close') $('#dlg').close(); else if (act) go(act);
+  if (b.dataset.header) { one(b, b.parentElement, 'aria-pressed'); root.dataset.header = b.dataset.header; }
+  if (b.dataset.day) day(+b.dataset.day);
+  if (b.classList.contains('arrowbtn')) $('#week').textContent = $('#week').textContent === 'Week A' ? 'Week B' : 'Week A';
+  if (b.id === 'fpost') {
+    const v = $('#fbody').value.trim(); if (!v) return;
+    const p = document.createElement('div'); p.className = 'fpost';
+    p.innerHTML = '<div class="fmeta"><b>You</b><span>just now</span></div><div class="ftext"></div><div class="factions"><button class="flink" type="button">Reply</button></div>';
+    p.querySelector('.ftext').textContent = v; $('#fposts').prepend(p); $('#fbody').value = ''; $('.fnew').classList.remove('open');
+  }
+});
+$('#fbody').onfocus = () => $('.fnew').classList.add('open');
+
+/* ── the themes: straight out of theme.js, so a new one turns up here by itself
+      (tools/lab/build.mjs writes a short list in instead) ── */
+const BUILT = /*skins*/null/*end*/;
+function start(list){
+  SKINS = list.filter(s => !s.custom && !s.secret);
+  const mine = SKINS.filter(s => s.mod), rest = SKINS.filter(s => !s.mod), opt = s => '<option value="' + s.id + '">' + s.name + '</option>';
+  $('#pick').innerHTML = rest.length ? '<optgroup label="Being made">' + mine.map(opt).join('') + '</optgroup><optgroup label="Released">' + rest.map(opt).join('') + '</optgroup>' : mine.map(opt).join('');
+    const last = keep('page'); go(last === 'timetable' || PAGES[last] ? last : 'home');
+  apply(keep('skin') || 'liminal', keep('mode') || 'light');
+}
+if (BUILT) start(BUILT);
+else Promise.all([fetch('theme.js'), fetch('index.html')].map(p => p.then(r => r.text()))).then(([js, page]) => {
+  $('#pagecss').textContent = page.match(/<style[^>]*>([\s\S]*?)<\/style>/)[1];
+  const a = js.indexOf('const SKINS = [') + 14; start(Function('return ' + js.slice(a, js.indexOf('].filter(s => !HIDDEN_SKINS', a) + 1))());
+});
+})();
+</script>
+<script src="icons.js" defer></script>
+</body>
+</html>

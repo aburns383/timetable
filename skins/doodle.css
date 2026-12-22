@@ -1,0 +1,143 @@
+/* ══════════════════════════════════════════════════════════════════
+   DOODLE: the back page of an exercise book.
+
+   White paper, one black marker, and nothing else: no greys to speak
+   of, no colour at all. Every box is drawn, corners missed and all, and
+   the page behind is covered in doodles. All of it is drawn by
+   tools/doodle/gen.py; what looks hand-made is, by a wobbly pen.
+
+   Point at a drawing and it moves the way old cartoons do. Pick up the
+   marker in the corner and what you draw does the same (skins/doodle.js).
+   Dark mode is the same thing in white on black.
+   ══════════════════════════════════════════════════════════════════ */
+@font-face{font-family:"MSC Shantell";src:url(fonts/shantell-sans.woff2) format("woff2");font-weight:300 800;font-display:swap}
+[data-skin="doodle"]{
+  --bg:#fff;--bg-img:none;--panel:#fff;--panel-2:#fff;--line:#000;--text:#000;--muted:#333;--accent:#000;--accent-ink:#fff;--no:#fff;
+  --fa:url(../images/doodle/frame-a.webp);--fb:url(../images/doodle/frame-b.webp);--fc:url(../images/doodle/frame-c.webp);--fh:url(../images/doodle/frame-h.webp);--fk:url(../images/doodle/key.webp);--pp:url(../images/doodle/paper.webp);
+  --font-ui:"MSC Shantell","Comic Sans MS","Segoe Print",cursive;--font-display:var(--font-ui);--font-num:var(--font-ui);
+  --card-radius:0px;--radius:0px;--tint:0%;--card-accent:0px;--card-border:0;--shadow:none;--shadow-hi:none;--display-ls:0;--display-tt:none;--display-w:800;
+  --blob:10px;color-scheme:light}
+[data-skin="doodle"][data-mode="dark"]{
+  --bg:#000;--panel:#000;--panel-2:#000;--line:#fff;--text:#fff;--muted:#ddd;--accent:#fff;--accent-ink:#000;--no:#000;
+  --fa:url(../images/doodle/frame-a-w.webp);--fb:url(../images/doodle/frame-b-w.webp);--fc:url(../images/doodle/frame-c-w.webp);--fh:url(../images/doodle/frame-h-w.webp);--fk:url(../images/doodle/key-w.webp);--pp:url(../images/doodle/paper-w.webp);color-scheme:dark}
+[data-skin="doodle"] body{background:var(--pp) 50% 0/900px auto var(--bg);font-weight:500}
+@media (max-width:760px){[data-skin="doodle"] body{background-size:640px auto}}
+/* whatever colour the site puts in, the marker is black */
+[data-skin="doodle"]:not([data-pg="themes"]) body::after{content:"";position:fixed;inset:0;z-index:2147483000;background:#fff;mix-blend-mode:saturation;pointer-events:none}
+[data-skin="doodle"] :is(dialog,.sheet){filter:grayscale(1)}
+[data-skin="doodle"] ::selection{background:var(--text);color:var(--no)}
+[data-skin="doodle"] :focus-visible{outline:3px dashed var(--text);outline-offset:4px}
+
+/* ── a page of the book: on Home the doodles come right through; elsewhere what you read is on a clean sheet ── */
+[data-skin="doodle"]:not([data-pg="home"]) .wrap{position:relative}
+[data-skin="doodle"]:not([data-pg="home"]) .wrap::before{content:"";position:absolute;inset:0 max(-.5rem,calc((100% - 100vw)/2)) -1.25rem;z-index:-1;background:var(--no);border:2px solid transparent;border-image:var(--fa) 44/22px/6px stretch}
+[data-skin="doodle"]:not([data-pg="home"]) .wrap{z-index:0}
+@media (max-width:760px){[data-skin="doodle"]:not([data-pg="home"]) .wrap::before{border-image-width:22px 0;border-image-outset:0}}
+
+/* ── Home's nine: each a different box with a different drawing ── */
+[data-skin="doodle"] .qtiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.125rem;margin-top:1.5rem}
+[data-skin="doodle"] .qtile{position:relative;display:block;aspect-ratio:3/2;height:auto;min-height:0;padding:0;border:0;border-radius:0;box-shadow:none;background:none!important;color:var(--text);container-type:inline-size;isolation:isolate}
+[data-skin="doodle"] .qtile::before{content:"";position:absolute;inset:2.4% 1.8%;z-index:-1;background:var(--no);border-radius:var(--qr,0)}
+[data-skin="doodle"] .qtile::after{content:"";position:absolute;inset:0;background:var(--text);-webkit-mask:var(--d) 0 0/100% 300% no-repeat;mask:var(--d) 0 0/100% 300% no-repeat;pointer-events:none}
+[data-skin="doodle"] .qtile .ico{display:none}
+[data-skin="doodle"] .qtile .tname{position:absolute;left:7%;right:7%;bottom:9.5%;margin:0;font:800 clamp(1.0625rem,8.6cqw,1.625rem)/1.1 var(--font-ui);font-variation-settings:"BNCE" 14;letter-spacing:0;text-transform:none;text-align:center;color:var(--text)}
+[data-skin="doodle"] .qtile .newpill{position:absolute;z-index:2;right:8%;top:10%;left:auto;bottom:auto}
+[data-skin="doodle"] .qtile:nth-child(9n+1){--d:url(../images/doodle/timetable.webp);--qr:1.5rem}[data-skin="doodle"] .qtile:nth-child(9n+2){--d:url(../images/doodle/calendar.webp)}[data-skin="doodle"] .qtile:nth-child(9n+3){--d:url(../images/doodle/free.webp);--qr:.75rem}
+[data-skin="doodle"] .qtile:nth-child(9n+4){--d:url(../images/doodle/network.webp);--qr:1rem}[data-skin="doodle"] .qtile:nth-child(9n+5){--d:url(../images/doodle/revision.webp)}[data-skin="doodle"] .qtile:nth-child(9n+6){--d:url(../images/doodle/resources.webp)}
+[data-skin="doodle"] .qtile:nth-child(9n+7){--d:url(../images/doodle/games.webp)}[data-skin="doodle"] .qtile:nth-child(9n+8){--d:url(../images/doodle/themes.webp)}[data-skin="doodle"] .qtile:nth-child(9n){--d:url(../images/doodle/mahjong.webp)}
+[data-skin="doodle"] .qtile:nth-child(9n+4)::before{bottom:12%}[data-skin="doodle"] .qtile:nth-child(9n+4) .tname{bottom:17%}[data-skin="doodle"] .qtile:nth-child(9n)::before{right:5%;bottom:6.5%}[data-skin="doodle"] .qtile:nth-child(9n) .tname{bottom:12%}
+/* it boils: three drawings of the same thing, one after another */
+@keyframes ddboil{0%,33.2%{-webkit-mask-position:0 0;mask-position:0 0}33.3%,66.5%{-webkit-mask-position:0 50%;mask-position:0 50%}66.6%,100%{-webkit-mask-position:0 100%;mask-position:0 100%}}
+[data-fx="on"][data-skin="doodle"] .qtile:is(:hover,:focus-visible)::after{animation:ddboil .39s steps(1) infinite}
+:root[data-skin="doodle"] .qtile:is(:hover,:focus-visible){transform:rotate(-1.3deg) scale(1.03);box-shadow:none}
+:root[data-skin="doodle"] .qtile:nth-child(even):is(:hover,:focus-visible){transform:rotate(1.3deg) scale(1.03)}
+[data-skin="doodle"] .qtile{transition:transform .14s steps(3,end)}
+[data-skin="doodle"] .qtile:active{transform:scale(.98)!important}
+@media (max-width:600px){[data-skin="doodle"] .qtiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem .625rem}[data-skin="doodle"] .qtile .tname{font-size:.9375rem;bottom:10%}}
+
+/* ── boxes ── */
+:root[data-skin="doodle"]:not([data-header="split"]) :is(.topbar,.hubbar,.pagehead){background:var(--no);border:2px solid transparent;border-image:var(--fh) 60/30px/8px round;border-radius:0;box-shadow:none;padding-right:1.75rem;padding-bottom:1.5rem}
+[data-skin="doodle"] :is(.nowcard,.tday,.gamecard,.tile,.game,.subjcard,.fpost,.pcard,.studycard,.lesson,.frow,.fpanel,.flook,.tfcard){background:var(--no);color:var(--text);border:2px solid transparent;border-image:var(--fa) 44/15px/4px stretch;border-radius:0;box-shadow:none}
+[data-skin="doodle"] :is(.nowcard,.gamecard,.tile,.game,.subjcard,.fpost):nth-child(3n+2),[data-skin="doodle"] .dbody:nth-child(3n) .lesson{border-image-source:var(--fb)}
+[data-skin="doodle"] :is(.nowcard,.gamecard,.tile,.game,.subjcard,.fpost):nth-child(3n),[data-skin="doodle"] .dbody:nth-child(3n+1) .lesson{border-image-source:var(--fc)}
+[data-skin="doodle"] :is(.eyebrow,.sitename,.brand span,.hubsub){color:var(--text);letter-spacing:0;text-transform:none;font-size:1rem;font-weight:500}
+[data-skin="doodle"] :is(.brand h1,.hubid h1,.pagehead h1,.hubhead h1){font:800 2rem/1.1 var(--font-ui);font-variation-settings:"BNCE" 18;letter-spacing:0;color:var(--text)}
+@media (max-width:760px){[data-skin="doodle"] :is(.brand h1,.hubid h1,.pagehead h1,.hubhead h1){font-size:1.5rem}}
+[data-skin="doodle"] .nowcard :is(.lbl,.subj,.meta){color:var(--text);opacity:1;letter-spacing:0;text-transform:none}
+[data-skin="doodle"] .nowcard .lbl{font-weight:800;font-size:1rem}[data-skin="doodle"] .nowcard .subj{font:800 1.125rem/1.25 var(--font-ui)}
+[data-skin="doodle"] .prog{height:13px;overflow:hidden;border:3px solid var(--text);border-radius:6px;background:var(--no)}[data-skin="doodle"] .prog i{border-radius:0;background:var(--text)}
+@container hubbar (max-width:26em){[data-skin="doodle"] .hubnow.pair{background:var(--no);border:2px solid transparent;border-image:var(--fb) 44/15px/4px stretch;border-radius:0}[data-skin="doodle"] .hubnow.pair .nowcard{background:none;border:0;border-image:none}}
+
+/* ── sections ── */
+[data-skin="doodle"] :is(.sechd,.cathd,.forum h2,.fhead h2){display:flex;align-items:center;gap:.75rem;font:800 1.25rem/1.25 var(--font-ui);font-variation-settings:"BNCE" 14;letter-spacing:0;text-transform:none;color:var(--text);opacity:1}
+[data-skin="doodle"] :is(.sechd,.cathd,.forum h2)::after{content:"";flex:1;height:16px;background:var(--text);-webkit-mask:url(../images/doodle/zig.webp) 0 50%/300px 16px repeat-x;mask:url(../images/doodle/zig.webp) 0 50%/300px 16px repeat-x}
+[data-skin="doodle"] .gsec :is(.sechd,.cathd){flex:1}
+[data-skin="doodle"] .forum{background:var(--no);border:2px solid transparent;border-image:var(--fb) 44/22px/6px stretch;padding:1.25rem 1.25rem 1.5rem;margin-top:2rem}
+[data-skin="doodle"] :is(.flink,.footbtn,.hubfoot a){color:var(--text);text-decoration:underline;text-decoration-thickness:2.5px;text-underline-offset:3px;font-weight:700}
+[data-skin="doodle"] :is(.flink,.footbtn,.hubfoot a):hover{background:var(--text);color:var(--no);text-decoration:none}
+[data-skin="doodle"] .hubfoot{border:0;background:var(--no);border-radius:var(--blob);padding:1rem 1.25rem;margin-top:1.5rem;width:fit-content}
+
+/* ── cards ── */
+[data-skin="doodle"] :is(.gamecard h2,.game h2,.tile .tname){font:800 1.0625rem/1.2 var(--font-ui);letter-spacing:0;text-transform:none;color:var(--text)}
+[data-skin="doodle"] :is(.gamecard,.tile,.game,.subjcard,.tday) :is(.ico,.gi,.go){color:var(--text)}
+[data-skin="doodle"] :is(.gamecard,.tile,.game,.subjcard,.tday){transition:transform .12s steps(2,end)}
+:root[data-skin="doodle"] :is(.gamecard,.tile,.game,.subjcard,.tday):hover{transform:rotate(-1.2deg);background:var(--no);box-shadow:none}
+:root[data-skin="doodle"] :is(.gamecard,.tile,.game,.subjcard,.tday):nth-child(even):hover{transform:rotate(1.2deg)}
+[data-skin="doodle"] :is(.newpill,.gamecard .tag,.gamecard .newbanner,.fyr,.pchip){background:var(--text);color:var(--no);border:0;border-radius:var(--blob);letter-spacing:0;font-weight:700;text-transform:none}
+[data-skin="doodle"] .newsdot{background:var(--text)}
+[data-skin="doodle"] :is(.pbar,.pfill){border-radius:var(--blob);box-shadow:none}[data-skin="doodle"] .pbar{border:3px solid var(--text);background:var(--no)}[data-skin="doodle"] .pfill{background:var(--text)}
+
+@media (max-width:760px){[data-skin="doodle"] :is(.gamecard,.game){padding-block:.5rem}[data-skin="doodle"] :is(.gamecard h2,.game h2){font-size:.9375rem;line-height:1.1}}
+
+/* ── buttons: drawn, and coloured in when they're on ── */
+:root[data-skin="doodle"] :is(.btn,.modes button,.dayswitch button,.popt,.arrowbtn,.fyears button,.fweeks button,.lbopen):not(.gateskip){background:var(--no);border:2px solid transparent;border-image:var(--fk) 28/12px/3px stretch;border-radius:0;box-shadow:none;color:var(--text);font-family:var(--font-ui);font-weight:700;letter-spacing:0;text-transform:none;transition:none}
+:root[data-skin="doodle"] :is(.btn,.modes button,.dayswitch button,.popt,.arrowbtn,.fyears button,.fweeks button,.lbopen):not(.gateskip):hover{transform:rotate(-1.5deg)}
+:root[data-skin="doodle"] :is(.btn.primary,.dayswitch button[aria-pressed="true"],.modes button[aria-pressed="true"],.popt[aria-checked="true"],.fyears button[aria-pressed="true"],.fweeks button[aria-pressed="true"]):not(.gateskip){background:var(--text);color:var(--no);border-image:none;border-radius:var(--blob)}
+[data-skin="doodle"] :is(.fnew textarea,.freplybox textarea,.emailrow,.gatepass,.idrow,.pad,.pin,select,input[type="text"],input[type="search"],input[type="date"],input[type="time"],input:not([type])){background-color:var(--no);border:3px solid var(--text);border-radius:var(--blob);color:var(--text);box-shadow:none;font-family:var(--font-ui);font-weight:500}
+[data-skin="doodle"] :is(.emailrow,.idrow) input{border:0!important;background:none!important}
+[data-skin="doodle"] ::placeholder{color:var(--muted);opacity:1}
+[data-skin="doodle"] :is(dialog,.newsdlg,.sheet,.gatecard){background:var(--no);border:2px solid transparent;border-image:var(--fa) 44/22px/2px stretch;border-radius:0;box-shadow:none}
+[data-skin="doodle"] dialog::backdrop{background:rgba(255,255,255,.72)}[data-skin="doodle"][data-mode="dark"] dialog::backdrop{background:rgba(0,0,0,.72)}
+[data-skin="doodle"] :is(dialog h2,.dlg-h h2,.gatecard h1){font:800 1.5rem/1.2 var(--font-ui)}
+[data-skin="doodle"] .field>label{letter-spacing:0;text-transform:none;color:var(--text);font-weight:800}
+/* themes keep their colours for when you point at them */
+[data-skin="doodle"][data-pg="themes"] .wrap :is(img,.tfsw){filter:grayscale(1)}
+[data-skin="doodle"][data-pg="themes"] .wrap :is(a,button,label):is(:hover,:focus-visible) :is(img,.tfsw){filter:none}
+@media (hover:none){[data-skin="doodle"][data-pg="themes"] .wrap :is(img,.tfsw){filter:none}}
+
+/* every other line on a page is the same pen, only finer */
+[data-skin="doodle"][data-pg="calendar"] .day,[data-skin="doodle"] :is(.fc,.tsw,.arrowbtn2,.yeartab,.trk-ib,.mjschart,.mjssave){border:2px solid var(--text);border-radius:8px}
+[data-skin="doodle"][data-pg="calendar"] .day.today{box-shadow:inset 0 0 0 3px var(--text)}
+[data-skin="doodle"] :is(.fc.busy,.fc.none){border-color:transparent}
+[data-skin="doodle"] :is(.cpick button,.fwho button){border:2px solid var(--text)}
+
+/* ── the timetable ── */
+[data-skin="doodle"] .lesson{border-image-width:12px;padding:.625rem .75rem}
+[data-skin="doodle"] .lesson .s{color:var(--text);font-weight:800;letter-spacing:0}
+[data-skin="doodle"] .lesson :is(.r,.t,.tm){color:var(--text);opacity:1}
+[data-skin="doodle"] .lesson:hover{background:var(--no);transform:rotate(-1deg)}
+[data-skin="doodle"] .lesson.current{outline:0;background:var(--text)!important;border-image:none;border-radius:var(--blob)}
+[data-skin="doodle"] .lesson.current :is(.s,.r,.t,.tm){color:var(--no)}
+[data-skin="doodle"] .dayhead .dow{font:700 1.0625rem/1.3 var(--font-ui);letter-spacing:0;color:var(--text);text-transform:none}
+[data-skin="doodle"] :is(.dayhead.today,.dayhead.focus) .dow{font-weight:800;font-size:1.25rem}
+[data-skin="doodle"] .dayhead .rule{height:16px;border-radius:0;opacity:1;background:var(--text);-webkit-mask:url(../images/doodle/line.webp) 0 50%/600px 16px;mask:url(../images/doodle/line.webp) 0 50%/600px 16px}
+[data-skin="doodle"] :is(.dayhead.today,.dayhead.focus) .rule{-webkit-mask-image:url(../images/doodle/zig.webp);mask-image:url(../images/doodle/zig.webp);-webkit-mask-size:300px 16px;mask-size:300px 16px}
+[data-skin="doodle"] .breakbar{position:relative;isolation:isolate;border:0;border-radius:0;background:none;color:var(--text);opacity:1}
+[data-skin="doodle"] .breakbar::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--text);-webkit-mask:url(../images/doodle/hatch.webp) 0 0/90px;mask:url(../images/doodle/hatch.webp) 0 0/90px}
+[data-skin="doodle"] .breakbar :is(span,em){background:var(--no);padding:0 .375rem;font-weight:700;font-style:normal;letter-spacing:0;text-transform:none;color:var(--text);opacity:1}
+[data-skin="doodle"] .tmark{color:var(--text);opacity:1;font-weight:600}
+[data-skin="doodle"] .weeklabel{color:var(--text);font:800 1.25rem/1.25 var(--font-ui);letter-spacing:0;text-transform:none}
+
+/* ── the marker ── */
+[data-skin="doodle"] .dd-ink{position:fixed;inset:0;z-index:150;width:100%!important;height:100%!important;max-width:none!important;margin:0;pointer-events:none;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+[data-skin="doodle"] .dd-ink.on{pointer-events:auto;touch-action:none;cursor:crosshair}
+/* beside the page where there's room, under it where there isn't, and to hand while you're drawing */
+[data-skin="doodle"] .dd-tray{position:relative;z-index:160;display:flex;flex-wrap:wrap;justify-content:center;gap:.625rem;width:fit-content;margin:1.25rem auto 1.5rem}
+[data-skin="doodle"] .dd-ink.on + .dd-tray{position:fixed;right:1rem;bottom:1rem;margin:0}
+@media (min-width:1260px){[data-skin="doodle"] .dd-tray{position:fixed;right:1rem;bottom:1rem;margin:0;flex-direction:column;align-items:stretch;max-width:6.5rem}[data-skin="doodle"] .dd-ink.on + .dd-tray{flex-direction:row;max-width:none}}
+[data-skin="doodle"] .dd-tray button{min-height:44px;padding:.25rem .875rem;cursor:pointer;font:800 1.0625rem/1 var(--font-ui);color:var(--text);background:var(--no);border:2px solid transparent;border-image:var(--fk) 28/12px/3px stretch}
+[data-skin="doodle"] .dd-tray button:hover{transform:rotate(-2deg)}
+[data-skin="doodle"] .dd-tray button[aria-pressed="true"]{background:var(--text);color:var(--no);border-image:none;border-radius:var(--blob)}
+[data-skin="doodle"] .dd-tray button[hidden]{display:none}
+@media print{[data-skin="doodle"] :is(.dd-ink,.dd-tray){display:none}}
+@media (prefers-reduced-motion:reduce){[data-skin="doodle"] .qtile::after{animation:none!important}[data-skin="doodle"] :is(.qtile,.gamecard,.tile,.game,.subjcard,.tday){transition:none}}

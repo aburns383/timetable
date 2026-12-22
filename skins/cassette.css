@@ -1,0 +1,315 @@
+/* ══════════════════════════════════════════════════════════════════
+   CASSETTE FUTURISM: how 1983 thought it would look from now on.
+
+   Home is a wall in somebody's lounge: a real television, tape player
+   and cassettes on real shelves against real 1970s wallpaper. Every
+   other page is a room full of machines, and what you came for is on
+   one of them: the week on a control desk, the month on a green screen,
+   games on floppy disks, subjects in a library's drawers. All of it
+   photographs, free to use (tools/cassette/photos.py says whose).
+   The page takes its colours from the things: the player's silver, the
+   television's orange, the black glass of the tuner.
+
+   The rack, the tape going in and the picture are skins/cassette.js.
+   ══════════════════════════════════════════════════════════════════ */
+@font-face{font-family:"MSC Michroma";src:url(fonts/michroma.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"MSC VT323";src:url(fonts/vt323.woff2) format("woff2");font-display:swap}
+[data-skin="cassette"]{
+  --bg:#b98f4f;--wall:url(../images/cassette/wall-day.webp);--veil:rgba(214,220,214,.16);--bg-img:none;--panel:#e8e8e1;--panel-2:#dadbd3;--line:#8a9592;
+  --text:#1b1e20;--muted:#465250;--accent:#b8430f;--accent-ink:#fff;
+  --metal:linear-gradient(#e6e6df,#d3d4cc 60%,#c6c8c0);--edge:#7b8481;--lit:rgba(255,255,255,.75);--paper:#f3efe2;--ink:#1b1e20;--orange:#ee7a35;
+  --font-ui:"Helvetica Neue",Helvetica,Arial,"Liberation Sans",sans-serif;--font-display:"MSC Michroma","Helvetica Neue",Arial,sans-serif;--font-num:var(--font-ui);
+  --card-radius:3px;--radius:3px;--tint:0%;--card-accent:0px;--card-border:1px;--shadow:none;--shadow-hi:none;
+  --display-ls:0;--display-tt:none;--display-w:400;color-scheme:light}
+[data-skin="cassette"][data-mode="dark"]{
+  --bg:#2a1a0d;--wall:url(../images/cassette/wall-night.webp);--veil:rgba(6,9,10,.6);--panel:#2a3032;--panel-2:#22282a;--line:#556062;
+  --text:#eeefe9;--muted:#aab6b4;--accent:#f28a4b;--accent-ink:#1c0d04;
+  --metal:linear-gradient(#3b4144,#2f3538 60%,#282d30);--edge:#0d1011;--lit:rgba(255,255,255,.14);--paper:#30363a;--ink:#f1f1ea;color-scheme:dark}
+html[data-skin="cassette"]{background:#20201e}
+[data-skin="cassette"] body{background:none}
+/* Home: the wall goes up with the shelves, and the light falls off towards the edges */
+[data-skin="cassette"][data-pg="home"] body{background:radial-gradient(90% 34rem at 50% 14rem,rgba(255,240,205,.3),transparent 70%),linear-gradient(90deg,rgba(40,20,4,.34),transparent 22% 78%,rgba(40,20,4,.34)),var(--wall) 50% 0/288px auto}
+[data-skin="cassette"][data-pg="home"][data-mode="dark"] body{background:radial-gradient(80% 30rem at 34% 17rem,rgba(255,170,90,.17),transparent 70%),linear-gradient(90deg,rgba(0,0,0,.5),transparent 25% 75%,rgba(0,0,0,.5)),var(--wall) 50% 0/288px auto}
+/* everywhere else: a room, standing still behind the page */
+[data-skin="cassette"]:not([data-pg="home"]) body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(var(--veil),var(--veil)),var(--room,url(../images/cassette/room-signin.webp)) 50% 40%/cover;pointer-events:none}
+[data-skin="cassette"] ::selection{background:var(--orange);color:#1c0d04}
+[data-skin="cassette"] :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* ── the television and the player ── */
+[data-skin="cassette"] .cf{display:grid;grid-template-columns:44.5fr 55.5fr;gap:1.5%;align-items:end;margin:1.5rem 0 .5rem}
+[data-skin="cassette"] :is(.cf-tv,.cf-pl){position:relative}
+[data-skin="cassette"] :is(.cf-tv,.cf-pl)>img{display:block;position:relative;width:100%;height:auto;pointer-events:none}
+[data-skin="cassette"] :is(.cf-tv,.cf-pl)::before{content:"";position:absolute;left:-2%;right:-2%;bottom:-3.5%;height:9%;background:radial-gradient(50% 50% at 50% 50%,rgba(20,28,28,.62),rgba(20,28,28,.28) 55%,transparent);filter:blur(3px)}
+[data-skin="cassette"] .cf-scr{position:absolute;left:9.39%;top:15.3%;width:59%;height:68.65%;overflow:hidden;container-type:inline-size;background:url(../images/cassette/tube.webp) center/100% 100%;color:#fff;font:400 7.2cqw/1 "MSC VT323",monospace}
+[data-skin="cassette"] .cf-scr::before{content:"";position:absolute;inset:0;background:#1733a8;opacity:.93}
+[data-skin="cassette"] .cf-scr::after{content:"";position:absolute;inset:0;background:radial-gradient(75% 60% at 30% 18%,rgba(255,255,255,.16),transparent 60%),radial-gradient(75% 75% at 50% 50%,transparent 55%,rgba(0,0,0,.5)),repeating-linear-gradient(rgba(0,0,0,.2) 0 1px,transparent 1px 3px)}
+[data-skin="cassette"] .cf-pic{position:absolute;inset:0;background:center/cover no-repeat;visibility:hidden}
+[data-skin="cassette"] .cf-pic.on{visibility:visible}
+[data-skin="cassette"] .cf-pic.cf-film{background-size:100% auto}
+[data-skin="cassette"] .cf-scr canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+[data-skin="cassette"] .cf-scr canvas[hidden]{display:none}
+[data-skin="cassette"] .cf-scr p{position:absolute;margin:0;font-size:max(20px,8cqw);white-space:nowrap;text-shadow:2px 0 #000,-2px 0 #000,0 2px #000,0 -2px #000,0 0 10px rgba(255,255,255,.35)}
+[data-skin="cassette"] .cf-a{left:8%;top:9%}[data-skin="cassette"] .cf-b{right:8%;top:9%}[data-skin="cassette"] .cf-c{left:8%;bottom:10%}
+[data-skin="cassette"] .cf-scr[data-tint="green"]>:is(.cf-pic,canvas){filter:grayscale(1) contrast(1.15) sepia(1) hue-rotate(62deg) saturate(3.2)}
+[data-skin="cassette"] .cf-scr[data-tint="amber"]>:is(.cf-pic,canvas){filter:grayscale(1) contrast(1.15) sepia(1) hue-rotate(-8deg) saturate(3.6)}
+[data-skin="cassette"] .cf-scr[data-tint="blue"]>:is(.cf-pic,canvas){filter:grayscale(1) contrast(1.15) sepia(1) hue-rotate(160deg) saturate(2.4)}
+[data-skin="cassette"] .cf-scr[data-tint="green"]::before{background:#06240e}[data-skin="cassette"] .cf-scr[data-tint="amber"]::before{background:#2b1602}[data-skin="cassette"] .cf-scr[data-tint="blue"]::before{background:#04222e}
+[data-skin="cassette"] .cf-scr[data-tint="green"] p{color:#8dff9c}[data-skin="cassette"] .cf-scr[data-tint="amber"] p{color:#ffc266}[data-skin="cassette"] .cf-scr[data-tint="blue"] p{color:#a6ecff}
+[data-skin="cassette"] .cf-knob{position:absolute;left:86.05%;top:20.6%;width:10.97%;aspect-ratio:1;padding:0;border:0;border-radius:50%;background:url(../images/cassette/knob.webp) center/100%;transform:rotate(var(--turn,0deg));transition:transform .28s cubic-bezier(.3,1.5,.5,1);cursor:pointer}
+/* Eject: a key of the player's own metal, in the slot under the door, lettered like everything else on it */
+[data-skin="cassette"] .cf-ej{position:absolute;z-index:3;box-sizing:border-box;left:49.4%;top:72.05%;width:13.8%;height:8.6%;translate:-50% -50%;padding:0;border:0;border-radius:2px;background:url(../images/cassette/eject.webp) 50% 50%/100% 100% no-repeat;container-type:size;color:#17130e;cursor:pointer}
+[data-skin="cassette"] .cf-ej::after{content:"";position:absolute;inset:-11px -8px}
+[data-skin="cassette"] .cf-ej span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:3.6cqw}
+[data-skin="cassette"] .cf-ej b{font:700 max(9.5px,34cqh)/1 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:.09em;text-transform:uppercase;text-shadow:0 1px 0 rgba(255,250,235,.28)}
+[data-skin="cassette"] .cf-ej i{width:31cqh;height:31cqh;background:linear-gradient(currentColor,currentColor) 0 100%/100% 18% no-repeat,conic-gradient(from 135deg at 50% 0,currentColor 90deg,transparent 0) 0 0/100% 62% no-repeat}
+[data-skin="cassette"] .cf-ej:not(:disabled):hover{filter:brightness(1.13)}
+[data-skin="cassette"] .cf-ej:not(:disabled):active{filter:brightness(.78)} [data-skin="cassette"] .cf-ej:not(:disabled):active span{box-shadow:inset 0 2px 3px rgba(0,0,0,.55)}
+[data-skin="cassette"] .cf-ej:disabled{color:rgba(23,19,14,.62);cursor:default}
+[data-skin="cassette"] .cf-tv .cf-ej{display:none}
+/* the shelves */
+[data-skin="cassette"] .cf{position:relative;z-index:0}
+[data-skin="cassette"] .cf::after,[data-skin="cassette"] .cf-shelf{content:"";position:absolute;z-index:-1;left:max(-1.75rem,calc((100% - 100vw)/2));right:max(-1.75rem,calc((100% - 100vw)/2));height:22px;border-radius:1px;background:linear-gradient(rgba(255,236,205,.55) 0 1px,rgba(255,236,205,.12) 1px 5px,rgba(0,0,0,.3) 5px 6px,transparent 6px,rgba(0,0,0,.38)),url(../images/cassette/shelf.webp) 0 50%/1100px auto;box-shadow:0 14px 16px -4px rgba(30,14,2,.55),0 34px 34px -10px rgba(30,14,2,.35)}
+[data-skin="cassette"] .cf::after{top:calc(100% - 6px)}
+[data-skin="cassette"] .cf-shelf{--rows:2;top:calc((100% + var(--gap))/var(--rows)*var(--n) - var(--gap) - 5px)}
+[data-skin="cassette"] .cf-shelf:nth-of-type(n+3){display:none}
+/* the door: a tape behind dark glass */
+[data-skin="cassette"] .cf-door{position:absolute;left:36.4%;top:34.6%;width:25.8%;height:27%;padding:0;border:0;background:#0b0c0d;overflow:hidden;cursor:pointer}
+[data-skin="cassette"] .cf-door:disabled{cursor:default}
+[data-skin="cassette"] .cf-door::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.2),rgba(255,255,255,.03) 34%,transparent 35%),linear-gradient(rgba(10,10,12,.34),rgba(10,10,12,.16))}
+[data-skin="cassette"] .cf-door:focus-visible{outline-offset:3px;z-index:3}
+[data-skin="cassette"] .cf-in{position:absolute;left:0;top:1%;width:100%;visibility:hidden}
+[data-skin="cassette"] .cf-in.on{visibility:visible}
+[data-skin="cassette"] .cf.pop .cf-in{transform:translateY(-18%) rotate(-2deg);transition:transform .16s cubic-bezier(.2,1.6,.4,1)}
+[data-skin="cassette"] .cf-in i{position:absolute;width:11.57%;aspect-ratio:1;left:29.29%;top:45.24%;margin:-5.78% 0 0 -5.78%;background:url(../images/cassette/hub.webp) center/100%}
+[data-skin="cassette"] .cf-in i + i{left:70.99%}
+[data-skin="cassette"] .run .cf-in i,[data-skin="cassette"] .cf.run .cf-in i{animation:cfspin 1.1s linear infinite}
+@keyframes cfspin{to{transform:rotate(-360deg)}}
+[data-skin="cassette"] .cf-cone{position:absolute;left:3.4%;top:43.1%;width:28.8%;aspect-ratio:1;border-radius:50%;background:url(../images/cassette/cone.webp) center/100%;visibility:hidden}
+[data-skin="cassette"] .cf-cone.two{left:67.4%;top:42.4%}
+[data-skin="cassette"] .cf.run .cf-cone{visibility:visible;animation:cfthump .46s cubic-bezier(.2,.8,.3,1) infinite}
+@keyframes cfthump{0%{transform:scale(1.014)}60%,100%{transform:none}}
+[data-skin="cassette"] .cf-lamp{position:absolute;left:38.6%;top:23.6%;width:1.7%;height:1.5%;background:#58211a}
+[data-skin="cassette"] .cf.full .cf-lamp{background:#c9371d}
+[data-skin="cassette"] .cf.run .cf-lamp{background:#ff4b2b;box-shadow:0 0 8px 1px rgba(255,75,43,.8)}
+[data-skin="cassette"] .cf-lvl{position:absolute;left:46.9%;top:24.6%;width:8.8%;height:1.5%;display:flex;gap:8%}
+[data-skin="cassette"] .cf-lvl i{flex:1;background:#7dff6a;opacity:0}[data-skin="cassette"] .cf-lvl i:nth-child(n+7){background:#ff5a36}
+[data-skin="cassette"] .cf.run .cf-lvl i{animation:cflvl .62s steps(1) infinite;animation-delay:calc(var(--n,0)*-1s)}
+[data-skin="cassette"] .cf-lvl i:nth-child(-n+3){--n:.6}[data-skin="cassette"] .cf-lvl i:nth-child(4){--n:.4}[data-skin="cassette"] .cf-lvl i:nth-child(5){--n:.32}[data-skin="cassette"] .cf-lvl i:nth-child(6){--n:.24}[data-skin="cassette"] .cf-lvl i:nth-child(7){--n:.16}[data-skin="cassette"] .cf-lvl i:nth-child(8){--n:.08}
+@keyframes cflvl{0%{opacity:.15}45%{opacity:.95}}
+[data-skin="cassette"] .cf.run .cf-lvl i:nth-child(-n+3){animation:none;opacity:.95}
+
+/* ── a cassette: the photograph, its label dyed, its name written on ── */
+[data-skin="cassette"] :is(.qtile,.cf-blank,.cf-tape){display:block;box-sizing:border-box;aspect-ratio:1072/672;height:auto;min-height:0;padding:0;border:0;border-radius:4px;box-shadow:none;isolation:isolate;container-type:inline-size;color:#1b1e20;background:url(../images/cassette/hub.webp) 26.6% 44.1%/11.57% auto no-repeat,url(../images/cassette/hub.webp) 73.7% 44.1%/11.57% auto no-repeat,url(../images/cassette/tape.webp) center/100% 100% no-repeat}
+/* the site gives a tile a new background when it's pointed at: not a photograph, it doesn't */
+:root[data-skin="cassette"] .qtile:is(:hover,:focus-visible,:active){background:url(../images/cassette/hub.webp) 26.6% 44.1%/11.57% auto no-repeat,url(../images/cassette/hub.webp) 73.7% 44.1%/11.57% auto no-repeat,url(../images/cassette/tape.webp) center/100% 100% no-repeat!important;box-shadow:none!important}
+[data-skin="cassette"] .cf-in.cf-tape{background:url(../images/cassette/tape.webp) center/100% 100% no-repeat}
+[data-skin="cassette"] :is(.qtile,.cf-tape)::after{content:"";position:absolute;inset:0;z-index:0;background:var(--dye,#efe9d8);-webkit-mask:url(../images/cassette/label.webp) center/100% 100%;mask:url(../images/cassette/label.webp) center/100% 100%;mix-blend-mode:multiply;opacity:1;pointer-events:none}
+[data-skin="cassette"] :is(.qtile .tname,.cf-tape b){position:absolute;z-index:1;left:8.5%;right:8.5%;top:9%;height:22%;display:flex;align-items:center;margin:0;font:400 max(11.5px,7cqw)/1 var(--font-display);letter-spacing:0;text-transform:none;text-align:left;color:#1b1e20;white-space:nowrap;border-bottom:1px solid rgba(27,30,32,.45)}
+[data-skin="cassette"] .cf-door .cf-tape b{font-size:7cqw}
+[data-skin="cassette"] .qtile .ico{position:absolute;z-index:1;right:8%;top:57.5%;bottom:auto;left:auto;width:auto;height:auto;margin:0;padding:0;background:none;box-shadow:none;border:0;color:#1b1e20;transform:none}
+[data-skin="cassette"] .qtile .ico,[data-skin="cassette"] .qtile .ico *{color:#1b1e20!important}
+[data-skin="cassette"] .qtile .ico svg{width:max(15px,9.6cqw);height:max(15px,9.6cqw);display:block}
+[data-skin="cassette"] .qtile::before{display:none}
+[data-skin="cassette"] .qtile .newpill{position:absolute;z-index:2;left:8.5%;top:58.5%;right:auto;bottom:auto}
+[data-skin="cassette"] .qtiles{display:grid;--gap:2.75rem;position:relative;z-index:0;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--gap) 1rem;margin:3.25rem 0 0;padding:0}
+[data-skin="cassette"] .hubnav{margin-bottom:3.75rem}
+[data-skin="cassette"] :is(.qtile,.cf-blank){position:relative;width:100%;cursor:pointer;transition:transform .16s cubic-bezier(.2,.7,.3,1),filter .16s;filter:drop-shadow(0 3px 3px rgba(18,28,28,.4))}
+[data-skin="cassette"] :is(.qtile,.cf-blank):is(:hover,:focus-visible){transform:translateY(-6px) rotate(-1.2deg);filter:drop-shadow(0 11px 8px rgba(18,28,28,.38))}
+[data-skin="cassette"] :is(.qtile,.cf-blank):active{transform:none;filter:drop-shadow(0 1px 1px rgba(18,28,28,.5))}
+[data-skin="cassette"] .cf-blank{font:inherit}
+/* a gap where a tape was, with its name still on the shelf */
+:root[data-skin="cassette"] :is(.qtile,.cf-blank).in{background:rgba(20,10,2,.42)!important;box-shadow:inset 0 5px 12px rgba(0,0,0,.6)!important;filter:none;transform:none}
+[data-skin="cassette"] :is(.qtile,.cf-blank).in::after{display:none}
+[data-skin="cassette"] .qtile.in .tname{top:0;height:100%;border:0;justify-content:center;color:#ffeccc;font-size:max(11.5px,6.4cqw)}
+[data-skin="cassette"] .qtile.in .ico{display:none}
+[data-skin="cassette"] .cf-fly{position:fixed;z-index:60;transform-origin:0 0;pointer-events:none;filter:drop-shadow(0 14px 10px rgba(18,28,28,.4))}
+[data-skin="cassette"] .qtile{--dye:#f0c65a}
+[data-skin="cassette"] .qtile:nth-child(9n+2){--dye:#ef8f5a}[data-skin="cassette"] .qtile:nth-child(9n+3){--dye:#a9cf8a}[data-skin="cassette"] .qtile:nth-child(9n+4){--dye:#7fc3d8}[data-skin="cassette"] .qtile:nth-child(9n+5){--dye:#f3efe2}
+[data-skin="cassette"] .qtile:nth-child(9n+6){--dye:#d8c3a0}[data-skin="cassette"] .qtile:nth-child(9n+7){--dye:#ee8584}[data-skin="cassette"] .qtile:nth-child(9n+8){--dye:#c3a8dc}[data-skin="cassette"] .qtile:nth-child(9n+9){--dye:#74c2a4}
+@media (max-width:760px){
+}
+@media (max-width:600px){
+  [data-skin="cassette"] .cf{grid-template-columns:1fr;margin-top:1rem}[data-skin="cassette"] .cf-pl{display:none}
+  [data-skin="cassette"] .cf-tv .cf-ej{display:block;left:91.2%;top:45.3%;width:13.4%;height:10.4%;background-image:url(../images/cassette/eject-tv.webp)}[data-skin="cassette"] .cf-tv .cf-ej:not(:hover,:active){filter:saturate(.25) brightness(1.3)}[data-skin="cassette"] .cf-tv .cf-ej::after{inset:-11px -4px -14px}[data-skin="cassette"] .cf-tv .cf-ej b{display:none}[data-skin="cassette"] .cf-tv .cf-ej i{width:35cqh;height:35cqh}
+  [data-skin="cassette"] .qtiles{--gap:2.25rem;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap) .75rem;margin-top:2.75rem}
+  [data-skin="cassette"] .cf-shelf{--rows:5}[data-skin="cassette"] .cf-shelf:nth-of-type(n){display:block}}
+@media (prefers-reduced-motion:reduce){[data-skin="cassette"] :is(.qtile,.cf-blank,.cf-knob){transition:none}[data-skin="cassette"] .cf *{animation:none!important}}
+[data-skin="cassette"]:not([data-fx="on"]) .cf *{animation:none!important}
+
+/* ── the head of a page: the player's front, and the tuner's black glass for what's on ── */
+:root[data-skin="cassette"]:not([data-header="split"]) :is(.topbar,.hubbar,.pagehead){background:var(--metal);border:1px solid var(--edge);border-radius:4px;box-shadow:inset 0 1px 0 var(--lit),0 6px 14px -8px rgba(18,28,28,.6)}
+[data-skin="cassette"] :is(.eyebrow,.sitename,.brand span,.hubsub){color:var(--muted);letter-spacing:0;text-transform:none;font-family:var(--font-ui);font-size:.9375rem}
+[data-skin="cassette"] :is(.brand h1,.hubid h1,.pagehead h1,.hubhead h1){font:400 1.5rem/1.2 var(--font-display);letter-spacing:-.01em;color:var(--text)}
+@media (max-width:760px){[data-skin="cassette"] :is(.brand h1,.hubid h1,.pagehead h1,.hubhead h1){font-size:1.1875rem}}
+[data-skin="cassette"] :is(.nowcard,.hubnow.pair .nowcard){background:linear-gradient(100deg,rgba(255,255,255,.09),transparent 40%),#17150f;border:1px solid #0a0a08;border-radius:3px;box-shadow:inset 0 2px 6px #000,0 1px 0 var(--lit);color:#f6e3b4}
+[data-skin="cassette"] .nowcard .lbl{color:#ff9355;opacity:1;letter-spacing:0;text-transform:none;font-size:.9375rem;font-weight:700}
+[data-skin="cassette"] .nowcard + .nowcard .lbl{color:#9fc9b8}
+[data-skin="cassette"] .nowcard .subj{font:400 1rem/1.3 var(--font-display);color:#ffeebf;text-shadow:0 0 9px rgba(255,190,90,.45)}
+[data-skin="cassette"] .nowcard .meta{color:#e4d3a6;opacity:1}
+[data-skin="cassette"] .prog{height:5px;border-radius:0;background:#3b3524}[data-skin="cassette"] .prog i{border-radius:0;background:#ff6a35}
+@container hubbar (max-width:26em){[data-skin="cassette"] .hubnow.pair{background:#17150f;border:1px solid #0a0a08;border-radius:3px}[data-skin="cassette"] .hubnow.pair .nowcard{background:none;border:0;box-shadow:none}}
+/* what's playing, on every other page: the television again, stood on the end */
+@media (min-width:860px){
+  :root[data-skin="cassette"]:not([data-header="split"]) :is(.topbar,.pagehead){position:relative;padding-left:12.25rem;min-height:7.5rem;margin-top:1.75rem}
+  :root[data-skin="cassette"]:not([data-header="split"]) :is(.topbar,.pagehead)::before{content:"";position:absolute;left:calc(.75rem + 10.5rem*.09);bottom:calc(.75rem + 10.5rem*.655*.155);width:calc(10.5rem*.6);height:calc(10.5rem*.655*.7);background:repeating-linear-gradient(rgba(0,0,0,.24) 0 1px,transparent 1px 3px),radial-gradient(80% 80% at 50% 50%,transparent 50%,rgba(0,0,0,.5)),var(--on,linear-gradient(#1733a8,#1733a8)) center/cover;pointer-events:none}
+  :root[data-skin="cassette"]:not([data-header="split"]) :is(.topbar,.pagehead)::after{content:"";position:absolute;left:.75rem;bottom:.75rem;width:10.5rem;aspect-ratio:1200/786;background:url(../images/cassette/tv.webp) center/100% 100%;filter:drop-shadow(0 5px 4px rgba(0,0,0,.45));pointer-events:none}}
+[data-skin="cassette"][data-pg="timetable"]{--on:url(../images/cassette/on-timetable.webp);--room:url(../images/cassette/room-timetable.webp)}[data-skin="cassette"][data-pg="calendar"]{--on:url(../images/cassette/on-calendar.webp);--room:url(../images/cassette/room-calendar.webp)}[data-skin="cassette"][data-pg="free"]{--on:url(../images/cassette/on-free.webp);--room:url(../images/cassette/room-free.webp)}
+[data-skin="cassette"][data-pg="finder"]{--on:url(../images/cassette/on-network.webp);--room:url(../images/cassette/room-finder.webp)}[data-skin="cassette"][data-pg="revision"]{--on:url(../images/cassette/on-revision.webp);--room:url(../images/cassette/room-revision.webp)}[data-skin="cassette"][data-pg="resources"]{--on:url(../images/cassette/on-resources.webp);--room:url(../images/cassette/room-resources.webp)}
+[data-skin="cassette"][data-pg="games"]{--on:url(../images/cassette/on-games.webp);--room:url(../images/cassette/room-games.webp)}[data-skin="cassette"][data-pg="themes"]{--on:url(../images/cassette/on-themes.webp);--room:url(../images/cassette/room-themes.webp)}[data-skin="cassette"][data-pg="mahjong"]{--on:url(../images/cassette/on-mahjong.webp);--room:url(../images/cassette/room-mahjong.webp)}
+
+/* ── sections: a strip out of a label maker ── */
+[data-skin="cassette"] :is(.sechd,.cathd,.forum h2,.fhead h2,.tfh){--tape:#17181a;flex:none;width:fit-content;max-width:100%;margin-inline:0;padding:.34rem .9rem .36rem;font:700 1rem/1.2 var(--font-ui);letter-spacing:.055em;text-transform:none;color:#fff;opacity:1;background:linear-gradient(rgba(255,255,255,.26),transparent 22% 78%,rgba(0,0,0,.34)),var(--tape);border-radius:1px;text-shadow:0 1px 0 rgba(0,0,0,.45),0 0 2px rgba(255,255,255,.65);box-shadow:0 2px 4px rgba(0,0,0,.45);transform:rotate(-.5deg)}
+[data-skin="cassette"] .gsec:nth-of-type(4n+3) .cathd{--tape:#a52a16}[data-skin="cassette"] .gsec:nth-of-type(4n+1):not(:first-child) .cathd{--tape:#1f4f8c}
+[data-skin="cassette"] .gsec{align-items:center}
+[data-skin="cassette"] .gsec .rvjump{color:#fff;background:#17181a;padding:.3rem .6rem;border-radius:2px;margin-left:auto}
+[data-skin="cassette"] .tfh select{font:inherit;letter-spacing:inherit;color:#fff!important;background:none!important;border:0!important;box-shadow:none!important}[data-skin="cassette"] .tfh select option{background:#17181a}
+/* a line of its own on a page is on a slip of paper, so the room behind never runs into it */
+[data-skin="cassette"]:not([data-pg="home"]) :is(.wrap>p,.wrap>[data-page]>p,.fmain>p,#other>p):not(:empty){width:fit-content;max-width:100%;box-sizing:border-box;padding:.45rem .8rem;background:var(--paper);color:var(--ink);border-radius:1px;box-shadow:0 2px 4px rgba(0,0,0,.4)}
+[data-skin="cassette"] .hubfoot :is(.footlinks){background:var(--panel);padding:.4rem .75rem;border-radius:2px}
+[data-skin="cassette"] .forum{border:1px solid var(--edge);border-radius:4px;background:var(--panel);padding:1.125rem;box-shadow:0 10px 18px -8px rgba(30,14,2,.6)}
+[data-skin="cassette"] .fpost{background:var(--panel);border:1px solid var(--line);border-radius:3px}
+[data-skin="cassette"] :is(.flink,.footbtn,.hubfoot a){color:var(--text);text-decoration:underline;text-underline-offset:3px}
+[data-skin="cassette"] :is(.flink,.footbtn,.hubfoot a):hover{color:var(--accent)}
+[data-skin="cassette"] .hubfoot{border:0}
+
+/* ── cards: the paper out of a cassette's case, two printed lines along the top ── */
+[data-skin="cassette"] :is(.tday,.gamecard,.tile,.game,.subjcard){--k:#d5542a;background:linear-gradient(var(--k) 0 7px,transparent 7px 10px,var(--k) 10px 12px,transparent 12px) var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:2px;box-shadow:0 2px 3px -1px rgba(18,28,28,.35);padding-top:1.375rem;transition:transform .14s,box-shadow .14s}
+[data-skin="cassette"] :is(.gamecard,.tile,.game,.subjcard):nth-child(5n+2){--k:#e0a22c}[data-skin="cassette"] :is(.gamecard,.tile,.game,.subjcard):nth-child(5n+3){--k:#3d8f77}[data-skin="cassette"] :is(.gamecard,.tile,.game,.subjcard):nth-child(5n+4){--k:#2f7ba0}[data-skin="cassette"] :is(.gamecard,.tile,.game,.subjcard):nth-child(5n+5){--k:#8a5fa8}
+[data-skin="cassette"] :is(.gamecard,.tile,.game,.subjcard) :is(.ico,.gi){color:var(--k)}
+[data-skin="cassette"] :is(.gamecard h2,.game h2,.tile .tname){font:400 .9375rem/1.3 var(--font-display);letter-spacing:0;text-transform:none;color:var(--ink)}
+:root[data-skin="cassette"] :is(.tday,.gamecard,.tile,.game,.subjcard):hover{transform:translateY(-3px);box-shadow:0 9px 12px -6px rgba(18,28,28,.5)}
+[data-skin="cassette"] .hubtoday.one .tday{padding-top:1.375rem}
+[data-skin="cassette"] :is(.newpill,.gamecard .tag,.gamecard .newbanner,.fyr){border-radius:2px;background:#b8330f;color:#fff;border:0;letter-spacing:0;text-transform:none}
+[data-skin="cassette"] .newsdot{background:#ff4b2b}
+[data-skin="cassette"] .pcard{background:var(--panel);border:1px solid var(--line);border-radius:3px;box-shadow:none}
+[data-skin="cassette"] .pchip{background:var(--text);color:var(--bg);border-radius:2px;letter-spacing:0;text-transform:none}
+[data-skin="cassette"] .pq{font-family:var(--font-ui);font-weight:700}
+[data-skin="cassette"] :is(.pbar,.pfill){border-radius:2px;box-shadow:none}
+
+:root[data-skin="cassette"] .subjcard{padding-top:1.625rem!important}
+@media (max-width:760px){[data-skin="cassette"] :is(.gamecard h2,.game h2){font-size:.8125rem;line-height:1.2}}
+[data-skin="cassette"] :is(.emailrow,.idrow) input{border:0!important;box-shadow:none!important;background:none!important}
+
+/* ── keys: the row along the top of the player ── */
+:root[data-skin="cassette"] :is(.btn,.modes button,.dayswitch button,.popt,.arrowbtn,.fyears button,.fweeks button,.lbopen):not(.gateskip){background:var(--metal);border:1px solid var(--edge);border-bottom-width:3px;border-radius:3px;box-shadow:inset 0 1px 0 var(--lit);color:var(--text);font-family:var(--font-ui);font-weight:600;letter-spacing:0;text-transform:none;transition:none}
+:root[data-skin="cassette"] :is(.btn,.modes button,.dayswitch button,.popt,.arrowbtn,.fyears button,.fweeks button,.lbopen):not(.gateskip):hover{filter:brightness(1.06)}
+:root[data-skin="cassette"] :is(.btn,.modes button,.dayswitch button,.popt,.arrowbtn,.fyears button,.fweeks button,.lbopen):not(.gateskip):active{border-bottom-width:1px;transform:translateY(2px)}
+:root[data-skin="cassette"] .btn.primary:not(.gateskip){background:linear-gradient(#d65a20,#b8430f);border-color:#6b2506;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+:root[data-skin="cassette"] :is(.dayswitch button[aria-pressed="true"],.modes button[aria-pressed="true"],.popt[aria-checked="true"],.fyears button[aria-pressed="true"],.fweeks button[aria-pressed="true"]):not(.gateskip){background:#1b1e20;color:#ffb27f;border-color:#0a0b0c;border-bottom-width:1px;box-shadow:inset 0 2px 5px #000}
+[data-skin="cassette"] :is(.fnew textarea,.freplybox textarea,.emailrow,.gatepass,.idrow,.pad,.pin,select,input[type="text"],input[type="search"],input[type="date"],input[type="time"],input:not([type])){border-radius:3px;border:1px solid var(--edge);background:color-mix(in srgb,var(--panel) 55%,#fff);color:var(--text);box-shadow:inset 0 2px 3px rgba(18,28,28,.18)}
+[data-skin="cassette"][data-mode="dark"] :is(.fnew textarea,.freplybox textarea,.emailrow,.gatepass,.idrow,.pad,.pin,select,input[type="text"],input[type="search"],input[type="date"],input[type="time"],input:not([type])){background:#14181a;border-color:#59656a}
+[data-skin="cassette"] :is(dialog,.newsdlg,.sheet,.gatecard){background:var(--panel);border:1px solid var(--edge);border-radius:4px;box-shadow:0 30px 60px -20px rgba(10,18,18,.7)}
+[data-skin="cassette"] :is(dialog h2,.dlg-h h2){font:400 1.125rem/1.3 var(--font-display)}
+[data-skin="cassette"] .field>label{letter-spacing:0;text-transform:none;color:var(--muted)}
+
+/* ── the timetable: every class its own label ── */
+[data-skin="cassette"] .lesson{background:linear-gradient(var(--c) 0 6px,transparent 6px 8px,var(--c) 8px 10px,transparent 10px) var(--paper);border:1px solid var(--line);border-radius:2px;box-shadow:0 2px 3px -1px rgba(18,28,28,.35);padding-top:.9375rem;color:var(--ink)}
+[data-skin="cassette"] .lesson .s{color:var(--ink);font-weight:700;letter-spacing:0}
+[data-skin="cassette"] .lesson :is(.r,.t,.tm){color:var(--ink);opacity:.86}
+[data-skin="cassette"] .lesson:hover{background-color:color-mix(in srgb,var(--c) 16%,var(--paper))}
+[data-skin="cassette"] .lesson.current{outline:0;background-color:var(--orange);border-color:#7b3412;box-shadow:0 0 0 2px #1b1e20,0 8px 12px -6px rgba(18,28,28,.6)}
+[data-skin="cassette"] .lesson.current :is(.s,.r,.t,.tm){color:#1c0d04;opacity:1}
+[data-skin="cassette"] .dayhead .dow{font:400 .9375rem/1.3 var(--font-display);letter-spacing:0;color:var(--muted);text-transform:none}
+[data-skin="cassette"] :is(.dayhead.today,.dayhead.focus) .dow{color:var(--text)}
+[data-skin="cassette"] .dayhead .rule{height:4px;border-radius:0;opacity:1;background:var(--line)}
+[data-skin="cassette"] :is(.dayhead.today,.dayhead.focus) .rule{background:var(--orange)}
+[data-skin="cassette"] .breakbar{border:0;border-radius:2px;background:#1b1e20;color:#f6e3b4;opacity:1}
+[data-skin="cassette"] .breakbar :is(span,em){font-weight:500;font-style:normal;letter-spacing:0;text-transform:none;color:#f6e3b4;opacity:1}
+[data-skin="cassette"] .tmark{color:var(--muted);opacity:1}
+[data-skin="cassette"] .weeklabel{color:var(--text);font:400 1rem/1.3 var(--font-display);letter-spacing:0;text-transform:none}
+
+/* ══ the rooms ═══════════════════════════════════════════════════════ */
+/* a plate of the same metal, a screw in each corner */
+[data-skin="cassette"] :is(.calbar,.fmain,.fpanel,.flook,.studypanel,.tflook,.side .card,.weekswitch){--s:url(../images/cassette/screw.webp);background:var(--s) 7px 7px/11px no-repeat,var(--s) calc(100% - 7px) 7px/11px no-repeat,var(--s) 7px calc(100% - 7px)/11px no-repeat,var(--s) calc(100% - 7px) calc(100% - 7px)/11px no-repeat,var(--metal);border:1px solid var(--edge);border-radius:4px;box-shadow:inset 0 1px 0 var(--lit),0 10px 18px -8px rgba(0,0,0,.65);padding:1.375rem 1.5rem}
+[data-skin="cassette"] :is(.calbar,.weekswitch){padding:.75rem 1.75rem}
+[data-skin="cassette"] .weekswitch{width:fit-content;margin-inline:auto}
+
+/* ── Timetable: the desk. The week is its labels, and what's on now is lit ── */
+[data-skin="cassette"][data-pg="timetable"] .grid{padding:.875rem 1rem 1.125rem .25rem;border:10px solid #c4c6be;border-image:linear-gradient(#ecece6,#a9aca4 50%,#d5d6cf) 1;background:linear-gradient(rgba(255,255,255,.05),transparent 5rem),#1a1c1e;box-shadow:0 0 0 1px #4d534f,0 22px 34px -14px rgba(0,0,0,.85),inset 0 4px 14px #000}
+[data-skin="cassette"][data-mode="dark"][data-pg="timetable"] .grid{border-image:linear-gradient(#5a6165,#2c3134 50%,#454b4f) 1}
+[data-skin="cassette"][data-pg="timetable"] .tmark{font:400 1.25rem/1 "MSC VT323",monospace;color:#ff9d45;text-shadow:0 0 7px rgba(255,140,40,.7)}
+[data-skin="cassette"][data-pg="timetable"] .dayhead{margin-bottom:.375rem}
+[data-skin="cassette"][data-pg="timetable"] .dayhead .dow{display:block;margin:0 auto;padding:.45rem 0;width:100%;text-align:center;color:#c9ccc4;background:linear-gradient(#4a4d4f,#2e3133);border:1px solid #0b0c0d;border-bottom-width:3px;border-radius:3px;font-size:.875rem}
+[data-skin="cassette"][data-pg="timetable"] :is(.dayhead.today,.dayhead.focus) .dow{color:#2a1200;background:radial-gradient(70% 120% at 50% 40%,#ffe0a4,#ff9a3c);box-shadow:0 0 18px 1px rgba(255,150,60,.6);border-bottom-width:1px}
+[data-skin="cassette"][data-pg="timetable"] .dayhead .rule{display:none}
+[data-skin="cassette"] .lesson.current{overflow:hidden;background:linear-gradient(105deg,rgba(255,255,255,.13),transparent 38%),#120e07;border:1px solid #000;box-shadow:0 0 0 2px var(--orange),0 0 22px 2px rgba(255,140,50,.5),inset 0 2px 8px #000;padding-top:.625rem}
+[data-skin="cassette"] .lesson.current .s{color:#ffd28a;text-shadow:0 0 9px rgba(255,170,70,.7)}[data-skin="cassette"] .lesson.current :is(.r,.t,.tm){color:#ffc879}
+[data-skin="cassette"] .lesson.current::after{content:"";position:absolute;right:8px;bottom:8px;width:42%;height:9px;background:repeating-linear-gradient(90deg,#10100c 0 2px,transparent 2px 7px),linear-gradient(90deg,#7dff6a 0 68%,#ffd23e 68% 84%,#ff5a36 84%);clip-path:inset(0 34% 0 0);pointer-events:none}
+[data-fx="on"][data-skin="cassette"] .lesson.current::after{animation:cfvu 1.7s steps(1) infinite}
+@keyframes cfvu{0%{clip-path:inset(0 34% 0 0)}14%{clip-path:inset(0 16% 0 0)}26%{clip-path:inset(0 48% 0 0)}40%{clip-path:inset(0 4% 0 0)}55%{clip-path:inset(0 27% 0 0)}70%{clip-path:inset(0 55% 0 0)}84%{clip-path:inset(0 20% 0 0)}}
+
+/* ── Calendar: the month, on a green screen ── */
+[data-skin="cassette"] .calbar{margin-bottom:1rem}
+[data-skin="cassette"] .calbar h2{color:var(--text)}
+[data-skin="cassette"][data-pg="calendar"] #viewhost{--panel:#07140d;--panel-2:#0b1d13;--line:#1f5236;--text:#a8ffc8;--muted:#84e8ac;--accent:#c8ffd9;--accent-ink:#04120a;--bg:#050d08;--paper:#07140d;--ink:#9dffc0;color-scheme:dark;color:var(--text);padding:1.375rem 1.25rem 1.5rem;border:14px solid #34373a;border-radius:20px;background:radial-gradient(90% 90% at 50% 45%,#0c2417,#040b07);box-shadow:inset 0 0 34px 6px #000,0 0 0 2px #0c0d0e,0 24px 34px -14px rgba(0,0,0,.85);text-shadow:0 0 7px rgba(90,255,150,.45);position:relative;overflow:hidden}
+[data-skin="cassette"][data-pg="calendar"] #viewhost::after{content:"";position:absolute;inset:0;background:radial-gradient(60% 40% at 26% 8%,rgba(255,255,255,.09),transparent 70%),repeating-linear-gradient(rgba(0,0,0,.26) 0 1px,transparent 1px 3px);pointer-events:none}
+[data-skin="cassette"][data-pg="calendar"] :is(.dow,.dnum){font:400 1.375rem/1 "MSC VT323",monospace;letter-spacing:0;text-transform:none}
+[data-skin="cassette"][data-pg="calendar"] .day{border-radius:0;background:transparent;border:1px solid var(--line);box-shadow:none}
+[data-skin="cassette"][data-pg="calendar"] .day:hover{background:rgba(80,255,150,.13)}
+[data-skin="cassette"][data-pg="calendar"] .day.today{background:#8dffb4;border-color:#8dffb4;color:#04120a;text-shadow:none;box-shadow:0 0 18px rgba(110,255,170,.5)}
+[data-skin="cassette"][data-pg="calendar"] .day.today .dnum{color:#04120a;background:none}
+
+/* ── Free periods: a board of lamps. Lit is free ── */
+[data-skin="cassette"] .fgrid{padding:.75rem;background:#1a1c1e;border:1px solid #000;border-radius:3px;box-shadow:inset 0 3px 10px #000}
+[data-skin="cassette"] .fgrid :is(.fh,.fp){color:#d8dad2}[data-skin="cassette"] .fh.today{color:#ffb060}[data-skin="cassette"] .fp{font:400 1.125rem/1 "MSC VT323",monospace;color:#ff9d45}[data-skin="cassette"] .fp small{font-size:1rem}
+:root[data-skin="cassette"] .fc{border:1px solid #000;border-radius:4px;color:#aeb4b0;background:linear-gradient(#3a3e41,#25282a);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -3px 0 rgba(0,0,0,.35);opacity:1}
+:root[data-skin="cassette"] .fc :is(.w,.s){opacity:1}
+:root[data-skin="cassette"] .fc.some{color:#2b2306;background:radial-gradient(80% 110% at 50% 40%,#fff1b8,#dcb23f);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 0 10px rgba(255,205,80,.35)}
+:root[data-skin="cassette"] .fc.free{color:#06240e;background:radial-gradient(80% 110% at 50% 40%,#d9ffd2,#5fc466);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 0 14px rgba(110,255,130,.45)}
+:root[data-skin="cassette"] .fc.all{color:#2a0f00;background:radial-gradient(80% 110% at 50% 40%,#ffe6b8,#ff8f33);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 0 20px 1px rgba(255,150,60,.65)}
+:root[data-skin="cassette"] button.fc:hover{filter:brightness(1.12)}
+[data-skin="cassette"] :is(.fyrbar,.fweek) :is(.fyl,.fnow){color:var(--text)}
+
+/* ── Networking: everyone's a telephone, and the dial turns when you point ── */
+[data-skin="cassette"] .frow{--d:72px;min-height:90px;padding-left:96px;background:var(--metal);border:1px solid var(--edge);border-radius:4px;box-shadow:inset 0 1px 0 var(--lit),0 8px 14px -8px rgba(0,0,0,.7)}
+[data-skin="cassette"] .frow::before{content:"";position:absolute;left:12px;top:calc(50% - var(--d)/2);width:var(--d);height:var(--d);border-radius:50%;background:url(../images/cassette/dial.webp) 50% 50%/100% 100%;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45));transition:transform .55s cubic-bezier(.3,0,.2,1)}
+[data-skin="cassette"] .frow:is(:hover,:focus-within)::before{transform:rotate(112deg)}
+/* the plate in the middle is .593 of the dial across: exactly that, and exactly there */
+[data-skin="cassette"] .frow .fav{--f:44px;box-sizing:border-box;left:calc(12px + (var(--d) - var(--f))/2);top:calc(50% - var(--f)/2);width:var(--f);height:var(--f);margin:0;font-size:1.0625rem;border:0;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.3)}
+[data-skin="cassette"] .frow .fsub{color:var(--muted)}
+[data-skin="cassette"][data-pg="finder"] .fmsg{margin-block:.75rem}
+
+/* ── Games, and Revision's practice: a box of floppy disks ── */
+[data-skin="cassette"] :is(.gamegrid,.gcompact){grid-template-columns:repeat(auto-fill,minmax(8.25rem,1fr));gap:1.125rem 1rem}
+:root[data-skin="cassette"] .gamecard{--dye:#c9ccc4;position:relative;isolation:isolate;aspect-ratio:400/415;height:auto;min-height:0;padding:0!important;gap:0;display:block;overflow:visible;border:0;border-radius:3px;background:url(../images/cassette/disk.webp) center/100% 100% no-repeat!important;box-shadow:none;filter:drop-shadow(0 5px 5px rgba(0,0,0,.5));transition:transform .16s cubic-bezier(.2,.7,.3,1);color:#17181a}
+:root[data-skin="cassette"] .gamecard::before{content:"";position:absolute;inset:0;z-index:-1;width:auto;height:auto;border-radius:0;opacity:1;background:var(--dye);-webkit-mask:url(../images/cassette/disk-dye.webp) center/100% 100%;mask:url(../images/cassette/disk-dye.webp) center/100% 100%;mix-blend-mode:multiply}
+/* its label, stuck on */
+:root[data-skin="cassette"] .gamecard::after{content:"";position:absolute;z-index:-1;left:13%;right:13%;top:46%;bottom:0;width:auto;height:auto;opacity:1;background:linear-gradient(var(--dye) 0 14%,transparent 14%),repeating-linear-gradient(transparent 0 17%,rgba(30,40,60,.2) 17% 18%),#f5f1e6;box-shadow:0 0 0 1px rgba(0,0,0,.14);transform:none}
+[data-skin="cassette"] .gamecard:nth-child(7n+1){--dye:#3c6ea8}[data-skin="cassette"] .gamecard:nth-child(7n+2){--dye:#d0492c}[data-skin="cassette"] .gamecard:nth-child(7n+3){--dye:#e3a72f}[data-skin="cassette"] .gamecard:nth-child(7n+4){--dye:#3b8f6f}[data-skin="cassette"] .gamecard:nth-child(7n+5){--dye:#4a4d52}[data-skin="cassette"] .gamecard:nth-child(7n+6){--dye:#8763ad}[data-skin="cassette"] .gamecard:nth-child(7n){--dye:#bcbfb7}
+:root[data-skin="cassette"] .gamecard .ico{position:absolute;left:0;right:0;top:55%;margin:0;padding:0;width:auto;height:1.25rem;display:flex;justify-content:center;font-size:1.125rem;background:none;border:0;color:#17181a!important}
+:root[data-skin="cassette"] .gamecard .ico svg{width:1.25rem;height:1.25rem;color:#17181a}
+:root[data-skin="cassette"] .gamecard h2{position:absolute;left:15%;right:15%;top:calc(55% + 1.4rem);margin:0;text-align:center;font:700 .8125rem/1.12 var(--font-ui);letter-spacing:0;color:#17181a;hyphens:manual;-webkit-line-clamp:3}
+[data-skin="cassette"] .gamecard :is(p,.go){display:none}
+[data-skin="cassette"] .gamecard :is(.tag,.newbanner){position:absolute;z-index:2;right:4%;top:4%;left:auto;bottom:auto}
+:root[data-skin="cassette"] .gamecard:is(:hover,:focus-visible){transform:translateY(-9px) rotate(-1.5deg);box-shadow:none}
+@media (max-width:560px){[data-skin="cassette"] :is(.gamegrid,.gcompact){grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:.875rem .625rem}:root[data-skin="cassette"] .gamecard h2{font-size:.75rem;left:14%;right:14%}}
+[data-skin="cassette"] .studypanel{padding:1.375rem 1.5rem}
+
+/* ── Resources: a drawer for every subject ── */
+[data-skin="cassette"] .subjgrid{gap:3px;padding:10px;background:linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,.45)),url(../images/cassette/shelf.webp) center/1100px auto;border-radius:3px;box-shadow:0 22px 34px -12px rgba(0,0,0,.85),inset 0 0 14px rgba(0,0,0,.7)}
+:root[data-skin="cassette"] .subjcard{position:relative;aspect-ratio:440/346;min-height:0;height:auto;padding:0!important;border:0;border-radius:1px;background:url(../images/cassette/drawer.webp) center/100% 100% no-repeat;box-shadow:none;transition:transform .2s cubic-bezier(.2,.8,.3,1),box-shadow .2s}
+[data-skin="cassette"] .subjcard .nm{position:absolute;left:15.4%;right:14%;top:15.8%;height:26.4%;margin:0;padding:0 .4rem;display:flex;align-items:center;justify-content:center;text-align:center;font:700 clamp(.75rem,.9vw + .25rem,.9375rem)/1.1 var(--font-ui);color:#1b1e20;background:#f8f5ec;box-shadow:inset 0 0 5px rgba(80,60,20,.35)}
+[data-skin="cassette"] .subjcard :is(.ico,.go){display:none}
+:root[data-skin="cassette"] .subjcard:is(:hover,:focus-visible){z-index:2;transform:scale(1.06) translateY(4px);background:url(../images/cassette/drawer.webp) center/100% 100% no-repeat;box-shadow:0 22px 20px -8px rgba(0,0,0,.75)}
+[data-skin="cassette"] .yeartab{background:var(--metal);border:1px solid var(--edge);border-bottom-width:3px;border-radius:3px;color:var(--text)}[data-skin="cassette"] .yeartab[aria-pressed="true"]{background:#1b1e20;color:#ffb27f;border-bottom-width:1px}
+
+/* ── Theme finder: every theme on a television of its own ── */
+:root[data-skin="cassette"] .tfcard{overflow:visible;background:none;border:0;box-shadow:none;isolation:isolate;padding-top:9.4%;filter:drop-shadow(0 8px 8px rgba(0,0,0,.55));transition:transform .16s cubic-bezier(.2,.7,.3,1)}
+[data-skin="cassette"] .tfcard .tfsw{position:relative;margin-left:8.8%;width:60.4%;aspect-ratio:627/478;border-radius:6%;z-index:-2}
+[data-skin="cassette"] .tfcard .tfsw::after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(70% 50% at 28% 12%,rgba(255,255,255,.2),transparent 65%),repeating-linear-gradient(rgba(0,0,0,.2) 0 1px,transparent 1px 3px)}
+[data-skin="cassette"] .tfcard::before{content:"";position:absolute;z-index:-1;left:0;right:0;top:0;aspect-ratio:1200/786;background:url(../images/cassette/tv.webp) center/100% 100%;pointer-events:none}
+[data-skin="cassette"] .tfcard .tfnm{margin-top:calc(65.5% - 9.4% - 46.05% + .5rem);width:fit-content;max-width:100%;box-sizing:border-box;padding:.28rem .7rem;color:#fff;background:linear-gradient(rgba(255,255,255,.24),transparent 24% 78%,rgba(0,0,0,.34)),#17181a;border-radius:1px;letter-spacing:.03em}
+:root[data-skin="cassette"] .tfcard:is(:hover,:focus-visible){transform:translateY(-4px)}
+[data-skin="cassette"] :is(.tfgrid,.tfstrip){gap:1.375rem 1.125rem}
+
+/* ── Mahjong club: the scores on glass, the graph on a scope ── */
+[data-skin="cassette"][data-pg="mahjong"] .mjsrow{border:1px solid #000;border-radius:3px;background:linear-gradient(105deg,rgba(255,255,255,.12),transparent 35%),#15130d;box-shadow:inset 0 2px 7px #000,0 1px 0 var(--lit)}
+[data-skin="cassette"][data-pg="mahjong"] .mjsrow .mjfill{background:repeating-linear-gradient(90deg,rgba(0,0,0,.55) 0 2px,transparent 2px 9px),color-mix(in srgb,var(--c) 62%,#15130d)}
+[data-skin="cassette"][data-pg="mahjong"] .mjsrow :is(.mjrk,.mjnm,.mjpts){color:#fff3d2;text-shadow:0 1px 3px #000}
+[data-skin="cassette"][data-pg="mahjong"] .mjsrow input{background:#f5f1e6!important;color:#1b1e20!important}
+[data-skin="cassette"][data-pg="mahjong"] .mjschart{--text:#9dffc0;--muted:#6fe09c;--line:#1b4a30;border:12px solid #34373a!important;border-radius:18px!important;background:radial-gradient(90% 90% at 50% 45%,#0c2417,#040b07)!important;box-shadow:inset 0 0 30px 5px #000,0 20px 30px -14px rgba(0,0,0,.85)!important;color:#9dffc0}
+[data-skin="cassette"][data-pg="mahjong"] .mjssave{background:var(--metal)!important;border:1px solid var(--edge)}
+
+@media (prefers-reduced-motion:reduce){[data-skin="cassette"] :is(.lesson.current::after,.frow::before,.gamecard,.subjcard,.tfcard,.cf-in){animation:none!important;transition:none!important}}
+[data-skin="cassette"][data-pg="mahjong"] .mjschart button{color:#1b1e20!important;text-shadow:none}[data-skin="cassette"][data-mode="dark"][data-pg="mahjong"] .mjschart button{color:#eeefe9!important}
+[data-skin="cassette"][data-pg="mahjong"] .mjsrow input::placeholder{color:#5b625f;opacity:1}
