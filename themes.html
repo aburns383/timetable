@@ -175,14 +175,17 @@ const nameOf = s => (s.darkName && document.documentElement.getAttribute('data-m
 const BASICS = ['plain', 'classic', 'glass', 'custom'];
 const GROUPS = [
   ['Basics', BASICS],
+  /* still being made (mod: true): grouped here on their own. shown() is per id, so for anyone who isn't a
+     moderator every card here is dropped, the group comes out empty, and render() skips its heading. */
+  ['New themes', ['thermal', 'liminal', 'corp', 'teletext', 'cassette', 'doodle']],
   /* (the owner, 5 December 2026: 2000s tech was getting crowded, so it is split in two. The turn of the millennium's
      futurism (late 90s to about 2003: chrome, techno, rave flyers) is Millennium; 2000s tech keeps the glossy consumer
      look of the XP and Vista years) */
   ['2000s tech', ['aero', 'skeuo', 'xp', 'eco']],
   ['Millennium', ['y2k', 'softclub', 'dorfic', 'vector']],
-  ['Retro-digital', ['vapor', 'terminal', 'blueprint', 'scifi', 'grunge', 'synth', 'thermal', 'teletext', 'cassette']],
-  ['Post-modernism', ['maximal', 'brutal', 'decon', 'acid', 'corp', 'liminal']],
-  ['Cozy', ['coquette', 'paper', 'deco', 'doodle']],
+  ['Retro-digital', ['vapor', 'terminal', 'blueprint', 'scifi', 'grunge', 'synth']],
+  ['Post-modernism', ['maximal', 'brutal', 'decon', 'acid']],
+  ['Cozy', ['coquette', 'paper', 'deco']],
   ['Modernism', ['editorial', 'studio', 'swiss', 'bauhaus', 'destijl', 'surreal']],
   ['Cities Collection', ['sydney', 'tokyo', 'hongkong', 'chongqing', 'losangeles', 'edinburgh']]
 ];
