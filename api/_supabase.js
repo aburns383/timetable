@@ -37,7 +37,9 @@ export const db = (SUPABASE_URL && SERVICE_KEY)
    client): these logins, plus OWNER_EMAIL in the environment if it's set. */
 const ADMINS = new Set([
   "andre.kwok2@education.nsw.gov.au",
+"joshua.dunn41@education.nsw.gov.au",
   "alex.burns6@education.nsw.gov.au",
+
   String(process.env.OWNER_EMAIL || "").trim().toLowerCase()
 ].filter(Boolean));
 export const isAdmin = email => ADMINS.has(String(email).toLowerCase());
