@@ -1,0 +1,202 @@
+/* ══════════════════════════════════════════════════════════════════
+   TELETEXT: the school on a television, about 1985.
+
+   Eight colours and no others, no curves, no shadows, no thin lines:
+   what separates things is a change of colour or a row of blocks. The
+   lettering is Bedstead, the shapes the chip in the set drew (public
+   domain, tools/teletext/gen.py), at its own width, 4:3 wide, and
+   double height for headings.
+
+   Home is a set you tune (skins/teletext.js). Every other page has its
+   number at the top, the same number Home has it under.
+
+   Dark only. A set that is off is a different theme.
+   ══════════════════════════════════════════════════════════════════ */
+@font-face{font-family:"MSC Teletext";src:url(fonts/teletext.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"MSC Teletext Wide";src:url(fonts/teletext-wide.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"MSC Teletext Tall";src:url(fonts/teletext-tall.woff2) format("woff2");font-display:swap}
+[data-skin="teletext"],[data-skin="teletext"][data-mode="light"]{
+  --r:#f00;--g:#0f0;--y:#ff0;--b:#00f;--m:#f0f;--c0:#0ff;
+  --bg:#000;--bg-img:none;--panel:#000;--panel-2:#000;--line:#00f;
+  --text:#fff;--muted:#0ff;--accent:#ff0;--accent-ink:#000;
+  --font-ui:"MSC Teletext",ui-monospace,monospace;--font-display:"MSC Teletext Tall","MSC Teletext",monospace;--font-num:"MSC Teletext",ui-monospace,monospace;
+  --card-radius:0px;--radius:0px;--tint:0%;--card-accent:0px;--card-border:0;--shadow:none;--shadow-hi:none;
+  --display-ls:0;--display-tt:none;--display-w:400;--tx-pg:"100";color-scheme:dark;
+  /* a row of blocks, two dots deep */
+  --blocks:repeating-linear-gradient(90deg,currentColor 0 .3em,transparent .3em .6em) 0 0/100% 50% no-repeat,repeating-linear-gradient(90deg,transparent 0 .3em,currentColor .3em .6em) 0 100%/100% 50% no-repeat}
+[data-skin="teletext"][data-pg="timetable"]{--tx-pg:"101"}
+[data-skin="teletext"][data-pg="calendar"]{--tx-pg:"102"}
+[data-skin="teletext"][data-pg="free"]{--tx-pg:"103"}
+[data-skin="teletext"][data-pg="finder"]{--tx-pg:"104"}
+[data-skin="teletext"][data-pg="revision"]{--tx-pg:"105"}
+[data-skin="teletext"][data-pg="resources"]{--tx-pg:"106"}
+[data-skin="teletext"][data-pg="games"]{--tx-pg:"107"}
+[data-skin="teletext"][data-pg="themes"]{--tx-pg:"108"}
+[data-skin="teletext"][data-pg="mahjong"]{--tx-pg:"109"}
+[data-skin="teletext"][data-pg="notes"]{--tx-pg:"110"}
+[data-skin="teletext"] body{font-weight:400;-webkit-font-smoothing:none}
+[data-skin="teletext"] :is(b,strong,h1,h2,h3,button,.subj,.s){font-weight:400}
+[data-skin="teletext"] ::selection{background:#ff0;color:#000}
+:root[data-skin="teletext"] select option{background:#000;color:#fff}
+[data-skin="teletext"] :is(input,textarea){caret-color:#ff0}
+[data-skin="teletext"] :focus-visible{outline:3px solid #ff0;outline-offset:2px}
+
+/* nothing here has a curve, and the lettering has one weight */
+[data-skin="teletext"]{font-synthesis:none}
+[data-skin="teletext"] :is(*,*::before,*::after){border-radius:0!important}
+[data-skin="teletext"] .subjcard{background:#000;border:0;box-shadow:inset 0 .5rem 0 #00f;color:#ff0}
+[data-skin="teletext"] .subjcard:nth-child(4n+2){box-shadow:inset 0 .5rem 0 #f0f}[data-skin="teletext"] .subjcard:nth-child(4n+3){box-shadow:inset 0 .5rem 0 #0f0}[data-skin="teletext"] .subjcard:nth-child(4n){box-shadow:inset 0 .5rem 0 #f00}
+[data-skin="teletext"] .subjcard:hover{background:#ff0;color:#000}
+
+/* ── the set ── */
+[data-skin="teletext"] .tx{--fs:24px;display:none;box-sizing:border-box;width:28.8em;margin:.5em auto 1.25em;font:400 var(--fs)/1 "MSC Teletext Wide",ui-monospace,monospace;color:#fff;background:#000;outline:0}
+[data-tx="on"][data-skin="teletext"] .tx{display:block}
+[data-tx="on"][data-skin="teletext"] .qtiles{display:none}
+[data-skin="teletext"] .tx[data-cols="28"]{width:20.16em}
+[data-skin="teletext"] .tx :is(p,h2){margin:0;font:inherit;white-space:pre-wrap}
+[data-skin="teletext"] .tx b{font-weight:400}
+[data-skin="teletext"] .tx button{font:inherit;line-height:1;margin:0;padding:0;border:0;border-radius:0;background:none;color:inherit;cursor:pointer;text-align:left}
+[data-skin="teletext"] .tx-h{display:flex;gap:.72em;white-space:pre;height:1em}
+[data-skin="teletext"] .tx-no{width:3.6em}
+[data-skin="teletext"] .tx-roll{margin-right:auto}
+[data-skin="teletext"] .tx-roll.on{color:#0f0}
+[data-skin="teletext"] .tx[data-cols="28"] :is(.tx-d,.tx-h .tx-C){display:none}
+[data-skin="teletext"] .tx-K{color:#000}[data-skin="teletext"] .tx-R{color:#f00}[data-skin="teletext"] .tx-G{color:#0f0}[data-skin="teletext"] .tx-Y{color:#ff0}
+[data-skin="teletext"] .tx-B{color:#00f}[data-skin="teletext"] .tx-M{color:#f0f}[data-skin="teletext"] .tx-C{color:#0ff}[data-skin="teletext"] .tx-W{color:#fff}
+[data-skin="teletext"] .tx-p{min-height:21em;padding:.6em 0 0;display:flex;flex-direction:column}
+[data-skin="teletext"] .tx[data-cols="28"] .tx-p{min-height:20em}
+[data-skin="teletext"] .tx-in{animation:txin .34s steps(20,end) both}
+@keyframes txin{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+[data-skin="teletext"] .tx h2.tx-t{background:var(--band);padding:0 .72em;font-family:"MSC Teletext Tall","MSC Teletext Wide",monospace;line-height:2;overflow:hidden}
+[data-skin="teletext"] .tx h2.tx-t span{display:block;white-space:nowrap}
+[data-skin="teletext"] .tx-a{display:block;width:100%;aspect-ratio:80/30.6;margin:.5em 0;image-rendering:pixelated}
+[data-skin="teletext"] .tx-a[data-art="index"]{aspect-ratio:80/22.2;margin:0 0 .2em}
+[data-skin="teletext"] .tx-p>p{line-height:1.12}
+/* the index: a name, a row of dots, a number */
+[data-skin="teletext"] .tx-idx{display:block;margin:0 0 .6em}
+[data-skin="teletext"] .tx .tx-idx button{display:flex;gap:.36em;width:100%;padding:.09em 0;white-space:nowrap}
+[data-skin="teletext"] .tx-idx i{flex:1;overflow:hidden;color:#00f}
+[data-skin="teletext"] .tx-idx i::before{content:"................................"}
+[data-skin="teletext"] .tx .tx-idx button:is(:hover,:focus-visible){background:#ff0;color:#000}
+[data-skin="teletext"] .tx .tx-idx button:is(:hover,:focus-visible) :is(b,i){color:#000}
+[data-skin="teletext"] .tx[data-cols="28"] .tx-idx button{padding:.42em 0}
+/* the calendar has the month beside its picture */
+[data-skin="teletext"] .tx-c{white-space:pre!important}
+[data-skin="teletext"] .tx-now{background:#ff0;color:#000}
+[data-skin="teletext"] .tx-two .tx-a{height:8em;width:auto;max-width:100%;margin:.5em auto}
+[data-skin="teletext"] .tx-two>div{width:20.2em;margin:0 auto}
+[data-skin="teletext"] .tx .tx-open{display:flex;justify-content:space-between;width:100%;margin:auto 0 0;padding:.36em .72em;background:#0f0;color:#000}
+[data-skin="teletext"] .tx .tx-open:is(:hover,:focus-visible){background:#ff0}
+[data-fx="on"][data-skin="teletext"] .tx-flash{animation:txflash 1.34s steps(1) infinite}
+@keyframes txflash{72%{visibility:hidden}}
+@media (prefers-reduced-motion:reduce){[data-skin="teletext"] :is(.tx-flash,.tx-in){animation:none!important}}
+[data-skin="teletext"] .tx-hide{visibility:hidden}
+[data-skin="teletext"] .tx-shown .tx-hide{visibility:visible}
+[data-skin="teletext"] .tx-sub{margin:auto 0 2em;text-align:center}
+[data-skin="teletext"] .tx .tx-sub p{display:inline;background:#00f;color:#ff0;line-height:1.5;padding:.15em .4em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+[data-skin="teletext"] .tx .tx-bars{display:flex;height:3em;margin:.5em 0}
+[data-skin="teletext"] .tx-bars i{flex:1}
+[data-skin="teletext"] .tx .tx-s{min-height:1em;padding:.3em 0;color:#f0f}
+[data-skin="teletext"] .tx-n{display:flex;gap:.2em;align-items:stretch;margin:0 0 .3em}
+[data-skin="teletext"] .tx-n span{align-self:center;margin-right:.4em;color:#0ff}
+[data-skin="teletext"] .tx .tx-n button{flex:1;padding:.36em 0;text-align:center;background:#00f;color:#fff}
+[data-skin="teletext"] .tx .tx-n button:is(:hover,:focus-visible,:active){background:#fff;color:#00f}
+[data-skin="teletext"] .tx[data-cols="28"] .tx-n span{display:none}
+[data-skin="teletext"] .tx-f{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+[data-skin="teletext"] .tx .tx-k{padding:.36em .3em;overflow:hidden;white-space:nowrap;text-align:center;color:#000}
+[data-skin="teletext"] .tx[data-cols="28"] .tx-k{font-family:"MSC Teletext",monospace;font-size:.86em;padding:.7em .2em}
+[data-skin="teletext"] .tx .tx-kR{background:#f00}[data-skin="teletext"] .tx .tx-kG{background:#0f0}[data-skin="teletext"] .tx .tx-kY{background:#ff0}[data-skin="teletext"] .tx .tx-kC{background:#0ff}
+[data-skin="teletext"] .tx .tx-k:is(:hover,:focus-visible){background:#fff;color:#000}
+[data-skin="teletext"] .tx button:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+
+/* without the script: the index as a list */
+[data-skin="teletext"] .qtiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 2ch}
+[data-skin="teletext"] .qtile{height:auto;min-height:0;flex-direction:row;align-items:center;justify-content:flex-start;gap:1ch;padding:.5rem .5ch;background:none;border:0;border-radius:0;box-shadow:none;text-align:left}
+[data-skin="teletext"] .qtile:nth-child(3n+1) .tname{color:#ff0}[data-skin="teletext"] .qtile:nth-child(3n+2) .tname{color:#0ff}
+
+/* ── the head of a page: its number, whose it is, then its name in double height on a band ── */
+:root[data-skin="teletext"]:not([data-header="split"]) :is(.topbar,.hubbar,.pagehead){position:relative;background:#00f;border:0;border-radius:0;box-shadow:none;margin-top:1.75rem}
+:root[data-skin="teletext"]:not([data-header="split"]) :is(.topbar,.hubbar,.pagehead)::before{content:"P" var(--tx-pg) "  MSC Text  " var(--tx-pg);position:absolute;left:0;right:0;bottom:calc(100% + .375rem);white-space:pre;font:400 1rem/1 "MSC Teletext Wide",monospace;color:#fff;pointer-events:none}
+[data-skin="teletext"] :is(.eyebrow,.sitename,.brand span,.hubsub){color:#0ff;letter-spacing:0;text-transform:none;font-size:1rem}
+[data-skin="teletext"][data-pg="home"] .hubbar .eyebrow{display:none}
+[data-skin="teletext"] :is(.brand h1,.hubid h1,.pagehead h1,.hubhead h1){font-family:"MSC Teletext Tall",monospace;font-size:1.375rem;line-height:2;letter-spacing:0;color:#ff0;text-transform:none}
+/* Now is lit, Next is waiting */
+[data-skin="teletext"] .nowcard{background:#000;border:0;border-radius:0;box-shadow:none}
+[data-skin="teletext"] .nowcard .lbl{color:#0f0;opacity:1;letter-spacing:0;text-transform:none;font-size:1rem}
+[data-skin="teletext"] .nowcard + .nowcard .lbl{color:#0ff}
+[data-skin="teletext"] .nowcard .subj{color:#ff0;font-family:"MSC Teletext",monospace;font-size:1.125rem}
+[data-skin="teletext"] .nowcard .meta{color:#fff;opacity:1}
+[data-skin="teletext"] .prog{height:.75rem;border-radius:0;background:repeating-linear-gradient(90deg,#00f 0 6px,#000 6px 8px)}
+[data-skin="teletext"] .prog i{border-radius:0;background:repeating-linear-gradient(90deg,#0f0 0 6px,#000 6px 8px)}
+@container hubbar (max-width:26em){[data-skin="teletext"] .hubnow.pair{background:#000;border:0;border-radius:0}}
+
+/* ── sections: a name in double height, then a row of blocks ── */
+[data-skin="teletext"] :is(.sechd,.cathd,.forum h2,.fhead h2){display:flex;align-items:center;gap:1ch;font-family:"MSC Teletext Tall",monospace;font-size:1rem;line-height:2;letter-spacing:0;text-transform:none;color:#0f0;opacity:1}
+[data-skin="teletext"] :is(.sechd,.cathd,.forum h2)::after{content:"";flex:1;height:.625rem;color:#00f;background:var(--blocks)}
+[data-skin="teletext"] .gsec :is(.sechd,.cathd){flex:1}
+[data-skin="teletext"] .forum{border-top:0;padding-top:0}
+[data-skin="teletext"] .fpost{background:none;border:0;border-left:.5rem solid #00f;border-radius:0;padding:.125rem 0 .125rem 1.25ch}
+[data-skin="teletext"] .fpost:nth-child(3n+2){border-left-color:#f0f}[data-skin="teletext"] .fpost:nth-child(3n){border-left-color:#0ff}
+[data-skin="teletext"] .fmeta b{color:#ff0}
+[data-skin="teletext"] :is(.flink,.footbtn,.hubfoot a){color:#0f0;font-weight:400}
+[data-skin="teletext"] :is(.flink,.footbtn,.hubfoot a):hover{background:#0f0;color:#000}
+[data-skin="teletext"] .hubfoot{border:0;padding-top:1.25rem;background:repeating-linear-gradient(90deg,#00f 0 5px,#000 5px 10px) 0 0/100% 5px no-repeat,repeating-linear-gradient(90deg,#000 0 5px,#00f 5px 10px) 0 5px/100% 5px no-repeat}
+
+/* ── cards: a name and a strip of colour ── */
+[data-skin="teletext"] :is(.tday,.gamecard,.tile,.game){position:relative;background:#000;border:0;border-radius:0;box-shadow:none;transition:none}
+[data-skin="teletext"] :is(.gamecard,.tile,.game){--k:#00f;box-shadow:inset 0 .5rem 0 var(--k)}
+[data-skin="teletext"] :is(.gamecard,.tile,.game):nth-child(5n+2){--k:#f0f}[data-skin="teletext"] :is(.gamecard,.tile,.game):nth-child(5n+3){--k:#0f0}[data-skin="teletext"] :is(.gamecard,.tile,.game):nth-child(5n+4){--k:#f00}[data-skin="teletext"] :is(.gamecard,.tile,.game):nth-child(5n+5){--k:#0ff}
+[data-skin="teletext"] :is(.gamecard h2,.game h2,.tile .tname){font-family:"MSC Teletext",monospace;font-size:1rem;letter-spacing:0;text-transform:none;color:#ff0}
+:root[data-skin="teletext"] :is(.tday,.tdpart,.gamecard,.tile,.game,.qtile):hover{background:#ff0;color:#000;transform:none}
+:root[data-skin="teletext"] :is(.tday,.tdpart,.gamecard,.tile,.game,.qtile):hover :is(h2,p,.ico,.gi,.tname,.tdn,.tdstat,.go,.sum,.w,.tag,.newbanner){color:#000!important}
+[data-skin="teletext"] .hubtoday.one .tdbg{background:#00f}
+[data-skin="teletext"] .tdn{color:#ff0}
+[data-skin="teletext"] :is(.newpill,.gamecard .tag,.gamecard .newbanner,.fyr){border-radius:0;background:#f00;color:#fff;border:0;letter-spacing:0;font-weight:400;text-transform:none}
+[data-skin="teletext"] .newsdot{border-radius:0;background:#f00}
+
+/* ── the poll ── */
+[data-skin="teletext"] .pcard{background:#000;border:0;border-radius:0;box-shadow:inset 0 0 0 .5rem #00f;padding:1.5rem}
+[data-skin="teletext"] .pchip{background:#f0f;color:#000;border-radius:0;letter-spacing:0;font-weight:400;text-transform:none}
+[data-skin="teletext"] .pq{color:#ff0}
+[data-skin="teletext"] :is(.pbar,.pfill,.plock span,.pminbtn,.pin){border-radius:0;box-shadow:none}
+[data-skin="teletext"] .pbar{background:#000;border:0}
+[data-skin="teletext"] .pfill{background:repeating-linear-gradient(90deg,#00f 0 8px,#000 8px 10px)}
+
+/* ── keys: solid cells ── */
+:root[data-skin="teletext"] :is(.btn,.modes button,.dayswitch button,.popt,.arrowbtn,.fyears button,.fweeks button,.lbopen,.skinbtn):not(.gateskip){border-radius:0;box-shadow:none;background:#00f;border:0;color:#fff;font-family:var(--font-ui);font-weight:400;letter-spacing:0;text-transform:none;transition:none}
+:root[data-skin="teletext"] :is(.topbar,.hubbar,.pagehead) .btn:not(.primary):not(.gateskip){background:#000}
+:root[data-skin="teletext"] .btn.primary:not(.gateskip){background:#0f0;color:#000}
+:root[data-skin="teletext"] :is(.btn,.modes button,.dayswitch button,.popt,.arrowbtn,.fyears button,.fweeks button,.lbopen):not(.gateskip):hover,
+:root[data-skin="teletext"] :is(.dayswitch button[aria-pressed="true"],.modes button[aria-pressed="true"],.popt[aria-checked="true"],.fyears button[aria-pressed="true"],.fweeks button[aria-pressed="true"]):not(.gateskip){background:#ff0;color:#000}
+:root[data-skin="teletext"] .btn:active{transform:none}
+[data-skin="teletext"] :is(.fnew textarea,.freplybox textarea,.emailrow,.gatepass,.idrow,.pad,.pin,select,input[type="text"],input[type="search"],input[type="date"],input[type="time"],input:not([type])){border-radius:0;border:3px solid #00f;background:#000;color:#fff;font-family:var(--font-ui)}
+[data-skin="teletext"] :is(.fnew textarea,.freplybox textarea,.gatepass,.pad,select,input):focus{outline:0;border-color:#ff0;box-shadow:none}
+[data-skin="teletext"] :is(dialog,.newsdlg,.sheet,.gatecard){border:.5rem solid #00f;border-radius:0;box-shadow:none;background:#000}
+[data-skin="teletext"] :is(dialog h2,.dlg-h h2){font-family:"MSC Teletext Tall",monospace;font-size:1rem;line-height:2;color:#ff0}
+[data-skin="teletext"] dialog::backdrop{background:rgba(0,0,0,.7)}
+[data-skin="teletext"] :is(.skinbtn,.rx,.rxpick,.sw,.sw::before,.sw::after){border-radius:0!important}
+[data-skin="teletext"] .field>label{color:#0ff;letter-spacing:0;text-transform:none}
+
+/* ── the timetable: each class a cell in the nearest of the eight colours ── */
+[data-skin="teletext"] .lesson{--k:var(--c,#0ff);background:#000;border:0;border-radius:0;box-shadow:inset 0 .625rem 0 var(--k);padding-top:.875rem;transition:none}
+@supports (color:rgb(from red round(r,255) g b)){[data-skin="teletext"] .lesson{--k:rgb(from var(--c,#0ff) round(nearest,r,255) round(nearest,g,255) round(nearest,b,255))}}
+[data-skin="teletext"] .lesson .s{color:#fff;font-weight:400;letter-spacing:0}
+[data-skin="teletext"] .lesson .r{color:#ff0;opacity:1}
+[data-skin="teletext"] .lesson :is(.t,.tm){color:#0ff;opacity:1}
+[data-skin="teletext"] .lesson:hover{background:#00f}
+[data-skin="teletext"] .lesson:hover :is(.r,.t,.tm){color:#fff}
+[data-skin="teletext"] .lesson.current{outline:0;background:#ff0}
+[data-skin="teletext"] .lesson.current :is(.s,.r,.t,.tm){color:#000}
+[data-skin="teletext"] .dayhead .dow{font-family:"MSC Teletext Tall",monospace;font-size:.875rem;line-height:2;letter-spacing:0;color:#0ff;text-transform:none}
+[data-skin="teletext"] :is(.dayhead.today,.dayhead.focus) .dow{background:#ff0;color:#000;padding:0 1ch;display:inline-block}
+[data-skin="teletext"] .dayhead .rule{height:.375rem;border-radius:0;opacity:1;background:#00f}
+[data-skin="teletext"] :is(.dayhead.today,.dayhead.focus) .rule{background:#ff0}
+[data-skin="teletext"] .breakbar{border:0;border-radius:0;background:#00f;color:#fff;opacity:1}
+[data-skin="teletext"] .breakbar :is(span,em){font-weight:400;font-style:normal;letter-spacing:0;text-transform:none;color:#fff;opacity:1}
+[data-skin="teletext"] .tmark{color:#0f0;opacity:1}
+[data-skin="teletext"] .weeklabel{color:#ff0;letter-spacing:0;font-weight:400;text-transform:none}
+
+/* a page arrives from the top, a few rows at a time */
+html.fx-out[data-skin="teletext"] .wrap{opacity:0;transition:none}
+html[data-fx="on"].fx-enter[data-skin="teletext"] .wrap{animation:txpage .36s steps(18,end) both}
+@keyframes txpage{from{clip-path:inset(0 -100vw 100% -100vw)}to{clip-path:inset(0 -100vw -200px -100vw)}}

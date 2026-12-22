@@ -30,7 +30,7 @@ const set = (k, v) => {
 
 /* the version on the shared files this script loads itself (each theme's
    stylesheet in /skins, fx.js and its scenes); the pages carry the same one */
-const ASSET_V = '20261218b';
+const ASSET_V = '20261222a';
 
 /* Every theme, in the picker's order; `custom` last so it lands bottom-right.
    css:  its stylesheet, /skins/<css>.css (Plain, Classic and Glass are in theme.css)
@@ -86,6 +86,24 @@ const SKINS = [
      as one piece, a halftone plate across each page with its name cut into it in giant rounded capitals (skins/grunge.css; every page has a picture of its own;
      skins/grunge.js only fills in the date, Home's data block and the like: no requests, no motion) */
   { id:'grunge',    name:'Cyberpunk', both:true, ic:'accent', is:'icons', css:'grunge', js:'grunge', font:'family=Anton&family=Big+Shoulders+Stencil:wght@500;700&family=Sofia+Sans+Semi+Condensed:wght@400..800' },
+  /* Thermal Scan: the site down an infrared camera, a palette rail at the left and panels tracked with a temperature each (skins/thermal.css);
+     skins/thermal.js adds the hotspot that follows the pointer and warms what it rests on. */
+  { id:'thermal',   name:'Thermal Scan', mod:true, both:false, ic:'accent', is:'icons', css:'thermal', js:'thermal', font:'family=Archivo+Black&family=DM+Mono:wght@400;500' },
+  /* Liminal: almost right. Home is a building you walk round, with a door for every page and a long way to go past them; the other pages are empty
+     rooms (skins/liminal.css). skins/liminal.js draws it and lets you walk; skins/liminal-map.js is the building, made by tools/liminal/world.py. */
+  { id:'liminal',   name:'Liminal', mod:true, both:true, ic:'tile', is:'icons', css:'liminal', js:'liminal', font:'family=Averia+Sans+Libre:wght@400;700&family=Averia+Serif+Libre:wght@400;700' },
+  /* Corporate Grunge: a double-page advert from a 1996 magazine: rust, burnt orange photos, words hacked out on black strips, in a font of its own that
+     swaps faces letter by letter (skins/corp.css, tools/corp/). skins/corp.js varies the jump cuts Home's adverts play when pointed at. */
+  { id:'corp',      name:'Corporate Grunge', mod:true, both:true, ic:'accent', is:'icons', css:'corp', js:'corp', font:'family=Archivo+Narrow:ital,wght@0,400..700;1,400..700&family=Special+Elite' },
+  /* Teletext: eight colours, double-height headings and block pictures in the lettering of a real set (Bedstead, public domain; tools/teletext/).
+     Home's tiles are pages P101 to P109, and you key in a number to reach one (skins/teletext.js); every other page wears its own number. */
+  { id:'teletext',  name:'Teletext', mod:true, both:false, ic:'accent', is:'icons', css:'teletext', js:'teletext' },
+  /* Cassette Futurism: a real television, tape player and cassettes, photographed (tools/cassette/photos.py says whose). Home's tiles are the tapes:
+     pressing one loads it and the page opens (skins/cassette.js). Its fonts are in skins/fonts. */
+  { id:'cassette',  name:'Cassette Futurism', mod:true, both:true, ic:'accent', is:'icons', css:'cassette', js:'cassette' },
+  /* Doodle: white paper and one black marker, no colour at all; dark mode is white on black. Every box and picture is drawn by tools/doodle/gen.py.
+     "Draw" in the corner lets you add to it, on this device only (skins/doodle.js). */
+  { id:'doodle',    name:'Doodle', mod:true, both:true, ic:'accent', is:'icons', css:'doodle', js:'doodle' },
   /* Cities Collection: a digital postcard of one city each, all drawn by skins/cities.css (html[data-city]).
      city: its time zone, the locale its clock speaks, and its name as the city writes it. */
   { id:'sydney',    name:'Sydney',    both:true, ic:'accent', is:'icons', css:'cities', js:'cities', font:'family=Unbounded:wght@600;800',
@@ -227,7 +245,8 @@ SKINS.filter(s => s.city).forEach(s => {
 /* the themes whose cards are small pictures: one signature object each, made from the theme's own artwork or a close-up of it
    (tools/cards/cards.html; the owner, 13 December 2026). Each with the colour behind it while it loads. */
 const CARDS = { grunge:'#0c0b0a', vector:'#e4e0d6', acid:'#c4b3f7', xp:'#3a7fe0', coquette:'#fbe4e8', brutal:'#ffe83d', softclub:'#4f8a8b', deco:'#0d1013', destijl:'#fff',
-  blueprint:'#0b2c52', studio:'#fff', paper:'#f3eee0', skeuo:'#c69c63', aero:'#3fb9dc', eco:'#4a92e0', y2k:'#eef5fb', synth:'#a3128f' };
+  blueprint:'#0b2c52', studio:'#fff', paper:'#f3eee0', skeuo:'#c69c63', aero:'#3fb9dc', eco:'#4a92e0', y2k:'#eef5fb', synth:'#a3128f',
+  thermal:'#07101f', liminal:'#b9ae92', corp:'#c06a1c', teletext:'#000', cassette:'#b98f4f', doodle:'#fff' };
 for (const id in CARDS){ const s = SKINS.find(s => s.id === id); if (s) s.swatch = "url('/images/th/card-" + id + ".webp') center/cover no-repeat " + CARDS[id]; }
 SKINS.find(s => s.id === 'saul').swatch = "url('/images/th/saul.gif') center/cover no-repeat #000;image-rendering:pixelated";
 SKINS.find(s => s.id === 'plain').border = '#e5e5e8'; (SKINS.find(s => s.id === 'destijl') || {}).border = '#111'; (SKINS.find(s => s.id === 'coquette') || {}).border = '#ecd2d8'; SKINS.find(s => s.id === 'swiss').border = '#111'; SKINS.find(s => s.id === 'editorial').border = '#d6cdbf'; SKINS.find(s => s.id === 'studio').border = '#e2ddd6'; (SKINS.find(s => s.id === 'apple') || {}).border = '#d2d2d7';
@@ -1141,9 +1160,11 @@ function lookRows(el, after){
 function fxRows(el){
   if (!el) return;
   const row = (k, name, why) => '<div class="custrow"><span>' + name + '<small class="hint">' + why + '</small></span><input type="checkbox" class="sw" data-k="' + k + '" aria-label="' + name + '"></div>';
-  el.innerHTML = row('fx', 'Animation', fxWhy()) + (readState().skin === 'glass' ? row('glass', 'Moving background in Glass', 'Uses a little more battery.') : '');
+  el.innerHTML = row('fx', 'Animation', fxWhy()) + (readState().skin === 'glass' ? row('glass', 'Moving background in Glass', 'Uses a little more battery.') : '') +
+    (readState().skin === 'liminal' ? row('footage', 'Found footage', 'Liminal\u2019s Home as an old camcorder would have it: grain, scan lines, the date.') + row('hum', 'Buzzing lights', 'The sound of the lights in Liminal. Quiet, and only on Home.') : '');
   const f = el.querySelector('[data-k="fx"]'), g = el.querySelector('[data-k="glass"]');
   f.checked = fxOn(); f.disabled = get(LS.motion, 'normal') === 'reduced'; f.onchange = () => { set('tt.fx', f.checked ? 'on' : 'off'); apply(); fxRows(el); };
+  for (const k of ['footage', 'hum']){ const b = el.querySelector('[data-k="' + k + '"]'); if (b){ b.checked = get('tt.' + k, '') === 'on'; b.onchange = () => { set('tt.' + k, b.checked ? 'on' : ''); apply(); }; } }
   if (g){ g.checked = get('tt.glassanim', '') === 'on'; g.onchange = () => { set('tt.glassanim', g.checked ? 'on' : ''); apply(); }; }
 }
 /* fxButtons: the old On / Off pair (a .modes holder with data-v buttons). Nothing calls it now; kept so an old page can't break. */

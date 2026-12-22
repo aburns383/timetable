@@ -375,3 +375,22 @@ The owner asked for "a better or higher resolution image for the concrete backgr
 | Date | What | Source | Licence | Downloaded | Used |
 |---|---|---|---|---|---|
 | 2026-12-13 | Concrete Floor Worn 001, diffuse, 4096 x 4096 (`concrete_floor_worn_001_diff_4k.jpg`) | https://polyhaven.com/a/concrete_floor_worn_001 | CC0 (already credited in About) | 1.9 MB | `images/grunge/margin-d[-2].webp`, `margin-l[-2].webp`, by `tools/grunge/margin.py` |
+
+## Six themes for moderators: Thermal Scan, Liminal, Corporate Grunge, Teletext, Cassette Futurism, Doodle (2026-12-22)
+
+Nothing here needs a credit. Every photo number is in the script that made the pictures; the originals are not in the repo.
+
+| Date | What | Source | Licence | Used |
+|---|---|---|---|---|
+| 2026-12-22 | Two photographs of a thermal camera's screen, by cottonbro (7859784, 7859781) | Pexels | Pexels licence | `images/thermal/` (credited at the top of `skins/thermal.css`) |
+| 2026-12-22 | Rooms, television, tapes, shelves, a telephone and the pictures on the tapes; numbers in `tools/cassette/photos.py` | Unsplash, Pexels | Unsplash and Pexels licences | `images/cassette/` |
+| 2026-12-22 | Stills from "Shuttle: The Remarkable Flying Machine", NASA, 1981 | Internet Archive | Public domain (US government) | The blank tape in Cassette Futurism |
+| 2026-12-22 | Photographs for the 1990s adverts; numbers in `tools/corp/gen.py` | Unsplash | Unsplash licence | `images/corp/` |
+| 2026-12-22 | Empty hall, pool, mall and arcade; numbers in `tools/liminal/gen.py` | Unsplash | Unsplash licence | Liminal's pages other than Home |
+| 2026-12-22 | Backrooms Asset Pack Vol. 1 and Vol. 2, Office Asset Pack, by Oxygen | https://oxygen3d.itch.io | CC0 (the licence on Vol. 1's and Vol. 2's pages; the Office pack is in itch.io's CC0 list) | Walls and furniture in Liminal's building |
+| 2026-12-22 | Free Backrooms Sampler v1.0, by AssetsFactory | https://assetsfactory.itch.io | AssetsFactory Asset License v2.0: free in a finished project, the files themselves may not be passed on | Some furniture in Liminal's building, packed into `skins/liminal-map.js` and `-far.js`. **Don't add the pack's own files to the repo** |
+| 2026-12-22 | Furniture from Poly Haven, by way of the npm package fitout-assets | https://polyhaven.com | CC0 | The rest of the furniture in Liminal's building |
+| 2026-12-22 | Bedstead, the teletext lettering | bjh21 | Public domain (CC0) | `skins/fonts/teletext*.woff2` |
+| 2026-12-22 | Typefaces, listed in `skins/fonts/OFL.txt` | Google Fonts, Fontsource | SIL Open Font License 1.1 | Corporate Grunge, Cassette Futurism, Doodle, Liminal's door signs |
+
+- Doodle's pictures and the mahjong tiles in Liminal are drawn by our own scripts (`tools/doodle/gen.py`, `tools/liminal/tiles.py`).

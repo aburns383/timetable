@@ -1,0 +1,148 @@
+/* ══════════════════════════════════════════════════════════════════
+   LIMINAL: almost right. You are somewhere you shouldn't be able to get to:
+   yellow wallpaper, damp carpet, too many lights. On Home you walk round it
+   (skins/liminal.js): one small room, corridors, and a door at the end of
+   each for every page. Where walking isn't possible or wanted, Home is a
+   picture of one of its rooms instead, with the pages standing in it.
+
+   By every door is an ordinary thing. None are the size they ought to be next
+   to each other, none are straight, some have started to go into the floor,
+   and each has exactly one thing the matter with it:
+
+     Timetable     the clock is numbered backwards (it runs backwards too,
+                   so it does tell the right time)
+     Calendar      January, up to the 37th
+     Free periods  a chair with five legs
+     Networking    two receivers, connected only to each other
+     Revision      a pencil with a rubber on both ends
+     Resources     a book has been taken out; the ones above haven't noticed
+     Games         the television is showing this room
+     Theme finder  four paint samples, all the same colour
+     Mahjong club  the ten of circles
+
+   Nothing you rely on is ever wrong: the page names, times, rooms and posts
+   are plain, straight and correct.
+
+   AWAY    Look at another tab and come back, and something will have changed.
+
+   The building and the picture of the room are modelled (tools/liminal/world.py,
+   room.py), the things in them photographs (gen.py): scaled evenly, cropped, never stretched. Panels
+   have three square corners. Averia is the average of every typeface on
+   somebody's computer.
+   ══════════════════════════════════════════════════════════════════ */
+[data-skin="liminal"]{
+  --bg:#a48a4a; --bg-img:none; --panel:#f1f1ea; --panel-2:#e5e6dc; --line:#bfc0b2;
+  --text:#22251f; --muted:#55594d; --accent:#1d6a4c; --accent-ink:#fff;
+  --li-room:url(../images/liminal/hall-day.webp); --li-tag:#fdfdf8; --li-tagink:#23251f; --li-lit:sepia(.22) brightness(.96);
+  --font-ui:"Averia Sans Libre",system-ui,sans-serif; --font-display:"Averia Serif Libre",Georgia,serif; --font-num:"Averia Sans Libre",system-ui,sans-serif;
+  --li-corner:0 0 13px 0;                               /* and one that isn't */
+  --card-radius:var(--li-corner); --radius:0px; --tint:15%; --card-accent:0px; --card-border:1px solid var(--line);
+  --shadow:0 1px 3px rgba(40,34,18,.35); --shadow-hi:0 3px 9px rgba(40,34,18,.4);
+  --display-tt:none; --display-ls:0; --display-w:400;
+}
+[data-skin="liminal"][data-mode="dark"]{
+  --bg:#17130a; --panel:#1d201a; --panel-2:#282c24; --line:#434839;
+  --text:#e4e6d8; --muted:#a4a994; --accent:#8fcfa9; --accent-ink:#10211a;
+  --li-room:url(../images/liminal/hall-night.webp); --li-tag:#c9c9b4; --li-tagink:#1b1d16; --li-lit:sepia(.3) brightness(.6);
+  --shadow:0 1px 3px rgba(0,0,0,.6); --shadow-hi:0 3px 9px rgba(0,0,0,.7);
+}
+
+/* ── the rooms: Home has its own, further down; the others are elsewhere in the building ── */
+[data-skin="liminal"]:is([data-pg="timetable"],[data-pg="finder"],[data-pg="notes"],[data-room="arcade"]){--li-room:url(../images/liminal/arcade-day.webp)}
+[data-skin="liminal"][data-mode="dark"]:is([data-pg="timetable"],[data-pg="finder"],[data-pg="notes"],[data-room="arcade"]){--li-room:url(../images/liminal/arcade-night.webp)}
+[data-skin="liminal"]:is([data-pg="games"],[data-pg="free"],[data-pg="mahjong"],[data-room="pool"]){--li-room:url(../images/liminal/pool-day.webp)}
+[data-skin="liminal"][data-mode="dark"]:is([data-pg="games"],[data-pg="free"],[data-pg="mahjong"],[data-room="pool"]){--li-room:url(../images/liminal/pool-night.webp)}
+[data-skin="liminal"]:is([data-pg="calendar"],[data-pg="revision"],[data-pg="resources"],[data-room="mall"]){--li-room:url(../images/liminal/mall-day.webp)}
+[data-skin="liminal"][data-mode="dark"]:is([data-pg="calendar"],[data-pg="revision"],[data-pg="resources"],[data-room="mall"]){--li-room:url(../images/liminal/mall-night.webp)}
+[data-skin="liminal"][data-room="hall"][data-room]{--li-room:url(../images/liminal/hall-day.webp)}
+[data-skin="liminal"][data-room="hall"][data-room][data-mode="dark"]{--li-room:url(../images/liminal/hall-night.webp)}
+[data-skin="liminal"] body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--li-room) 50% 100%/cover no-repeat var(--bg)}
+html.zen[data-skin="liminal"] body::before,[data-skin="liminal"][data-pg="hkmahjong"] body::before{display:none}
+
+/* ── anything that would sit straight on the room gets a sheet of its own ── */
+[data-skin="liminal"] :is(.sechd,.cathd){width:max-content;max-width:100%;padding:4px 12px;background:var(--panel);box-shadow:var(--shadow);border-radius:var(--li-corner);font:400 1.0625rem/1.35 var(--font-display);letter-spacing:0;text-transform:none;color:var(--text)}
+[data-skin="liminal"] .weekswitch{width:max-content;max-width:100%;margin-inline:auto;padding:6px 8px;background:var(--panel);box-shadow:var(--shadow)}
+[data-skin="liminal"] :is(.hubbar,.topbar,.pagehead,.hubfoot,.crumbs,.forum,.grid){background:var(--panel);border:0;border-radius:var(--li-corner);box-shadow:var(--shadow)}
+[data-skin="liminal"][data-header="split"] :is(.hubbar,.topbar,.pagehead){background:var(--panel);padding:14px 18px;box-shadow:var(--shadow)}
+[data-skin="liminal"] .hubfoot{padding:12px 16px}
+[data-skin="liminal"] .forum{padding:18px 20px 20px}
+[data-skin="liminal"] .grid{padding:12px}
+[data-skin="liminal"] .crumbs{padding:8px 12px}
+[data-skin="liminal"] .pagehead .crumbs{padding:0;background:none;box-shadow:none}
+[data-skin="liminal"] .calbar #mlabel{padding:4px 12px;background:var(--panel);box-shadow:var(--shadow);font-weight:400}
+[data-skin="liminal"] .wrap>:is(.hint,.lead,p){padding:6px 12px;background:var(--panel)}
+[data-skin="liminal"] :is(h1,.forum h2,.newshead h2){font-weight:400}
+[data-skin="liminal"] :is(.eyebrow,.sitename,.nowcard .lbl,.weeklabel,.field>label,.tbhead span,.breakbar span){letter-spacing:0;text-transform:none}
+[data-skin="liminal"] :is(.eyebrow,.nowcard .lbl){font-size:.8125rem}
+
+/* ── Now and Next: ruled off, not boxed ── */
+[data-skin="liminal"] .nowcard{border:0;border-left:1px solid var(--line);border-radius:0;background:none;box-shadow:none}
+[data-skin="liminal"] .nowcard .subj{font-weight:700}
+[data-skin="liminal"] .prog{border-radius:0;height:4px;background:color-mix(in srgb,var(--text) 18%,transparent)} [data-skin="liminal"] .prog i{border-radius:0}
+
+/* ── Home: the building, and the nine names under it on scraps of paper ──
+   Until the building's there, its frame is dark, and then the lights come up. With Animation off, or where there's no 3D
+   (data-li="still", from skins/liminal.js), the frame has a photograph of the empty room in it instead */
+[data-skin="liminal"][data-pg="home"] body{overflow-x:clip}
+[data-skin="liminal"][data-pg="home"] body::before{background:linear-gradient(rgba(196,178,112,.45),rgba(150,128,66,.62)),url(../images/liminal/w-paper.webp) 50% 0/576px,var(--bg)}
+[data-skin="liminal"][data-pg="home"][data-mode="dark"] body::before{background:linear-gradient(rgba(14,10,2,.72),rgba(14,10,2,.88)),url(../images/liminal/w-paper.webp) 50% 0/576px,var(--bg)}
+[data-skin="liminal"] .hubnav:not(:has(.li-walk))::before{content:"";display:block;width:100vw;height:clamp(25rem,74vh,50rem);margin:1.125rem 0 0 calc(50% - 50vw);background:#1d180a}
+[data-li="still"][data-skin="liminal"] .hubnav:not(:has(.li-walk))::before{background:url(../images/liminal/room-wide-day.webp) 50% 60%/cover}
+[data-li="still"][data-skin="liminal"][data-mode="dark"] .hubnav:not(:has(.li-walk))::before{background-image:url(../images/liminal/room-wide-night.webp)}
+[data-skin="liminal"] .qtiles{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem .625rem;width:auto;height:auto;margin:.875rem 0 1.625rem;padding:0}
+html:not([data-li="still"])[data-skin="liminal"] .qtiles::before{content:"Hold left click and drag to look. Click to walk, or use W A S D. Click a door to go in. Or go straight there:";position:static;transform:none;width:100%;height:auto;background:none;-webkit-mask:none;mask:none;z-index:auto;text-align:center;font:400 .9375rem/1.4 var(--font-ui);color:#231b06}
+@media (pointer:coarse){html:not([data-li="still"])[data-skin="liminal"] .qtiles::before{content:"Tap to walk, or use the stick. Drag to look round. Tap a door to go in. Or go straight there:"}}
+html:not([data-li="still"])[data-skin="liminal"][data-mode="dark"] .qtiles::before{color:#d8d2b4}
+[data-skin="liminal"] .qtile{position:static;display:block;width:auto;height:auto;min-height:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:var(--li-tagink);transform:none;overflow:visible}
+[data-skin="liminal"] .qtile:hover{background:none;box-shadow:none;transform:none}
+[data-skin="liminal"] .qtile::before,:root[data-skin="liminal"] .qtile>.ico{display:none}
+[data-skin="liminal"] .qtile .tname{position:relative;display:block;width:max-content;max-width:none;margin:0;padding:.125rem .75rem;font:400 1rem/1.625rem var(--font-ui);letter-spacing:0;white-space:nowrap;overflow:visible;rotate:var(--tag,0deg);color:var(--li-tagink);background:var(--li-tag);box-shadow:0 1px 2px rgba(40,26,0,.55)}
+[data-skin="liminal"] .qtile:nth-child(3n+1){--tag:-1.2deg}[data-skin="liminal"] .qtile:nth-child(3n+2){--tag:1.4deg}[data-skin="liminal"] .qtile:nth-child(4n){--tag:.6deg}
+[data-skin="liminal"] .qtile:is(:hover,:focus-visible) .tname{background:#fff}
+[data-skin="liminal"] .qtile:focus-visible{outline:0} [data-skin="liminal"] .qtile:focus-visible .tname{outline:3px solid var(--accent);outline-offset:2px}
+[data-skin="liminal"] .qtile.locked{opacity:1} [data-skin="liminal"] .qtile.locked .tname{color:#6d6e62}
+
+/* ── walking round it: the picture of the building, the nine links under it as a list, and its wallpaper on the page ── */
+[data-skin="liminal"] .li-walk{position:relative;width:100vw;height:clamp(25rem,74vh,50rem);margin:1.125rem 0 0 calc(50% - 50vw);background:#1d180a;overflow:hidden}
+[data-skin="liminal"] .li-walk canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none;outline:0;animation:li-in .9s ease both}
+[data-skin="liminal"] .li-walk canvas:focus-visible{box-shadow:inset 0 0 0 4px var(--accent)}
+@keyframes li-in{from{opacity:0}}
+/* what a thing says, and how many circles you have: on a scrap of paper on the join under the picture, never over anything */
+/* .99: behind something solid, browsers skip part of the picture, and some then draw the rest in the wrong place */
+[data-skin="liminal"] .li-say{position:absolute;left:0;right:0;bottom:0;z-index:2;margin:0;padding:.4375rem 1rem .5rem;text-align:center;font:400 1rem/1.4 var(--font-ui);color:var(--li-tagink);background:var(--li-tag);opacity:.99}
+[data-skin="liminal"] .li-back{position:absolute;z-index:3;top:.625rem;right:.75rem;min-height:2.25rem;padding:.25rem .75rem;border:0;border-radius:0;font:400 .9375rem/1.3 var(--font-ui);color:var(--li-tagink);background:var(--li-tag);transform:rotate(.6deg);cursor:pointer}
+[data-skin="liminal"] .li-back:hover{background:var(--accent);color:var(--on-accent,#fff)}
+[data-skin="liminal"] .li-back[hidden],[data-skin="liminal"] .li-pad[hidden]{display:none}
+[data-skin="liminal"] .li-stick{display:none;position:absolute;z-index:3;left:1rem;bottom:3.75rem;width:5.75rem;height:5.75rem;border-radius:50%;background:rgba(40,32,8,.34);box-shadow:inset 0 0 0 2px rgba(247,246,234,.6);touch-action:none}
+[data-skin="liminal"] .li-stick i{position:absolute;inset:0;margin:auto;width:2.5rem;height:2.5rem;border-radius:50%;background:var(--li-tag)}
+@media (pointer:coarse){[data-skin="liminal"] .li-stick{display:block}}
+[data-skin="liminal"] .li-pad{position:absolute;z-index:4;left:50%;top:calc(50% - 1.25rem);transform:translate(-50%,-50%);width:15.5rem;padding:.875rem;box-sizing:border-box;background:linear-gradient(#a4a8a0,#878b84);color:#1c1d19;box-shadow:inset 0 1px 0 #cdd0c8,inset 0 -2px 0 #5f635d,0 .75rem 2.5rem rgba(20,14,0,.6);border-radius:.375rem}
+[data-skin="liminal"] .li-dig{display:grid;grid-template-columns:repeat(4,1fr);gap:.375rem}
+[data-skin="liminal"] .li-dig span{display:grid;justify-items:center;gap:.125rem}
+[data-skin="liminal"] .li-dig b{width:100%;height:2.5rem;display:grid;place-items:center;background:#18221a;color:#9fe0a0;font:400 1.5rem/1 var(--font-ui);box-shadow:inset 0 2px 5px #000}
+[data-skin="liminal"] .li-dig i{font:400 .9375rem/1.2 var(--font-ui)}
+[data-skin="liminal"] .li-pad p{margin:.5rem 0;min-height:1.3em;text-align:center;font:400 .9375rem/1.3 var(--font-ui);color:#1c1d19}
+[data-skin="liminal"] .li-keys{display:grid;grid-template-columns:repeat(3,1fr);gap:.375rem}
+[data-skin="liminal"] .li-keys button{min-height:2.625rem;border:0;border-radius:.25rem;font:400 1.125rem/1 var(--font-ui);color:#1c1d19;background:#e6e2d2;box-shadow:0 2px 0 #6a6d66;cursor:pointer}
+[data-skin="liminal"] .li-keys button:active{transform:translateY(2px);box-shadow:none}
+[data-skin="liminal"] .li-keys button:nth-child(10),[data-skin="liminal"] .li-keys button:nth-child(12){font-size:.9375rem}
+[data-skin="liminal"] .li-keys button:focus-visible,[data-skin="liminal"] .li-back:focus-visible{outline:3px solid #1f5fae;outline-offset:2px}
+[data-skin="liminal"] .li-say:empty{display:none}
+@media (max-width:700px){[data-skin="liminal"] .li-walk{height:min(68vh,34rem)} [data-skin="liminal"] .qtile .tname{font-size:.9375rem;padding:.25rem .625rem} [data-skin="liminal"] .hubnav:not(:has(.li-walk))::before{height:min(68vh,34rem)}}
+
+[data-skin="liminal"] :is(.tday,.pcard,.gamecard,.tile){box-shadow:var(--shadow)}
+
+/* ── the timetable: the class on now is the one with the light on ── */
+[data-skin="liminal"] .lesson{border:1px solid color-mix(in srgb,var(--c) 34%,var(--line));border-radius:0;box-shadow:none}
+[data-skin="liminal"] .lesson:hover{box-shadow:var(--shadow-hi)}
+[data-skin="liminal"] .lesson.current{outline:2px solid var(--text);outline-offset:-1px;border-radius:var(--li-corner);background:#fffef2;color:#1f221b;box-shadow:0 0 26px 3px rgba(255,252,214,.95)}
+[data-skin="liminal"][data-mode="dark"] .lesson.current{outline-color:#fffbd8;box-shadow:0 0 30px 2px rgba(255,248,196,.42)}
+[data-skin="liminal"] .breakbar{border:0;border-radius:0;background:color-mix(in srgb,var(--text) 7%,transparent);opacity:1}
+
+/* ── buttons, inputs, dialogs ── */
+[data-skin="liminal"] :is(.btn,.arrowbtn,.dayswitch button,.modes button,.popt){border-radius:0 0 7px 0;box-shadow:none}
+[data-skin="liminal"] :is(.dayswitch,.modes) button[aria-pressed="true"],[data-skin="liminal"] .popt[aria-checked="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);transform:none}
+[data-skin="liminal"] :is(.fnew textarea,.pad,.gatepass,.emailrow){border-radius:0;background:color-mix(in srgb,var(--panel) 55%,#fff)} [data-skin="liminal"][data-mode="dark"] :is(.fnew textarea,.pad,.gatepass,.emailrow){background:var(--panel-2)}
+[data-skin="liminal"] :is(.pbar,.pfill){border-radius:0} [data-skin="liminal"] .pfill{background:color-mix(in srgb,var(--accent) 40%,var(--panel-2))}
+[data-skin="liminal"] .fpost{border:0;border-top:1px solid var(--line);border-radius:0;background:none;box-shadow:none;padding-inline:0}
+[data-skin="liminal"] :is(dialog,.sheet){border-radius:0 0 22px 0}

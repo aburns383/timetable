@@ -1,0 +1,23 @@
+Burnt Copy (burnt-copy.woff2) is derived from:
+  Rokkitt        Copyright The Rokkitt Project Authors (https://github.com/googlefonts/RokkittFont)
+  Oswald         Copyright The Oswald Project Authors (https://github.com/googlefonts/OswaldFont)
+  Londrina Solid Copyright Marcelo Magalhaes (https://github.com/marcelommp/Londrina-Typeface)
+all under the SIL Open Font License, Version 1.1, and is released under the same licence:
+https://openfontlicense.org  It may be used, changed and shared freely, but not sold on its own.
+Made by tools/corp/type.py.
+
+Unchanged, under the same licence:
+  Michroma (michroma.woff2)             Copyright The Michroma Project Authors (https://github.com/googlefonts/Michroma-font)
+  VT323 (vt323.woff2)                   Copyright The VT323 Project Authors
+  Shantell Sans (shantell-sans.woff2)   Copyright The Shantell Sans Project Authors (https://github.com/arrowtype/shantell-sans)
+
+Cut down to plain letters, otherwise unchanged, under the same licence (sign-*.woff2, the door signs in Liminal):
+  Overpass          Copyright 2021 The Overpass Project Authors (https://github.com/RedHatOfficial/Overpass)
+  Old Standard      Copyright 2011 The Old Standard Project Authors (amkryukov@gmail.com)
+  Cooper Hewitt     Copyright (c) 2014, Cooper Hewitt Smithsonian Design Museum (cooperhewitt.org)
+  Courier Prime     Copyright 2015 The Courier Prime Project Authors (https://github.com/quoteunquoteapps/CourierPrime)
+  Patrick Hand      Copyright (c) 2010-2012 Patrick Wagesreiter
+  Saira Condensed   Copyright 2016 The Saira Project Authors (omnibus.type@gmail.com)
+  Bowlby One        Copyright (c) 2011 by vernon adams
+  Limelight         Copyright (c) 2010 by Sorkin Type Co
+  Chonburi          Copyright (c) 2015, Cadson Demak
